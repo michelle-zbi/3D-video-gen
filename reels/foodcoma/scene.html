@@ -1,0 +1,445 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// "FOODCOMA" — second-person Thanksgiving escalation that flips to horror. You eat so much your jeans button shoots off,
+// switch to sweatpants, plates 4 and 5, a whole pie in the hallway, the chair explodes, eight people heave you onto the
+// couch, the couch hits the floor... nobody naps on Thanksgiving. You nap. You wake up cold, glazed, on a silver platter;
+// Grandma has the carving knife. The turkey is on the couch in your sweatpants, on its fourth plate.
+// Story module on reelkit/engine.js (docs: reelkit/ENGINE.md). One shot per line of lines.txt (sub-cuts inside lines).
+// Kit used: sets/dining_room.js (harvested from thankful), sets/feast_props.js, lib/legwear.js, sets/living_room.js, sets/room.js.
+// Review: until mkdir .chrome_lock 2>/dev/null; do sleep 5; done; reelkit/review.sh foodcoma; rmdir .chrome_lock
+// Full pipeline: reelkit/make_reel2.sh foodcoma
+import {createReel} from '/reelkit/engine.js';
+import {makeDiningRoom} from '/reelkit/sets/dining_room.js';
+import {makeLivingRoom} from '/reelkit/sets/living_room.js';
+import {room, doorLeaf, windowOn} from '/reelkit/sets/room.js';
+import * as FP from '/reelkit/sets/feast_props.js';
+import {addLegwear, addBelly, glaze} from '/reelkit/lib/legwear.js';
+import {makeParticles} from '/reelkit/lib/particles.js';
+
+const HI = /^(THANKSGIVING|BUTTON|CRUNCHY|NAPS|WHY|SWEATPANTS|INFINITE|FOURTH|BURGER|FIFTH|SHIRT|PIES|HALLWAY|CREAKS|EXPLODES|FLOOR|DOG|NEIGHBORS|EIGHT|COUCH|CLOSE|NAP|HORN|LATE|GRAVY|COLD|ROSEMARY|PLATTER|GLAZED|KNIFE|THANKFUL|LIPS|TURKEY|TURKEY'S|PLATE)$/i;
+const E = await createReel({story: 'foodcoma', look: 'day',
+  captions: {style: 'caps', hi: HI, color: '#ffd23a', css: 'top:1390px', map: {}},
+  camfx: {whip: .26, wobble: 1.4},
+  grade: 'warm', vignette: .3, grain: {amount: .03, size: 1.6},
+  title: '<span style="font-size:62px">NOBODY NAPS ON</span><br><b style="font-size:104px;color:#ffb020">THANKSGIVING</b>',
+  flash: ['chair', 'cold'], post: {bloom: [.1, .4, .97]}});
+const {renderer, GRADE_PRESETS, THREE, V, L, vl, cam, fr, mood, face, put, seat, sit, walk, idle, hp, OV, D, camera, popS, ease, txt, sc, ox, panel, SKIN, M, mesh, box, rbox, cv, lw, at, glow, scene, sun, hemi, FX, hash, W, H, zzz} = E;
+const PI = Math.PI;
+GRADE_PRESETS.cold = {temp: -.22, tint: -.015, lift: [.01, .022, .05], gain: [.88, .95, 1.08], gamma: [1.0, 1.0, 1.04], contrast: 1.12, sat: .65, shadows: [-.01, .006, .04], highlights: [-.01, .01, .03]};
+const LIFT0 = {exp: 1.0, hemi: 1.0, sun: 1.0}; let LIFT = {...LIFT0};
+const lift = o => Object.assign(LIFT, o);
+const lights = (...a) => E.lights(...a.map(s => s && (s.d ?? 30) <= 12 ? {...s, i: s.i * .5} : s));
+const K = (x, y, z) => V(x * 1.5, y * 1.15, z * 1.5);   // close-up offsets (heads are big)
+
+// ---------- captions: script words where whisper heard the same count; keywords
+{const Wd = E.WORDS; for (const l of E.timing.lines) { const toks = l.text.replace(/["“”]/g, '').split(/\s+/).filter(Boolean); const ix = [];
+   Wd.forEach((w, i) => { if (w.s >= l.start - .12 && w.s < l.end + .05) ix.push(i); });
+   if (ix.length === toks.length) ix.forEach((wi, k) => { Wd[wi].w = toks[k].replace(/[.,!?;:]+$/, '').toUpperCase(); }); }
+ for (const w of Wd) { w.w = w.w.replace(/^["“]|["”]$/g, '').replace(/[.,!?;:]+$/, '').toUpperCase(); w.y = HI.test(w.w); }
+ FX.kicks = Wd.filter(w => w.y).map(w => w.s - E.LEAD);}
+const cutOf = n => { const l = E.SH[n]; return l.i === 0 ? 0 : l.start - .08; };
+const wordT = (shot, re, def = .5, nth = 0) => { const l = E.SH[shot]; if (!l) return def; const ws = E.WORDS.filter(w => w.s >= l.start - .2 && w.s <= l.end + .05 && re.test(w.w)); return ws[nth] ? ws[nth].s - cutOf(shot) : def; };
+const lineEnd = shot => { const l = E.SH[shot]; return l.end - cutOf(shot); };
+const sub = (lt, ts) => { let n = 0; for (const t of ts) if (lt >= t) n++; const t0 = n ? ts[n - 1] : 0; if (n) FX.sub(lt - t0); return [n, lt - t0]; };
+const cl01 = x => Math.min(1, Math.max(0, x));
+const sm = x => { x = cl01(x); return x * x * (3 - 2 * x); };
+const T_COLD = cutOf('cold');
+
+// ---------- DINING ROOM (kit set, x=0): 5 a side + heads, bright day
+const DRm = await makeDiningRoom(E, {x: 0, z: 0, perSide: 5, food: true, view: 'day', mood: 'day', banner: 'GOBBLE!',
+  sampler: [['NOBODY', '#7a2a12', 50], ['NAPS ON', '#7a2a12', 50], ['THANKSGIVING', '#b8161e', 42]]});
+const {DR, TY, SEATS, CHAIRS, dw, seatW, sitAt, chand, patternTex} = DRm;
+const dress = (c, kind, col, ink) => E.setShirtMap(c, patternTex(kind, col ?? (c.o ? c.o.shirt : 0x888888), ink));
+// Grandma's mashed potatoes sit by her end of the table (the button lands there)
+DRm.MASH.position.set(1.3, TY, -5.9); DRm.MASH.scale.setScalar(1.25); DRm.GLASSES[10].visible = false;
+
+// ---------- CAST (a new family: Grandma, Dad, Mom, little brother, Aunt Linda, Uncle, 3 cousins, 2 neighbours, the dog)
+const mk = (o, hair, hc, outfit, oc, scale) => { const c = E.makeChar({hair: 'none', sleeves: true, pants: 0x3a3a48, ...o, scale}); if (hair) D.addHair(c, hair, hc, {seed: Math.floor(hash(hc + (o.shirt || 0)) * 99)}); if (outfit) D.addOutfit(c, outfit, oc); return c; };
+const stache = (c, col) => { const m = M(col, {roughness: .9}); rbox(.62, .16, .14, m, c.headGroup, 0, -.2, .7, .06); for (const s of [-1, 1]) { const t = rbox(.22, .14, .12, m, c.headGroup, s * .36, -.25, .69, .05); t.rotation.z = s * .5; } };
+const YS = .9;
+const YOU = mk({skin: SKIN.TAN, shirt: 0xe8a030, pants: 0x3d5a8a}, 'curly', 0x1a120c, 'tshirt', {shirt: 0xe8a030, pants: 0x3d5a8a}, YS); D.addShoes(YOU, 0x2a2a30, {style: 'sneaker'});
+const LW = addLegwear(E, YOU, {jeans: 0x3d5a8a, sweats: 0xb4b4bc});
+const BELLY = addBelly(E, YOU, {shirt: YOU.torso.material, skin: SKIN.TAN});
+const HAIRM = []; YOU.headGroup.traverse(o => { if (o.isMesh && o.material && !Array.isArray(o.material) && o.material.color && o.material.color.getHSL({}).l < .12 && !HAIRM.includes(o.material)) HAIRM.push(o.material); });
+const HAIR0 = HAIRM.map(m => ({c: m.color.clone(), r: m.roughness}));
+function hairLift(on) { HAIRM.forEach((m, i) => { if (on) { m.color.setHex(0x6a4a32); m.roughness = .55; } else { m.color.copy(HAIR0[i].c); m.roughness = HAIR0[i].r; } }); }
+function faceGloss(on) { YOU.faceM.color.setHex(on ? 0xf0b070 : 0xffffff); YOU.faceM.roughness = on ? .22 : .8; }
+const GMA = mk({skin: SKIN.PALE, shirt: 0x6a8ac8}, 'curly', 0xe8e8e4, 'apron', {shirt: 0x8aa0d8, pants: 0x4a4a5a, apron: 0xc8402a}, .95); D.addGlasses(GMA, 'rect', {color: 0x8a1a3a}); D.addShoes(GMA, 0x3a2a2a, {style: 'dress'});
+const DAD = mk({skin: SKIN.TAN, shirt: 0x2f6a4a, pants: 0x6a5a40}, 'buzz', 0x2a1a10, null, null, 1.05); dress(DAD, 'plaid', 0x2f6a4a); stache(DAD, 0x2a1a10); D.addShoes(DAD, 0x3a2a1a, {style: 'dress'});
+const MOM = mk({skin: SKIN.TAN, shirt: 0xb8582a}, 'long_wavy', 0x2a1a10, 'cardigan', {cardigan: 0x8a3a5a, shirt: 0xf4f0e8, pants: 0x3a3a4a}); D.addShoes(MOM, 0x2a2a2a, {style: 'dress'});
+const BRO = mk({skin: SKIN.TAN, shirt: 0x2f8fd0, pants: 0x2a3550}, 'messy', 0x1a120c, null, null, .58); dress(BRO, 'stripe', 0x2f8fd0, 'rgba(255,240,120,.8)'); D.addShoes(BRO, 0xe8433a, {style: 'sneaker'});
+const LINDA = mk({skin: SKIN.PALE, shirt: 0xd86a2a}, 'bob', 0xc0301a, 'dress', {dress: 0xd86a2a, sash: 0xfff0d8}); D.addGlasses(LINDA, 'rect', {color: 0x1a1a1a});
+const UNC = mk({skin: SKIN.PALE, shirt: 0x5a4a8a, pants: 0x2a2a33}, 'slick', 0x6a4a2a, 'waistcoat', {vest: 0x3a3050, shirt: 0xf0ece0, pants: 0x2a2a33}); stache(UNC, 0x6a4a2a);
+const COUS = [[SKIN.YEL, 0xe8433a, 'ponytail', 0x3a2414, 'dots'], [SKIN.BRN, 0x2fa84f, 'afro', 0x161616, 'stripe'], [SKIN.PALE, 0x7a3fd0, 'messy', 0xc0501a, 'plaid']].map(([s, c, h, hc, p], i) => {
+  const k = E.makeChar({skin: s, hair: 'none', shirt: c, pants: 0x2a3550, sleeves: true, scale: .74}); D.addHair(k, h, hc, {seed: 70 + i}); E.setShirtMap(k, patternTex(p, c)); D.addShoes(k, [0xf2f2f2, 0x1a1a1a, 0xe8a030][i], {style: 'sneaker'}); return k; });
+const [COUS1, COUS2, COUS3] = COUS;
+const NB1 = mk({skin: SKIN.BRN, shirt: 0xc8a030, pants: 0x2a2a33}, 'buzz', 0x161616, 'hoodie', {hoodie: 0xc8a030, pants: 0x2a2a33, strings: 0xffffff}); D.addShoes(NB1, 0xf2f2f2, {style: 'sneaker'});
+const NB2 = mk({skin: SKIN.YEL, shirt: 0x3a7ab8}, 'bun', 0x6a3a1a, 'cardigan', {cardigan: 0x3a7ab8, shirt: 0xf4f4f0, pants: 0x3a3a48}); D.addShoes(NB2, 0x2a2a2a, {style: 'dress'});
+// little brother's tongue (licks his lips) + napkin bib
+const TONGUE = rbox(.34, .1, .3, M(0xe0506a, {roughness: .4}), BRO.headGroup, .12, -.42, .7, .05); TONGUE.rotation.z = -.3; E.transient(TONGUE);
+const BIB = mesh(new THREE.PlaneGeometry(1.2, 1.1), M(0xf8f8f4, {roughness: .9, side: THREE.DoubleSide}), BRO.root, 0, 3.4, .53, false); E.transient(BIB);
+// seating: Grandma at the far head; you on the near-left seat, chair pushed back
+const SEAT = new Map([[MOM, 0], [COUS1, 1], [BRO, 2], [COUS2, 3], [YOU, 4], [UNC, 5], [LINDA, 6], [DAD, 7], [COUS3, 8], [GMA, 10]]);
+const FAMILY = [MOM, COUS1, BRO, COUS2, UNC, LINDA, DAD, COUS3, GMA];
+const DOG = await E.A('quaternius/animals-vol2/Dog', {height: 2.6}); scene.add(DOG); E.transient(DOG);
+const DOGMX = new THREE.AnimationMixer(DOG); const dogClip = DOG.userData.animations.find(a => /walk/i.test(a.name)) || DOG.userData.animations[0]; if (dogClip) DOGMX.clipAction(dogClip).play();
+
+// ---------- your chair (procedural, explodes) replaces the kenney chair at seat 3
+const YCH_P = dw(-7.0, 0, 6);
+const YCH = FP.makeExplodingChair(E, {color: 0x7a5034, cushion: 0xb8582a, h: 3.7, seed: 11}); YCH.g.position.copy(YCH_P); YCH.g.rotation.y = PI / 2; scene.add(YCH.g);
+CHAIRS[4].visible = false; CHAIRS[11].visible = false;
+const YSEAT_TOP = YCH.seatY + .3;
+// ---------- props
+// note nmwxyo741: a table candle sits between the camera and Grandma in her close-ups; clearView() hides candles near that line
+const CANDLES = []; DRm.DR.traverse(o => { if (o.name === 'kenney/graveyard-kit/candle') CANDLES.push(o); });
+const candleGlow = c => { const p = c.getWorldPosition(new THREE.Vector3()); let best = null, bd = 1e9; for (const g of DRm.CANDLES_GL) { const d = g.getWorldPosition(new THREE.Vector3()).setY(p.y).distanceTo(p); if (d < bd) { bd = d; best = g; } } return best; };
+const HIDDEN = [];
+function clearView(from, to, r = 1.4) { const seg = new THREE.Line3(from, to), q = new THREE.Vector3();
+  for (const c of CANDLES) { const p = c.getWorldPosition(new THREE.Vector3()).add(V(0, .7, 0)); seg.closestPointToPoint(p, true, q);
+    if (q.distanceTo(p) < r) for (const o of [c, candleGlow(c)]) if (o && o.visible) { o.visible = false; HIDDEN.push(o); } } }
+const PX = makeParticles(E);
+// note nmwxynrs0: the button reads as a brass blob; make it a cartoon button: bright gold, 4 holes, thick black outline
+function toonButton(b) { b.material = M(0xffc83a, {metalness: .35, roughness: .3}); b.material.emissive = new THREE.Color(0x6a4a00); b.material.emissiveIntensity = .5;
+  const ol = mesh(b.geometry, new THREE.MeshBasicMaterial({color: 0x000000, side: THREE.BackSide}), b, 0, 0, 0, false); ol.scale.set(1.28, 1.6, 1.28);
+  for (const [x, z] of [[-.04, -.04], [.04, -.04], [-.04, .04], [.04, .04]]) mesh(new THREE.CylinderGeometry(.022, .022, .08, 8), M(0x3a2400), b, x, 0, z, false);
+  return b; }
+const BUTTONF = toonButton(mesh(new THREE.CylinderGeometry(.13, .13, .07, 16), M(0xc8b070), scene, 0, 0, 0)); E.transient(BUTTONF);
+toonButton(LW.button);
+const PLATTER = FP.makeSilverPlatter(E, {length: 7.2, width: 3.9}); PLATTER.position.set(0, TY, -.4); scene.add(PLATTER); E.transient(PLATTER);
+const BLADEM = M(0xf2f6ff, {metalness: .55, roughness: .16}); BLADEM.emissive = new THREE.Color(0x5a6a80); BLADEM.emissiveIntensity = .35;
+const KNIFE = new THREE.Group(); {rbox(.36, .1, 2.8, BLADEM, KNIFE, 0, 0, 1.7, .04); rbox(.36, .2, 1.3, M(0x2a1a10, {roughness: .5}), KNIFE, 0, 0, -.2, .08); box(.6, .22, .1, M(0xb8b8c0, {metalness: .9, roughness: .3}), KNIFE, 0, 0, .42);} scene.add(KNIFE); E.transient(KNIFE);
+const CFORK = new THREE.Group(); {box(.1, .1, 1.6, M(0xd8dce4, {metalness: .9, roughness: .2}), CFORK, 0, 0, .9); for (const x of [-.12, .12]) box(.07, .07, .9, M(0xd8dce4, {metalness: .9, roughness: .2}), CFORK, x, 0, 2.0); rbox(.3, .2, 1.1, M(0x2a1a10), CFORK, 0, 0, -.3, .06);} scene.add(CFORK); E.transient(CFORK);
+// Grandma's spoon: mash + the button
+const GSPOON = new THREE.Group(); {box(.12, .06, 1.4, M(0xd8dce4, {metalness: .9, roughness: .2}), GSPOON, 0, 0, -.6); const bw = mesh(new THREE.SphereGeometry(.3, 12, 8, 0, PI * 2, PI / 2, PI / 2), M(0xd8dce4, {metalness: .9, roughness: .2}), GSPOON, 0, .12, .25); bw.scale.set(1, .5, 1.3);
+  const mh = mesh(new THREE.SphereGeometry(.26, 12, 8), M(0xf6efd8, {roughness: .9}), GSPOON, 0, .18, .25); mh.scale.set(1, .55, 1.2); const b = mesh(new THREE.CylinderGeometry(.13, .13, .07, 16), M(0xc8b070, {metalness: .85, roughness: .25}), GSPOON, .05, .34, .25); b.rotation.x = .3;} scene.add(GSPOON); E.transient(GSPOON);
+const HORN = FP.makeAirHorn(E); scene.add(HORN); E.transient(HORN);
+const ROSEB = FP.makeRosemary(E, {len: 2.1, needle: 0x5cc83c, stem: 0x8a7a3a, glow: .3}); scene.add(ROSEB); E.transient(ROSEB);
+const ROSE = [0, 1, 2, 3].map(i => { const r = FP.makeRosemary(E, {len: 1.4 + i * .15, needle: 0x4fb83a, glow: .18}); scene.add(r); E.transient(r); return r; });
+const APPLE = await E.A('kenney/food-kit/apple', {width: .6}); scene.add(APPLE); E.transient(APPLE);
+// the roll burger: three rolls with turkey + stuffing between
+const BURGER = new THREE.Group(); {let y = 0; for (let i = 0; i < 3; i++) { const r = FP.makeRoll(E, {r: .55}); r.position.y = y; BURGER.add(r); y += .42;
+  if (i < 2) { rbox(1.15, .12, 1.0, M(0xd8a878, {roughness: .7}), BURGER, 0, y, 0, .04); rbox(1.0, .14, .9, M(0x9a6a3a, {roughness: .9}), BURGER, .05, y + .13, 0, .05); rbox(1.1, .05, 1.0, M(0x5a9a3a), BURGER, 0, y + .22, 0, .02); y += .28; } }}
+scene.add(BURGER); E.transient(BURGER);
+// plate of food (plates 4 and 5): a dinner plate heaped with turkey slices, stuffing, mash, a roll
+async function heapedPlate() { const g = new THREE.Group(); const p = DRm.PLATE.clone(); g.add(p);
+  for (let i = 0; i < 4; i++) { const s = rbox(.7, .1, .45, M(0xe0b88a, {roughness: .7}), g, -.25 + i * .06, .14 + i * .1, -.2, .04); s.rotation.y = .3 * i; }
+  const st = mesh(new THREE.SphereGeometry(.45, 14, 8, 0, PI * 2, 0, PI / 2), M(0x9a6a3a, {roughness: 1}), g, .35, .08, .25); st.scale.y = .8;
+  const mh = mesh(new THREE.SphereGeometry(.38, 14, 8, 0, PI * 2, 0, PI / 2), M(0xf6efd8, {roughness: .9}), g, -.35, .08, .35); mh.scale.y = .75;
+  const r = FP.makeRoll(E, {r: .3}); r.position.set(.4, .08, -.35); g.add(r); return g; }
+const PL4 = await heapedPlate(), PL5 = await heapedPlate(); scene.add(PL4); scene.add(PL5); E.transient(PL4, PL5);
+const EMPTYP = [0, 1, 2].map(() => { const p = DRm.PLATE.clone(); scene.add(p); E.transient(p); return p; });
+// note nmwxyp88y: plate #5 lands on a teetering tower of finished plates (gravy smears, a bone, crumbs), plus a second leaning stack
+function plateTower(n, lean, seed) { const g = new THREE.Group(); let y = 0;
+  for (let i = 0; i < n; i++) { const p = DRm.PLATE.clone(); p.position.set(Math.sin(i * 1.7 + seed) * .07 + i * lean, y, Math.cos(i * 2.3 + seed) * .07); p.rotation.y = i * .9; g.add(p);
+    const sm = mesh(new THREE.CylinderGeometry(.38 + hash(i + seed) * .2, .38, .02, 14), M(0x7a4a22, {roughness: .5}), p, (hash(i * 3 + seed) - .5) * .5, .09, (hash(i * 5 + seed) - .5) * .5, false); sm.scale.z = .6;
+    if (i % 3 === 1) { const b = rbox(.5, .09, .09, 0xf2ead8, p, .2, .14, -.1, .04); b.rotation.y = i; }
+    y += .13 + hash(i * 7 + seed) * .03; }
+  g.userData.top = y; scene.add(g); E.transient(g); return g; }
+const TOWER = plateTower(11, .012, 1), TOWER2 = plateTower(8, -.03, 4);
+const PLATE5_CAM = [V(-0.61, 6.08, 6.81), V(-2.4, 3.89, 2.63), 54];   // user-framed in the player
+// six pies (Aunt Linda's tower) + the one you eat
+const PIE = await E.A('kenney/food-kit/pie', {width: 1.7});
+const PIES6 = new THREE.Group(); for (let i = 0; i < 6; i++) { const p = PIE.clone(); p.position.set((hash(i) - .5) * .15, i * .42, 0); p.rotation.y = i; PIES6.add(p); } scene.add(PIES6); E.transient(PIES6);
+const MYPIE = PIE.clone(); MYPIE.scale.multiplyScalar(1.15); scene.add(MYPIE); E.transient(MYPIE);
+const PIESMEAR = rbox(.8, .3, .12, M(0xd8742a, {roughness: .4}), YOU.headGroup, 0, -.35, .7, .05); E.transient(PIESMEAR);
+
+// ---------- HALLWAY (x=-200): long narrow hall, runner rug, photos, one lamp
+const HALL = room(E, -200, {w: 10, d: 34, h: 12, wall: 0xd8c8a0, floorC: 0x8a5a3a});
+{const rug = mesh(new THREE.PlaneGeometry(3.6, 28), new THREE.MeshStandardMaterial({map: patternTex('stripe', 0x8a2a1a, 'rgba(240,200,120,.5)'), roughness: 1}), HALL, 0, .11, 0, false); rug.rotation.x = -PI / 2;
+ const ce = mesh(new THREE.PlaneGeometry(10, 34), M(0xe8e0d0), HALL, 0, 12, 0, false); ce.rotation.x = PI / 2;
+ box(10, 12, .4, M(0xd8c8a0), HALL, 0, 6, 17.2);
+ for (let i = 0; i < 5; i++) for (const s of [-1, 1]) { const f = E.group(HALL, s * 4.75, 6.2 + (i % 2) * .6, -12 + i * 5.5 + (s > 0 ? 2 : 0)); f.rotation.y = -s * PI / 2; rbox(1.8, 1.4, .12, M(0x3a2414), f, 0, 0, 0, .03);
+   mesh(new THREE.PlaneGeometry(1.4, 1.0), new THREE.MeshStandardMaterial({map: cv(128, 96, g => { g.fillStyle = ['#8a9aaa', '#aa8a6a', '#7a8a6a'][(i + (s > 0)) % 3]; g.fillRect(0, 0, 128, 96); for (let k = 0; k < 1 + (i % 3); k++) { g.fillStyle = '#f5cd30'; g.fillRect(30 + k * 26, 30, 18, 18); g.fillStyle = '#4a3a2a'; g.fillRect(28 + k * 26, 50, 22, 40); } })}), f, 0, 0, .07, false); }}
+doorLeaf(E, HALL, 0, -16.8, {color: 0xf2efe8, w: 4.2, h: 8.6});
+await at(HALL, 'kenney/furniture-kit/sideTable', {width: 2.4}, 3.6, 0, -6, -PI / 2); await at(HALL, 'kenney/furniture-kit/lampRoundTable', {height: 2.2}, 3.6, 2.0, -6, 0);
+const HALLGL = glow(HALL, 3.6, 3.6, -6, 2.2);
+
+// ---------- KITCHEN (x=-400): cabinets, stove, fridge along the back wall
+const KIT = room(E, -400, {w: 28, d: 22, h: 12, wall: 0xf0e2c0, floor: 'tile', floorC: 0xe8e0d0});
+{const ce = mesh(new THREE.PlaneGeometry(28, 22), M(0xf4f0e4), KIT, 0, 12, 0, false); ce.rotation.x = PI / 2; box(28, 12, .4, M(0xf0e2c0), KIT, 0, 6, 11.2);}
+await Promise.all([at(KIT, 'kenney/furniture-kit/kitchenCabinet', {width: 3.4}, -7, 0, -9.3, 0), at(KIT, 'kenney/furniture-kit/kitchenSink', {width: 3.4}, -3.6, 0, -9.3, 0),
+  at(KIT, 'kenney/furniture-kit/kitchenCabinetDrawer', {width: 3.4}, -.2, 0, -9.3, 0), at(KIT, 'kenney/furniture-kit/kitchenStove', {width: 3.4}, 3.2, 0, -9.3, 0),
+  at(KIT, 'kenney/furniture-kit/kitchenFridgeLarge', {height: 9}, 8.2, 0, -9.0, 0), at(KIT, 'kenney/furniture-kit/kitchenCabinetUpper', {width: 3.4}, -7, 6.6, -10.2, 0),
+  at(KIT, 'kenney/furniture-kit/kitchenCabinetUpperDouble', {width: 6.8}, -1.9, 6.6, -10.2, 0), at(KIT, 'kenney/food-kit/pan-stew', {width: 1.6}, 3.2, 3.9, -9.3, 0),
+  at(KIT, 'kenney/food-kit/pie', {width: 1.6}, -.2, 3.9, -9.0, 0), at(KIT, 'kenney/food-kit/pie', {width: 1.6}, -7, 3.9, -9.0, 0)]);
+windowOn(E, KIT, -3.6, 7.6, -10.8, 0, 4, 3);
+
+// ---------- LIVING ROOM (x=300, kit set without its sofa): the collapsing couch, rug, lamp, bookcase, TV
+const LR = await makeLivingRoom(E, {x: 300, pizza: false, furniture: false, chain: false});
+await Promise.all([at(LR.LIV, 'kenney/furniture-kit/rugRectangle', {width: 13}, -3, .09, -2, 0), at(LR.LIV, 'kenney/furniture-kit/lampRoundFloor', {height: 7.5}, -10.5, 0, -9.5),
+  at(LR.LIV, 'kenney/furniture-kit/bookcaseOpen', {height: 8}, -16.4, 0, -9, PI / 2), at(LR.LIV, 'kenney/furniture-kit/pottedPlant', {height: 5}, 5.5, 0, -10.5)]);
+const COUCH = FP.makeCouch(E, {w: 10, d: 4.2, color: 0x2f6a78, legH: 1.2}); COUCH.g.position.copy(lw(LR.LIV, -3, 0, -8.6)); scene.add(COUCH.g);
+const cw = (dx, dy, dz) => COUCH.g.localToWorld(V(dx, dy, dz));
+const LAMPGL = glow(LR.LIV, -10.5, 7.0, -9.5, 3);
+// the turkey with little legs, in your grey sweatpants, plate on its belly
+// the roast turkey (kit: FP.makeRoastTurkey) wearing YOUR grey sweatpants (same heather material), plate #4 in one wing, fork in the other
+const RT = FP.makeRoastTurkey(E, {sweats: LW.SM}); const TMAN = RT.g; TMAN.scale.setScalar(1.15); scene.add(TMAN); E.transient(TMAN);
+{const pl = await heapedPlate(); pl.scale.setScalar(.95); RT.wings[1].add(pl); pl.position.copy(RT.wings[1].userData.hand).add(V(.2, -.05, .55)); TMAN.userData.plate = pl;
+ const fk = new THREE.Group(); box(.09, .09, 1.3, M(0xe8ecf2, {metalness: .6, roughness: .2}), fk, 0, 0, .3); for (const x of [-.09, 0, .09]) box(.045, .045, .4, M(0xe8ecf2, {metalness: .6, roughness: .2}), fk, x, 0, 1.1);
+ const bite = rbox(.3, .14, .3, M(0xe0b88a, {roughness: .7}), fk, 0, .05, 1.2, .04); RT.wings[0].add(fk); fk.position.copy(RT.wings[0].userData.hand); TMAN.userData.fork = fk;}
+
+// ---------- particles
+const SPLAT = PX.add('dust', {rate: 0, burst: 30, burstSpread: .02, life: [.3, .7], radius: .2, vel: [0, 3, 0], velJit: [2.5, 2, 2.5], g: [0, -9, 0], size: [.18, .08], color: [[0, .98, .95, .86, 1], [1, .98, .95, .86, 1]], blend: 'normal'});
+const BOOM = PX.add('dust', {rate: 0, burst: 60, burstSpread: .04, life: [.5, 1.3], radius: 1.2, vel: [0, 2, 0], velJit: [6, 3, 6], g: [0, -1, 0], k: 2.5, size: [.6, 2.2], color: [[0, .85, .72, .55, 0], [.08, .85, .72, .55, .7], [1, .8, .7, .6, 0]], blend: 'normal'});
+const DUST = PX.add('dust', {rate: 0, burst: 50, burstSpread: .05, life: [.6, 1.4], radius: 4, vel: [0, 1.5, 0], velJit: [5, 1.5, 3], g: [0, -.6, 0], k: 2, size: [.6, 2.4], color: [[0, .8, .72, .6, 0], [.1, .8, .72, .6, .55], [1, .8, .72, .6, 0]], blend: 'normal'});
+const STEAM = PX.add('smoke', {rate: 12, life: [1.0, 1.8], radius: .6, vel: [0, 1.2, 0], velJit: [.3, .3, .3], g: [0, .3, 0], k: 1, wind: [0, 0, 0], size: [.3, 1.4], color: [[0, 1, 1, 1, 0], [.2, 1, 1, 1, .16], [1, 1, 1, 1, 0]]});
+const MOTES = PX.add('snow', {rate: 30, box: [12, 0, 12], height: 7, vel: [0, -.2, 0], velJit: [.1, .1, .1], sway: [.3, .5], size: [.06, .06], sizeJit: .5, blend: 'add', tex: 'soft', color: [[0, .8, .9, 1, 0], [.15, .8, .9, 1, .4], [.85, .8, .9, 1, .4], [1, .8, .9, 1, 0]]});
+const BREATH = PX.add('smoke', {rate: 10, life: [.9, 1.4], radius: .05, vel: [0, .4, .8], velJit: [.2, .15, .2], g: [0, .2, 0], k: 1.5, wind: [0, 0, 0], size: [.15, .8], color: [[0, 1, 1, 1, 0], [.12, 1, 1, 1, .3], [1, 1, 1, 1, 0]]});
+const SPARKLE = PX.add('sparks', {rate: 0, burst: 14, life: [.3, .6], vel: [0, .5, 0], velJit: [1, 1, 1], g: [0, 0, 0], size: [.25, .05], blend: 'add', tex: 'soft', color: [[0, 1, .95, .8, 1], [1, 1, .9, .7, 0]], intensity: 1.6});
+
+// ---------- overlay helpers
+function lab(t, lt, y = 330, col = '#fff', bg = 'rgba(8,8,12,.88)', size = 70) { if (lt < 0) return; sc(540, y, popS(lt, .2), 1, g => { g.font = `900 ${size}px "Arial Black",Arial`; const w = g.measureText(t).width + 90; panel(g, 540 - w / 2, y - size * .95, w, size * 1.9, 28, bg); txt(t, 540, y, size, col, {sw: 0}); }); }
+function bubble(t, x, y, lt, {size = 58, col = '#1a1a1a', bg = '#fff', tail = 'l'} = {}) { if (lt < 0) return; sc(x, y, popS(lt, .2), 1, g => { g.font = `900 ${size}px "Arial Black",Arial`; const lines = t.split('\n'); const w = Math.max(...lines.map(s => g.measureText(s).width)) + 80, h = lines.length * size * 1.15 + 50;
+  panel(g, x - w / 2, y - h / 2, w, h, 40, bg); g.fillStyle = bg; g.beginPath(); const tx = tail === 'l' ? x - w * .25 : x + w * .25; g.moveTo(tx - 30, y + h / 2 - 4); g.lineTo(tx + (tail === 'l' ? -40 : 40), y + h / 2 + 60); g.lineTo(tx + 30, y + h / 2 - 4); g.fill();
+  lines.forEach((s, i) => txt(s, x, y - (lines.length - 1) * size * .575 + i * size * 1.15, size, col, {sw: 0})); }); }
+const word = (text, lt, o = {}) => OV.sfxWord({text, lt, x: 540, y: 560, size: 160, color: '#fff2c0', angle: -7, ...o});
+
+// ---------- lighting + table helpers
+function dine({cold = 0} = {}) { DRm.light({cold, day: !cold}); if (!cold) lift({exp: .8}); }
+function dinner(T, o = {}) { const skip = new Set(o.skip || []); for (const c of FAMILY) { if (skip.has(c)) continue; sitAt(c, SEAT.get(c), c === BRO ? 1.25 : (c.baseScale < .8 ? .55 : 0)); face(c, o.face || 'smile');
+    if (!o.still) { const i = SEAT.get(c); idle(c, T, i * 1.7); const e = Math.sin(T * 3 + i * 2.1); c.RA.rotation.x = -1.3 + Math.max(0, e) * .5; } } }
+// you, seated in your own chair (pushed back from the table), leaning back, belly out
+function wear(legs, belly = 0, ride = 0) { LW.set(legs); BELLY.set(belly, ride); LW.front(BELLY.frontZ(1.93)); }
+function youSit(T, {belly = .8, ride = 0, lean = .22, legs = 'jeans', y = 0} = {}) { wear(legs, belly, ride); YCH.explode(-1);
+  const p = YCH_P; put(YOU, p.x + .25, p.z, PI / 2, YSEAT_TOP + .5 * YS - 2 * YS + y); sit(YOU); YOU.g.rotation.x = -lean; YOU.RL.rotation.x = YOU.LL.rotation.x = -1.0 - lean; YOU.RL.rotation.z = .12; YOU.LL.rotation.z = -.12; YOU.RA.rotation.set(-.5, 0, .5); YOU.LA.rotation.set(-.5, 0, -.5); idle(YOU, T); }
+// lie a char on its back: centre of the body at (x,z), head toward heading angle ry (0 = -z, PI/2 = -x), on a surface at y
+function lie(c, x, z, ry, y) { const s = c.baseScale, hx = -Math.sin(ry), hz = -Math.cos(ry); put(c, x - hx * 2.9 * s, z - hz * 2.9 * s, ry, y + .5 * s); c.g.rotation.x = -PI / 2; c.RA.rotation.z = .2; c.LA.rotation.z = -.2; }
+const youW = (x, y, z) => YOU.root.localToWorld(V(x, y, z));
+const PS = [0, 1, 2]; let ENDC = -1;
+// button flight: from your waist, off Dad's glass, off a candle, into Grandma's mashed potatoes
+const BT_PTS = () => [youW(0, 1.92, .6), DRm.GLASSES[7].position.clone().add(V(0, 1.0, 0)), V(-.45, TY + 1.5, -2.6), DRm.MASH.position.clone().add(V(0, 1.1, 0))];
+const BT_DUR = [.32, .3, .36];
+function buttonAt(t) { const P = BT_PTS(); let s = 0; for (let i = 0; i < 3; i++) { if (t < BT_DUR[i] || i === 2) { const k = cl01(t / BT_DUR[i]); const a = P[i], b = P[i + 1]; const p = a.clone().lerp(b, k); p.y += Math.sin(k * PI) * (i === 2 ? 2.2 : 1.4); return {p, seg: i, k}; } t -= BT_DUR[i]; } }
+
+// ---------- shots
+const shots = {
+  hook(lt, f, T) { const tj = wordT('hook', /^JEANS$/i, 1.4) - .1, ts = wordT('hook', /^SHOT$/i, 1.9) - .05; const [n, sl] = sub(lt, [tj]);
+    dine(); dinner(T); youSit(T, {belly: .85}); face(YOU, n ? 'shock' : 'bliss'); const h = hp(YOU);
+    lights(chand(30), {p: h.clone().add(V(4, 2, 3)), i: 22, c: 0xffd0a0, d: 14}, {p: dw(6, 7, 10), i: 14, c: 0xffe0b0, d: 26});
+    if (!n) { E.title.style.opacity = 1; cam(vl(dw(.4, 7.0, 11.2), dw(-1.6, 5.8, 8.6), sm(lt / 1.4)), youW(0, 3.2, 0).add(V(.6, .4, -1.2)), 62); return; }
+    // the button strains, then shoots off at the camera
+    const bw = LW.buttonW(); const shot = lt >= ts; const k = sm((lt - tj) / .5); YOU.RA.rotation.set(-.2, 0, .7); YOU.LA.rotation.set(-.2, 0, -.7);
+    if (shot) { LW.button.visible = false; const t = lt - ts; BUTTONF.visible = true; BUTTONF.scale.setScalar(1.6); BUTTONF.position.copy(bw).add(V(3.2 * t * 4, 1.6 * t * 4 - 3 * t * t, -.5 * t * 4)); BUTTONF.rotation.set(t * 30, t * 12, 0);
+      word('PING!', t, {x: 700, y: 720, size: 150, color: '#ffe066', angle: 8}); E.shake = .25 * Math.exp(-t * 6); SPARKLE.update(t, {at: bw}); }
+    else { LW.button.position.x = Math.sin(lt * 70) * .02 * k; }
+    cam(bw.clone().add(V(.9 - k * .2, 2.3, 4.4 - k * .6)), bw.clone().add(V(0, .5, 0)), 46); },
+  grandma(lt, f, T) { const te = wordT('grandma', /^SHE$/i, 1.3) - .06, tc = wordT('grandma', /^CRUNCHY$/i, 1.9) - .08; const [n, sl] = sub(lt, [.95, tc]);
+    dine(); dinner(T, {skip: [GMA]}); youSit(T, {belly: .9}); LW.button.visible = false; face(YOU, 'shock'); sitAt(GMA, 10); face(GMA, n >= 2 ? 'grin' : 'smile');
+    const g = hp(GMA); lights(chand(30), {p: g.clone().add(V(2, 1.5, 3.5)), i: 24, c: 0xffd0a0, d: 12}, {p: dw(-4, 7, -2), i: 14, c: 0xffe0b0, d: 22});
+    if (n === 0) { const b = buttonAt(lt); BUTTONF.visible = true; BUTTONF.position.copy(b.p); BUTTONF.rotation.set(lt * 30, lt * 9, 0);
+      if (b.seg > 0) SPARKLE.update(lt - BT_DUR[0], {at: BT_PTS()[1]}); if (b.seg > 1) { SPARKLE.update(lt - BT_DUR[0] - BT_DUR[1], {at: BT_PTS()[2]}); }
+      const look = b.p.clone().lerp(BT_PTS()[3], .35); cam(look.clone().add(V(4.2 - lt * 1.2, 6.0, 4.8 - lt * 1.6)), look, 58); word(b.seg ? 'PING!' : 'PING!', lt - (b.seg ? BT_DUR[0] : 0), {x: 360, y: 520, size: 130, color: '#ffe066'});
+      if (lt > .75) { SPLAT.update(lt - .75, {at: DRm.MASH.position.clone().add(V(0, 1.0, 0))}); word('PLOP', lt - .75, {x: 700, y: 760, size: 140, color: '#fff'}); } return; }
+    // she spoons it up (button and all), then CRUNCH
+    const up = n === 1 ? sm(sl / .6) : 1; GMA.RA.rotation.set(-1.0 - up * .9, 0, 1.15); GSPOON.visible = true; GSPOON.position.copy(GMA.RA.localToWorld(V(0, -2.15, .3))); GSPOON.rotation.set(0, GMA.g.rotation.y - 2.0, 0);
+    if (n === 1) { cam(g.clone().add(K(-.6, .5, 4.0 - sl * .5)), g.clone().add(V(0, -.6, 0)), 52); clearView(E.camera.position, g.clone().add(V(0, -1.5, 0))); return; }
+    face(GMA, Math.floor(sl * 9) % 2 ? 'grin' : 'shout'); E.shake = .3 * Math.exp(-sl * 5); cam(g.clone().add(K(-.3, .05, 3.3 - sl * .3)), g.clone().add(V(0, -.3, 0)), 50); clearView(E.camera.position, g.clone().add(V(0, -1.5, 0)));
+    word('CRUNCH!', sl, {x: 540, y: 470, size: 190, color: '#ffd23a', angle: -8}); },
+  rule(lt, f, T) { const tw = wordT('rule', /^NOBODY$/i, 2.2, 1) - .08; const [n, sl] = sub(lt, [tw]); dine();
+    if (!n) { dinner(T); youSit(T, {belly: .9}); const sp = lw(DRm.SAMPLER, 0, 0, 0); lights(chand(30), {p: sp.clone().add(V(-4, 1, 0)), i: 20, c: 0xffd0a0, d: 12});
+      cam(sp.clone().add(V(-10.4 + sl * 2.4, -1.4 + sl * .5, 3.2 - sl * 1.4)), sp.clone().add(V(0, -.4, 0)), 56); return; }
+    // nobody ever says why: everyone stops eating and stares at the camera
+    dinner(T, {still: true, face: 'intense'}); youSit(T, {belly: .9}); face(YOU, 'shock'); const look = dw(0, 7.5, 13);
+    for (const c of FAMILY) { const h = hp(c); const d = look.clone().sub(h); const yaw = Math.atan2(d.x, d.z) - c.g.rotation.y; c.headPivot.rotation.y = Math.atan2(Math.sin(yaw), Math.cos(yaw)) * sm(sl / .25); c.RA.rotation.x = -1.1; }
+    lights(chand(30), {p: dw(0, 7, 8), i: 16, c: 0xffe0b0, d: 24});
+    cam(dw(0, 7.8 - sl * .3, 13.4 - sl * .6), dw(0, 3.4, -2), 62); },
+  sweats(lt, f, T) { const ti = wordT('sweats', /^INFINITE$/i, 1.1) - .08; const [n, sl] = sub(lt, [ti]); dine(); dinner(T, {skip: []});
+    wear('sweats', 1.0, 0); const p = dw(-8.5, 0, 6.5); put(YOU, p.x, p.z, .55); face(YOU, n ? 'bliss' : 'grin'); idle(YOU, T);
+    const h = hp(YOU); lights(chand(30), {p: h.clone().add(V(3, 1, 4)), i: 22, c: 0xffd0a0, d: 14});
+    if (!n) { YOU.RA.rotation.set(0, 0, 2.6); YOU.LA.rotation.set(0, 0, -2.6); cam(p.clone().add(V(3.2 + lt * .8, 3.6, 8.8 - lt * 1.2)), p.clone().add(V(-.3, 3.0, 0)), 60); word('✨', lt, {size: 120, x: 760, y: 500}); return; }
+    const k = sm(sl / .7); LW.stretch(k); YOU.RA.rotation.set(-.5, 0, .9 + k * .5); YOU.LA.rotation.set(-.5, 0, -.9 - k * .5);
+    const wb = youW(0, 1.95, .5); cam(wb.clone().add(V(2.4 - sl * 1.2, .5 + sl * .3, 6.0 - sl * 1.8)), wb.clone().add(V(0, .9, 0)), 52); OV.statPop({text: '∞ ROOM', x: 540, y: 470, lt: sl - .05, color: '#7dff8a', size: 120, rise: 60}); },
+  plate4(lt, f, T) { const tr = wordT('plate4', /^THREE$/i, 1.4) - .1; const [n, sl] = sub(lt, [tr]); dine(); dinner(T); youSit(T, {belly: 1.0, legs: 'sweats'}); face(YOU, 'grin');
+    const pp = dw(-2.0, TY, 3); lights(chand(30), {p: pp.clone().add(V(1, 4, 2)), i: 20, c: 0xffd0a0, d: 12}, {p: hp(YOU).add(V(3, 1, 2)), i: 18, c: 0xffd0a0, d: 12});
+    if (!n) { const k = cl01(lt / .22); PL4.visible = true; PL4.position.copy(pp).add(V(0, .06 + (1 - k) * 2.5, 0)); EMPTYP.forEach((e, i) => { e.visible = true; e.position.copy(pp).add(V(-.9 - i * .05, .02 + i * .1, -1.6)); });
+      E.shake = lt > .22 ? .2 * Math.exp(-(lt - .22) * 8) : 0; cam(pp.clone().add(V(1.8, 4.4 - lt * .3, 2.6 - lt * .3)), pp.clone().add(V(-.2, 0, -.2)), 54); lab('PLATE #4', lt - .05, 360, '#fff', 'rgba(200,60,30,.92)', 76); return; }
+    // the roll burger, to the mouth
+    YOU.RA.rotation.set(-1.9, 0, -.55); YOU.LA.rotation.set(-.3, 0, -.3); const h = hp(YOU); const bp = h.clone().add(V(1.5 - sm(sl / .9) * .35, -.85, 0));
+    BURGER.visible = true; BURGER.position.copy(bp); BURGER.rotation.set(0, .3, -.15); face(YOU, sl > .9 ? 'shout' : 'grin');
+    cam(h.clone().add(K(1.3 - sl * .2, .15, 3.6)), h.clone().add(V(.6, -.6, 0)), 50); OV.statPop({text: 'x3', x: 790, y: 520, lt: sl - .25, color: '#ffd23a', size: 130, rise: 40}); },
+  plate5(lt, f, T) { const ts = wordT('plate5', /^SHIRT$/i, .8) - .1; const [n, sl] = sub(lt, [ts]); dine(); dinner(T);
+    if (!n) { youSit(T, {belly: 1.1, legs: 'sweats'}); const pp = dw(-2.0, TY, 3); const k = cl01(lt / .2); const top = TOWER.userData.top;
+      TOWER.visible = true; TOWER.position.copy(pp).add(V(0, .02, 0)); TOWER.rotation.z = Math.sin(T * 7) * .012 * (1 + 3 * E.shake);   // wobbles harder on impact
+      TOWER2.visible = true; TOWER2.position.copy(pp).add(V(-1.1, .02, -1.5));
+      PL4.visible = true; PL4.position.copy(pp).add(V(0, top + .06, 0)); PL5.visible = true; PL5.position.copy(pp).add(V(.1, top + .32 + (1 - k) * 2.5, .05));
+      E.shake = lt > .2 ? .2 * Math.exp(-(lt - .2) * 8) : 0;
+      lights(chand(30), {p: pp.clone().add(V(1, 4 + top, 2)), i: 20, c: 0xffd0a0, d: 14});
+      const [C0, L0, fov] = PLATE5_CAM; cam(vl(C0, C0.clone().lerp(L0, .1), lt / 1.2), L0.clone().add(V(0, top * .35, 0)), fov); lab('PLATE #5', lt - .05, 360, '#fff', 'rgba(200,60,30,.92)', 76); return; }
+    // stand-up profile: the shirt rides up over the belly
+    wear('sweats', 1.25, sm(sl / .4)); const p = dw(-8.6, 0, 2.2); put(YOU, p.x, p.z, PI / 2 + .25); face(YOU, 'shock'); YOU.headPivot.rotation.x = .45; YOU.RA.rotation.set(.7, 0, .25); YOU.LA.rotation.set(.7, 0, -.25);
+    const b = youW(0, 2.6, .8); lights(chand(30), {p: b.clone().add(V(2, 2, 3)), i: 24, c: 0xffd0a0, d: 12});
+    YCH.g.visible = false; cam(b.clone().add(V(3.0 - sl * .6, 1.8, 7.6 - sl * 1.4)), b.clone().add(V(.2, .9, 0)), 56); },
+  pie(lt, f, T) { const ty = wordT('pie', /^YOU$/i, 1.4) - .08, th = wordT('pie', /^IN$/i, 2.8) - .08; const [n, sl] = sub(lt, [ty, th]);
+    if (!n) { dine(); dinner(T, {skip: [LINDA], face: 'shock'}); youSit(T, {belly: 1.1, ride: .6, legs: 'sweats'}); const p = dw(9.5 - lt * .5, 0, 12.4 - lt * 1.4); put(LINDA, p.x, p.z, PI + .35); LINDA.headPivot.rotation.y = -.5; walk(LINDA, T, .45, 7); face(LINDA, 'grin');
+      LINDA.RA.rotation.set(-1.6, 0, -.25); LINDA.LA.rotation.set(-1.6, 0, .25); D.sync(LINDA); PIES6.visible = true; PIES6.position.copy(LINDA.root.localToWorld(V(0, 4.6, 1.6))); PIES6.rotation.z = Math.sin(T * 5) * .05;
+      const h = hp(LINDA); lights(chand(30), {p: h.clone().add(V(-3, 1, 3)), i: 22, c: 0xffd0a0, d: 14});
+      cam(dw(6.8, 5.8, 3.6), p.clone().add(V(0, 5.0, 0)), 60); OV.statPop({text: '6 PIES', x: 760, y: 420, lt: lt - .3, color: '#ffd23a', size: 110, rise: 40}); return; }
+    // the hallway: on the floor with a whole pie
+    mood('inside'); hemi.intensity = .8; hemi.color.setHex(0xffe0c0); sun.intensity = .4; lift({exp: 1.05});
+    const hp0 = lw(HALL, 2.6, 0, 2); wear('sweats', 1.2, .7); put(YOU, hp0.x, hp0.z, -PI / 2 + .15, -.05 - (2 - 2) ); sit(YOU); YOU.g.position.y = .55 - 2 * YS; YOU.g.rotation.x = -.15;
+    YOU.RA.rotation.set(-.45, 0, -.5); YOU.LA.rotation.set(-.45 + Math.max(0, Math.sin(T * 9)) * .25, 0, .5); face(YOU, 'bliss'); PIESMEAR.visible = true; YOU.headPivot.rotation.x = .35;
+    MYPIE.visible = true; MYPIE.position.copy(youW(0, 2.1, 1.6)); const h = hp(YOU);
+    lights({p: lw(HALL, 3.6, 4, -6), i: 30, c: 0xffb060, d: 18}, {p: h.clone().add(V(-2, 1, 3)), i: 14, c: 0xffd0a0, d: 10});
+    if (n === 1) cam(h.clone().add(V(-4.4 + sl * 1.2, 1.6 + sl * .2, 2.6 - sl * .8)), h.clone().add(V(-.3, -1.1, 0)), 52);
+    else cam(lw(HALL, -.5, 6.6 - sl * .4, 15.5), h.clone().add(V(-.5, -1.2, 0)), 56); },
+  chair(lt, f, T) { const tc = wordT('chair', /^CREAKS$/i, 1.4) - .3, te = wordT('chair', /^EXPLODES$/i, 2.6) - .12; const [n, sl] = sub(lt, [tc, te]); dine(); dinner(T, {face: n === 2 ? 'shock' : 'smile', still: n === 2});
+    const h0 = hp(DAD); lights(chand(30), {p: YCH_P.clone().add(V(3, 5, 3)), i: 22, c: 0xffd0a0, d: 14});
+    if (n === 0) { const k = sm(lt / .7); youSit(T, {belly: 1.25, ride: .7, legs: 'sweats', y: (1 - k) * 2.2, lean: .05}); YOU.RL.rotation.x = YOU.LL.rotation.x = -PI / 2 * k; face(YOU, 'bliss');
+      cam(YCH_P.clone().add(V(3.4 - lt * .3, 4.6, 4.8 - lt * .3)), YCH_P.clone().add(V(0, 3.0, 0)), 58); return; }
+    if (n === 1) { youSit(T, {belly: 1.25, ride: .7, legs: 'sweats', lean: .05, y: -.25 * sm(sl / .6)}); face(YOU, 'shock'); YCH.creak(sm(sl / .6)); YOU.g.position.x += Math.sin(T * 40) * .03;
+      cam(YCH_P.clone().add(V(1.9 - sl * .6, 1.3 + sl * .3, 4.4 - sl * 1.2)), YCH_P.clone().add(V(0, 1.0, 0)), 54); E.shake = .08; word('CREAK...', sl, {x: 540, y: 520, size: 130, color: '#fff', angle: -4, dur: 1.4}); return; }
+    // KABOOM
+    YCH.explode(sl); wear('sweats', 1.25, .7); const fall = sm(sl / .35); put(YOU, YCH_P.x + .25, YCH_P.z, PI / 2, (YSEAT_TOP + .5 * YS - 2 * YS) * (1 - fall) - .1 * fall); sit(YOU); YOU.g.rotation.x = -.5 * fall;
+    YOU.RA.rotation.set(-2.6, 0, .8); YOU.LA.rotation.set(-2.6, 0, -.8); face(YOU, 'shock'); BOOM.update(sl, {at: YCH_P.clone().add(V(0, 1.5, 0))}); E.shake = .7 * Math.exp(-sl * 4);
+    cam(YCH_P.clone().add(V(2.4 + sl * .3, 4.4, 8.0 + sl * .5)), YCH_P.clone().add(V(.5, 1.8, 0)), 62); word('KABOOM!', sl, {x: 540, y: 520, size: 190, color: '#ff8a2a', angle: -9, burst: true}); },
+  floor(lt, f, T) { dine(); dinner(T, {skip: [COUS1, DAD, MOM], face: 'shock', still: true}); YCH.explode(5); wear('sweats', 1.4, .8);
+    const c = dw(-9, 0, 5); lie(YOU, c.x, c.z, PI, .12); YOU.g.rotation.z = Math.sin(T * 7) * .22; face(YOU, 'shock');
+    YOU.RA.rotation.set(Math.sin(T * 11) * .5, 0, .9); YOU.LA.rotation.set(-Math.sin(T * 11) * .5, 0, -.9); YOU.RL.rotation.x = Math.sin(T * 12) * .5 - .4; YOU.LL.rotation.x = -Math.sin(T * 12) * .5 - .4;
+    // family peeking in from the edges of the frame
+    [[DAD, -2.6, 4.0, 2.4], [MOM, 2.4, 4.4, -2.6], [COUS1, -3.0, -2.4, .9]].forEach(([ch, x, z, ry]) => { const p = c.clone().add(V(x, 0, z)); put(ch, p.x, p.z, ry); ch.headPivot.rotation.x = .6; ch.g.rotation.x = .25; face(ch, 'shock'); });
+    lights(chand(30), {p: c.clone().add(V(0, 8, 2)), i: 24, c: 0xffd0a0, d: 16});
+    camera.up.set(0, 0, 1); cam(c.clone().add(V(-.3, 12.5 - lt * 1.2, -1.2)), c.clone().add(V(0, 0, -.2)), 62); },
+  lift(lt, f, T) { const td = wordT('lift', /^DOG$/i, 1.2) - .25, tn = wordT('lift', /^NEIGHBORS$/i, 2.0) - .2; const [n, sl] = sub(lt, [td, tn]);
+    dine(); dinner(T, {skip: [COUS1, COUS2, COUS3, DAD, UNC, LINDA], face: 'shock', still: true}); YCH.explode(5); wear('sweats', 1.4, .8);
+    const c = dw(-9, 0, 5); lie(YOU, c.x, c.z, PI, .12); face(YOU, 'tired'); YOU.RA.rotation.set(0, 0, 1.4); YOU.LA.rotation.set(0, 0, -1.4);
+    const pull = Math.sin(T * 8) * .15;
+    // cousins at your arms and head, straining
+    [[COUS1, -2.0, .8, PI / 2], [COUS2, 2.0, .8, -PI / 2], [COUS3, 0, 4.0, PI]].forEach(([ch, x, z, ry], i) => { const p = c.clone().add(V(x + pull * (i === 0 ? -1 : 1), 0, z)); put(ch, p.x, p.z, ry); face(ch, 'intense'); ch.g.rotation.x = -.35; ch.RA.rotation.set(-1.4, 0, .1); ch.LA.rotation.set(-1.4, 0, -.1); });
+    const hd = hp(YOU); lights(chand(30), {p: c.clone().add(V(2, 7, 4)), i: 24, c: 0xffd0a0, d: 16});
+    if (n === 0) { cam(c.clone().add(V(2.6 + lt * .5, 6.6, 7.8 - lt * .6)), c.clone().add(V(0, .6, 0)), 60); return; }
+    // the dog tugs your sweatpants
+    DOG.visible = true; const dp = c.clone().add(V(.2, 0, -4.4 - Math.sin(T * 9) * .15)); DOG.position.copy(dp); DOG.rotation.y = PI; DOGMX.setTime(T);
+    if (n === 1) { cam(dp.clone().add(V(3.4, 2.6, 3.6 - sl * .5)), dp.clone().add(V(0, 1.3, 1.0)), 56); word('GRRR!', sl, {x: 380, y: 520, size: 130, color: '#fff'}); return; }
+    // the neighbours join in
+    [[NB1, -2.4, -2.2, PI / 2 - .4], [NB2, 2.4, -2.0, -PI / 2 + .4], [DAD, -2.8, 3.4, PI / 2 + .4], [UNC, 2.8, 3.4, -PI / 2 - .4]].forEach(([ch, x, z, ry], i) => { const p = c.clone().add(V(x + pull * (i % 2 ? 1 : -1), 0, z)); put(ch, p.x, p.z, ry); face(ch, 'intense'); ch.g.rotation.x = -.3; ch.RA.rotation.set(-1.5, 0, .1); ch.LA.rotation.set(-1.5, 0, -.1); });
+    cam(c.clone().add(V(-3.2 + sl * .4, 8.5, 8.0 - sl * .4)), c.clone().add(V(0, 1.2, .5)), 62); lab('+ NEIGHBORS', sl - .1, 340, '#fff', 'rgba(30,80,200,.9)', 70); },
+  couch(lt, f, T) { const th = wordT('couch', /^HITS$/i, 1.4) - .45; const [n, sl] = sub(lt, [th]); mood('inside'); lift({exp: 1.08}); hemi.intensity = .9; hemi.color.setHex(0xffe0c0); sun.intensity = .6;
+    wear('sweats', 1.4, .8); const cs = cw(0, 0, .3);
+    lights({p: lw(LR.LIV, -10.5, 7, -9.5), i: 34, c: 0xffb060, d: 26}, {p: cs.clone().add(V(4, 7, 8)), i: 20, c: 0xffe0c0, d: 26});
+    const crew = [COUS1, COUS2, COUS3, NB1, NB2, DAD, UNC, LINDA];
+    if (!n) { COUSH(0); const k = sm(lt / 1.6); const ctr = cs.clone().add(V(0, 0, 4.6 - k * 3.2)); const yb = 5.6 + Math.sin(T * 6) * .15;
+      lie(YOU, ctr.x, ctr.z, PI / 2, yb); face(YOU, 'tired'); YOU.RA.rotation.set(0, 0, 1.2); YOU.LA.rotation.set(0, 0, -1.2);
+      crew.forEach((ch, i) => { const sx = (i % 4) - 1.5, sz = i < 4 ? -1 : 1; put(ch, ctr.x + sx * 1.6, ctr.z + sz * 2.0, 0); walk(ch, T + i, .35, 8); ch.RA.rotation.set(-PI + .15, 0, .1); ch.LA.rotation.set(-PI + .15, 0, -.1); face(ch, 'intense'); D.sync(ch);
+        if (ch.baseScale < .8) { ch.g.position.y = 1.2; } });
+      cam(ctr.clone().add(V(3.5, 10.5, 12.5 - lt * 1.0)), ctr.clone().add(V(0, 6.2, 0)), 62); word('HEAVE!', lt - .2, {x: 540, y: 470, size: 170, color: '#ffd23a'}); return; }
+    // dropped on: the legs snap, the couch hits the floor
+    const k = cl01(sl / .55); COUCH.collapse(k); const sy = COUCH.body.position.y + 1.9;
+    lie(YOU, cs.x, cs.z + .2, PI / 2, cs.y + sy); face(YOU, 'shock');
+    [DAD, NB2].forEach((ch, i) => { put(ch, cs.x - 6 + i * 12, cs.z + 3.4, PI + (i ? .5 : -.5)); face(ch, 'shock'); ch.RA.rotation.set(-PI + .3, 0, .2); });
+    if (sl > .45) DUST.update(sl - .45, {at: cs.clone().add(V(0, .3, 0))}); E.shake = sl > .45 ? .6 * Math.exp(-(sl - .45) * 5) : 0;
+    cam(cs.clone().add(V(-3.0 + sl * .4, 4.6, 11.0)), cs.clone().add(V(0, 2.0, 0)), 60); if (sl > .4) word('CRASH!', sl - .4, {x: 540, y: 470, size: 180, color: '#ff8a2a', burst: true}); },
+  eyes(lt, f, T) { couchScene(T, {face: lt < .5 ? 'tired' : 'closed'}); const h = hp(YOU); lights({p: lw(LR.LIV, -10.5, 7, -9.5), i: 30, c: 0xffb060, d: 26}, {p: h.clone().add(V(1, 3, 2)), i: 14, c: 0xffd0a0, d: 10});
+    camera.up.set(-1, 0, 0); cam(h.clone().add(V(0, 3.6 - lt * .5, .4)), h.clone().add(V(0, 0, .1)), 46); E.vignette(.3 + lt * .3); },
+  whisper(lt, f, T) { const tq = wordT('whisper', /^DON'T$/i, 1.4) - .08; const [n, sl] = sub(lt, [tq]); mood('inside'); hemi.intensity = .85; hemi.color.setHex(0xffe6c8); sun.intensity = .5; lift({exp: 1.0});
+    const gp = lw(KIT, -1.4, 0, -4), mp = lw(KIT, 1.6, 0, -4.4); put(GMA, gp.x, gp.z, PI / 2 - .2); put(MOM, mp.x, mp.z, -PI / 2 + .3); GMA.g.rotation.x = .12; GMA.headPivot.rotation.set(.1, .25, 0);
+    face(GMA, n ? 'intense' : 'smile'); face(MOM, 'smile'); GMA.LA.rotation.set(-.4, 0, .25); D.sync(GMA); D.sync(MOM); idle(MOM, T);
+    const g = hp(GMA); lights({p: lw(KIT, 0, 9, -2), i: 28, c: 0xfff0d0, d: 26}, {p: g.clone().add(V(2, 1, 3)), i: 16, c: 0xffd0a0, d: 10});
+    if (!n) { cam(lw(KIT, 6.5 - lt * .8, 6.8, 9.5 - lt * .8), g.clone().lerp(hp(MOM), .5).add(V(0, -.8, 0)), 58); lab('THE KITCHEN', lt - .1, 330, '#fff', 'rgba(8,8,12,.85)', 60); return; }
+    cam(g.clone().add(V(3.2 - sl * .3, .3, 3.4 - sl * .4)), g.clone().add(V(0, -.25, 0)), 48); E.vignette(.5); },
+  horn(lt, f, T) { const tb = wordT('horn', /^YOUR$/i, 1.0) - .1, tl = wordT('horn', /^TOO$/i, 2.2) - .08, ta = wordT('horn', /^AIR$/i, 1.6) - .05; const [n, sl] = sub(lt, [tb, tl]);
+    const sh = n === 0 ? Math.sin(T * 30) * .25 : n === 1 && lt > ta ? Math.sin(T * 50) * .12 : 0; couchScene(T, {face: n === 2 ? 'sleep' : 'closed', jig: sh}); const h = hp(YOU);
+    lights({p: lw(LR.LIV, -10.5, 7, -9.5), i: 30, c: 0xffb060, d: 26}, {p: h.clone().add(V(2, 3, 4)), i: 18, c: 0xffd0a0, d: 12});
+    if (n === 0) { const p = cw(-1.8, 0, 3.4); put(DAD, p.x, p.z, PI); face(DAD, 'shout'); DAD.RA.rotation.set(-1.9 + Math.sin(T * 30) * .25, 0, .25); DAD.LA.rotation.set(-1.9 - Math.sin(T * 30) * .25, 0, -.25); DAD.g.rotation.x = .25;
+      cam(h.clone().add(V(6.2, 3.6, 6.4 - lt * .6)), h.clone().add(V(1.2, -.6, 1.4)), 58); word('WAKE UP!', lt - .1, {x: 540, y: 420, size: 140, color: '#fff'}); return; }
+    if (n === 1) { const p = cw(-4.2, 0, 2.4); put(BRO, p.x, p.z, PI - .9); face(BRO, 'grin'); BRO.RA.rotation.set(-1.6, 0, -.2); HORN.visible = true; HORN.position.copy(BRO.RA.localToWorld(V(0, -2.1, .4))); HORN.rotation.set(0, PI - .9 + PI / 2 * 0 - .55, 0);
+      const hb = hp(BRO); const blast = lt >= ta; if (blast) { E.shake = .45; word('HOOONK!!', lt - ta, {x: 540, y: 440, size: 190, color: '#ff3a3a', burst: true, angle: -6}); }
+      cam(hb.clone().add(V(-2.4, 1.0, 5.2 - sl * .4)), hb.clone().lerp(h, .45).add(V(0, -.4, 0)), 56); return; }
+    camera.up.set(-1, 0, 0); cam(h.clone().add(V(0, 3.8, .5)), h, 44); zzz(sl, 700, 640); lab('TOO LATE', sl - .2, 330, '#fff', 'rgba(150,20,20,.9)', 70); },
+  sleep(lt, f, T) { const tg = wordT('sleep', /^GRAVY$/i, 1.3) - .2; const [n, sl] = sub(lt, [tg]);
+    if (!n) { couchScene(T, {face: 'sleep', snore: true}); const h = hp(YOU); lights({p: lw(LR.LIV, -10.5, 7, -9.5), i: 30, c: 0xffb060, d: 26}, {p: h.clone().add(V(2, 3, 4)), i: 16, c: 0xffd0a0, d: 12});
+      cam(h.clone().add(V(3.2 - lt * .4, 4.6, 6.4 - lt * .6)), h.clone().add(V(-1.2, -.6, 0)), 56); zzz(lt, 640, 620); word('SNORRRE', lt, {x: 540, y: 400, size: 120, color: '#cfe6ff', dur: 1.6}); return; }
+    // the gravy ripples (in the dining room, the snoring carries)
+    dine(); dinner(T, {skip: [YOU]}); const gv = DRm.GRAVY.position; const r = Math.sin(T * 26) * .05 + .05; DRm.GRAVY_SURF.scale.set(1.45 + r, .85 + r * .6, 1); DRm.GRAVY_SURF.position.y = .58 + Math.sin(T * 20) * .02;
+    RIPPLES.forEach((rp, i) => { const k = ((sl * 1.6 + i / 3) % 1); rp.visible = true; rp.position.copy(gv).add(V(0, .6, 0)); rp.scale.set(.15 + k * .75, .15 + k * .5, 1); rp.material.opacity = .7 * (1 - k); });
+    DRm.GRAVY.position.x = -.5 + Math.sin(T * 40) * .02;
+    lift({exp: .62}); lights(chand(20), {p: gv.clone().add(V(1.5, 2.5, 1.5)), i: 10, c: 0xffd0a0, d: 9}); cam(gv.clone().add(V(1.9 - sl * .3, 1.7, -1.5 + sl * .2)), gv.clone().add(V(0, .5, 0)), 50); },
+  cold(lt, f, T) { const tp = wordT('cold', /^SOMETHING'S$/i, 1.2) - .08, tr = wordT('cold', /^IT'S$/i, 2.4) - .08; const [n, sl] = sub(lt, [tp, tr]); horror(T); E.grade('cold', .6); E.vignette(.45);
+    YOU.headPivot.rotation.y = .85; face(YOU, n === 0 && lt < .45 ? 'closed' : 'shock'); ROSE.forEach(r => r.visible = false);
+    const q = YOU.headGroup.getWorldQuaternion(new THREE.Quaternion()), fc = YOU.headGroup.localToWorld(V(0, 0, .2)), nrm = V(0, 0, 1).applyQuaternion(q), up = V(0, 1, 0);
+    const eA = YOU.headGroup.localToWorld(V(.72, -.05, 0)), eB = YOU.headGroup.localToWorld(V(-.72, -.05, 0)), ear = eA.y > eB.y ? eA : eB, out = ear.clone().sub(YOU.headGroup.localToWorld(V(0, -.05, 0))).normalize();
+    // the rosemary sprig pokes the ear (in and out)
+    const pk = n >= 1 ? .06 + .22 * (.5 + .5 * Math.sin(T * 11)) : .5, dir = out.clone().multiplyScalar(-1).add(V(0, -.25, 0)).normalize(), tip = ear.clone().addScaledVector(dir, -pk), base = tip.clone().addScaledVector(dir, -2.1);
+    ROSEB.visible = true; ROSEB.position.copy(base); ROSEB.quaternion.setFromUnitVectors(V(0, 1, 0), dir);
+    camera.up.copy(V(0, 1, 0).applyQuaternion(q));
+    lights({p: fc.clone().addScaledVector(nrm, 2.6).add(V(0, 1.4, 0)), i: 30, c: 0xe4ecff, d: 9}, {p: fc.clone().addScaledVector(nrm, -1.6).addScaledVector(out, 1.4).add(V(0, 1.2, 0)), i: 60, c: 0x8aa8ff, d: 6}, {p: fc.clone().addScaledVector(nrm, 2).add(V(0, -.6, 0)), i: 14, c: 0xffa050, d: 6});
+    if (n === 0) { E.black.style.opacity = Math.max(0, 1 - lt / .3); const k = sm(lt / 1.2); cam(fc.clone().addScaledVector(nrm, 4.8 - k * .8), fc, 40); return; }
+    if (n === 1) { lights({p: fc.clone().addScaledVector(nrm, 2.4).add(V(0, 1.4, 0)), i: 18, c: 0xe4ecff, d: 9}, {p: fc.clone().addScaledVector(nrm, -1.8).add(V(0, 1.6, 0)), i: 24, c: 0x8aa8ff, d: 6}, {p: ear.clone().addScaledVector(out, 1.6).addScaledVector(nrm, 1.2), i: 10, c: 0xfff0d0, d: 5}); const lk = ear.clone().addScaledVector(out, .5); cam(lk.clone().addScaledVector(nrm, 2.8 - sl * .3).addScaledVector(out, .5), lk, 44); return; }
+    const lk = ear.clone().lerp(fc, .5).addScaledVector(out, .5); cam(lk.clone().addScaledVector(nrm, 5.0 - sl * .5).addScaledVector(out, .6), lk, 46); },
+  platter(lt, f, T) { const tg = wordT('platter', /^GLAZED$/i, 1.4) - .3; const [n, sl] = sub(lt, [tg]); horror(T); face(YOU, 'shock'); const c = PLATTER.position;
+    if (!n) { camera.up.set(0, 0, -1); cam(c.clone().add(V(0, 11.5 - lt * 2.2, .8)), c.clone().add(V(0, 0, .1)), 60); lights({p: c.clone().add(V(0, 7, -2.6)), i: 34, c: 0xdfe8ff, d: 14}, {p: dw(0, TY + 2.2, -4.5), i: 18, c: 0xffa040, d: 14}); return; }
+    // glazed like a roast: warm key from the camera side, cool rim, a sheen light sliding over the glaze
+    E.grade('cold', .55); const sx = -2 + sl * 3; for (const sg of [1, -1]) { YOU.headPivot.rotation.y = sg * .8; YOU.g.updateMatrixWorld(true); if (V(0, 0, 1).applyQuaternion(YOU.headGroup.getWorldQuaternion(new THREE.Quaternion())).x > 0) break; }
+    lights({p: c.clone().add(V(3.4, 6, -4)), i: 46, c: 0xffc890, d: 16}, {p: c.clone().add(V(-3.5, 4.5, 3.5)), i: 34, c: 0x8aa8ff, d: 14}, {p: c.clone().add(V(1.2, 2.6, sx)), i: 26, c: 0xfff0d8, d: 5});
+    cam(c.clone().add(V(1.6 - sl * .3, 8.8 - sl * .4, 5.2 - sl * .5)), c.clone().add(V(0, 1.0, -1.6)), 46); word('GLAZED', sl - .1, {x: 540, y: 330, size: 130, color: '#ffb64a', angle: -5, dur: 1.4}); },
+  table(lt, f, T) { const tg = wordT('table', /^GRANDMA'S$/i, 1.2) - .08; const [n, sl] = sub(lt, [tg]); horror(T, {gmaStand: true});
+    if (!n) { cam(dw(5.5 - lt * .4, 10.5 - lt * .4, 13.4 - lt * .6), dw(0, 3.6, -1.2), 64); return; }
+    const g = hp(GMA); lights({p: g.clone().add(V(0, -2.2, 2.5)), i: 18, c: 0xffa040, d: 9}, {p: dw(0, 6, 0), i: 12, c: 0x8aa0ff, d: 22});
+    const bl = KNIFE.localToWorld(V(0, .1, 1.8)); E.lights({p: g.clone().add(V(0, -2.2, 2.5)), i: 18, c: 0xffa040, d: 9}, {p: bl.clone().add(V(1.2, .8, 2.2)), i: 34, c: 0xe4ecff, d: 7}, {p: dw(0, 6, 0), i: 10, c: 0x8aa0ff, d: 22});
+    cam(g.clone().add(V(1.4, .2 + sl * .2, 8.0 - sl * .6)), g.clone().add(V(.3, .2, 0)), 70); },
+  round(lt, f, T) { const ts = wordT('round', /^SAY$/i, 1.3) - .08; const [n, sl] = sub(lt, [ts]); horror(T, {gmaStand: true, look: true});
+    if (!n) { const a = -.5 + lt * .32; const c = PLATTER.position; cam(c.clone().add(V(Math.sin(a) * 10.5, 7.4, Math.cos(a) * 10.5)), c.clone().add(V(0, 2.6, 0)), 60); return; }
+    // your view from the platter: a ring of faces looking down
+    cam(dw(.3 + Math.sin(sl * 2) * .8, TY + 4.2 + sl * .4, 7.6 - sl * 1.4), hp(GMA).add(V(0, -1.6, 0)), 58 - sl * 3); },
+  brother(lt, f, T) { horror(T, {gmaStand: true, look: true}); const p = seatW(2); put(BRO, p.x + .5, p.z, PI / 2, 2.3); BRO.g.rotation.x = .15; BRO.headPivot.rotation.x = .1; face(BRO, 'creepy');
+    TONGUE.visible = lt > .6; if (TONGUE.visible) { TONGUE.position.x = .12 + Math.sin(T * 8) * .25; }
+    BRO.RA.rotation.set(-.7, 0, .5); BRO.LA.rotation.set(-.7, 0, -.5); const h = hp(BRO);
+    lights({p: h.clone().add(V(1.5, -1.8, 1)), i: 14, c: 0xffa040, d: 8}, {p: dw(0, 6, 0), i: 10, c: 0x8aa0ff, d: 22});
+    cam(h.clone().add(V(2.8 - lt * .3, -.3, 1.8 - lt * .2)), h.clone().add(V(0, -.1, 0)), 46); },
+  grandma2(lt, f, T) { const tq = wordT('grandma2', /^I'M$/i, 1.0) - .08, tt = wordT('grandma2', /^TURKEY$/i, 3.0) - .1; const [n, sl] = sub(lt, [tq]); horror(T, {gmaStand: true, look: true});
+    const g = hp(GMA); face(GMA, n ? 'creepy2' : 'creepy'); lights({p: g.clone().add(V(0, -2.2, 2.5)), i: 20, c: 0xffa040, d: 9}, {p: dw(0, 6, 0), i: 8, c: 0x8aa0ff, d: 22});
+    if (!n) { cam(g.clone().add(V(1.6, -1.2, 5.0 - lt * .5)), g.clone().add(V(0, -.2, 0)), 50); return; }
+    // the knife comes down at you
+    const down = sm((lt - tt) / .3); GMA.RA.rotation.x = -2.9 + down * 1.6; const hh = hp(YOU);
+    cam(hh.clone().add(V(.3 - sl * .3, 1.2 + sl * .5, .9 - sl * .4)), g.clone().add(V(0, -.6 - down * 1.5, 0)), 64 - sl * 8); },
+  couch2(lt, f, T) { const tt = wordT('couch2', /^THE$/i, 1.3, 1) - .08; const [n, sl] = sub(lt, [tt]); turkeyCouch(T);
+    const tp = TMAN.position; if (!n) { cam(tp.clone().add(V(5.6 - lt * .8, 3.6, 10.5 - lt * 1.2)), tp.clone().add(V(0, 1.6, 1)), 58); return; }
+    cam(tp.clone().add(V(4.6 - sl * .5, 3.2, 7.4 - sl * .6)), tp.clone().add(V(.4, 1.9, 1.2)), 54); lab('PLATE #4', sl - .2, 360, '#fff', 'rgba(200,60,30,.92)', 76); },
+  ask(lt, f, T) { const tL = lineEnd('ask') + 1.0; if (lt >= tL) { FX.sub(lt - tL); shots.hook(0, 0, 0); E.title.style.opacity = 1; ENDC = -1; return; }
+    turkeyCouch(T); const tp = TMAN.position; cam(tp.clone().add(V(4.8 - lt * 1.4, 3.8 + Math.sin(lt * 1.5) * .4, 11.8 - lt * .7)), tp.clone().add(V(0, 2.6, 1)), 60 - lt * 2); ENDC = lt; },
+};
+const RIPPLES = [0, 1, 2].map(() => { const r = mesh(new THREE.RingGeometry(.8, .9, 40), new THREE.MeshBasicMaterial({color: 0xd8a060, transparent: true, opacity: .6, depthWrite: false}), scene, 0, 0, 0, false); r.rotation.x = -PI / 2; E.transient(r); return r; });
+function COUSH(k) { COUCH.collapse(k); }
+// you, flat out on the collapsed couch
+function couchScene(T, {face: fc = 'sleep', jig = 0, snore = false} = {}) { mood('inside'); lift({exp: 1.06}); hemi.intensity = .85; hemi.color.setHex(0xffe0c0); sun.intensity = .55;
+  COUCH.collapse(1); wear('sweats', 1.4 + (snore ? Math.sin(T * 3) * .08 : 0), .8); const cs = cw(0, 0, .3); lie(YOU, cs.x + jig, cs.z + .2, PI / 2, cs.y + COUCH.body.position.y + 1.9); face(YOU, fc);
+  YOU.RA.rotation.set(0, 0, .5); YOU.LA.rotation.set(-.3, 0, -1.6); YOU.headPivot.rotation.y = .35; }
+// the turkey in your sweatpants on the collapsed couch, eating its fourth plate
+function turkeyCouch(T) { mood('inside'); lift({exp: 1.04}); hemi.intensity = .85; hemi.color.setHex(0xffe0c0); sun.intensity = .5; E.grade('warm', .5);
+  COUCH.collapse(1); const cs = cw(0, 0, .3); TMAN.visible = true; TMAN.position.copy(cs).add(V(0, COUCH.body.position.y + 1.35, .55)); TMAN.rotation.set(-.22 + Math.sin(T * 4) * .03, Math.sin(T * 1.3) * .08, 0);
+  RT.legs.forEach((l, i) => { l.rotation.set(.32 + Math.sin(T * 2 + i) * .04, (i ? -1 : 1) * .2, 0); });
+  RT.wings[1].rotation.set(-.55, 0, -.35); TMAN.userData.plate.rotation.set(.55 - .2, 0, .35);
+  const e = Math.max(0, Math.sin(T * 4)); RT.wings[0].rotation.set(-1.1 - e * .7, 0, .25 + e * .35); TMAN.userData.fork.rotation.set(-.2 + e * .5, .5, 0);
+  LR.drawTV('game', T); lights({p: lw(LR.LIV, -10.5, 7, -9.5), i: 30, c: 0xffb060, d: 26}, {p: cs.clone().add(V(2.5, 6, 7)), i: 26, c: 0xffe0b0, d: 16}, {p: cs.clone().add(V(-3, 5, -1)), i: 14, c: 0xbfd8ff, d: 12});
+  STEAM.update(T, {at: TMAN.userData.plate.localToWorld(V(0, .3, 0))}); }
+// the horror table: cold, dark, candles; you glazed on the platter; the family around, Grandma standing with the knife
+function horror(T, {gmaStand = false, look = false} = {}) { DRm.light({cold: 1}); scene.background = new THREE.Color(0x05060c); scene.fog.color.setHex(0x05060c); scene.fog.near = 20; scene.fog.far = 70;
+  hemi.intensity = .35; sun.intensity = .12; renderer.toneMappingExposure = 1.0; E.grade('cold', 1); E.vignette(.6); DRm.CHAND.visible = false; DRm.CHG.forEach(g => g.visible = false);
+  DRm.TURKEY.visible = false; DRm.MASH.visible = false; DRm.GRAVY.visible = false; DRm.SPOON.visible = false; DRm.FOOD.forEach(o => { if (Math.abs(o.position.z) < 4.2) o.visible = false; });
+  DRm.GLASSES.forEach(g => g.visible = false); PLATTER.visible = true; wear('sweats', 1.0, .7); lie(YOU, PLATTER.position.x, PLATTER.position.z + .2, 0, TY + PLATTER.userData.top + .05); glaze(E, YOU, true, {mix: .62}); hairLift(true); faceGloss(true);
+  APPLE.visible = true; APPLE.position.copy(YOU.headGroup.localToWorld(V(0, -.5, .62))); APPLE.rotation.set(-PI / 2, 0, 0);
+  ROSE.forEach((r, i) => { r.visible = true; const p = YOU.headGroup.localToWorld(V([-1.1, 1.1, -1.0, 1.0][i], -.2 + (i > 1 ? .5 : 0), .2)); r.position.copy(p); r.rotation.set(0, 0, [1.2, -1.2, 1.4, -1.4][i]); });
+  for (const c of FAMILY) { if (c === GMA && gmaStand) continue; sitAt(c, SEAT.get(c), c === BRO ? 1.25 : (c.baseScale < .8 ? .55 : 0)); face(c, 'creepy'); c.RA.rotation.x = -1.2; c.LA.rotation.x = -1.2;
+    if (look) { const h = hp(c), d = PLATTER.position.clone().sub(h); const yaw = Math.atan2(d.x, d.z) - c.g.rotation.y; c.headPivot.rotation.y = Math.atan2(Math.sin(yaw), Math.cos(yaw)) * .8; c.headPivot.rotation.x = .3; } }
+  // the neighbours took the empty seats
+  sitAt(NB1, 9); face(NB1, 'creepy'); sitAt(NB2, 11); face(NB2, 'creepy');
+  if (gmaStand) { const p = dw(0, 0, -9.0); put(GMA, p.x, p.z, 0); face(GMA, 'creepy'); D.sync(GMA); GMA.RA.rotation.set(-2.9, 0, -.2); GMA.LA.rotation.set(-1.5, 0, .3);
+    KNIFE.visible = true; KNIFE.position.copy(GMA.RA.localToWorld(V(0, -2.15, .1))); KNIFE.quaternion.copy(GMA.RA.getWorldQuaternion(new THREE.Quaternion())); KNIFE.rotateX(PI / 2);
+    CFORK.visible = true; CFORK.position.copy(GMA.LA.localToWorld(V(0, -2.15, .1))); CFORK.quaternion.copy(GMA.LA.getWorldQuaternion(new THREE.Quaternion())); CFORK.rotateX(PI / 2); }
+  DRm.CANDLES_GL.forEach((g, i) => { g.scale.setScalar(1.3 + .15 * Math.sin(T * 9 + i * 2)); });
+  lights({p: dw(0, TY + 2.2, -4.5), i: 22, c: 0xffa040, d: 14}, {p: dw(0, TY + 2.2, 4.5), i: 18, c: 0xffa040, d: 14}, {p: dw(4, 9, 8), i: 10, c: 0x8aa0ff, d: 26}); }
+function endCard(lt) { const g = ox(); g.fillStyle = `rgba(6,4,2,${Math.min(.45, lt * 2)})`; g.fillRect(0, 0, W, H);
+  sc(540, 520, popS(lt, .3), 1, () => { txt('TAG THE ONE', 540, 460, 96, '#fff', {sw: 15}); txt('WHO NAPS FIRST', 540, 580, 96, '#ffd23a', {sw: 15}); });
+  if (lt > .9) sc(540, 1565, popS(lt - .9, .25) * (1 + .03 * Math.sin(lt * 5)), 1, () => { const t = 'NAP or NO NAP? 👇'; g.font = '900 76px "Arial Black",Arial'; const w = Math.min(1000, g.measureText(t).width + 140); panel(g, 540 - w / 2, 1480, w, 170, 85, '#d8462a'); txt(t, 540, 1567, 76, '#fff', {sw: 0}); }); }
+
+await E.run(shots, {
+  reset(T, {idx, ln}) { while (HIDDEN.length) HIDDEN.pop().visible = true; BUTTONF.scale.setScalar(1); ENDC = -1; LIFT = {...LIFT0}; renderer.toneMappingExposure = 1; glaze(E, YOU, false); hairLift(false); faceGloss(false); LW.set('jeans'); LW.stretch(0); LW.button.visible = true; LW.button.position.x = 0; BELLY.set(0);
+    COUCH.collapse(0); YCH.g.visible = true; YCH.explode(-1); YCH.creak(0); DRm.CHAND.visible = true; DRm.CHG.forEach(g => g.visible = true); DRm.TURKEY.visible = true; DRm.MASH.visible = true; DRm.GRAVY.visible = true; DRm.SPOON.visible = true;
+    DRm.FOOD.forEach(o => o.visible = true); DRm.GLASSES.forEach((g, i) => g.visible = i !== 10); DRm.GRAVY.position.x = -.5; DRm.GRAVY_SURF.scale.set(1.45, .85, 1); DRm.GRAVY_SURF.position.y = .58; DRm.CANDLES_GL.forEach(g => g.scale.setScalar(.9));
+    for (const c of E.CH) c.g.scale.setScalar(c.baseScale); },
+  after(lt, T, ln, idx) { renderer.toneMappingExposure *= LIFT.exp; hemi.intensity *= LIFT.hemi; sun.intensity *= LIFT.sun;
+    if (T < T_COLD) E.grade('warm', .55);
+    E.wordEl.style.opacity = ENDC >= 0 ? 0 : 1; if (ENDC >= 0) endCard(ENDC); },
+});
+</script></body></html>

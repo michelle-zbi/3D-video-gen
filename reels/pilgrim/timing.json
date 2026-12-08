@@ -1,0 +1,95 @@
+{
+ "total": 53.831,
+ "lines": [
+  {
+   "shot": "hook",
+   "text": "POV: you're a pilgrim, you blink, and it's Thanksgiving 2026.",
+   "start": 0.25,
+   "end": 4.179
+  },
+  {
+   "shot": "knock",
+   "text": "You knock on the first house you see. \"I have come for the harvest feast.\"",
+   "start": 4.299,
+   "end": 7.366
+  },
+  {
+   "shot": "table",
+   "text": "No deer. No eel. Just one giant beige bird and something red that came out of a can.",
+   "start": 7.486,
+   "end": 11.726
+  },
+  {
+   "shot": "can",
+   "text": "The cranberry sauce is shaped like the can. You draw your musket.",
+   "start": 11.846,
+   "end": 14.667
+  },
+  {
+   "shot": "football",
+   "text": "Then a glowing box shows men in armor smashing into each other, and the whole family screams.",
+   "start": 14.907,
+   "end": 19.08
+  },
+  {
+   "shot": "parade",
+   "text": "Next channel: a dog the size of a church floats past the skyscrapers. You start praying.",
+   "start": 19.2,
+   "end": 23.876
+  },
+  {
+   "shot": "phone",
+   "text": "Grandma hands you a tiny glass rectangle. \"Take our picture.\" You've never seen a picture. You lick it.",
+   "start": 24.096,
+   "end": 29.21
+  },
+  {
+   "shot": "pie",
+   "text": "Then they hand you pie. In 1621, there was no pie. You eat four.",
+   "start": 29.33,
+   "end": 33.27
+  },
+  {
+   "shot": "freezer",
+   "text": "You ask where they hunted the turkey. Grandpa points at the freezer.",
+   "start": 33.51,
+   "end": 36.599
+  },
+  {
+   "shot": "black",
+   "text": "At midnight, everyone puts their shoes back on and runs to a store to fight over a TV.",
+   "start": 36.819,
+   "end": 40.41
+  },
+  {
+   "shot": "winter",
+   "text": "You survived a winter on the Mayflower. This is worse.",
+   "start": 40.53,
+   "end": 42.764
+  },
+  {
+   "shot": "back",
+   "text": "You blink. You're back in 1621, holding a can of cranberry sauce.",
+   "start": 43.133,
+   "end": 46.658
+  },
+  {
+   "shot": "feast",
+   "text": "You serve it at the harvest feast. Nobody trusts it.",
+   "start": 46.878,
+   "end": 48.996
+  },
+  {
+   "shot": "ask",
+   "text": "Would you trade places?",
+   "start": 49.316,
+   "end": 50.179
+  },
+  {
+   "shot": "ask2",
+   "text": "1621, or 2026?",
+   "start": 50.299,
+   "end": 52.211
+  }
+ ]
+}

@@ -1,0 +1,293 @@
+{
+ "total": 108.402,
+ "lines": [
+  {
+   "shot": "cold",
+   "text": "\"You're like a brother to me.\"",
+   "start": 0.25,
+   "end": 1.192
+  },
+  {
+   "shot": "title",
+   "text": "What if you and your girl best friend colonized Mars?",
+   "start": 1.712,
+   "end": 3.994
+  },
+  {
+   "shot": "window",
+   "text": "Earth and Mars only line up once every 26 months.",
+   "start": 4.313,
+   "end": 6.569
+  },
+  {
+   "shot": "tower",
+   "text": "Miss it, and you wait two more years.",
+   "start": 6.689,
+   "end": 8.521
+  },
+  {
+   "shot": "liftoff",
+   "text": "Liftoff.",
+   "start": 8.641,
+   "end": 9.046
+  },
+  {
+   "shot": "capsule",
+   "text": "The trip takes about nine months. One room. One bathroom.",
+   "start": 9.466,
+   "end": 13.201
+  },
+  {
+   "shot": "bunk",
+   "text": "You argue about the top bunk for the first three weeks.",
+   "start": 13.471,
+   "end": 15.629
+  },
+  {
+   "shot": "tiktok",
+   "text": "By month three, you know every one of her TikTok sounds by heart.",
+   "start": 15.749,
+   "end": 18.444
+  },
+  {
+   "shot": "tier",
+   "text": "By month six, you've rated every single one of her exes.",
+   "start": 18.564,
+   "end": 21.227
+  },
+  {
+   "shot": "landing",
+   "text": "Month nine: touchdown.",
+   "start": 21.347,
+   "end": 22.685
+  },
+  {
+   "shot": "pop2",
+   "text": "Welcome to Mars. Population: two.",
+   "start": 23.005,
+   "end": 24.936
+  },
+  {
+   "shot": "selfie",
+   "text": "She takes the first selfie on Mars. You're not in it.",
+   "start": 25.356,
+   "end": 28.028
+  },
+  {
+   "shot": "dunk",
+   "text": "Gravity is 38 percent of Earth's. So you can finally dunk.",
+   "start": 28.348,
+   "end": 31.793
+  },
+  {
+   "shot": "cold2",
+   "text": "The average temperature is minus 55 Celsius.",
+   "start": 31.913,
+   "end": 34.182
+  },
+  {
+   "shot": "thermo",
+   "text": "She steals the thermostat anyway.",
+   "start": 34.302,
+   "end": 35.671
+  },
+  {
+   "shot": "sol",
+   "text": "A day here is 24 hours and 37 minutes.",
+   "start": 36.041,
+   "end": 38.599
+  },
+  {
+   "shot": "fivemore",
+   "text": "That's 37 extra minutes of \"just five more minutes.\"",
+   "start": 38.719,
+   "end": 41.36
+  },
+  {
+   "shot": "house",
+   "text": "You build the first house on Mars. She picks beige.",
+   "start": 41.48,
+   "end": 44.161
+  },
+  {
+   "shot": "potato",
+   "text": "You grow the first potato on Mars. She names it Gerald.",
+   "start": 44.481,
+   "end": 47.597
+  },
+  {
+   "shot": "storm",
+   "text": "Then the first dust storm hits. Some cover the whole planet.",
+   "start": 47.967,
+   "end": 51.144
+  },
+  {
+   "shot": "inside",
+   "text": "Weeks inside. No signal. No snacks.",
+   "start": 51.264,
+   "end": 53.534
+  },
+  {
+   "shot": "says",
+   "text": "That's when she says it.",
+   "start": 53.854,
+   "end": 54.585
+  },
+  {
+   "shot": "us",
+   "text": "\"Do you ever think about... us?\"",
+   "start": 54.905,
+   "end": 56.367
+  },
+  {
+   "shot": "heart",
+   "text": "Your heart rate: 180.",
+   "start": 56.987,
+   "end": 58.126
+  },
+  {
+   "shot": "whatabout",
+   "text": "\"Like... what's gonna happen to us out here?\"",
+   "start": 58.446,
+   "end": 60.226
+  },
+  {
+   "shot": "clears",
+   "text": "Then the storm clears, and a message arrives from Earth.",
+   "start": 60.746,
+   "end": 63.264
+  },
+  {
+   "shot": "delay",
+   "text": "It took 24 minutes to get here.",
+   "start": 63.383,
+   "end": 64.757
+  },
+  {
+   "shot": "real",
+   "text": "\"Your real mission starts now.\"",
+   "start": 65.077,
+   "end": 66.54
+  },
+  {
+   "shot": "need",
+   "text": "\"A colony needs at least 110 people to survive.\"",
+   "start": 67.01,
+   "end": 69.909
+  },
+  {
+   "shot": "never",
+   "text": "\"You were never sent to explore Mars.\"",
+   "start": 70.329,
+   "end": 72.064
+  },
+  {
+   "shot": "populate",
+   "text": "\"You were sent to populate it.\"",
+   "start": 72.484,
+   "end": 73.648
+  },
+  {
+   "shot": "look",
+   "text": "You both slowly look at each other.",
+   "start": 74.368,
+   "end": 75.743
+  },
+  {
+   "shot": "brother",
+   "text": "\"You're like a brother to me.\"",
+   "start": 76.363,
+   "end": 77.339
+  },
+  {
+   "shot": "robots",
+   "text": "So, plan B: robots.",
+   "start": 77.909,
+   "end": 79.426
+  },
+  {
+   "shot": "pop3",
+   "text": "Population: three. The robot falls in love with her.",
+   "start": 79.546,
+   "end": 82.591
+  },
+  {
+   "shot": "rizz",
+   "text": "Even the robot has more rizz than you.",
+   "start": 82.711,
+   "end": 84.301
+  },
+  {
+   "shot": "clone",
+   "text": "Plan C: cloning. You clone yourself.",
+   "start": 84.671,
+   "end": 87.109
+  },
+  {
+   "shot": "taller",
+   "text": "He's you, but taller.",
+   "start": 87.229,
+   "end": 88.143
+  },
+  {
+   "shot": "dating",
+   "text": "She starts dating the clone.",
+   "start": 88.463,
+   "end": 89.638
+  },
+  {
+   "shot": "gerald",
+   "text": "Then the clone eats Gerald.",
+   "start": 89.758,
+   "end": 90.933
+  },
+  {
+   "shot": "logical",
+   "text": "So you do the only logical thing.",
+   "start": 91.353,
+   "end": 92.808
+  },
+  {
+   "shot": "pop110",
+   "text": "Population: 110.",
+   "start": 92.928,
+   "end": 94.25
+  },
+  {
+   "shot": "saved",
+   "text": "Colony saved. Every guy on Mars is you.",
+   "start": 94.67,
+   "end": 97.264
+  },
+  {
+   "shot": "vote",
+   "text": "The clones form a government. They vote you out.",
+   "start": 97.384,
+   "end": 99.394
+  },
+  {
+   "shot": "pick",
+   "text": "So she has to pick one of you.",
+   "start": 99.814,
+   "end": 101.312
+  },
+  {
+   "shot": "robot",
+   "text": "She picks the robot.",
+   "start": 101.732,
+   "end": 102.536
+  },
+  {
+   "shot": "sunset",
+   "text": "Mars sunsets are blue. Kinda like you.",
+   "start": 103.056,
+   "end": 104.89
+  },
+  {
+   "shot": "ask",
+   "text": "So... would you go?",
+   "start": 105.36,
+   "end": 106.782
+  }
+ ]
+}

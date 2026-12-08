@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      // __NAME__ — story module on reelkit/engine.js (docs: reelkit/docs/ENGINE.md). Story dir: __NAME__/ (lines.txt -> one shot per line).
+      // Review: reelkit/lock.sh reelkit/review.sh __NAME__
+      // Full pipeline: reelkit/make_reel2.sh __NAME__.html __NAME__ __NAME__ [--draft]
+      import {createReel} from '/reelkit/engine.js';
+      import {makeGround} from '/reelkit/sets/terrain.js';
+      __IMPORTS__
+      import * as PR from '/reelkit/props/misc_props.js';
+
+      const E = await createReel({story: '__NAME__', look: '__LOOK__',
+        captions: {style: '__CAPSTYLE__', hi: /^(pov|town|nobody)$/i, map: {}},   // hi = keyword regex (coloured + zoom kick); map = word fixes e.g. {'607':'6:07'}
+        camfx: {whip: .28},                                                    // whip pans on hard cuts; kicks on keywords are automatic
+        flash: ['hook']});                                                     // shots that open with a white flash
+      const {THREE, V, L, vl, cam, fr, mood, face, put, seat, walk, idle, hp, OV, D, camera, popS, ease, txt, sc, SKIN} = E;
+
+      // ---------- cast (makeChar + chars_detail hair/outfits)
+      const YOU = E.makeChar({skin: SKIN.YEL, hair: 'none', shirt: 0x2f6fe0, pants: 0x2b3550, sleeves: true});
+      D.addHair(YOU, 'messy', 0x2a1a10); D.addOutfit(YOU, 'hoodie', {hoodie: 0x2f6fe0, pants: 0x2b3550, strings: 0xf2f2f2}); D.addShoes(YOU, 0xf2f2f2, {style: 'sneaker'});
+      const PAL = E.makeChar({skin: SKIN.TAN, hair: 'none', shirt: 0xe8433a, pants: 0x2b2b33, sleeves: true});
+      D.addHair(PAL, 'curly', 0x161616, {seed: 3}); D.addOutfit(PAL, 'hoodie', {hoodie: 0xe8433a, pants: 0x2b2b33, strings: 0xffffff}); D.addShoes(PAL, 0x111111, {style: 'sneaker'});
+
+      // ---------- sets
+      makeGround(E, {style: '__LOOK__'__HILLS__});
+      __SETS__
+
+      // ---------- shots: name(lt = secs since cut, f = 0..1 through the shot, T = global time). One per line of __NAME__/lines.txt.
+      const shots = {
+      __SHOTS__
+      };
+      await E.run(shots, {
+        reset(T, {idx, ln}) { /* per-frame defaults for persistent (non-transient) objects */ },
+        after(lt, T, ln, idx) { /* HUD drawn after the camera fx, e.g. a wanted-stars bar */ },
+      });
+    </script>
+  </body>
+</html>

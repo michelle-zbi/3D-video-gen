@@ -1,0 +1,233 @@
+{
+ "total": 77.22,
+ "lines": [
+  {
+   "shot": "aerial",
+   "text": "In this town, everyone has a glowing number on their chest. Your chud score.",
+   "start": 0.35,
+   "end": 3.342
+  },
+  {
+   "shot": "chest",
+   "text": "The more chud you are, the higher it goes.",
+   "start": 3.462,
+   "end": 5.005
+  },
+  {
+   "shot": "grill",
+   "text": "Grilling? Plus ten.",
+   "start": 5.375,
+   "end": 6.307
+  },
+  {
+   "shot": "mow",
+   "text": "Mowing the lawn in perfect stripes? Plus fifty.",
+   "start": 6.427,
+   "end": 8.414
+  },
+  {
+   "shot": "pickup",
+   "text": "A giant truck you never put anything in? Plus one hundred.",
+   "start": 8.534,
+   "end": 10.859
+  },
+  {
+   "shot": "gary",
+   "text": "My neighbor, Big Gary, was at one million.",
+   "start": 11.229,
+   "end": 13.079
+  },
+  {
+   "shot": "gary2",
+   "text": "He hasn't said a full sentence since two thousand nine. Just, yep.",
+   "start": 13.199,
+   "end": 16.064
+  },
+  {
+   "shot": "garylawn",
+   "text": "His lawn is so straight, the city uses it as a ruler.",
+   "start": 16.434,
+   "end": 18.493
+  },
+  {
+   "shot": "garycar",
+   "text": "He once fixed a car just by staring at it.",
+   "start": 18.613,
+   "end": 20.205
+  },
+  {
+   "shot": "kid",
+   "text": "But me? My chud score was three.",
+   "start": 20.575,
+   "end": 21.96
+  },
+  {
+   "shot": "kidchest",
+   "text": "Three. The lowest in town.",
+   "start": 22.08,
+   "end": 23.229
+  },
+  {
+   "shot": "school",
+   "text": "Because one time, I ordered my steak well done.",
+   "start": 23.349,
+   "end": 25.386
+  },
+  {
+   "shot": "maxx",
+   "text": "So I started chud maxxing.",
+   "start": 25.756,
+   "end": 26.978
+  },
+  {
+   "shot": "jog",
+   "text": "Four A.M. run. Plus five.",
+   "start": 27.348,
+   "end": 28.646
+  },
+  {
+   "shot": "pushup",
+   "text": "One push up. Plus one.",
+   "start": 28.766,
+   "end": 29.938
+  },
+  {
+   "shot": "beard",
+   "text": "I drew a beard on with a marker. Plus two.",
+   "start": 30.058,
+   "end": 31.739
+  },
+  {
+   "shot": "coffee",
+   "text": "Black coffee. I cried. Plus three.",
+   "start": 31.859,
+   "end": 33.615
+  },
+  {
+   "shot": "yep",
+   "text": "I stopped using words. Only yep. My mom grounded me.",
+   "start": 33.735,
+   "end": 36.309
+  },
+  {
+   "shot": "kidgrill",
+   "text": "I grilled a hot dog. It was still frozen. Plus one.",
+   "start": 36.679,
+   "end": 39.016
+  },
+  {
+   "shot": "stare",
+   "text": "I stared at a broken car for an hour. Nothing happened.",
+   "start": 39.136,
+   "end": 41.261
+  },
+  {
+   "shot": "kidmow",
+   "text": "I mowed the lawn in stripes. It took nine hours.",
+   "start": 41.631,
+   "end": 43.605
+  },
+  {
+   "shot": "score",
+   "text": "Thirty one. Still the lowest in town.",
+   "start": 43.725,
+   "end": 45.335
+  },
+  {
+   "shot": "giveup",
+   "text": "I was about to give up.",
+   "start": 45.705,
+   "end": 46.461
+  },
+  {
+   "shot": "party",
+   "text": "Then came the big block party.",
+   "start": 46.831,
+   "end": 47.862
+  },
+  {
+   "shot": "fire",
+   "text": "Big Gary's grill burst into flames. Huge flames.",
+   "start": 47.982,
+   "end": 50.096
+  },
+  {
+   "shot": "flames2",
+   "text": "The flames were taller than the houses.",
+   "start": 50.466,
+   "end": 51.711
+  },
+  {
+   "shot": "spatula",
+   "text": "Someone yelled, get a bigger spatula!",
+   "start": 51.831,
+   "end": 53.402
+  },
+  {
+   "shot": "froze",
+   "text": "Everybody froze. Because chuds never read the instructions.",
+   "start": 53.522,
+   "end": 55.894
+  },
+  {
+   "shot": "manual",
+   "text": "But I did. I read the whole manual.",
+   "start": 56.264,
+   "end": 57.733
+  },
+  {
+   "shot": "valve",
+   "text": "I turned off the gas. And the fire went out.",
+   "start": 57.853,
+   "end": 59.571
+  },
+  {
+   "shot": "silent",
+   "text": "The whole street went silent.",
+   "start": 59.691,
+   "end": 60.65
+  },
+  {
+   "shot": "gary3",
+   "text": "Big Gary looked at me. And said, yep.",
+   "start": 61.02,
+   "end": 62.715
+  },
+  {
+   "shot": "glasses",
+   "text": "Then he gave me his sunglasses.",
+   "start": 63.085,
+   "end": 64.257
+  },
+  {
+   "shot": "climb",
+   "text": "My number started climbing. Faster and faster.",
+   "start": 64.377,
+   "end": 66.368
+  },
+  {
+   "shot": "million",
+   "text": "One million and one.",
+   "start": 66.488,
+   "end": 67.248
+  },
+  {
+   "shot": "taught",
+   "text": "After that, Big Gary taught me everything. How to grill. How to nod. How to say yep.",
+   "start": 67.618,
+   "end": 71.362
+  },
+  {
+   "shot": "end",
+   "text": "Now I'm the chuddest kid in town. I still order my steak well done.",
+   "start": 71.732,
+   "end": 74.414
+  },
+  {
+   "shot": "secret",
+   "text": "Gary doesn't know.",
+   "start": 74.784,
+   "end": 75.5
+  }
+ ]
+}

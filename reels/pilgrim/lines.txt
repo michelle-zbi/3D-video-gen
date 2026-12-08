@@ -1,0 +1,15 @@
+hook|POV: you're a pilgrim, you blink, and it's Thanksgiving 2026.
+knock|You knock on the first house you see. "I have come for the harvest feast."
+table|No deer. No eel. Just one giant beige bird and something red that came out of a can.
+can|The cranberry sauce is shaped like the can. You draw your musket.
+football|Then a glowing box shows men in armor smashing into each other, and the whole family screams.
+parade|Next channel: a dog the size of a church floats past the skyscrapers. You start praying.
+phone|Grandma hands you a tiny glass rectangle. "Take our picture." You've never seen a picture. You lick it.
+pie|Then they hand you pie. In 1621, there was no pie. You eat four.
+freezer|You ask where they hunted the turkey. Grandpa points at the freezer.
+black|At midnight, everyone puts their shoes back on and runs to a store to fight over a TV.
+winter|You survived a winter on the Mayflower. This is worse.
+back|You blink. You're back in 1621, holding a can of cranberry sauce.
+feast|You serve it at the harvest feast. Nobody trusts it.
+ask|Would you trade places?
+ask2|1621, or 2026?

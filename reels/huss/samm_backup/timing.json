@@ -1,0 +1,239 @@
+{
+ "total": 55.706,
+ "lines": [
+  {
+   "shot": "chant_open",
+   "text": "Huss huss huss!",
+   "start": 0.25,
+   "end": 0.981
+  },
+  {
+   "shot": "drone",
+   "text": "In Huss Valley, everybody is on their grindset.",
+   "start": 1.231,
+   "end": 2.968
+  },
+  {
+   "shot": "bed",
+   "text": "Everybody except me.",
+   "start": 3.068,
+   "end": 3.971
+  },
+  {
+   "shot": "alarm",
+   "text": "My dad wakes up at 4 a.m.",
+   "start": 4.071,
+   "end": 5.311
+  },
+  {
+   "shot": "pushups",
+   "text": "Then at 3:59, to beat himself.",
+   "start": 5.411,
+   "end": 7.104
+  },
+  {
+   "shot": "treadmill",
+   "text": "My mom takes Zoom calls on a treadmill.",
+   "start": 7.204,
+   "end": 8.777
+  },
+  {
+   "shot": "crib",
+   "text": "My baby brother has a LinkedIn.",
+   "start": 8.877,
+   "end": 10.004
+  },
+  {
+   "shot": "opentowork",
+   "text": "He's open to work.",
+   "start": 10.104,
+   "end": 10.768
+  },
+  {
+   "shot": "coffee",
+   "text": "The coffee shop has no chairs.",
+   "start": 11.168,
+   "end": 12.34
+  },
+  {
+   "shot": "espresso",
+   "text": "You catch your espresso on the run.",
+   "start": 12.44,
+   "end": 13.651
+  },
+  {
+   "shot": "chant2",
+   "text": "Huss huss huss!",
+   "start": 13.751,
+   "end": 14.482
+  },
+  {
+   "shot": "dale",
+   "text": "Last year, Mr. Dale took a lunch break.",
+   "start": 14.732,
+   "end": 16.428
+  },
+  {
+   "shot": "statue",
+   "text": "There's a statue of him now.",
+   "start": 16.528,
+   "end": 17.507
+  },
+  {
+   "shot": "warning",
+   "text": "As a warning.",
+   "start": 17.607,
+   "end": 18.094
+  },
+  {
+   "shot": "thenme",
+   "text": "And then there's me.",
+   "start": 18.494,
+   "end": 19.08
+  },
+  {
+   "shot": "sleep8",
+   "text": "I sleep eight hours.",
+   "start": 19.18,
+   "end": 20.017
+  },
+  {
+   "shot": "stroll",
+   "text": "I walk. With a smoothie.",
+   "start": 20.117,
+   "end": 21.234
+  },
+  {
+   "shot": "dadyell",
+   "text": "Every morning, my dad sprints past me and yells,",
+   "start": 21.334,
+   "end": 23.24
+  },
+  {
+   "shot": "grind",
+   "text": "Grind, kid!",
+   "start": 23.34,
+   "end": 24.078
+  },
+  {
+   "shot": "smoothie",
+   "text": "I am grinding. My smoothie.",
+   "start": 24.478,
+   "end": 25.756
+  },
+  {
+   "shot": "bigday",
+   "text": "Then came the biggest day of the year.",
+   "start": 26.156,
+   "end": 27.369
+  },
+  {
+   "shot": "banner",
+   "text": "The Huss Valley Hackathon. Twenty four hours.",
+   "start": 27.469,
+   "end": 29.441
+  },
+  {
+   "shot": "typing",
+   "text": "The whole town started typing.",
+   "start": 29.541,
+   "end": 30.651
+  },
+  {
+   "shot": "chant3",
+   "text": "Huss huss huss!",
+   "start": 30.751,
+   "end": 31.485
+  },
+  {
+   "shot": "sleepbag",
+   "text": "I went to sleep.",
+   "start": 31.735,
+   "end": 32.346
+  },
+  {
+   "shot": "hour12",
+   "text": "Hour twelve, my dad was coding with his eyes closed.",
+   "start": 32.446,
+   "end": 34.512
+  },
+  {
+   "shot": "hour18",
+   "text": "Hour eighteen, my mom fell asleep on her keyboard.",
+   "start": 34.612,
+   "end": 36.789
+  },
+  {
+   "shot": "jjj",
+   "text": "Her app is just the letter J.",
+   "start": 36.889,
+   "end": 37.985
+  },
+  {
+   "shot": "hour23",
+   "text": "Hour twenty three, my brother was pitching to a wall.",
+   "start": 38.385,
+   "end": 40.421
+  },
+  {
+   "shot": "wake",
+   "text": "Hour twenty three and a half, I woke up.",
+   "start": 40.521,
+   "end": 42.1
+  },
+  {
+   "shot": "build",
+   "text": "I built an app in ten minutes.",
+   "start": 42.2,
+   "end": 43.257
+  },
+  {
+   "shot": "button",
+   "text": "It's one button. It tells you to go to bed.",
+   "start": 43.357,
+   "end": 45.057
+  },
+  {
+   "shot": "judges",
+   "text": "The judges were silent.",
+   "start": 45.157,
+   "end": 45.948
+  },
+  {
+   "shot": "won",
+   "text": "I won.",
+   "start": 46.348,
+   "end": 46.701
+  },
+  {
+   "shot": "night",
+   "text": "Now the whole town sleeps eight hours.",
+   "start": 47.101,
+   "end": 48.486
+  },
+  {
+   "shot": "softlife",
+   "text": "Dad sleeps in till six. He calls it the soft life.",
+   "start": 48.586,
+   "end": 50.773
+  },
+  {
+   "shot": "investor",
+   "text": "Then an investor from the next town came to buy my app.",
+   "start": 51.173,
+   "end": 53.141
+  },
+  {
+   "shot": "sprinting",
+   "text": "Sprinting.",
+   "start": 53.241,
+   "end": 53.623
+  },
+  {
+   "shot": "chant_end",
+   "text": "Huss huss huss!",
+   "start": 53.723,
+   "end": 54.456
+  }
+ ]
+}

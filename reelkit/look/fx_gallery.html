@@ -1,0 +1,97 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      // Particle presets, one 2 s shot each: fire 0-2, smoke 2-4, sparks 4-6, explosion 6-8, snow 8-10, rain 10-12, tears 12-14, dust 14-16.
+      // Stills: OUTDIR=<dir> node reelkit/stills.js reelkit/look/fx_gallery.html 1.2 3.5 4.4 6.5 9 11 13 14.6   (under the Chrome lock)
+      import {createReel} from '/reelkit/engine.js';
+      import {makeGround} from '/reelkit/sets/terrain.js';
+      import {makeParticles} from '/reelkit/look/particles.js';
+      const FX = ['fire', 'smoke', 'sparks', 'explosion', 'snow', 'rain', 'tears', 'dust'];
+      const E = await createReel({
+        timing: {total: 16, lines: FX.map((s, i) => ({shot: s, text: s, start: i * 2, end: i * 2 + 1.9}))},
+        captions: {enabled: true},
+        camfx: {whip: 0, kicks: false},
+        grade: 'neutral',
+        vignette: 0.4
+      });
+      const {V, cam, mood, put, face, SKIN, lights} = E;
+      makeGround(E, {style: 'day'});
+      const PX = makeParticles(E);
+      const YOU = E.makeChar({skin: SKIN.YEL, shirt: 0x2f6fe0, pants: 0x2b3550, sleeves: true});
+      const crate = E.box(2, 2, 2, 0x6a4a2a, null, 0, 1, 0);
+      E.transient(crate);
+      const at = V(0, 0.3, 0);
+      const fire = PX.add('fire', {at: V(0, 2, 0)}),
+        smoke = PX.add('smoke', {at: V(0, 1.5, 0)}),
+        sparks = PX.add('sparks', {at: V(0, 1, 0)});
+      const boom = PX.explosion({at: V(0, 1.5, 0)}),
+        snow = PX.add('snow', {at: V(0, 0, 0)}),
+        rain = PX.add('rain', {at: V(0, 0, 0)});
+      const tears = PX.tears(YOU),
+        dust = PX.add('dust', {at: V(0, 0.2, 0)});
+      const view = () => cam(V(0, 6, 16), V(0, 3, 0), 55);
+      await E.run({
+        fire(lt) {
+          mood('dusk');
+          crate.visible = true;
+          fire.update(lt);
+          lights({p: V(0, 2, 0), i: 60 + 20 * Math.sin(lt * 23), c: 0xff8a30});
+          view();
+        },
+        smoke(lt) {
+          mood('day');
+          crate.visible = true;
+          fire.update(lt + 2);
+          smoke.update(lt + 3);
+          view();
+        },
+        sparks(lt) {
+          mood('night');
+          sparks.update(lt % 1);
+          view();
+        },
+        explosion(lt) {
+          mood('day');
+          const {flash} = boom.update(lt - 0.3);
+          lights({p: V(0, 3, 0), i: flash * 900, c: 0xffa040, d: 60});
+          E.shake = flash * 0.6;
+          view();
+        },
+        snow(lt, f, T) {
+          mood('night');
+          put(YOU, 0, 0, 0);
+          face(YOU, 'shock');
+          snow.update(T);
+          view();
+        },
+        rain(lt, f, T) {
+          mood('dead');
+          put(YOU, 0, 0, 0);
+          face(YOU, 'sad');
+          rain.update(T);
+          view();
+        },
+        tears(lt) {
+          mood('day');
+          put(YOU, 0, 0, 0);
+          face(YOU, 'sad');
+          tears.update(lt);
+          cam(V(0, 5.5, 9), V(0, 5, 0), 50);
+        },
+        dust(lt) {
+          mood('day');
+          put(YOU, 0, 0, 0);
+          dust.update(lt - 0.2);
+          view();
+        }
+      });
+    </script>
+  </body>
+</html>

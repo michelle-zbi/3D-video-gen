@@ -1,0 +1,91 @@
+id,hook_type,premise,premise_tags,beats,reset,ending_type,cta_type,codes,notes
+ref1,rule-world,rule-world,emotional;rescue;counter,10,1,callback,none,loved;death;rulepay;gags;echo;univ,coping montage then backstory then rescue via loophole; town changed by hero
+ref2,rule-world,rule-world,meme-word;emotional;chant,12,1,callback,none,loved;death;twist;gags;shame;echo,chant comedy turns tearjerker; chant redefined at the end
+ref3,rule-world,rule-world,emotional;horror-twist,9,1,twist,none,loved;death;twist;rulepay;echo,perspective twist (it was my visit); clue planting (footprints/mirrors)
+ref4,rule-world,rule-world,romance;weekday-ladder,11,1,loop,none,loved;rulepay;gags;echo,Mon->Fri ladder; physical gags of the jar; sentence cut into loop
+ref5,rule-world,rule-world,emotional;rescue,12,1,callback,none,loved;death;rulepay;gags;echo;univ,gag list then grandpa backstory then sacrifice rescue
+ref6,chant,rule-world,meme-word;chant;underdog,13,1,callback,none,gags;shame;echo,everyone vs me; marathon reversal; last line callback to pizza guy
+ref7,you-situation,escalation,relatable-pov;profanity,7,0,punchline-tag,none,gags;echo;univ,each step fixes the last problem and causes a bigger one; tag line 'fucking genius'
+ref8,rule-world,mystery-serial,horror;detective,8,1,cliffhanger,part-2,series,detective intro then reveal then 'he was watching me'
+ref9,what-if,what-if,explainer;stats,12,1,cta-question,question-vote,gags;echo;univ,upside gags then 'but there's a catch' cost; closes 'would you take it?'
+ref10,rule-world,rule-world,horror;monster;rescue,8,1,callback,none,loved;rulepay;gags;echo,rule line repeated word for word at the climax and end
+ref11,you-situation,escalation,profanity;chase;wanted-level,10,0,cta-ad,app-ad,gags;univ,absurd gadget per obstacle; ends in app ad
+ref12,claim,listicle,tools,6,0,cta-comment,comment-word,,not a story
+ref13,claim,pitch,tools,5,0,cta-comment,comment-word,,not a story
+ref14,what-if,what-if,existential;emotional,12,1,twist,none,loved;rulepay;gags;echo;univ,'Pause.' refrain; fantasy then cost; refrain flipped at the end
+ref15,rule-world,rule-world,horror;mystery;cryptic,10,1,cliffhanger,none,loved;death;rulepay;gags,no 'in this town' words but rule stated in line 1
+ref16,rule-world,rule-world,emotional;rescue;counter,11,1,callback,none,loved;death;rulepay;gags;echo;univ,sacrifice rescue; catchphrase changes meaning
+ref17,rule-world,rule-world,romance;misread-clue,11,1,callback,none,loved;twist;rulepay;gags;shame;echo,misread clue (umbrella rain)
+ref18,rule-world,rule-world,emotional;wording-loophole,10,1,callback,none,loved;rulepay;gags;echo,three failed wishes rule-of-three; 'be well child' callback
+ref19,news-countdown,series,vote;makeover,8,0,cta-vote,question-vote,,interactive budget saga
+ref20,rule-world,rule-world,meme-word;romance;horror-twist,10,1,loop,none,loved;death;twist;gags;echo,Mon->Fri ladder then death then ghost; sentence cut loop
+ref21,rule-world,rule-world,horror;mystery,9,1,twist,none,loved;rulepay;gags,world-scale mystery (shadow) reveal
+ref22,you-situation,relatable-pov,profanity;meme-word,7,1,twist,none,twist;gags;univ,'some girl in Ohio'; sentimental reversal: silence keeps you awake
+ref23,news-countdown,recent-event,escalation;profanity;gta6,10,1,punchline-tag,none,gags;echo,three 'wait' resets; 'fucking genius' tag; GTA 7 punchline
+never-open-the-door,rule-world,rule-world,horror;door;phone,12,1,cta-question,question-vote,loved;rulepay;gags;echo;univ,peephole + dad call twist; text from own number; asks 'would you have opened'
+mars-bff,quote,what-if,romance;space;stats,14,1,cta-question,question-vote,loved;gags;echo,stat gags then mission twist then plan B/C gags
+six-seven,rule-world,rule-world,horror;meme-word,10,1,twist,none,rulepay;gags;echo,57 s; weak first frame (56% 3-s skip)
+stole-the-car,you-situation,escalation,gta;wanted-level,13,0,callback,none,gags;echo,absurd fix per obstacle (no profanity); good news/bad news callback
+i-never-lied-to-my-grandma,rule-world,rule-world,emotional;counter;grandparent,10,1,callback,none,loved;death;twist;rulepay;gags;echo;univ,rule repeated at end; days-transfer twist
+the-funeral-boat,rule-world,rule-world,horror;ocean;grandparent,11,1,cta-question,question-vote,loved;death;twist;rulepay;echo,posted <2 h before stats; not usable yet
+huss-valley,chant,rule-world,meme-word;chant;underdog,12,1,callback,none,gags;shame;echo,ref6 remake with hackathon
+gta-call-in-sick,rule-world,recent-event,gta6;town-montage,13,1,punchline,none,gags;echo,release-day town montage; grandpa asks for GTA 7
+perfect-memory,quote,what-if,stats;romance,10,1,cta-question,question-vote,gags;echo;univ,ref9 template; 'you just lost the game'
+ipo-day,rule-world,recent-event,tech;counter,13,1,punchline,none,gags,insider tech humour (lockup period)
+total-comp,rule-world,rule-world,tech;counter,12,1,twist,none,gags;shame,insider tech humour (h-index; attention joke)
+Df0PNtKompV,series-recap,mystery-serial,horror;detective,9,1,cliffhanger,follow,series,part 3; 'you caught the wrong Black John'; ends asking to subscribe
+DfgMqMKiBF2,rule-world,rule-world,emotional;misjudged-friend,10,1,twist,none,loved;death;twist;rulepay;gags;shame;univ,narrator mocks Eli ('Empty'); reveal he sold memories to pay for brother
+DftpCDFNPDE,rule-world,rule-world,emotional;counter;sacrifice,10,1,twist,none,loved;death;twist;rulepay;echo;univ,death-watch countdown; sister lies 'seventy years' callback (voice cracked on years)
+Df2QTelxyvb,rule-world,rule-world,emotional;rescue;loophole,10,1,callback,none,loved;death;rulepay;gags;echo;univ,wink rule; mom can't wink; rescue; mom finally winks
+DfLkZTojVJI,rule-world,rule-world,emotional;twist;gag-list,9,1,twist,question-vote,loved;death;twist;rulepay;gags;shame;univ,wasted-wish gag list (11 exes came back) then wheelchair twist; fake-out CTA 'wait couldn't she...'
+Df0hHdzo8k7,confession,romance,emotional;weekday-ladder;death,11,1,loop,none,loved;death;twist;rulepay;gags;echo;univ,Mon->Fri ladder; whale gag; death reveal; ends mirroring the first line
+De67pUrvO6n,you-offer,what-if,pick-one;world-building,10,0,cliffhanger,question-vote,gags,three planets each with one rule; caption asks which number
+Df5bCxtzPE5,rule-world,rule-world,emotional;counter;sacrifice,10,1,twist,none,loved;death;rulepay;gags;echo,537 lives counter to zero; no number appears
+Dfp3SSOIp0q,rule-world,mystery-serial,anime-parody;fight,8,1,cliffhanger,none,loved;series,Jujutsu parody; 'did you really think it was that easy?'
+DfHztCtP_Ff,what-if,what-if,existential;emotional,13,1,twist,none,loved;death;rulepay;gags;echo;univ,skip-button refrain; fantasy then cost; 'and it's going to be hard'
+DfHqMpfkaLu,rule-world,rule-world,emotional;horror-twist;holiday,9,1,twist,none,loved;death;twist;rulepay;gags;univ,Halloween timing; 'I was dead too' perspective twist
+De7-ObwCH3K,rule-world,rule-world,emotional;mockery-reversal,10,1,callback,none,loved;death;twist;rulepay;shame;echo;univ,bell rule; narrator laughs at Chloe then learns; his bell rings
+DfpRRCMEV-i,rule-world,rule-world,recent-event;tech;romance;checklist,12,1,punchline,none,loved;twist;rulepay;gags;echo,AI-money spy chart repeated (refrain); punchline 'stole half my money and I signed for it'
+DfyzEauBB4i,rule-world,rule-world,inversion;underdog,11,1,callback,none,loved;rulepay;gags;shame;echo,gold/mud inversion; 'poor but shiny' -> 'rich and still shiny'
+DfxNmkxo0me,rule-world,rule-world,romance;horror;death,10,1,cta-vote,comment-word,loved;death;twist;rulepay;gags;shame;univ,'Comment A or B' choice at midnight cliffhanger
+Dfr3KAahSw3,rule-world,rule-world,emotional;rescue;gag-list,11,1,callback,none,loved;rulepay;gags;echo;univ,walk-through-walls rule; gym teacher still in the wall; grandpa's lost friend rescued
+DfscNxTodfn,series-recap,mystery-serial,horror;detective,8,1,cliffhanger,part-2,series,part 2 of Mentalist
+DfaDJq1gynr,what-if,what-if,existential,12,1,twist,none,loved;rulepay;gags;echo;univ,luck gags then cost; coin callback
+Df7o8oyz9WN,rule-world,rule-world,emotional;grandparent;sacrifice,11,1,callback,none,loved;death;rulepay;gags;echo;univ,gills until 12; last swim spent on grandpa; 'is the red door still up?'
+Df6kafqxvZu,rule-world,rule-world,horror;mystery;rescue,11,1,callback,none,loved;death;rulepay;gags;echo;univ,mystery flavour = become driver; Danny 37 years; porch light payoff
+Df5HW3BhJAn,rule-world,rule-world,horror;suspense,10,1,cliffhanger,none,loved;twist;rulepay;gags;echo,blink rule; thing behind us; 'begging it not to blink' flip
+DfATmRZBnWk,what-if,what-if,existential,12,1,twist,none,loved;rulepay;gags;echo;univ,load-save refrain; 'you'll never live to see 33'
+Df4yPulP54M,rule-world,rule-world,comedy;conspiracy;gag-list,11,1,callback,none,twist;rulepay;gags;echo;univ,first-letter food; mayor lied; zucchini punchline
+Df48nNlp01M,rule-world,rule-world,romance;gag-list,11,1,twist,comment-word,loved;twist;rulepay;gags;shame;univ,float when happy; crush holding on so she won't fly; 'comment the last thing that made you float'
+Df6905yIGa6,rule-world,rule-world,romance;horror-twist;doppelganger,10,1,cta-vote,comment-word,loved;death;twist;rulepay;gags;echo;univ,lake throws back after a year; two Mais; 'Comment A or B'
+Df4VUcRxxCy,rule-world,rule-world,horror;rescue;gag-list,11,1,callback,none,loved;rulepay;gags;echo;univ,drain rule; gag list (grandma fishing rod); rescue Eddie 1961
+Df61PeuI4ny,confession,romance,mind-reading;comedy,10,1,loop,none,loved;twist;rulepay;gags;echo,potatoes refrain; can't read people she loves; sentence-cut loop
+DfqER7CNDOq,rule-world,rule-world,emotional;sacrifice;twist,10,1,twist,none,loved;death;twist;rulepay;shame;echo,clay twin; I was the band-aid (perspective twist)
+Dft4L97hug5,rule-world,rule-world,emotional;underdog,11,1,callback,none,loved;twist;rulepay;shame;echo,domino houses; 'Gap'; rule line flipped at the end
+DfNeD7pN4bI,what-if,what-if,existential,12,1,twist,none,loved;rulepay;gags;echo;univ,control; cereal box callback; 'you have no idea'
+Dfc-2u1IVAH,rule-world,mystery-serial,ai;tech;recent-event,8,1,cliffhanger,none,,'thank you ChatGPT' meme; robots; 'welcome to the resistance'
+Df54x4TKQWh,rule-world,rule-world,underdog;horror;grandparent,11,1,callback,none,loved;twist;rulepay;gags;shame;echo,tiny scared shadow saves everyone; grandpa's was tiny too
+Df5qwWnqVpf,situation,rule-world,horror;mystery;loop,10,1,loop,none,twist;rulepay;gags;echo,monster behind everyone; 'what is wrong with you people' repeated by new kid
+Df2ynOwoYcy,rule-world,rule-world,comedy;romance;game-ad,10,1,cta-ad,app-ad,rulepay;gags,loop-steals rule; ends as a Roblox game ad
+Df11NShzt44,situation,emotional,underdog;romance,8,1,twist,none,loved;twist;rulepay;shame;echo,no fantasy rule; tree per laugh; watering can 'Rosa' reveal
+DfwSTUrMuAu,rule-world,rule-world,emotional;underdog,10,1,callback,none,rulepay;gags;shame;echo;univ,names on skin; janitor's list
+Df2PlODIOqQ,series-recap,romance,anime;yandere;series,9,1,cta-vote,comment-word,loved;twist;series,part 2 opens 'in the comments you said'; Comment A or B
+Df1x2HRxYFQ,rule-world,rule-world,comedy;gag-list;world-scale,11,1,punchline,none,loved;rulepay;gags;echo,one-hit warrior; baby sister's poke; health bar 8 billion and 1
+DfwYdsdIJG4,confession,romance,future-sight;comedy,10,1,loop,none,loved;rulepay;gags;echo,mullet runner; sentence-cut loop
+Dez7JcTh_IV,you-offer,what-if,pick-one;world-building,9,0,none,question-vote,gags,control; four planets
+Df4ji36pcCH,rule-world,rule-world,comedy;gag-list;underdog,11,1,punchline,none,loved;rulepay;gags;echo;univ,t-shirt rule; principal blazer; 'nobody told him to'
+Dfm-iGXDwWU,rule-world,rule-world,horror;mystery;villain-reveal,10,1,callback,none,loved;death;twist;rulepay;echo,walkers are the missing; rule line flipped at end
+Df0FtB1tBuK,rule-world,rule-world,horror;sibling,9,1,callback,none,loved;rulepay;echo,knock-count rule; knock callback; no twist on identity
+Df4vZk-xpBS,rule-world,rule-world,emotional;horror-twist;sibling,9,1,twist,none,loved;death;twist;rulepay;echo;univ,tomorrow mirror; brother swapped fate
+DfdmY1ZiWq7,rule-world,rule-world,emotional;villain-redemption;moral,10,1,moral,none,loved;twist;rulepay;gags,control; ends on a spoken moral ('we all need each other')
+Df7dd2ATxR9,rule-world,rule-world,world-building;mystery,10,1,cliffhanger,none,rulepay;gags,control; jump rope world; open count ending
+DfuWftiho7E,what-if,what-if,existential,12,1,cliffhanger,none,loved;death;rulepay;gags,control; withholds 'two words' answer
+DflU2YAteka,rule-world,mystery-serial,anime-parody;fight,7,1,cliffhanger,none,loved;death,control; part 1 of the Jujutsu serial
+Df7pdcoiEpm,rule-world,rule-world,emotional;horror-twist,10,1,twist,none,loved;death;twist;echo,control; slow mystery (I'm the dead kid) revealed late
+DfvfMNvmsJG,you-situation,escalation,relatable-pov;profanity;universal,9,1,punchline-tag,none,gags;echo;univ,drunk room spinning; time travel kills dinosaurs
+Dfx7kWHk4b5,you-situation,escalation,relatable-pov;profanity;universal,9,1,punchline-tag,none,gags;echo;univ,cold nipples cut glass; one literal metaphor escalated
+DfxAoOvGeKR,you-situation,escalation,relatable-pov;profanity;universal,9,1,punchline-tag,none,gags;echo;univ,upstairs neighbour elephant; 'elephant in the room' pun payoff
+Dfor7DHDjYs,you-situation,escalation,relatable-pov;profanity;universal,9,0,punchline-tag,none,gags;echo;univ,too hot/too cold blanket; one foot out; monster world
+Df25u1Kk72f,you-situation,escalation,profanity;cheating,10,1,punchline-tag,none,gags;echo,control; smart fridge snitches (needs cheating premise)
+Df0aX6qj7el,you-situation,escalation,relatable-pov;profanity,9,1,punchline-tag,none,gags;echo;univ,control; car noise; raccoons
+Dfm2igtteFp,you-situation,escalation,relatable-pov;profanity;universal,9,1,punchline-tag,none,gags;echo;univ,control; insomnia; sleep-like-a-log idiom

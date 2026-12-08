@@ -1,0 +1,370 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// "I NEVER LIED TO MY GRANDMA..." — in this world everyone has a glowing number over their head = days left; every lie costs one day.
+// Story module on reelkit/engine.js (docs: reelkit/ENGINE.md). Counters: reelkit/lib/daycounter.js. One shot per line of lines.txt.
+// Review: until mkdir .chrome_lock 2>/dev/null; do sleep 5; done; reelkit/review.sh grandma; rmdir .chrome_lock
+// Full pipeline: reelkit/make_reel2.sh grandma
+import {createReel} from '/reelkit/engine.js';
+import {makeGround} from '/reelkit/sets/terrain.js';
+import {makeSuburb} from '/reelkit/sets/suburb_night.js';
+import {makeBedroom} from '/reelkit/sets/bedroom.js';
+import {makeClassroom} from '/reelkit/sets/classroom.js';
+import {room, windowOn, dayWinTex} from '/reelkit/sets/room.js';
+import {makeDayCounter} from '/reelkit/lib/daycounter.js';
+import {Reflector} from 'three/addons/objects/Reflector.js';
+import {loadMocap} from '/reelkit/lib/mocap.js';
+import {makeParticles} from '/reelkit/lib/particles.js';
+
+const HI = /^(LIE|LIES|LIED|LYING|YES|DAY|DAYS|GRANDMA|FOREVER|MINUS|GONE|NEVER|[\d,]+)$/i;
+const E = await createReel({story: 'grandma', look: 'day',
+  captions: {style: 'caps', hi: HI, color: '#ffd23a', css: 'top:1360px',
+    map: {'forty-one': '41', 'twenty-nine': '29', 'two': '2'}},
+  camfx: {whip: .22},
+  grade: 'neutral', vignette: .5,                  // shader grade pass (reelkit/lib/grade.js) when the engine has it
+  flash: []});                                     // no white flash anywhere (hook must be clean)
+const {THREE, V, L, vl, cam, fr, mood, face, put, seat, sit, walk, idle, hp, OV, D, camera, popS, ease, txt, sc, ox, SKIN, M, mesh, box, rbox, cv, lw, at, lights, glow, scene, sun, hemi, FX, hash, W, H} = E;
+
+// ---------- captions: merge whisper's split numbers ("29" + ",000" -> "29,000"), re-flag keywords, rebuild zoom kicks
+{const Wd = E.WORDS; for (let i = 0; i < Wd.length - 1; i++) { if (/^\d+$/.test(Wd[i].w) && /^,\d{3}/.test(Wd[i + 1].w)) { Wd[i].w += Wd[i + 1].w.replace(/[.,!?]+$/, '').replace(/^,(\d{3}).*$/, ',$1'); Wd[i].e = Wd[i + 1].e; Wd.splice(i + 1, 1); } }
+ for (const w of Wd) { w.w = w.w.replace(/^["“]|["”]$/g, ''); w.y = HI.test(w.w); }
+ FX.kicks = Wd.filter(w => w.y).map(w => w.s - E.LEAD);}
+// time of a spoken word inside a shot, relative to the shot's cut (falls back to `def`)
+const cutOf = n => { const l = E.SH[n]; return l.i === 0 ? 0 : l.start - .08; };
+const wordT = (shot, re, def = .5, nth = 0) => { const l = E.SH[shot]; if (!l) return def; const ws = E.WORDS.filter(w => w.s >= l.start - .2 && w.s <= l.end + .05 && re.test(w.w)); return ws[nth] ? ws[nth].s - cutOf(shot) : def; };
+const lineEnd = shot => { const l = E.SH[shot]; return l.end - cutOf(shot); };
+
+// ---------- grade layer (soft-light colour wash under the overlay; camfx owns #gl's CSS filter, so the grade is a div)
+const GR = document.createElement('div'); GR.style.cssText = 'position:absolute;inset:0;pointer-events:none;opacity:0';
+document.getElementById('ui').insertBefore(GR, document.getElementById('vig'));
+function grade(kind, a = 1) {
+  if (E.GR) { GR.style.opacity = 0; const P = {warm: ['warm', .9], gold: [{preset: 'warm', temp: .22, sat: 1.22, contrast: 1.06}, 1], cold: ['night', .75], night: ['night', 1], none: ['neutral', 1]}[kind] || ['neutral', 1];
+    E.grade(P[0], P[1] * a); return; }
+  const G = {warm: ['#ff9440', .42], gold: ['#ffb347', .55], cold: ['#2856d8', .55], night: ['#1a2c80', .62], none: ['#000', 0]}[kind] || ['#000', 0];
+  GR.style.background = G[0]; GR.style.mixBlendMode = 'soft-light'; GR.style.opacity = G[1] * a; }
+
+// ---------- cast
+const KS = .82;   // kids are smaller than adults
+const YOU = E.makeChar({skin: SKIN.YEL, hair: 'none', shirt: 0x2f6fe0, pants: 0x2b3550, sleeves: true, scale: KS});
+D.addHair(YOU, 'messy', 0x3a2414); D.addOutfit(YOU, 'hoodie', {hoodie: 0x2f6fe0, pants: 0x2b3550, strings: 0xf2f2f2}); D.addShoes(YOU, 0xf2f2f2, {style: 'sneaker'});
+const G = E.makeChar({skin: SKIN.PALE, hair: 'none', shirt: 0x9a5a7a, pants: 0x6a5a74, sleeves: true, scale: .94});
+D.addHair(G, 'bun', 0xd9d9d6); D.addOutfit(G, 'cardigan', {cardigan: 0xa8607e, shirt: 0xf4ece0, pants: 0x6a5a74}); D.addGlasses(G, 'round', {color: 0x6a4a2a});
+const MOM = E.makeChar({skin: SKIN.YEL, hair: 'none', shirt: 0x2f8f8a, pants: 0x3a3a4a, sleeves: true});
+D.addHair(MOM, 'long_wavy', 0x5a3418); D.addOutfit(MOM, 'cardigan', {cardigan: 0x2f8f8a, shirt: 0xf4f0e8, pants: 0x3a3a4a}); D.addShoes(MOM, 0x2a2a2a, {style: 'dress'});
+const DAD = E.makeChar({skin: SKIN.YEL, hair: 'none', shirt: 0x8a8f99, pants: 0x2a3550, sleeves: true});
+D.addHair(DAD, 'swept', 0x2a1a10); D.addOutfit(DAD, 'tshirt', {shirt: 0x8a8f99, pants: 0x2a3550}); D.addShoes(DAD, 0x2a2a2a, {style: 'sneaker'});
+const TEACH = E.makeChar({skin: SKIN.PALE, hair: 'none', shirt: 0xd8a23a, pants: 0x3a3a48, sleeves: true});
+D.addHair(TEACH, 'bob', 0x8a4a22); D.addOutfit(TEACH, 'cardigan', {cardigan: 0xd8a23a, shirt: 0xf4f4f0, pants: 0x3a3a48}); D.addGlasses(TEACH, 'rect');
+const PARENT = E.makeChar({skin: SKIN.TAN, hair: 'none', shirt: 0x2a3a5a, pants: 0x2a2a33, sleeves: true});
+D.addHair(PARENT, 'buzz', 0x161616); D.addOutfit(PARENT, 'suit', {suit: 0x2a3a5a, shirt: 0xf4f4f0, tie: 0xb8262c, pants: 0x2a3a5a});
+const PAL = E.makeChar({skin: SKIN.TAN, hair: 'none', shirt: 0xe8433a, pants: 0x2b2b33, sleeves: true, scale: KS});
+D.addHair(PAL, 'curly', 0x161616, {seed: 3}); D.addOutfit(PAL, 'hoodie', {hoodie: 0xe8433a, pants: 0x2b2b33, strings: 0xffffff}); D.addShoes(PAL, 0x111111, {style: 'sneaker'});
+const KCOL = [[SKIN.PALE, 0x2fa84f, 'swept', 0xc89a4a], [SKIN.BRN, 0x7a3fd0, 'afro', 0x161616], [SKIN.YEL, 0xff7a1a, 'ponytail', 0x6a3a1a], [SKIN.TAN, 0x1f9fd0, 'buzz', 0x2a1a10],
+  [SKIN.PALE, 0xd0407a, 'bob', 0xe0c070], [SKIN.YEL, 0x3a3a46, 'messy', 0x161616], [SKIN.BRN, 0xf2c21b, 'curly', 0x161616], [SKIN.PALE, 0x5a8a3a, 'wavy', 0x8a4a22]];
+const KIDS = KCOL.map(([s, c, h, hc], i) => { const k = E.makeChar({skin: s, hair: 'none', shirt: c, pants: 0x2b3550, sleeves: true, scale: KS}); D.addHair(k, h, hc, {seed: i}); D.addOutfit(k, i % 2 ? 'hoodie' : 'tshirt', {hoodie: c, shirt: c, pants: 0x2b3550, strings: 0xffffff}); return k; });
+const WCOL = [[SKIN.TAN, 0x8a3a2a, 'slick', 0x161616, 'suit'], [SKIN.PALE, 0x3a6aa0, 'long_wavy', 0xa06a2a, 'cardigan'], [SKIN.BRN, 0x2f7a4a, 'buzz', 0x161616, 'tshirt'], [SKIN.YEL, 0x6a4a8a, 'bob', 0x2a1a10, 'cardigan'], [SKIN.PALE, 0x4a4a52, 'swept', 0x9a9a9a, 'suit']];
+const WALK = WCOL.map(([s, c, h, hc, o], i) => { const k = E.makeChar({skin: s, hair: 'none', shirt: c, pants: 0x2a2a33, sleeves: true}); D.addHair(k, h, hc, {seed: 20 + i}); D.addOutfit(k, o, {suit: c, cardigan: c, shirt: o === 'tshirt' ? c : 0xf4f4f0, tie: 0x8a1a1a, pants: 0x2a2a33}); return k; });
+
+// grandma's painted face + age lines (crow's feet, smile lines, forehead) on top of the classic face
+const gfCache = {};
+function gface(t) { face(G, t); if (!gfCache[t]) { const base = G.faceM.map.image; gfCache[t] = cv(256, 256, g => { g.drawImage(base, 0, 0); g.strokeStyle = 'rgba(130,80,60,.5)'; g.lineWidth = 3.5; g.lineCap = 'round';
+    for (const [x, s] of [[60, -1], [196, 1]]) for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(x, 110 + i * 9); g.lineTo(x + s * 16, 106 + i * 15); g.stroke(); }
+    g.beginPath(); g.arc(84, 146, 30, Math.PI * .58, Math.PI * .92); g.stroke(); g.beginPath(); g.arc(172, 146, 30, Math.PI * .08, Math.PI * .42); g.stroke();
+    for (const y of [50, 63]) { g.beginPath(); g.moveTo(94, y); g.quadraticCurveTo(128, y - 7, 162, y); g.stroke(); } }); }
+  G.faceM.map = gfCache[t]; G.faceM.needsUpdate = true; }
+const hunch = (c = G, k = 1) => { c.root.rotation.x = .16 * k; c.headPivot.rotation.x = -.1 * k; };
+
+// ---------- props
+const steamTex = cv(64, 64, g => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
+function makeSteam(parent, n = 8, s = 1) { const grp = E.group(parent); const sp = Array.from({length: n}, () => { const m = new THREE.Sprite(new THREE.SpriteMaterial({map: steamTex, depthWrite: false, transparent: true})); grp.add(m); return m; });
+  grp.userData.run = (T, a = 1) => sp.forEach((m, i) => { const k = (T * .5 + i / n) % 1; m.position.set(Math.sin(T * 2 + i) * .12 * s, k * 1.6 * s, Math.cos(T * 1.3 + i) * .08 * s); m.scale.setScalar((.25 + k * .55) * s); m.material.opacity = Math.sin(k * Math.PI) * .45 * a; }); return grp; }
+function makeKettle() { const k = new THREE.Group(); const km = M(0x3fa0a0, {roughness: .25, metalness: .35});
+  const b = mesh(new THREE.SphereGeometry(.85, 24, 16), km, k, 0, .7, 0); b.scale.set(1, .85, 1);
+  mesh(new THREE.CylinderGeometry(.3, .5, .25, 16), km, k, 0, 1.4, 0); mesh(new THREE.SphereGeometry(.14, 10, 8), M(0x222222), k, 0, 1.6, 0);
+  const sp = mesh(new THREE.CylinderGeometry(.07, .16, 1, 10), km, k, .95, 1.05, 0); sp.rotation.z = -.9;
+  const hd = mesh(new THREE.TorusGeometry(.6, .07, 8, 20, Math.PI), M(0x222222), k, 0, 1.35, 0); hd.rotation.y = Math.PI / 2;
+  k.userData.spout = V(1.35, 1.38, 0); return k; }
+function makeDog() { const d = new THREE.Group(); const fm = M(0xd9a05a, {roughness: .9}), dk = M(0x8a5a2a, {roughness: .9});
+  rbox(1.4, 1.2, 2.6, fm, d, 0, 1.5, 0, .3); const hd = E.group(d, 0, 2.3, 1.45); rbox(1.3, 1.15, 1.2, fm, hd, 0, 0, 0, .3); rbox(.8, .55, .7, M(0xe8c08a), hd, 0, -.25, .75, .2);
+  mesh(new THREE.SphereGeometry(.14, 10, 8), M(0x111111), hd, 0, -.08, 1.12); for (const s of [-1, 1]) { rbox(.32, .8, .25, dk, hd, s * .62, .2, -.1, .1).rotation.z = s * .25; mesh(new THREE.SphereGeometry(.1, 8, 6), M(0x111111), hd, s * .3, .2, .6); }
+  for (const [x, z] of [[-.45, .9], [.45, .9], [-.45, -.9], [.45, -.9]]) rbox(.38, 1.1, .38, fm, d, x, .55, z, .1);
+  const tail = rbox(.25, .25, 1, fm, d, 0, 2, -1.6, .1); tail.rotation.x = .7; d.userData = {hd, tail}; return d; }
+function makePaper(chewed = false) { const t = cv(128, 160, g => { g.fillStyle = '#fbfaf2'; g.fillRect(0, 0, 128, 160); g.fillStyle = '#1a3a8a'; g.font = 'bold 15px Arial'; g.fillText('HOMEWORK', 14, 24);
+    g.strokeStyle = '#9ab8e0'; g.lineWidth = 1.5; for (let y = 40; y < 160; y += 14) { g.beginPath(); g.moveTo(8, y); g.lineTo(120, y); g.stroke(); }
+    g.fillStyle = '#333'; for (let y = 50; y < 150; y += 14) g.fillRect(14, y - 8, 40 + (y * 7) % 60, 3);
+    if (chewed) { g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 14; i++) { g.beginPath(); g.arc(128 - (i % 3) * 8, 90 + i * 6, 10 + (i % 4) * 3, 0, 7); g.fill(); } } });
+  const m = mesh(new THREE.PlaneGeometry(1.2, 1.5), new THREE.MeshStandardMaterial({map: t, transparent: true, side: THREE.DoubleSide, roughness: .9}), scene, 0, 0, 0, false); return m; }
+function makeCane() { const c = new THREE.Group(); const cm = M(0x5a3a22, {roughness: .5}); mesh(new THREE.CylinderGeometry(.08, .08, 3.6, 8), cm, c, 0, -1.8, 0); const h = mesh(new THREE.TorusGeometry(.28, .08, 8, 14, Math.PI), cm, c, .28, 0, 0); return c; }
+const KETTLE = makeKettle(); scene.add(KETTLE); E.transient(KETTLE);
+const KSTEAM = makeSteam(KETTLE, 10, 1.1); KSTEAM.position.copy(KETTLE.userData.spout);
+const DOG = makeDog(); scene.add(DOG); E.transient(DOG);
+const PAPER = makePaper(true); E.transient(PAPER);
+const CANE = makeCane(); scene.add(CANE); E.transient(CANE);
+const CUBES = Array.from({length: 4}, () => rbox(.16, .16, .16, M(0xffffff, {roughness: .6}), scene, 0, 0, 0, .03)); E.transient(...CUBES);
+
+// ---------- world
+makeGround(E, {style: 'day', hills: true});
+const SUB = await makeSuburb(E, {hollis: false, tower: false});
+// grandma's living room (warm) at x=300
+const LIV = room(E, 300, {w: 32, d: 26, h: 13, wall: 0xf2dcbc, floorC: 0x8a5a36});
+windowOn(E, LIV, 6.5, 7.6, -12.75, 0, 6, 5, dayWinTex(E));
+const CLOCKT = cv(256, 256, () => {});
+function drawWall(T) { const g = CLOCKT.image.getContext('2d'); g.fillStyle = '#f6efe0'; g.beginPath(); g.arc(128, 128, 120, 0, 7); g.fill(); g.lineWidth = 12; g.strokeStyle = '#6a3a1a'; g.stroke();
+  g.fillStyle = '#2a1a10'; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.fillRect(128 + Math.sin(a) * 96 - 4, 128 - Math.cos(a) * 96 - 4, 8, 8); }
+  const hand = (a, l, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + Math.sin(a) * l, 128 - Math.cos(a) * l); g.stroke(); };
+  hand(4.2 / 12 * Math.PI * 2, 55, 9, '#2a1a10'); hand(.62 * Math.PI * 2, 80, 6, '#2a1a10'); hand(Math.floor(T) / 60 * Math.PI * 2 + 1, 92, 3, '#b8262c'); CLOCKT.needsUpdate = true; }
+drawWall(0);
+{const c = E.group(LIV, -2, 9.6, -12.7); mesh(new THREE.CylinderGeometry(1.25, 1.25, .2, 32), M(0x6a3a1a), c, 0, 0, 0).rotation.x = Math.PI / 2; mesh(new THREE.CircleGeometry(1.15, 32), new THREE.MeshStandardMaterial({map: CLOCKT, roughness: .5}), c, 0, 0, .11, false);}
+const PHOTO = cv(256, 200, g => { g.fillStyle = '#f2d6a8'; g.fillRect(0, 0, 256, 200); g.fillStyle = '#7ab8e8'; g.fillRect(0, 0, 256, 110); g.fillStyle = '#5aa84a'; g.fillRect(0, 150, 256, 50);
+  const fig = (x, s, sk, sh) => { g.fillStyle = sh; g.fillRect(x - 18 * s, 150 - 70 * s, 36 * s, 40 * s); g.fillStyle = sk; g.fillRect(x - 16 * s, 150 - 104 * s, 32 * s, 32 * s); g.fillStyle = '#111'; g.fillRect(x - 8 * s, 150 - 92 * s, 4 * s, 6 * s); g.fillRect(x + 4 * s, 150 - 92 * s, 4 * s, 6 * s); };
+  fig(100, 1.3, '#f6c89a', '#a8607e'); fig(160, .8, '#f5cd30', '#2f6fe0'); g.fillStyle = '#d9d9d6'; g.beginPath(); g.arc(100, 150 - 138, 14, 0, 7); g.fill(); });
+for (const [x, y, s] of [[-7.5, 8.2, 1], [-10.6, 7, .8], [11.5, 8.4, .9]]) { const f = E.group(LIV, x, y, -12.75); rbox(2.6 * s, 2.1 * s, .15, M(0x7a4a22), f, 0, 0, 0, .04); mesh(new THREE.PlaneGeometry(2.2 * s, 1.7 * s), new THREE.MeshStandardMaterial({map: PHOTO}), f, 0, 0, .09, false); }
+const ARMP = {x: 4.2, z: -5.2, ry: -.5};   // grandma's armchair (local)
+const OTTP = {x: -3.4, z: -3.2};            // the kid's footstool (local)
+await Promise.all([
+  at(LIV, 'kenney/furniture-kit/loungeChair', {width: 5.2}, ARMP.x, 0, ARMP.z, ARMP.ry),
+  at(LIV, 'kenney/furniture-kit/sideTable', {height: 2.7}, 8.8, 0, -7.2, -.3),
+  at(LIV, 'kenney/furniture-kit/lampRoundTable', {height: 2.6}, 9.4, 2.7, -7.6),
+  at(LIV, 'kenney/furniture-kit/rugRound', {width: 12}, 0, .09, -3.5),
+  at(LIV, 'kenney/furniture-kit/bookcaseOpen', {height: 8}, -13.5, 0, -11.6),
+  at(LIV, 'kenney/furniture-kit/pottedPlant', {height: 5}, 14, 0, -11),
+  at(LIV, 'kenney/furniture-kit/loungeSofa', {width: 9}, -14.2, 0, 1, Math.PI / 2),
+  at(LIV, 'quaternius/house-interior/Curtains_Double', {width: 8.4}, 6.5, 4.6, -12.4),
+]);
+rbox(2.8, 1.6, 2.8, M(0x8a6a9a, {roughness: .95}), LIV, OTTP.x, .8, OTTP.z, .4);    // footstool
+{const knit = cv(128, 128, g => { g.fillStyle = '#e8d8b8'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#c8607a'; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) if ((i + j) % 2) g.fillRect(i * 16, j * 16, 16, 16); });
+ const bl = rbox(3.2, 2.4, .15, new THREE.MeshStandardMaterial({map: knit, roughness: 1}), LIV, ARMP.x - Math.sin(ARMP.ry) * 1.7, 4.3, ARMP.z - Math.cos(ARMP.ry) * 1.7, .06); bl.rotation.y = ARMP.ry;}   // crocheted blanket over the chair back
+const LCUP = await at(LIV, 'kenney/food-kit/cup-tea', {height: .55}, 8.1, 2.72, -6.6, -.6); await at(LIV, 'kenney/food-kit/cup-saucer', {width: .85}, 8.1, 2.7, -6.6);
+const LSTEAM = makeSteam(LIV, 6, .5); LSTEAM.position.set(8.1, 3.25, -6.6);
+const armSeat = () => lw(LIV, ARMP.x + Math.sin(ARMP.ry) * .5, 2.15, ARMP.z + Math.cos(ARMP.ry) * .5);
+const ottSeat = () => lw(LIV, OTTP.x, 1.62, OTTP.z);
+const kidRy = Math.atan2(ARMP.x - OTTP.x, ARMP.z - OTTP.z);       // kid faces grandma
+const LX = 300;
+const ceil = (g, w, d, h) => { const c = mesh(new THREE.PlaneGeometry(w, d), M(0xf4ecdc), g, 0, h, 0, false); c.rotation.x = Math.PI / 2; c.castShadow = false; };
+ceil(LIV, 32, 26, 13);
+// grandma's kitchen (warm) at x=360
+const KIT = room(E, 360, {w: 28, d: 22, h: 13, wall: 0xf0deb0, floor: 'tile', floorC: 0xd8d0c0});
+windowOn(E, KIT, -6, 8.4, -10.75, 0, 5, 3.6, dayWinTex(E));
+await Promise.all([
+  ...[-9.6, -6.4, -3.2, 3.2, 6.4].map(x => at(KIT, 'kenney/furniture-kit/kitchenCabinet', {width: 3.2}, x - 1.6, 0, -10.8 + 3.35)),
+  at(KIT, 'kenney/furniture-kit/kitchenStove', {width: 3.2}, -1.6, 0, -10.8 + 3.35),
+  at(KIT, 'kenney/furniture-kit/kitchenFridgeLarge', {width: 3.6}, 8.2, 0, -10.8 + 2.7),
+  ...[-9.6, 3.2].map(x => at(KIT, 'kenney/furniture-kit/kitchenCabinetUpper', {width: 3.2}, x - 1.6, 7.2, -10.8 + 1.6)),
+  at(KIT, 'kenney/furniture-kit/tableRound', {width: 5}, -6, 0, 3),
+  at(KIT, 'kenney/furniture-kit/pottedPlant', {height: 3}, 12, 0, -9.6),
+]);
+const KTOP = 3.35, KSTOVE = lw(KIT, 0, KTOP, -9.1);
+const KCUP = await at(KIT, 'kenney/food-kit/cup-tea', {height: .55}, 3.4, KTOP, -8.8, -.4); await at(KIT, 'kenney/food-kit/cup-saucer', {width: .85}, 3.4, KTOP - .02, -8.8);
+const CSTEAM = makeSteam(KIT, 6, .5); CSTEAM.position.set(3.4, KTOP + .55, -8.8);
+const KX = 360; ceil(KIT, 28, 22, 13);
+// kid's bedroom (mirror) at x=420
+const BR = await makeBedroom(E, {x: 420, wall: 0x5a6e98, clock: '7:02'});
+const MIRP = {x: 9.6, z: -8.2, ry: -.55};   // standing mirror (local), faces +z turned toward -x
+const MIR = E.group(BR.BEDR, MIRP.x, 0, MIRP.z); MIR.rotation.y = MIRP.ry;
+const REFL = new Reflector(new THREE.PlaneGeometry(3.4, 7.6), {textureWidth: 768, textureHeight: 1536, color: 0xb8c0c8, clipBias: .003});
+REFL.position.set(0, 4.5, .12); MIR.add(REFL);
+{const fm = M(0x6a4a2a, {roughness: .5}); rbox(4, .4, .5, fm, MIR, 0, .6, 0, .08); rbox(4, .4, .5, fm, MIR, 0, 8.5, 0, .08); for (const s of [-1, 1]) rbox(.4, 8.3, .5, fm, MIR, s * 1.9, 4.55, 0, .08); rbox(3.4, 7.6, .2, M(0x2a2a2a), MIR, 0, 4.5, -.05, .02);
+ for (const s of [-1, 1]) { const l = rbox(.4, .3, 2.4, fm, MIR, s * 1.6, .15, -.6, .06); }}
+const mirN = () => { MIR.updateMatrixWorld(true); return {p: REFL.getWorldPosition(V(0, 0, 0)), n: V(0, 0, 1).applyQuaternion(MIR.getWorldQuaternion(new THREE.Quaternion()))}; };
+const GHOST = {g: {visible: true, scale: {y: KS}}, headGroup: new THREE.Object3D()};   // counter anchor for the kid's reflection
+// kid's dining room (dinner table) at x=480
+const DIN = room(E, 480, {w: 28, d: 22, h: 13, wall: 0xc8d4bc, floorC: 0x9a7048});
+windowOn(E, DIN, 6, 7.6, -10.75, 0, 5, 4, dayWinTex(E));
+await Promise.all([
+  at(DIN, 'kenney/furniture-kit/table', {width: 8.4}, 0, 0, -3),
+  at(DIN, 'kenney/furniture-kit/chair', {height: 4.6}, 0, 0, -6.4, 0),
+  at(DIN, 'kenney/furniture-kit/chair', {height: 4.6}, -5.2, 0, -3, Math.PI / 2),
+  at(DIN, 'kenney/furniture-kit/chair', {height: 4.6}, 5.2, 0, -3, -Math.PI / 2),
+  at(DIN, 'kenney/furniture-kit/bookcaseClosed', {height: 7}, -11.5, 0, -9.6),
+  at(DIN, 'kenney/furniture-kit/pottedPlant', {height: 4.4}, 11.5, 0, -9),
+]);
+const DTOP = 3.27;
+for (const [x, z] of [[0, -5.2], [-3, -3], [3, -3]]) await at(DIN, 'kenney/food-kit/plate-dinner', {width: 1.5}, x, DTOP, z);
+await at(DIN, 'kenney/food-kit/pot-stew', {width: 1.6}, 0, DTOP, -2.4);
+const PEND = E.group(DIN, 0, 10.4, -3); mesh(new THREE.CylinderGeometry(.04, .04, 2.6, 6), M(0x222222), PEND, 0, 1.3, 0); mesh(new THREE.ConeGeometry(1.3, 1, 20, 1, true), M(0x2a3a3a, {side: THREE.DoubleSide}), PEND, 0, 0, 0);
+const PBULB = mesh(new THREE.SphereGeometry(.3, 10, 8), new THREE.MeshStandardMaterial({color: 0xfff0d0, emissive: 0xffe0b0, emissiveIntensity: 3}), PEND, 0, -.3, 0, false);
+const dinSeat = (x, z) => lw(DIN, x, 2.05, z);
+const DX = 480; ceil(DIN, 28, 22, 13);
+// classroom at x=540 (+ a fourth wall for reverse angles)
+const CL = makeClassroom(E, {x: 540, board: [['HOMEWORK ', '#1a3a8a'], ['DUE', '#c4281c']]});
+const CBACK = E.group(CL.CLASS, 0, 0, 13.9); box(36, 14, .4, M(0xe6dcc0), CBACK, 0, 7, 0);
+{const pin = cv(256, 160, g => { g.fillStyle = '#b8864a'; g.fillRect(0, 0, 256, 160); const cs = ['#f2c21b', '#7ab8e8', '#f08aa0', '#9ad07a']; for (let i = 0; i < 6; i++) { g.fillStyle = cs[i % 4]; g.fillRect(14 + (i % 3) * 80, 14 + Math.floor(i / 3) * 74, 66, 60); } });
+ mesh(new THREE.PlaneGeometry(9, 5.6), new THREE.MeshStandardMaterial({map: pin}), CBACK, -6, 7.5, -.25, false).rotation.y = Math.PI;
+ const cl2 = mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshStandardMaterial({map: CLOCKT}), CBACK, 8, 9.5, -.25, false); cl2.rotation.y = Math.PI;}
+E.transient(CBACK);
+await at(CL.CLASS, 'kenney/furniture-kit/desk', {width: 6}, 11, 0, -9.5, 0);
+const CX = 540;
+const seatK = (c, p, ry) => { put(c, p.x, p.z, ry, p.y - 2 * c.baseScale); sit(c); c.RL.rotation.x = c.LL.rotation.x = -1.3; D.sync(c); };
+
+// ---------- light presets
+function warmRoom(a = 1) { mood('indoorday'); scene.fog.color.setHex(0xffe8c8); scene.fog.near = 80; scene.fog.far = 400;
+  hemi.color.setHex(0xffe4c4); hemi.groundColor.setHex(0x6a4a30); hemi.intensity = .95; sun.color.setHex(0xffd49a); sun.intensity = 1.7; grade('warm', a); }
+function coldRoom() { mood('inside'); scene.fog.color.setHex(0x101828); scene.fog.near = 60; scene.fog.far = 300; hemi.intensity = .55; hemi.color.setHex(0x8aa0e0); grade('cold'); }
+function grandmaLights(lamp = 1) { lights({p: lw(LIV, 9.4, 5.6, -7.4), i: 26 * lamp, c: 0xffa850, d: 20}, {p: lw(LIV, 6.5, 8, -9), i: 12, c: 0xfff0d8, d: 26}, {p: lw(LIV, -6, 9, 4), i: 9, c: 0xffd8a8, d: 26}); }
+function street(m = 'day') { mood(m); SUB.lampsAll(m === 'day' ? 0 : 1); SUB.allPorch(m !== 'day'); }
+
+// ---------- mocap + particles (reelkit/lib)
+const MO = await loadMocap(E);
+const PX = makeParticles(E);
+const CRY = PX.tears(MOM);
+const GOLD = PX.add('sparks', {burst: 40, life: [.5, 1.1], vel: [0, 4, 0], velJit: [5, 4, 5], g: [0, -6, 0], scale: .6, color: [[0, 1, .95, .6, 1], [.5, 1, .75, .25, .8], [1, 1, .5, .1, 0]]});
+const gold = t => GOLD.update(t, {at: () => hp(G).add(V(0, 1.9, 0))});
+// ---------- counters
+const DC = makeDayCounter(E);
+const kidC = (v, o = {}) => DC.add(YOU, v, {style: 'kid', ...o});
+const gmaC = (v = 41, o = {}) => DC.add(G, v, {style: 'warm', ...o});
+
+// ---------- reusable poses/placements
+function grandmaInChair(t = 'smile') { seatK(G, armSeat(), ARMP.ry); hunch(G, .6); gface(t); G.RA.rotation.set(-.9, 0, -.2); G.LA.rotation.set(-.9, 0, .2); }
+function kidOnStool(t = 'smile') { seatK(YOU, ottSeat(), kidRy); face(YOU, t); YOU.RA.rotation.set(-.8, 0, -.15); YOU.LA.rotation.set(-.8, 0, .15); }
+function sundayScene(T) { warmRoom(); grandmaLights(); drawWall(T); LSTEAM.userData.run(T); grandmaInChair('smile'); kidOnStool('smile'); }
+const twoShot = (f, a0 = .0, r0 = 9.6) => { const a = .92 + a0 * .3; const g = hp(G), y = hp(YOU), m = g.clone().lerp(y, .36).add(V(0, .9, 0)); const r = r0 + 2 - f * 1.4; cam(V(m.x + Math.sin(a) * r, m.y + .9, m.z + Math.cos(a) * r), m, 70); };
+// over-the-shoulder: behind `a` looking at `b`
+const ots = (a, b, f, {back = 3.6, side = 2.4, up = 1.4, push = .5} = {}) => { const pa = hp(a), pb = hp(b), d = pb.clone().sub(pa).setY(0).normalize(), rt = V(-d.z, 0, d.x);
+  const p = pa.clone().add(d.clone().multiplyScalar(-(back - push * f))).add(rt.multiplyScalar(side)).add(V(0, up, 0)); cam(p, pb.clone().add(V(0, 1.2, 0)), 68); };
+const SH = E.SH;
+
+// hook framing (reused by the loop-back at the very end)
+const HOOKP = {x: 9.4, z: 30};
+function hookFrame(lt, T, val = 29200, label = true) { street('day'); put(YOU, HOOKP.x, HOOKP.z, -Math.PI / 2 + .25); face(YOU, 'smile'); idle(YOU, T);
+  const h = hp(YOU), d = L(3.5, 2.75, ease(lt / 3)); cam(V(h.x - d, h.y + .55, h.z - .55 - lt * .12), V(h.x, h.y + .9, h.z), 70);
+  kidC(val, {scale: 1.15, label: label ? 'DAYS LEFT' : null, pulse: .15 + .1 * Math.sin(T * 3)}); }
+
+const shots = {
+  hook(lt, f, T) { hookFrame(lt, T); },
+  fine(lt, f, T) { street('day'); put(YOU, HOOKP.x, HOOKP.z - 1, -Math.PI / 2 - .2); face(YOU, 'sad'); idle(YOU, T);
+    const tf = wordT('fine', /^FINE/i, .4); fr(YOU, 'close', .25, {push: .15, f, dy: .55}); kidC(29200, {lt, tick: {at: tf + .05, to: 29199}, scale: 1.1}); },
+  tick(lt, f, T) { street('day'); put(YOU, HOOKP.x, HOOKP.z - 1, -Math.PI / 2 - .2); face(YOU, 'shock'); idle(YOU, T);
+    fr(YOU, 'close', .75 - f * .7, {push: .2, f, dy: .7}); kidC(29200, {lt: lt + .3, tick: {at: 0, to: 29199}, scale: 1.2}); },
+  counter(lt, f, T) { street('day'); WALK.forEach((c, i) => { const z = 6 + i * 4 - (i % 2 ? -1 : 1) * lt * 2.6; put(c, -9.4 + (i % 2) * 2.6 - 1.3, z + (i % 2) * 2, i % 2 ? 0 : Math.PI); MO.play(c, 'walk', T + i * .37); });
+    cam(vl(V(7, 9, 15), V(6, 8.4, 12), f), V(-9.6, 4.5, 14 - f * 3), 70);
+    WALK.forEach((c, i) => DC.add(c, [18402, 9311, 22950, 13087, 4120][i], {})); },
+  daysleft(lt, f, T) { street('day'); const c = WALK[1]; put(c, -9.4, 30, Math.PI / 2 - .3); MO.play(c, 'idle', T); face(c, 'smile'); put(WALK[0], -12.6, 34, Math.PI / 2); idle(WALK[0], T, 1);
+    fr(c, 'med', 0, {push: .18, f, dy: .7}); DC.add(c, 9311, {label: 'DAYS LEFT', scale: 1.1}); DC.add(WALK[0], 18402, {}); },
+  dad(lt, f, T) { warmRoom(.4); lights({p: lw(DIN, 0, 9.5, -3), i: 24, c: 0xffe0b0, d: 24}, {p: lw(DIN, 6, 8, -8), i: 8, c: 0xfff0d8, d: 26});
+    seatK(DAD, dinSeat(0, -6.2), 0); face(DAD, 'grin'); DAD.RA.rotation.set(-1.2 + Math.sin(T * 6) * .1, 0, -.2); put(MOM, -2.6, 0, .4); MOM.g.position.set(DX - 3.6, 0, -1.2); MOM.g.rotation.y = 2.4; face(MOM, 'smile'); idle(MOM, T);
+    const tt = wordT('dad', /^LOVES/i, 1.6); fr(DAD, 'med', -.25, {push: .2, f, dy: .2}); DC.add(DAD, 8412, {lt, tick: {at: tt, to: 8411}}); DC.add(MOM, 9120, {}); },
+  mom(lt, f, T) { warmRoom(.4); lights({p: lw(DIN, 0, 9.5, -3), i: 24, c: 0xffe0b0, d: 24}, {p: lw(DIN, 6, 8, -8), i: 8, c: 0xfff0d8, d: 26});
+    put(MOM, DX - 3.6, -1.2, .35); face(MOM, 'angry'); E.crossArms(MOM); MOM.headPivot.rotation.y = -.3;
+    const tt = wordT('mom', /^MAD/i, 1.4); fr(MOM, 'med', .1, {push: .2, f, dy: .3}); if (lt > tt) face(MOM, 'smile'); DC.add(MOM, 9120, {lt, tick: {at: tt, to: 9119}}); },
+  homework(lt, f, T) { CL.day(); CBACK.visible = true; const ids = [4, 5, 6, 7, 8, 9, 10, 11]; KIDS.forEach((k, i) => { seatK(k, CL.seatAt(ids[i]), Math.PI - .0); face(k, i % 3 ? 'tired' : 'shock'); k.RA.rotation.set(-1.1, 0, 0); k.LA.rotation.set(-1.1, 0, 0); });
+    const p = lw(CL.CLASS, 0, 4.4, 1.5); cam(vl(V(p.x - 8, 7.5, p.z - 13), V(p.x - 3, 6.8, p.z - 11.5), f), V(p.x + 1, 3.8, p.z + 2), 70);
+    KIDS.forEach((k, i) => { const v = [24310, 25102, 23877, 26015, 24760, 25533, 22980, 25871][i]; DC.add(k, v, {lt, tick: {at: .35 + i * .14, to: v - 1}}); }); },
+  dog(lt, f, T) { const sub = .85; if (lt < sub) { warmRoom(.4); lights({p: lw(DIN, 0, 9.5, -3), i: 22, c: 0xffe0b0, d: 24});
+      DOG.visible = true; DOG.position.copy(lw(DIN, 2, 0, 3)); DOG.rotation.y = -.6; DOG.userData.hd.rotation.x = .35 + Math.sin(T * 18) * .15; DOG.userData.tail.rotation.y = Math.sin(T * 14) * .6;
+      PAPER.visible = true; PAPER.position.copy(DOG.localToWorld(V(0, .15, 2.55))); PAPER.rotation.set(-Math.PI / 2 + .15, 0, Math.sin(T * 18) * .2);
+      const p = DOG.localToWorld(V(0, 1.5, 1.6)); cam(vl(V(p.x + 2.5, 3.4, p.z + 4.6), V(p.x + 1.8, 3, p.z + 3.6), lt / sub), p, 62); }
+    else { FX.sub(lt - sub); CL.day(); put(PAL, CX + 6, -10.4, .25); face(PAL, 'grin'); PAL.RA.rotation.set(0, 0, 1.3); PAL.LA.rotation.set(0, 0, -1.3); put(TEACH, CX + 10.5, -11.6, -1.1); face(TEACH, 'tired');
+      const h = hp(PAL), k = (lt - sub) / 1.1; cam(V(CX + 5.6, 5.6, -5.2 - k * .8), h.clone().add(V(.8, .5, 0)), 66); const tt = wordT('dog', /^MINUS/i, 1.2); DC.add(PAL, 25310, {lt, tick: {at: tt, to: 25309}}); DC.add(TEACH, 11204, {alpha: .85}); } },
+  teacher(lt, f, T) { CL.day(); put(TEACH, CX - 2.4, -10.6, .55); face(TEACH, 'grin'); TEACH.RA.rotation.set(-.6, 0, -.6 + Math.sin(T * 4) * .15); MO.play(TEACH, 'talk', T, {parts: 'upper', weight: .7}); put(PARENT, CX + 2.6, -10.2, -2.3); face(PARENT, 'smile'); idle(PARENT, T, 2);
+    const tt = wordT('teacher', /^GREAT/i, 2.6); const m = V(CX + .2, 5.4, -10.4); if (lt < 1.6) cam(vl(V(CX - .6, 7.4, 2.5), V(CX, 7, .5), lt / 1.6), m, 70); else { FX.sub(lt - 1.6); fr(TEACH, 'close', .3, {push: .3, f: (lt - 1.6) / 1.7, dy: .5}); }
+    DC.add(TEACH, 11204, {lt, tick: {at: tt, to: 11203}}); DC.add(PARENT, 12050, {}); },
+  math(lt, f, T) { street('day'); WALK.forEach((c, i) => { const z = 8 + i * 3.4 + lt * 2.4 * (i % 2 ? 1 : -1); put(c, -10.2 + (i % 3) * 1.1, z, i % 2 ? 0 : Math.PI); MO.play(c, 'walk', T + i * .41); face(c, i % 2 ? 'tired' : 'smile'); });
+    cam(vl(V(6, 9.5, 8), V(5, 8.8, 12), f), V(-10, 4.2, 14 + f * 2), 70);
+    WALK.forEach((c, i) => { const v0 = [14402, 13311, 12950, 15087, 11120][i]; DC.add(c, v0 - Math.floor(lt * (9 + i * 3)), {red: .25 + .25 * Math.sin(T * 10 + i)}); }); },
+  me(lt, f, T) { BR.night(0); mood('indoorday'); grade('none'); lights({p: lw(BR.BEDR, -11, 7, 2), i: 14, c: 0xfff0d8, d: 26}, {p: lw(BR.BEDR, 4, 9, 4), i: 10, c: 0xffe8c8, d: 24});
+    put(YOU, 420 + 2, 0, .15); face(YOU, 'intense'); E.crossArms(YOU); idle(YOU, T); if (lt < 1.8) fr(YOU, 'med', .5 - lt * .2, {push: .3, f: lt / 1.8, dy: .5}); else { FX.sub(lt - 1.8); fr(YOU, 'close', -.3 + (lt - 1.8) * .15, {push: .35, f: (lt - 1.8) / 1.9, dy: .6}); } kidC(29199, {scale: 1.05, pulse: .2}); },
+  big(lt, f, T) { CL.day(); CBACK.visible = true; seatK(YOU, CL.seatAt(6), Math.PI); face(YOU, 'grin'); const ids = [4, 5, 7, 8, 9, 10, 11, 1]; KIDS.forEach((k, i) => { seatK(k, CL.seatAt(ids[i]), Math.PI); face(k, 'smile'); k.headPivot.rotation.y = (k.g.position.x < YOU.g.position.x ? -1 : 1) * .5; });
+    const h = hp(YOU), sub = lt > 1.9; if (!sub) { cam(vl(V(h.x - 4, 7.6, h.z - 10), V(h.x - 2.5, 7, h.z - 8.5), lt / 1.9), V(h.x, 4.6, h.z), 70); }
+    else { FX.sub(lt - 1.9); fr(YOU, 'close', .2, {push: .2, f: (lt - 1.9) / 2.2, dy: .7}); }
+    kidC(29000, {scale: sub ? 1.15 : 1.3, pulse: .3}); KIDS.forEach((k, i) => DC.add(k, [24310, 25102, 26015, 24760, 25533, 22980, 25871, 23877][i], {alpha: .85})); },
+  kids(lt, f, T) { street('day'); const cx = 9.4, cz = 26; put(YOU, cx, cz, -Math.PI / 2 + .2); face(YOU, 'grin');
+    KIDS.forEach((k, i) => { const a = -1.6 + i * .5, r = 4.2 + (i % 2) * .8, kx = cx - Math.sin(a) * r - .5, kz = cz + Math.cos(a) * r; put(k, kx, kz, Math.atan2(cx - kx, cz - kz)); face(k, i % 2 ? 'shock' : 'grin'); k.headPivot.rotation.x = -.35; idle(k, T, i); });
+    const h = hp(YOU), a = -1.9 + f * .55; cam(V(h.x + Math.sin(a) * 10, h.y + 7, h.z + Math.cos(a) * 10), V(h.x, h.y + 1.2, h.z), 70); kidC(29000, {scale: 1.25, pulse: .3 + .2 * Math.sin(T * 5)});
+     },
+  grandma(lt, f, T) { sundayScene(T); YOU.g.visible = false; const s = armSeat(); cam(vl(V(s.x - 7, 6.8, s.z + 10.5), V(s.x - 4.6, 6, s.z + 7.2), ease(f)), V(s.x - .4, 4.6, s.z), 70); gmaC(41, {scale: 1.1}); },
+  fortyone(lt, f, T) { sundayScene(T); YOU.g.visible = false; gface('closed'); fr(G, 'close', -.4, {push: .25, f, dy: .45, up: -.3}); gmaC(41, {scale: 1.3, pulse: .35 + .15 * Math.sin(T * 4)}); },
+  always(lt, f, T) { sundayScene(T); const n = Math.min(2, Math.floor(lt / .66)), sl = lt - n * .66; if (n) FX.sub(sl);
+    const sc2 = [.5, .64, .82][n]; YOU.g.scale.setScalar(sc2); YOU.baseScale = sc2; kidOnStool('grin'); YOU.baseScale = KS; E.gl.className = n < 2 ? 'sepia' : ''; grade(n < 2 ? 'none' : 'warm');
+    twoShot(sl / .66 * .3, [.2, -.1, .35][n], 9); gmaC(41, {scale: 1.1}); kidC([31000, 30100, 29200][n], {alpha: .8}); },
+  visits(lt, f, T) { street('day'); const hx = -12 - f * 5.5; put(YOU, hx, -5.5, -Math.PI / 2); MO.play(YOU, 'walk', T); cam(vl(V(-2, 5.8, -13), V(-4, 5.4, -12), f), V(-17, 4.2, -5), 70);
+    kidC(29000, {}); },
+  sweet(lt, f, T) { warmRoom(.8); lights({p: lw(KIT, 0, 10, 2), i: 10, c: 0xffd8a0, d: 30});
+    CSTEAM.userData.run(T); put(G, KX + 1.2, -6.6, -.3); hunch(G); gface('smile'); G.RA.rotation.set(-1.4, 0, .5);
+    const cp = lw(KIT, 3.4, KTOP + .3, -8.8); CUBES.forEach((c, i) => { const t0 = .15 + i * .32, k = (lt - t0) / .32; if (k < 0) return; c.visible = true; const y = k < 1 ? L(cp.y + 2, cp.y + .1, k * k) : cp.y + .1 - Math.min(.2, (k - 1) * .3); c.position.set(cp.x + (i - 1.5) * .06, y, cp.z + (i % 2) * .05); c.rotation.set(k * 3 + i, k * 2, 0); });
+    cam(vl(V(cp.x - 2.2, cp.y + 1.8, cp.z + 3.2), V(cp.x - .6, cp.y + 1.0, cp.z + 1.8), f), V(cp.x - .3, cp.y + .5, cp.z), 58);
+    if (lt > .5) for (let i = 0; i < 4; i++) { const l = lt - .5 - i * .32; if (l > 0 && l < .35) OV.sfxWord({text: 'plop', x: 380 + i * 90, y: 640 - i * 30, lt: l, color: '#fff', size: 64, dur: .35}); } },
+  asks(lt, f, T) { sundayScene(T); gface('smile'); G.headPivot.rotation.y = -.25; twoShot(f * 1.8, .45 - f * .7); kidC(29000, {}); gmaC(41, {}); },
+  okay(lt, f, T) { sundayScene(T); gface('sad'); G.headPivot.rotation.y = -.35; G.headPivot.rotation.x = -.15; fr(G, 'close', -.55, {push: .22, f, dy: .2}); gmaC(41, {scale: 1.1}); },
+  yes(lt, f, T) { sundayScene(T); face(YOU, 'smile'); YOU.headPivot.rotation.x = -.05; fr(YOU, 'close', -.15, {push: .2, f, dy: .25});
+    kidC(29000, {}); const ty = wordT('yes', /^YES/i, .9); if (lt > ty) DC.mote(YOU, G, (lt - ty) / 1.4, {r: 5, alpha: .55, arc: 80}); },
+  weaker(lt, f, T) { warmRoom(); lights({p: lw(KIT, 0, 9, -4), i: 18, c: 0xffd8a0, d: 24}); put(G, KX - 4 + lt * .9, -3, Math.PI / 2 - .2); hunch(G, 1.6); gface('tired'); walk(G, T * .45, .3, 6);
+    CANE.visible = true; G.g.updateMatrixWorld(true); G.RA.rotation.set(-.35, 0, .1); CANE.position.copy(G.RA.localToWorld(V(0, -2.05, .2))); CANE.position.y = 3.55; CANE.rotation.set(0, G.g.rotation.y + Math.PI / 2, 0);
+    fr(G, 'full', .5, {push: .15, f}); gmaC(41, {}); },
+  notea(lt, f, T) { warmRoom(.7); lights({p: lw(KIT, 0, 9, -4), i: 10, c: 0xffd8a0, d: 24}); KETTLE.visible = true; KETTLE.position.copy(KSTOVE); KETTLE.rotation.y = -.5;
+    const p = KSTOVE.clone().add(V(0, .9, 0)); cam(vl(V(p.x - 2.2, p.y + 1.6, p.z + 3.6), V(p.x - 1.5, p.y + 1.1, p.z + 2.7), f), p, 62);
+    if (lt > .5) { put(G, KX + 7, 2, -2.6); hunch(G, 1.4); gface('tired'); } },
+  still(lt, f, T) { sundayScene(T); YOU.g.visible = false; gface('closed'); G.headPivot.rotation.x = .2; fr(G, 'close', -.2 - f * .2, {push: .2, f, dy: .45, up: -.3}); gmaC(41, {scale: 1.35, pulse: .3}); },
+  stare(lt, f, T) { CL.day(); CBACK.visible = true; const ids = [0, 1, 2, 3, 4, 5, 7, 8]; KIDS.forEach((k, i) => { seatK(k, CL.seatAt(ids[i]), Math.PI); k.headPivot.rotation.y = Math.PI * .8 * (k.g.position.x < CX ? -1 : 1) * Math.min(1, lt * 2.5 + i * .1); face(k, 'shock'); });
+    const p = CL.seatAt(10); cam(vl(V(p.x - 1, 7.4, p.z + 1), V(p.x - 1, 7, p.z - 1.4), f), V(p.x - 2, 4.4, p.z - 10), 70); grade('cold', .35);
+    KIDS.forEach((k, i) => DC.add(k, [24310, 25102, 23877, 26015, 24760, 25533, 22980, 25871][i], {alpha: .85})); },
+  dropped(lt, f, T) { BR.night(.6); grade('cold', .6); put(YOU, 420 + 2, 0, .1); face(YOU, 'shock'); idle(YOU, T); fr(YOU, 'close', .15, {push: .2, f, dy: .4});
+    kidC(0, {scale: 1.25, roll: {from: 29000, to: 9000, k: ease((lt - .9) / 1.1)}, flicker: lt > .6 ? .25 : 0, red: lt > .9 ? .4 : 0}); },
+  nine(lt, f, T) { BR.night(.6); grade('cold', .8); put(YOU, 420 + 2, 0, .1); face(YOU, 'shock'); E.shake = Math.max(0, .12 - lt * .1); fr(YOU, 'close', -.1, {push: .3, f, dy: .45});
+    kidC(9000, {scale: 1.5, red: .55 + .25 * Math.sin(T * 9), pulse: .4}); },
+  mirror(lt, f, T) { BR.night(.7); grade('cold', .5); const mp = lw(BR.BEDR, MIRP.x, 0, MIRP.z), fwd = V(Math.sin(MIRP.ry), 0, Math.cos(MIRP.ry)), rt = V(Math.cos(MIRP.ry), 0, -Math.sin(MIRP.ry));
+    const kp = mp.clone().add(fwd.clone().multiplyScalar(4.2)); put(YOU, kp.x, kp.z, MIRP.ry + Math.PI); face(YOU, 'shock');
+    const cpos = kp.clone().add(fwd.clone().multiplyScalar(2.4 - f * .4)).add(rt.clone().multiplyScalar(-1.3)).add(V(0, 5.6, 0)), look = mp.clone().add(V(0, 4.8, 0)).add(rt.clone().multiplyScalar(.3)); cam(cpos, look, 62);
+    kidC(9000, {alpha: .9}); const {p, n} = mirN(); const hh = hp(YOU); const r = hh.clone().sub(n.clone().multiplyScalar(2 * hh.clone().sub(p).dot(n))); GHOST.headGroup.position.copy(r); GHOST.headGroup.updateMatrixWorld(true);
+    DC.add(GHOST, 9000, {style: 'kid', red: .3}); },
+  hadnt(lt, f, T) { BR.night(.7); grade('cold', .6); const sub = lt > 1.1; put(YOU, 420 + 2, 0, .1); face(YOU, sub ? 'sad' : 'shock'); YOU.headPivot.rotation.y = Math.sin(T * 3) * .35 * (sub ? 0 : 1);
+    if (!sub) fr(YOU, 'med', .3, {push: .2, f: lt / 1.1, dy: .5}); else { FX.sub(lt - 1.1); YOU.RA.rotation.set(-2.6, 0, -.6); YOU.LA.rotation.set(-2.6, 0, .6); fr(YOU, 'close', -.15, {push: .2, f: (lt - 1.1) / 1.2, dy: .45}); }
+    kidC(9000, {}); },
+  nobody(lt, f, T) { BR.night(.25); grade('night'); BR.bedSit(YOU); YOU.g.scale.setScalar(KS); YOU.g.position.y += 2 - 2 * KS; face(YOU, 'sad'); YOU.headPivot.rotation.x = .35;
+    const h = hp(YOU); cam(vl(V(h.x + 7, h.y + 2.5, h.z + 8), V(h.x + 4.5, h.y + 1.5, h.z + 5), f), V(h.x, h.y - .3, h.z), 70); kidC(9000, {alpha: .9}); },
+  rule(lt, f, T) { sundayScene(T); grade('gold', .9); const ty = .6; twoShot(f * 1.6, .7 - f * .9); face(YOU, 'smile');
+    kidC(9001, {lt, tick: {at: ty, to: 9000}}); gmaC(41, {}); if (lt > ty + .2) DC.mote(YOU, G, Math.min(.42, (lt - ty - .2) / 1.6), {strong: true, label: '1', size: 96}); },
+  goes(lt, f, T) { sundayScene(T); grade('gold', .9); twoShot(f, .2); const k = .42 + lt / .9 * .58; if (k < 1) DC.mote(YOU, G, k, {strong: true, label: '1', size: 96});
+    gold(lt - .9); gmaC(k < 1 ? 40 : 41, {lt, tick: {at: .9, to: 41, label: '+1', color: 'gold'}, red: k < 1 ? .35 : 0, flicker: k < 1 ? .3 : 0}); kidC(9000, {}); },
+  every(lt, f, T) { sundayScene(T); const n = Math.min(2, Math.floor(lt / .62)), sl = lt - n * .62; if (n) FX.sub(sl); grade(['gold', 'warm', 'gold'][n], .9);
+    face(YOU, 'smile'); gface(['smile', 'sad', 'closed'][n]); if (n === 1) twoShot(sl / .62, -.4, 9); else twoShot(sl / .62, [.3, 0, -.15][n], 8.6);
+    kidC([9400, 9300, 9200][n], {}); gmaC(41, {pulse: sl > .45 ? .6 : 0}); DC.mote(YOU, G, sl / .5, {strong: true}); },
+  glow(lt, f, T) { sundayScene(T); grade('gold'); gface('closed'); twoShot(f * .8, .1, 8.6);
+    kidC(9000, {scale: 1.1}); gmaC(41, {scale: 1.1, pulse: .5}); for (let i = 0; i < 3; i++) DC.mote(YOU, G, (lt - i * .45) / .8, {strong: true, size: 80 + i * 10}); },
+  years(lt, f, T) { sundayScene(T); grade('gold'); const n = Math.min(3, Math.floor(lt / .27)), sl = lt - n * .27; if (n) FX.sub(sl); const s = [.52, .62, .72, .82][n];
+    YOU.baseScale = s; YOU.g.scale.setScalar(s); kidOnStool('smile'); YOU.baseScale = KS; E.gl.className = n < 2 ? 'sepia' : '';
+    twoShot(sl / .27 * .3, [.35, .1, -.1, .25][n], 8.8);
+    kidC([26000, 21000, 15000, 9000][n], {}); gmaC(41, {}); for (let i = 0; i < 2; i++) DC.mote(YOU, G, (sl - i * .1) / .3, {strong: true, size: 70}); },
+  fortyonecut(lt, f, T) { sundayScene(T); grade('warm'); YOU.g.visible = false; gface('smile'); fr(G, 'close', -.45, {push: .3, f, dy: .7}); gmaC(41, {scale: 1.3, pulse: .45 + .25 * Math.sin(T * 6)}); },
+  momfinds(lt, f, T) { coldRoom(); lights({p: lw(DIN, 0, 9.5, -3), i: 22, c: 0xbcd0ff, d: 22}, {p: lw(DIN, 6, 8, -8), i: 10, c: 0x6f8fff, d: 26});
+    seatK(YOU, dinSeat(4.6, -3), -Math.PI / 2); face(YOU, 'sad'); seatK(MOM, dinSeat(-4.6, -3), Math.PI / 2); face(MOM, lt > .8 ? 'shock' : 'smile'); MOM.headPivot.rotation.x = -.2; seatK(DAD, dinSeat(0, -6.2), 0); face(DAD, 'tired');
+    const p = lw(DIN, 0, 4, -3); cam(vl(V(p.x - 1, 7, p.z + 10), V(p.x - .5, 6.2, p.z + 7.6), f), p.clone().add(V(0, 1.4, 0)), 70);
+    kidC(212, {red: .25}); DC.add(MOM, 9119, {alpha: .8}); DC.add(DAD, 8411, {alpha: .8}); },
+  twohundred(lt, f, T) { coldRoom(); lights({p: lw(DIN, 0, 9.5, -3), i: 22, c: 0xbcd0ff, d: 22}); seatK(YOU, dinSeat(4.6, -3), -Math.PI / 2); face(YOU, 'sad'); YOU.headPivot.rotation.x = .3;
+    E.shake = Math.max(0, .1 - lt * .08); fr(YOU, 'close', .35, {push: .25, f, dy: .75}); kidC(212, {scale: 1.55, red: .6 + .3 * Math.sin(T * 7), pulse: .5}); },
+  cry(lt, f, T) { coldRoom(); lights({p: lw(DIN, 0, 9.5, -3), i: 22, c: 0xbcd0ff, d: 22}); seatK(MOM, dinSeat(-4.6, -3), Math.PI / 2); face(MOM, 'sad'); MOM.headPivot.rotation.x = .2; MOM.RA.rotation.set(-2.3, 0, -.5);
+    fr(MOM, 'close', .1, {push: .18, f, dy: .2}); DC.add(MOM, 9119, {alpha: .9});
+    CRY.update(lt); },
+  stop(lt, f, T) { coldRoom(); lights({p: lw(DIN, 0, 9.5, -3), i: 22, c: 0xbcd0ff, d: 22}); const p = lw(DIN, 5.5, 0, 3); put(YOU, p.x, p.z, -2.2); face(YOU, 'sad'); put(MOM, p.x - 2.6, p.z - 1.8, .95); face(MOM, 'sad');
+    MOM.RA.rotation.set(-1.45, 0, .25); MOM.LA.rotation.set(-1.45, 0, -.25); {const m = hp(MOM).lerp(hp(YOU), .5); cam(V(m.x + 1 - f * .6, m.y + 1.4, m.z + 8.5 - f * 1.2), m.clone().add(V(0, .6, 0)), 70);} DC.add(MOM, 9119, {}); kidC(212, {}); },
+  wouldwant(lt, f, T) { coldRoom(); lights({p: lw(DIN, 0, 9.5, -3), i: 22, c: 0xbcd0ff, d: 22}); const p = lw(DIN, 5.5, 0, 3); put(YOU, p.x, p.z, -2.2); face(YOU, 'sad'); YOU.headPivot.rotation.x = .3; fr(YOU, 'close', .9, {push: .2, f, dy: .45}); kidC(212, {}); },
+  sunday(lt, f, T) { street('dusk'); grade('warm', .6); const hx = -11.5 - f * 4.5; put(YOU, hx, -5.5, -Math.PI / 2); MO.play(YOU, 'walk', T, {speed: .8}); face(YOU, 'sad');
+    const h = hp(YOU); cam(V(h.x + 5.5 - f * 1.5, h.y + 1.5, h.z + 3.2), V(h.x - 2, h.y + .6, h.z - .6), 70); kidC(212, {}); },
+  tea(lt, f, T) { warmRoom(); lights({p: lw(KIT, 0, 9, -4), i: 18, c: 0xffd8a0, d: 24}); KETTLE.visible = true; KETTLE.position.copy(KSTOVE); KETTLE.rotation.y = -.5; KSTEAM.userData.run(T, 1.2);
+    put(G, KX - .2, -5.6, Math.PI - .5); hunch(G); gface('smile'); G.RA.rotation.set(-1.3, 0, .2); G.headPivot.rotation.y = -.4;
+    const p = KSTOVE.clone().add(V(-.4, 2.2, 2)); cam(vl(V(p.x - 4.6, p.y + 1.6, p.z + 5.2), V(p.x - 3.4, p.y + 1.2, p.z + 4), f), p, 70); gmaC(41, {}); },
+  look(lt, f, T) { sundayScene(T); gface('sad'); G.headPivot.rotation.x = -.35; G.headPivot.rotation.y = -.15; face(YOU, 'sad'); ots(G, YOU, f, {back: 3.4, side: -2.4 + f * 1.2, up: 1.2, push: 1.6});
+    kidC(212, {scale: 1.15, pulse: .2}); },
+  okay2(lt, f, T) { sundayScene(T); gface('sad'); G.headPivot.rotation.y = -.35; G.headPivot.rotation.x = -.2; fr(G, 'close', -.55, {push: .32, f, dy: .25}); gmaC(41, {scale: 1.1}); },
+  yes2(lt, f, T) { sundayScene(T); face(YOU, 'smile'); fr(YOU, 'close', -.15, {push: .15, f, dy: .3}); const ty = Math.max(.15, wordT('yes2', /^YES/i, .25));
+    kidC(212, {lt, tick: {at: ty + .15, to: 211}, scale: 1.1}); if (lt > ty + .3) DC.mote(YOU, G, (lt - ty - .3) / 1.4, {strong: true}); },
+  minus(lt, f, T) { sundayScene(T); grade('gold', .8); gface('closed'); twoShot(f * 1.7, -.5 + f * .8); const k = .45 + lt / 1.0 * .55;
+    if (k < 1) DC.mote(YOU, G, k, {strong: true}); gold(lt - 1.0); kidC(211, {scale: 1.15}); gmaC(41, {lt, tick: {at: 1.0, to: 41, label: '+1', color: 'gold'}, pulse: lt > 1 ? .5 : 0}); },
+  callback(lt, f, T) { hookFrame(lt * .9, T, 211, false); face(YOU, 'sad'); },
+  forever(lt, f, T) { const tC = lineEnd('forever') + .2, tL = tC + 1.55;
+    if (lt >= tL) { FX.sub(lt - tL); hookFrame(0, T); return; }
+    sundayScene(T); gface('closed'); face(YOU, 'closed'); const m = lw(LIV, .4, 3.4, -4.2); const k = Math.min(1, lt / tC);
+    cam(V(m.x - 1.5 + k * 1.2, 5.6 + k * 1.6, m.z + 8.5 + k * 3.5), m, 70); kidC(211, {}); gmaC(41, {pulse: .3});
+    if (lt > tC) ENDC = lt - tC; },
+};
+let ENDC = -1;
+function endCard(lt) { const g = ox(); g.fillStyle = `rgba(6,8,16,${Math.min(.62, lt * 3)})`; g.fillRect(0, 0, W, H);
+  sc(540, 700, popS(lt, .3), 1, () => { txt('WOULD YOU LIE', 540, 620, 98, '#fff', {sw: 16}); txt('FOR THEM?', 540, 740, 118, '#ffd23a', {sw: 18}); });
+  if (lt > .35) sc(540, 1040, popS(lt - .35, .25), 1, () => { txt('YES', 340, 1040, 150, '#5be37a', {sw: 18}); txt('or', 540, 1050, 70, '#fff', {sw: 10}); txt('NO', 730, 1040, 150, '#ff3b3b', {sw: 18}); }); }
+
+await E.run(shots, {
+  reset(T, {idx, ln}) { DC.clear(); grade('none'); ENDC = -1; YOU.baseScale = KS; SUB.STREET.visible = true; },
+  after(lt, T, ln, idx) { DC.draw(); if (ENDC >= 0) { endCard(ENDC); E.wordEl.textContent = ''; } },
+});
+</script></body></html>

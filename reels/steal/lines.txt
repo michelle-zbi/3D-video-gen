@@ -1,0 +1,21 @@
+steal|You need a car, so you steal the first one with the keys still in it.
+instructor|Bad news. It's a driving school car, and the instructor is still in the back seat.
+stars|Congratulations. Five star wanted level.
+signal|Use your turn signal.
+laser|So you hit the turn signal. It fires a laser.
+minus|Minus two points.
+stack|Now twelve cop cars are chasing you. Stacked on top of each other.
+fold|So you fold the car in half like a wallet, and slide under a semi truck.
+horse|They block the highway with cop cars, and one horse.
+bouncy|So you inflate the car. It's a bouncy castle now.
+heli|Now there's a helicopter on you.
+lullaby|You honk the horn. It plays a lullaby. The helicopter falls asleep.
+trench|Then a cop car pulls up. It's forty cops in a trench coat.
+pigeons|You throw the clipboard. They scatter like pigeons.
+ocean|Merge onto the ocean.
+flamingo|So you merge onto the ocean. The car is a flamingo float now.
+navy|So they send the navy. The navy is one rubber duck.
+salute|You salute the duck. The duck salutes back. It's over.
+dmv|You wash up at the DMV, and pass your driving test.
+cuffs|They hand you your license. Then handcuffs.
+car|Good news, you have a license. Bad news, you still need a car.

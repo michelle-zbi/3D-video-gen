@@ -1,0 +1,20 @@
+# format: POV object narration (second person, the props are the cast), escalation chain on a shrinking runner, warm comedy, ~33 s, ~1.7 s cuts
+# runner: the last slice, cut smaller every beat (whole slice -> half -> quarter -> eighth -> sliver -> one crumb) | rule: nobody wants to look greedy
+# twist: Grandma saves the crumb as leftovers, then brings out four more pies | cost: you get whittled to a crumb
+# ending echoes the hook ("the last slice") and loops into line 1
+hook|POV: you're the last slice of pie on Thanksgiving.
+stare|Nine people want you. Nobody wants to look greedy.
+fork|A fork creeps toward you... then backs away.
+polite|"Oh, I couldn't." "No, you take it." "I'm stuffed."
+half|So Aunt Linda cuts you in half. "Just half."
+gone|Half of you leaves on her fork. You felt that.
+again|Then Uncle Ray halves the half.
+quarter|Now you're a quarter. Then an eighth.
+sliver|"I'll just take a sliver." A sliver of your sliver.
+crumb|Now you're one crumb on a giant plate.
+standoff|Nine forks. One crumb. Nobody blinks.
+candles|The candles burn down. The coffee goes cold.
+tupper|So Grandma saves you in a Tupperware.
+label|She labels it "PIE." Underlined. Twice.
+pies|Then she brings out four more pies.
+loop|And every single one ends up the last slice.

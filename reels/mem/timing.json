@@ -1,0 +1,173 @@
+{
+ "total": 42.95,
+ "lines": [
+  {
+   "shot": "date",
+   "text": "\"What's her name again?\"",
+   "start": 0.25,
+   "end": 0.777
+  },
+  {
+   "shot": "whatif",
+   "text": "What if you had perfect memory?",
+   "start": 1.177,
+   "end": 2.215
+  },
+  {
+   "shot": "jessica",
+   "text": "You'd never forget her name.",
+   "start": 2.315,
+   "end": 3.11
+  },
+  {
+   "shot": "exname",
+   "text": "Or call her by your ex's name.",
+   "start": 3.21,
+   "end": 4.49
+  },
+  {
+   "shot": "curve",
+   "text": "Right now, your brain forgets over half of what it learns within an hour.",
+   "start": 4.591,
+   "end": 7.097
+  },
+  {
+   "shot": "curve2",
+   "text": "After a day? Two thirds gone.",
+   "start": 7.197,
+   "end": 8.766
+  },
+  {
+   "shot": "flat",
+   "text": "You? Nothing leaves.",
+   "start": 8.866,
+   "end": 9.994
+  },
+  {
+   "shot": "never",
+   "text": "\"I never said that.\"",
+   "start": 10.394,
+   "end": 11.028
+  },
+  {
+   "shot": "receipts",
+   "text": "\"You did. October 3rd, 9:14 PM. You were wearing the green sweater.\"",
+   "start": 11.128,
+   "end": 14.762
+  },
+  {
+   "shot": "score",
+   "text": "You win every argument.",
+   "start": 14.862,
+   "end": 15.568
+  },
+  {
+   "shot": "friday",
+   "text": "And you're single by Friday.",
+   "start": 15.668,
+   "end": 16.594
+  },
+  {
+   "shot": "payback",
+   "text": "Your friend says, \"I'll pay you back.\"",
+   "start": 16.994,
+   "end": 18.099
+  },
+  {
+   "shot": "ledger",
+   "text": "You remember. To the cent. Since 2017.",
+   "start": 18.199,
+   "end": 20.332
+  },
+  {
+   "shot": "real",
+   "text": "Something close to this is real. It's called hyperthymesia.",
+   "start": 20.732,
+   "end": 23.183
+  },
+  {
+   "shot": "globe",
+   "text": "Fewer than 100 people on Earth have been diagnosed.",
+   "start": 23.283,
+   "end": 25.117
+  },
+  {
+   "shot": "catch",
+   "text": "But there's a catch.",
+   "start": 25.217,
+   "end": 25.773
+  },
+  {
+   "shot": "exes",
+   "text": "You remember every ex. Every single one.",
+   "start": 26.173,
+   "end": 27.928
+  },
+  {
+   "shot": "onread",
+   "text": "Every text you left on read.",
+   "start": 28.028,
+   "end": 28.915
+  },
+  {
+   "shot": "wave",
+   "text": "That time you waved back at someone who was waving at someone else?",
+   "start": 29.015,
+   "end": 31.099
+  },
+  {
+   "shot": "ceiling",
+   "text": "Every night. In 4K.",
+   "start": 31.199,
+   "end": 32.525
+  },
+  {
+   "shot": "heal",
+   "text": "Normal people heal by forgetting.",
+   "start": 32.625,
+   "end": 33.743
+  },
+  {
+   "shot": "awake",
+   "text": "You just... remember.",
+   "start": 33.843,
+   "end": 35.008
+  },
+  {
+   "shot": "superpower",
+   "text": "So, superpower?",
+   "start": 35.108,
+   "end": 35.989
+  },
+  {
+   "shot": "again",
+   "text": "You'd never forget her name again.",
+   "start": 36.389,
+   "end": 37.215
+  },
+  {
+   "shot": "orgame",
+   "text": "Or the game.",
+   "start": 37.315,
+   "end": 37.712
+  },
+  {
+   "shot": "lost",
+   "text": "By the way, you just lost the game.",
+   "start": 38.112,
+   "end": 39.774
+  },
+  {
+   "shot": "forever",
+   "text": "And now you'll remember that forever.",
+   "start": 40.174,
+   "end": 41.375
+  },
+  {
+   "shot": "ask",
+   "text": "Would you take it?",
+   "start": 41.475,
+   "end": 41.85
+  }
+ ]
+}

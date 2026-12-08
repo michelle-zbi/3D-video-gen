@@ -1,0 +1,17 @@
+hook|In GTA 6, a pop-up tells you exactly what Lucia will appreciate.
+manual|Finally. A girlfriend with instructions. So you do everything it says.
+flowers|Get Lucia flowers. So you rob a flower truck. On a jet ski.
+gator|Inside: three hundred roses and one alligator.
+pop1|Lucia will appreciate this.
+pet|So the alligator is her pet now. It eats the roses. Then it steals your car.
+dinner|No car, so you jet ski Lucia to dinner. Through the window. Table for two.
+baby|Wait. Table for three. It's your son, Tomas. He's been waiting six hours. He already ordered.
+bill|He ordered the lobster tank. With the lobsters. Forty thousand dollars.
+ring|So you rob a jewelry store, a bank, and a cruise ship. The ring has its own wanted level.
+chase|Five stars. Two hundred cop cars. The one in front is driven by the alligator.
+bridge|Dead end on the bridge. The alligator is wearing your sunglasses.
+pop2|New pop-up. Jump off the bridge. Lucia will appreciate this.
+jump|You jump. Lucia does not jump.
+ride|The alligator pulls up in your car. Lucia gets in. Tomas gets in.
+final|Final pop-up. Lucia appreciates the alligator.
+ask|Team Jason or team gator? JASON or GATOR?

@@ -1,0 +1,43 @@
+rule|In my town, there's one rule everyone follows.
+rule2|Never open your door after 3 AM.
+notfor|Not for your neighbor. Not for the police. Not even for your mom.
+plaque|Every house has the same sign next to the front door.
+hollis|Mr. Hollis across the street opened his once.
+slippers|They found his slippers on the porch. Still warm. Nothing else.
+car|The police said he moved away. But his car is still in the driveway. Five years later.
+jake|My name is Jake. I'm fourteen, and I always thought the rule was a joke.
+parents|Something parents made up to keep kids in bed.
+friday|Until last Friday.
+wedding|My parents drove two hours away for a wedding. I had the whole house to myself.
+pizza|Pizza. Video games. No bedtime.
+flicker|At 2:58, the power flickered.
+lightsout|At 3:00, every porch light on my street turned off. One by one.
+walking|Like someone was walking down the street, switching them off.
+knock|Then someone knocked on my door. Three slow knocks.
+mom1|"Jake, sweetie? It's Mom. I forgot my keys."
+exactly|It sounded exactly like her. Same voice. Same "sweetie."
+miles|But my mom was a hundred miles away.
+text|I texted her. "Are you home??"
+reply|She replied instantly. "Yes honey. Open the door. It's cold."
+instant|My mom takes ten minutes to text "ok."
+peep|So I looked through the peephole.
+itsher|It was her. Her dress. Her purse. Her hair.
+smile|But she was smiling. Not her normal smile. Too wide.
+blink|And she wasn't blinking.
+feet|Her feet were bare. And soaking wet.
+lean|Then she leaned closer to the peephole. Like she knew I was looking.
+mom2|"Jake. Open. The. Door."
+ring|Then my phone rang. It was Dad.
+whisper|He was whispering.
+dad|"Don't open the door. Mom is right here. She's asleep in the car."
+stopped|The knocking stopped. The porch was empty.
+backdoor|Then I heard the back door handle turn. Slowly.
+hide|I ran upstairs, locked my door, and hid under my bed.
+steps|Footsteps on the stairs. Wet ones.
+outside|They stopped right outside my room.
+knob|The doorknob turned. Locked.
+myvoice|Then something said, in my voice...
+letmein|"Jake. It's me. Let me in."
+buzz|Then my phone buzzed. A text... from my own number.
+inside|"I'm already inside."
+ask|Would you have opened the door?

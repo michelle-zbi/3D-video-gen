@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# One still from the middle of every shot, tiled into a contact sheet for framing review.
+# Usage: reelkit/review.sh <name> [out.png]                        (reels/<name>/scene.html + reels/<name>)
+#        reelkit/review.sh <scene.html> <story_dir> [out.png]
+set -euo pipefail
+cd "$(dirname "$0")/.."
+: "${1:?usage: review.sh <name> | <scene.html> <story_dir> [out.png]}"
+if [[ "$1" != *.html* ]]; then N="$1"; shift; set -- "reels/$N/scene.html" "reels/$N" "$@"; fi
+SCENE="$1"; STORY="$2"; OUT="${3:-$STORY/review.png}"
+# fresh folder every run: stills from an earlier timing must never end up on the sheet
+DIR="$STORY/review_frames"; NEW=$(mktemp -d "$STORY/.review_frames.XXXXXX"); trap 'rm -rf "$NEW"' EXIT
+TIMES=$(python3 -c "
+import json;d=json.load(open('$STORY/timing.json'));L=d['lines']
+print(' '.join(str(round((L[i]['start']+(L[i+1]['start'] if i+1<len(L) else d['total']))/2,2)) for i in range(len(L))))")
+OUTDIR="$NEW" node reelkit/stills.js "$SCENE" $TIMES
+rm -rf "$DIR"; mv "$NEW" "$DIR"
+FILES=$(python3 -c "import glob,sys;print(' '.join(sorted(glob.glob(sys.argv[1]+'/t*.png'),key=lambda f:float(f.split('/t')[-1][:-4]))))" "$DIR")
+python3 reelkit/tools/sheet.py "$OUT" --width 216 --cols auto $FILES && echo "wrote $OUT $(echo $FILES | wc -w | tr -d ' ') shots"

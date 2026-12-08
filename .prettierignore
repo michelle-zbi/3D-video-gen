@@ -1,0 +1,11 @@
+node_modules/
+assets/
+reels/
+renders/
+ref/
+library/
+experiments/
+music/
+logs/
+reelkit/legacy/
+**/*.md

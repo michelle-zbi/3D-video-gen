@@ -1,0 +1,26 @@
+# format: 2nd-person escalation chain (FORMATS #3) that flips to horror at the end + Thanksgiving news hook, ~60 s, ~1.6 s cuts
+# runner: "fourth plate" / the sweatpants | rule planted: nobody naps on Thanksgiving | twist: you nap, wake up as the turkey; the turkey takes your place
+# cost: you're dinner | ending echoes: sweatpants + "fourth plate"
+hook|It's Thanksgiving, and you ate so much your jeans button just shot off.
+grandma|It lands in Grandma's mashed potatoes. She eats it. "Crunchy!"
+rule|One rule in this family: nobody naps on Thanksgiving. Nobody ever says why.
+sweats|So you switch to sweatpants. Infinite room.
+plate4|Fourth plate. Turkey, stuffing, and three rolls stacked like a burger.
+plate5|Fifth plate. Your shirt doesn't reach your pants anymore.
+pie|Aunt Linda brings out six pies. You eat a whole one. Alone. In the hallway.
+chair|You sit back down. The chair creaks. Then the chair explodes.
+floor|Now you're on the floor, and you're too full to roll over.
+lift|Your cousins try to lift you. Then the dog helps. Then the neighbors.
+couch|Eight people heave you onto the couch. The couch hits the floor.
+eyes|And your eyes start to close.
+whisper|In the kitchen, Grandma whispers, "Don't let that one nap."
+horn|Dad shakes you. Your little brother blasts an air horn. Too late.
+sleep|You're out, snoring so loud the gravy ripples.
+cold|You wake up cold. Something's poking your ear. It's rosemary.
+platter|You're on a silver platter. You can't move. You're glazed.
+table|The whole family's around the table, and Grandma's holding the carving knife.
+round|"Let's go around and say what we're thankful for."
+brother|Your little brother looks right at you and licks his lips.
+grandma2|Grandma smiles. "I'm thankful for this year's turkey."
+couch2|And on the couch, in your sweatpants, the turkey's on its fourth plate.
+ask|Tag the one who naps first. NAP or NO NAP?

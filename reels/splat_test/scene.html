@@ -1,0 +1,46 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// splat_test — story module on reelkit/engine.js (docs: reelkit/ENGINE.md). Story dir: splat_test/ (lines.txt -> one shot per line).
+// Review: until mkdir .chrome_lock 2>/dev/null; do sleep 5; done; reelkit/review.sh splat_test; rmdir .chrome_lock
+// Needs assets/splats/fountain_place.splat: reelkit/fetch_splats.sh fountain_place, then splat_prep.py (see reelkit/ENGINE.md, Splats)
+import {createReel} from '/reelkit/engine.js';
+import {makeSplat} from '/reelkit/sets/splat.js';
+
+const E = await createReel({story: 'splat_test', look: 'day',
+  captions: {style: 'lower', hi: /^(france|fountain|nobody)$/i, map: {}},   // hi = keyword regex (coloured + zoom kick); map = word fixes e.g. {'607':'6:07'}
+  camfx: {whip: .28},                                                    // whip pans on hard cuts; kicks on keywords are automatic
+  flash: ['arrive']});                                                     // shots that open with a white flash
+const {THREE, V, L, vl, cam, fr, mood, face, put, seat, walk, idle, hp, OV, D, camera, popS, ease, txt, sc, SKIN} = E;
+
+// ---------- cast (makeChar + chars_detail hair/outfits)
+const YOU = E.makeChar({skin: SKIN.YEL, hair: 'none', shirt: 0x2f6fe0, pants: 0x2b3550, sleeves: true});
+D.addHair(YOU, 'messy', 0x2a1a10); D.addOutfit(YOU, 'hoodie', {hoodie: 0x2f6fe0, pants: 0x2b3550, strings: 0xf2f2f2}); D.addShoes(YOU, 0xf2f2f2, {style: 'sneaker'});
+
+// ---------- sets: a real captured place (Gaussian splat, levelled to y=0, metres) at x=-600, scaled to our units
+// (a makeChar is 5.9 tall ≈ 1.75 m -> 3.4 units per metre). Fountain basin centre is at local (0.5, 4.8).
+const M = 3.4, SX = -600;
+const SP = await makeSplat(E, {url: '/assets/splats/fountain_place.splat', position: [SX, 0, 0], scale: M, catcherSize: 60, shadowOpacity: .5});
+const L2W = (x, z) => [SX + x * M, z * M];     // splat-local metres -> world
+const HERE = L2W(.6, .9);                      // on the paving, just in front of the basin
+
+// light roughly matched to the capture: soft late-afternoon sun from behind-left, cool sky fill
+function placeLight() { mood('day'); const {sun, hemi} = E; sun.intensity = 1.15; sun.color.setHex(0xfff0dc); hemi.intensity = .85; hemi.color.setHex(0xbfd4f0); hemi.groundColor.setHex(0x5a5c60);
+  E.scene.background = new THREE.Color(0x9fc2ea); }
+const sunFrom = (look) => { E.sun.position.copy(look).add(V(-40, 45, 30)); E.sun.target.position.copy(look); };
+
+const shots = {
+  arrive(lt, f, T) {   // wide: you in the square, fountain behind, slow push-in
+    placeLight(); put(YOU, HERE[0], HERE[1], Math.PI + .25); idle(YOU, T); SP.contact(YOU); face(YOU, 'smile');
+    fr(YOU, 'wide', .35, {push: .3, f, up: 1.5}); sunFrom(E.camLook); },
+  orbit(lt, f, T) {    // medium: slow orbit around you
+    placeLight(); put(YOU, HERE[0], HERE[1], Math.PI + .25); idle(YOU, T); SP.contact(YOU); face(YOU, 'grin');
+    fr(YOU, 'full', -.55 + 1.1 * ease(f * .9 + .05), {up: .6}); sunFrom(E.camLook); },
+  close(lt, f, T) {    // close-up, push in, the fountain soft behind
+    placeLight(); put(YOU, HERE[0], HERE[1], Math.PI + .25); idle(YOU, T); SP.contact(YOU); face(YOU, f < .45 ? 'smile' : 'sad');
+    fr(YOU, 'close', .2, {push: .18, f}); sunFrom(E.camLook); },
+};
+window.E = E; window.SP = SP;   // debug handles
+await E.run(shots);
+</script></body></html>

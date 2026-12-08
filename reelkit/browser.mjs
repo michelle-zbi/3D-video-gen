@@ -1,0 +1,117 @@
+// reelkit/browser.mjs — the one static server + headless Chrome launcher every reelkit tool uses
+// (render_fast.mjs, stills.js, det_test.mjs, serve.mjs). Scenes import root-absolute paths, so we always serve the repo root.
+//
+//   import {serveRoot, launch, openScene, ROOT} from './browser.mjs';
+//   const srv = await serveRoot();                         // {port, url(path), close()}; GET only, never outside ROOT
+//   const browser = await launch();                        // CHROME_PATH env overrides the Chrome binary
+//   const page = await openScene(browser, srv.url(scene), {dsf: 1, onPageError: (e, ready) => ...});   // waits for window.ready
+//
+// The request handler (staticHandler) is also used by serve.mjs, which adds live reload and the notes endpoint on top.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const TYPES = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.mjs': 'text/javascript',
+  '.json': 'application/json',
+  '.css': 'text/css',
+  '.wav': 'audio/wav',
+  '.mp3': 'audio/mpeg',
+  '.m4a': 'audio/mp4',
+  '.mp4': 'video/mp4',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.glb': 'model/gltf-binary',
+  '.gltf': 'model/gltf+json',
+  '.bin': 'application/octet-stream',
+  '.hdr': 'application/octet-stream',
+  '.ktx2': 'image/ktx2',
+  '.txt': 'text/plain',
+  '.cube': 'text/plain',
+  '.spz': 'application/octet-stream',
+  '.ply': 'application/octet-stream',
+  '.splat': 'application/octet-stream',
+  '.wasm': 'application/wasm'
+};
+
+const CHROME_CANDIDATES = [
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome',
+  '/usr/bin/google-chrome-stable',
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
+  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
+];
+export const CHROME = process.env.CHROME_PATH || CHROME_CANDIDATES.find(p => fs.existsSync(p)) || CHROME_CANDIDATES[0];
+
+/** Static file handler for the repo root: Range requests (audio seeking), no-store caching, refuses paths outside ROOT. */
+export function staticHandler(req, res, root = ROOT) {
+  const url = decodeURIComponent(req.url.split('?')[0]);
+  const p = path.join(root, url.endsWith('/') ? url + 'index.html' : url);
+  if (!p.startsWith(root + path.sep) && p !== root) {
+    res.writeHead(403);
+    return res.end();
+  }
+  fs.stat(p, (e, st) => {
+    if (e || !st.isFile()) {
+      res.writeHead(404);
+      return res.end('not found: ' + url);
+    }
+    const head = {
+      'Content-Type': TYPES[path.extname(p).toLowerCase()] || 'application/octet-stream',
+      'Accept-Ranges': 'bytes',
+      'Cache-Control': 'no-store'
+    };
+    const m = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
+    if (m) {
+      const start = m[1] ? +m[1] : st.size - +m[2],
+        end = m[1] && m[2] ? Math.min(+m[2], st.size - 1) : st.size - 1;
+      res.writeHead(206, {...head, 'Content-Range': `bytes ${start}-${end}/${st.size}`, 'Content-Length': end - start + 1});
+      fs.createReadStream(p, {start, end}).pipe(res);
+    } else {
+      res.writeHead(200, {...head, 'Content-Length': st.size});
+      fs.createReadStream(p).pipe(res);
+    }
+  });
+}
+
+/** Serve the repo root on a free port (or `port`). */
+export async function serveRoot({port = 0, root = ROOT} = {}) {
+  const server = http.createServer((q, r) => staticHandler(q, r, root));
+  await new Promise(res => server.listen(port, res));
+  const P = server.address().port;
+  return {server, port: P, url: p => `http://localhost:${P}/${String(p).replace(/^\//, '')}`, close: () => server.close()};
+}
+
+/** Headless Chrome with the GPU path our renders were tuned on (ANGLE on Metal on macOS). */
+export async function launch({args = []} = {}) {
+  const puppeteer = (await import('puppeteer-core')).default;
+  const gpu = process.platform === 'darwin' ? ['--use-angle=metal'] : [];
+  return puppeteer.launch({executablePath: CHROME, headless: 'new', args: [...gpu, '--hide-scrollbars', ...args]});
+}
+
+/** New 1080x1920 page on `url`, resolved once the scene sets window.ready. onPageError(err, ready) sees every page error. */
+export async function openScene(browser, url, {dsf = 1, timeout = 120000, onPageError} = {}) {
+  const page = await browser.newPage();
+  await page.setViewport({width: 1080, height: 1920, deviceScaleFactor: dsf});
+  let ready = false;
+  page.on('pageerror', e => (onPageError ? onPageError(e, ready) : console.error('PAGE ERROR', e.message)));
+  await page.goto(url);
+  try {
+    await page.waitForFunction('window.ready===true', {timeout});
+  } catch {
+    throw new Error(
+      `${url.replace(/^http:\/\/localhost:\d+\//, '')} never set window.ready within ${timeout / 1000} s (open it in reelkit/player.html to see the error)`
+    );
+  }
+  ready = true;
+  page.ready = true;
+  return page;
+}

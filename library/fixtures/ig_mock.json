@@ -1,0 +1,129 @@
+{
+ "me": {
+  "user_id": "17841400000000000",
+  "username": "mock_storytime",
+  "account_type": "MEDIA_CREATOR",
+  "media_count": 6,
+  "id": "17841400000000000"
+ },
+ "media": [
+  {
+   "id": "17900000000000001",
+   "caption": "In my town there's one rule: never open the door after dark 🚪 #horror #roblox",
+   "media_type": "VIDEO",
+   "media_product_type": "REELS",
+   "permalink": "https://www.instagram.com/reel/MOCK0001/",
+   "timestamp": "2026-11-19T12:20:52+0000",
+   "like_count": 412,
+   "comments_count": 37
+  },
+  {
+   "id": "17900000000000002",
+   "caption": "what if your bff went to mars without you 🚀 #whatif",
+   "media_type": "VIDEO",
+   "media_product_type": "REELS",
+   "permalink": "https://www.instagram.com/reel/MOCK0002/",
+   "timestamp": "2026-11-20T18:20:52+0000",
+   "like_count": 95,
+   "comments_count": 8
+  },
+  {
+   "id": "17900000000000003",
+   "caption": "In this town nobody goes outside at 6:07 😨 #67 #sixseven",
+   "media_type": "VIDEO",
+   "media_product_type": "REELS",
+   "permalink": "https://www.instagram.com/reel/MOCK0003/",
+   "timestamp": "2026-11-21T18:20:52+0000",
+   "like_count": 1310,
+   "comments_count": 120
+  },
+  {
+   "id": "17900000000000004",
+   "caption": "stole a driving school car… with the instructor still inside 🚓⭐⭐⭐⭐⭐",
+   "media_type": "VIDEO",
+   "media_product_type": "REELS",
+   "permalink": "https://www.instagram.com/reel/MOCK0004/",
+   "timestamp": "2026-11-22T00:20:52+0000",
+   "like_count": 640,
+   "comments_count": 51
+  },
+  {
+   "id": "17900000000000005",
+   "caption": "test upload pls ignore",
+   "media_type": "VIDEO",
+   "media_product_type": "REELS",
+   "permalink": "https://www.instagram.com/reel/MOCK0005/",
+   "timestamp": "2026-11-14T12:20:52+0000",
+   "like_count": 2,
+   "comments_count": 0
+  },
+  {
+   "id": "17900000000000006",
+   "caption": "profile pic",
+   "media_type": "IMAGE",
+   "media_product_type": "FEED",
+   "permalink": "https://www.instagram.com/p/MOCK0006/",
+   "timestamp": "2026-11-10T08:20:52+0000",
+   "like_count": 20,
+   "comments_count": 1
+  }
+ ],
+ "insights": {
+  "17900000000000001": {
+   "views": 18400,
+   "reach": 15100,
+   "saved": 310,
+   "shares": 220,
+   "total_interactions": 979,
+   "likes": 412,
+   "comments": 37,
+   "ig_reels_avg_watch_time": 41200,
+   "ig_reels_video_view_total_time": 758080000,
+   "reels_skip_rate": 48.5,
+   "reposts": 44
+  },
+  "17900000000000002": {
+   "views": 3900,
+   "reach": 3500,
+   "saved": 40,
+   "shares": 18,
+   "total_interactions": 161,
+   "likes": 95,
+   "comments": 8,
+   "ig_reels_avg_watch_time": 29800,
+   "ig_reels_video_view_total_time": 116220000,
+   "reels_skip_rate": 61.2,
+   "reposts": 3
+  },
+  "17900000000000003": {
+   "views": 52000,
+   "reach": 44800,
+   "saved": 1900,
+   "shares": 2600,
+   "total_interactions": 5930,
+   "likes": 1310,
+   "comments": 120,
+   "ig_reels_avg_watch_time": 38900,
+   "ig_reels_video_view_total_time": 2022800000,
+   "reels_skip_rate": 39.0
+  },
+  "17900000000000004": {
+   "views": 21000,
+   "reach": 18800,
+   "saved": 700,
+   "shares": 900,
+   "total_interactions": 2291,
+   "likes": 640,
+   "comments": 51,
+   "ig_reels_avg_watch_time": 33100,
+   "ig_reels_video_view_total_time": 695100000,
+   "reels_skip_rate": 44.1,
+   "reposts": 180
+  }
+ },
+ "refresh": {
+  "access_token": "MOCKTOKEN-new-0123456789",
+  "token_type": "bearer",
+  "expires_in": 5183944
+ }
+}

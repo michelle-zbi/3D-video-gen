@@ -1,0 +1,54 @@
+{
+ "total": 16.0,
+ "lines": [
+  {
+   "shot": "d_lineup",
+   "text": "Roblox-style trees next to a house and a kid.",
+   "start": 0.0,
+   "end": 1.9
+  },
+  {
+   "shot": "d_real",
+   "text": "The realistic ez-tree look.",
+   "start": 2.0,
+   "end": 3.9
+  },
+  {
+   "shot": "d_spooky",
+   "text": "Dead trees for horror.",
+   "start": 4.0,
+   "end": 5.9
+  },
+  {
+   "shot": "d_close",
+   "text": "Close to the oak.",
+   "start": 6.0,
+   "end": 7.9
+  },
+  {
+   "shot": "n_lineup",
+   "text": "Same lineup at night.",
+   "start": 8.0,
+   "end": 9.9
+  },
+  {
+   "shot": "n_real",
+   "text": "Realistic at night.",
+   "start": 10.0,
+   "end": 11.9
+  },
+  {
+   "shot": "n_spooky",
+   "text": "Dead trees at night.",
+   "start": 12.0,
+   "end": 13.9
+  },
+  {
+   "shot": "n_close",
+   "text": "Close at night.",
+   "start": 14.0,
+   "end": 15.9
+  }
+ ],
+ "estimated": true
+}

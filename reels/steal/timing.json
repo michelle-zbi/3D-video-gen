@@ -1,0 +1,131 @@
+{
+ "total": 54.89,
+ "lines": [
+  {
+   "shot": "steal",
+   "text": "You need a car, so you steal the first one with the keys still in it.",
+   "start": 0.25,
+   "end": 2.846
+  },
+  {
+   "shot": "instructor",
+   "text": "Bad news. It's a driving school car, and the instructor is still in the back seat.",
+   "start": 2.966,
+   "end": 6.715
+  },
+  {
+   "shot": "stars",
+   "text": "Congratulations. Five star wanted level.",
+   "start": 6.835,
+   "end": 8.766
+  },
+  {
+   "shot": "signal",
+   "text": "Use your turn signal.",
+   "start": 9.086,
+   "end": 9.971
+  },
+  {
+   "shot": "laser",
+   "text": "So you hit the turn signal. It fires a laser.",
+   "start": 10.091,
+   "end": 12.242
+  },
+  {
+   "shot": "minus",
+   "text": "Minus two points.",
+   "start": 12.362,
+   "end": 13.2
+  },
+  {
+   "shot": "stack",
+   "text": "Now twelve cop cars are chasing you. Stacked on top of each other.",
+   "start": 13.47,
+   "end": 16.283
+  },
+  {
+   "shot": "fold",
+   "text": "So you fold the car in half like a wallet, and slide under a semi truck.",
+   "start": 16.403,
+   "end": 19.408
+  },
+  {
+   "shot": "horse",
+   "text": "They block the highway with cop cars, and one horse.",
+   "start": 19.528,
+   "end": 21.911
+  },
+  {
+   "shot": "bouncy",
+   "text": "So you inflate the car. It's a bouncy castle now.",
+   "start": 22.031,
+   "end": 24.574
+  },
+  {
+   "shot": "heli",
+   "text": "Now there's a helicopter on you.",
+   "start": 24.694,
+   "end": 25.823
+  },
+  {
+   "shot": "lullaby",
+   "text": "You honk the horn. It plays a lullaby. The helicopter falls asleep.",
+   "start": 26.043,
+   "end": 29.747
+  },
+  {
+   "shot": "trench",
+   "text": "Then a cop car pulls up. It's forty cops in a trench coat.",
+   "start": 29.867,
+   "end": 32.712
+  },
+  {
+   "shot": "pigeons",
+   "text": "You throw the clipboard. They scatter like pigeons.",
+   "start": 32.832,
+   "end": 35.296
+  },
+  {
+   "shot": "ocean",
+   "text": "Merge onto the ocean.",
+   "start": 35.416,
+   "end": 36.32
+  },
+  {
+   "shot": "flamingo",
+   "text": "So you merge onto the ocean. The car is a flamingo float now.",
+   "start": 36.44,
+   "end": 39.682
+  },
+  {
+   "shot": "navy",
+   "text": "So they send the navy. The navy is one rubber duck.",
+   "start": 39.802,
+   "end": 42.661
+  },
+  {
+   "shot": "salute",
+   "text": "You salute the duck. The duck salutes back. It's over.",
+   "start": 42.781,
+   "end": 45.825
+  },
+  {
+   "shot": "dmv",
+   "text": "You wash up at the DMV, and pass your driving test.",
+   "start": 46.195,
+   "end": 48.294
+  },
+  {
+   "shot": "cuffs",
+   "text": "They hand you your license. Then handcuffs.",
+   "start": 48.414,
+   "end": 50.209
+  },
+  {
+   "shot": "car",
+   "text": "Good news, you have a license. Bad news, you still need a car.",
+   "start": 50.529,
+   "end": 53.27
+  }
+ ]
+}

@@ -1,0 +1,223 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "../../node_modules/three/build/three.module.js", "three/addons/": "../../node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      // Set gallery: every reelkit set in one scene, one 2-second "shot" each (no story, no captions).
+      //   OUTDIR=<dir> reelkit/lock.sh node reelkit/stills.js reelkit/sets/gallery.html 1 3 5 7 9 11 13 15 17 19 21 23
+      import {createReel} from '../engine.js';
+      import {makeGround} from './terrain.js';
+      import {makeSuburb} from './suburb_night.js';
+      import {makeShops} from './shops.js';
+      import {makeClassroom} from './classroom.js';
+      import {makeLivingRoom} from './living_room.js';
+      import {makeBedroom} from './bedroom.js';
+      import {makeHighway} from './highway.js';
+      import {makeCoast} from './coast.js';
+      import * as PR from '../props/misc_props.js';
+      import * as HP from '../props/home_props.js';
+
+      const NAMES = [
+        'street_dusk',
+        'street_dead',
+        'tower',
+        'shops',
+        'classroom',
+        'living_lamp',
+        'living_dark',
+        'bed_sit',
+        'bed_lie',
+        'highway',
+        'coast',
+        'props',
+        'home_props'
+      ];
+      const timing = {total: NAMES.length * 2, lines: NAMES.map((shot, i) => ({shot, text: '', start: i * 2 + 0.08, end: i * 2 + 2}))};
+      timing.lines[0].start = 0;
+      const E = await createReel({look: 'night', timing, captions: {enabled: false}, camfx: {whip: 0.28}});
+      const {V, vl, cam, fr, mood, face, put, seat, lights, lw, hp, SKIN, D} = E;
+      const YOU = E.makeChar({skin: SKIN.YEL, hair: 'none', shirt: 0x2f6fe0, pants: 0x2b3550, sleeves: true});
+      D.addHair(YOU, 'messy', 0x2a1a10);
+      D.addOutfit(YOU, 'hoodie', {hoodie: 0x2f6fe0, pants: 0x2b3550, strings: 0xf2f2f2});
+      D.addShoes(YOU, 0xf2f2f2, {style: 'sneaker'});
+      const KIDS = [0, 1, 2, 3].map(i =>
+        E.makeChar({skin: [SKIN.PALE, SKIN.TAN, SKIN.BRN, SKIN.YEL][i], hair: 'none', shirt: 0xffffff, pants: 0x333344, sleeves: true})
+      );
+      KIDS.forEach((k, i) => {
+        D.addHair(k, ['wavy', 'swept', 'curly', 'bob'][i], 0x3a2414, {seed: i + 5});
+        D.addOutfit(k, 'tshirt', {shirt: [0xf2c21b, 0x2fa84f, 0xe85d9a, 0x1f6fe0][i], pants: 0x2b3550});
+      });
+      const HIM = E.makeShadow();
+
+      makeGround(E, {style: 'night'});
+      const SUB = await makeSuburb(E);
+      const SH = makeShops(E);
+      const CL = makeClassroom(E);
+      const LR = await makeLivingRoom(E);
+      const BR = await makeBedroom(E);
+      const HW = await makeHighway(E);
+      const CO = makeCoast(E, {x: 900});
+      // home_props.js (reels/thermo): thermostat, fan, heater, storm cloud + bolt, igloo, tape, popcorn, ice block, flashlight, towel, sand, drift
+      const HPG = new E.THREE.Group();
+      E.scene.add(HPG);
+      HPG.position.set(CO_X_HP(), 0, -20);
+      function CO_X_HP() {
+        return 1100;
+      }
+      {
+        const TH = HP.makeThermostat(E);
+        TH.set(90);
+        TH.g.position.set(-6, 5, 0);
+        HPG.add(TH.g);
+        const F = HP.makeStandFan(E);
+        F.g.position.set(-3.5, 0, 0);
+        HPG.add(F.g);
+        const Hh = HP.makeSpaceHeater(E);
+        Hh.heat(1);
+        Hh.g.position.set(-0.5, 0, 1);
+        HPG.add(Hh.g);
+        const C = HP.makeStormCloud(E, {r: 1.6});
+        C.g.position.set(2.5, 8, 0);
+        HPG.add(C.g);
+        const B = HP.makeBolt(E, {len: 5});
+        B.position.set(2.5, 7, 0);
+        HPG.add(B);
+        const I = HP.makeIgloo(E, {r: 2.2});
+        I.position.set(6, 0, -2);
+        HPG.add(I);
+        const T2 = HP.makeTapeLine(E, {len: 14});
+        T2.g.position.set(0, 0.12, -7);
+        HPG.add(T2.g);
+        const P = HP.makePopcornBowl(E, {r: 0.8});
+        P.g.position.set(2.5, 0, 2);
+        HPG.add(P.g);
+        const IB = HP.makeIceBlock(E, {w: 2, h: 3, d: 2});
+        IB.position.set(-6, 0, 3);
+        HPG.add(IB);
+        const S2 = HP.makeSandPatch(E, {w: 8, d: 6});
+        S2.position.set(-3, 0.06, 3);
+        HPG.add(S2);
+        const TW = HP.makeBeachTowel(E);
+        TW.position.set(-3, 0.1, 3);
+        HPG.add(TW);
+        const SD = HP.makeSnowDrift(E, {w: 4});
+        SD.position.set(6, 0, 3);
+        HPG.add(SD);
+      }
+      const CAR = PR.makeDrivingCar(E),
+        HELI = PR.makeHelicopter(E),
+        DUCK = PR.makeRubberDuck(E),
+        FLAM = PR.makeFlamingo(E);
+
+      const shots = {
+        street_dusk(lt, f, T) {
+          mood('dusk');
+          SUB.lampsAll(1);
+          SUB.allPorch(true);
+          put(YOU, -1, 2, 0.3);
+          E.walk(YOU, T);
+          cam(vl(V(-5, 7, 24), V(-4, 7, 18), f), V(0, 4, -10));
+        },
+        street_dead(lt, f, T) {
+          mood('dead');
+          SUB.lampsAll(0);
+          SUB.allPorch(false);
+          const L0 = SUB.LAMPS[4];
+          SUB.setLamp(L0, 1);
+          lights({p: V(L0.hx, 12.5, L0.z), i: 34, c: 0xffc070, d: 22}, {p: V(4, 10, 11), i: 12, c: 0x6f8fff, d: 26});
+          put(HIM, L0.hx, L0.z, -0.2);
+          E.face(HIM, 'creepy');
+          cam(vl(V(L0.hx - 8, 6.4, L0.z + 21), V(L0.hx - 5, 7.2, L0.z + 12), f), hp(HIM).add(V(0, -2, 0)));
+        },
+        tower(lt, f, T) {
+          mood('night');
+          SUB.drawFace(6, 7);
+          cam(vl(V(-5, 26, 62), V(-4, 22, 50), f), V(0, 9, -80));
+        },
+        shops(lt, f, T) {
+          SH.lit();
+          SH.SHUT.forEach((s, i) => (s.scale.y = Math.max(0.02, E.ease((lt - i * 0.2) * 2))));
+          put(YOU, SH.X - 4.6, 1.8, -0.5);
+          face(YOU, 'shock');
+          cam(vl(V(SH.X - 16, 6.4, 25), V(SH.X - 10, 6.2, 22), f), V(SH.X - 2, 5.2, 0));
+        },
+        classroom(lt, f, T) {
+          CL.day();
+          CL.drawWB([['5, 6, '], ['8', '#c4281c']]);
+          KIDS.forEach((k, i) => {
+            seat(k, CL.seatAt([0, 1, 2, 3][i]), Math.PI);
+            k.RA.rotation.x = -1.1;
+            k.LA.rotation.x = -1.1;
+          });
+          seat(YOU, CL.seatAt(6), Math.PI);
+          cam(vl(V(CL.X + 13, 7.5, 3), V(CL.X + 11, 7.3, 1.5), f), V(CL.X - 4, 6.8, -11));
+        },
+        living_lamp(lt, f, T) {
+          LR.lamp();
+          seat(YOU, LR.sofaSeat(), -Math.PI / 2);
+          fr(YOU, 'full', 0, {push: 0.1, f});
+        },
+        living_dark(lt, f, T) {
+          LR.dark(T);
+          LR.FDOOR.rotation.y = -0.6 * f;
+          cam(V(LR.X + 6, 8, 12), V(LR.X - 6, 5, -10));
+        },
+        bed_sit(lt, f, T) {
+          BR.night(1);
+          BR.bedSit(YOU);
+          face(YOU, 'tired');
+          cam(vl(V(BR.X + 6, 7, 8), V(BR.X + 4, 7, 6), f), V(BR.X - 4, 4, -4));
+        },
+        bed_lie(lt, f, T) {
+          BR.night(0.6);
+          BR.bedLie(YOU);
+          face(YOU, 'sleep');
+          BR.drawClock('3:07');
+          cam(V(BR.X + 2, 11, 6), V(BR.X - 6.5, 3.5, -4));
+        },
+        highway(lt, f, T) {
+          SUB.STREET.visible = false;
+          HW.road(T);
+          CAR.carAt(HW.LANES[2], 0);
+          CAR.inCar(T, {driver: YOU});
+          HW.traffic(T);
+          HW.chasers(T, 4);
+          const p = CAR.MYCAR.position;
+          cam(vl(V(p.x + 4, 14, p.z - 30), V(p.x + 3.2, 12.6, p.z - 25.5), f), V(p.x, 2, p.z + 10));
+        },
+        coast(lt, f, T) {
+          mood('day');
+          cam(vl(V(CO.CX - 2, 14, 6), V(CO.CX + 8, 6.5, 20), f), V(CO.CX + 20, 6, 40));
+        },
+        props(lt, f, T) {
+          mood('day');
+          const X = CO.CX;
+          FLAM.visible = DUCK.visible = HELI.visible = true;
+          FLAM.position.set(X - 6, 0.4, -20);
+          FLAM.rotation.y = Math.PI;
+          DUCK.position.set(X + 12, 0, -40);
+          HELI.position.set(X, 18, -30);
+          HELI.userData.rotor.rotation.y = T * 40;
+          cam(V(X + 2, 8, 8), V(X + 2, 8, -30));
+        },
+        home_props(lt, f, T) {
+          mood('day');
+          SUB.STREET.visible = false;
+          cam(V(1100, 9, -2 - f * 2), V(1100, 3, -20), 60);
+        }
+      };
+      await E.run(shots, {
+        reset() {
+          CAR.MYCAR.visible = false;
+          HW.HWY.visible = false;
+          SUB.STREET.visible = true;
+        }
+      });
+    </script>
+  </body>
+</html>

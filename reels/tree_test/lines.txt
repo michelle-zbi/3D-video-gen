@@ -1,0 +1,8 @@
+d_lineup|Roblox-style trees next to a house and a kid.
+d_real|The realistic ez-tree look.
+d_spooky|Dead trees for horror.
+d_close|Close to the oak.
+n_lineup|Same lineup at night.
+n_real|Realistic at night.
+n_spooky|Dead trees at night.
+n_close|Close at night.

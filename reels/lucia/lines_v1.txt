@@ -1,0 +1,21 @@
+hook|You're Jason in GTA 6, and every few minutes the game tells you what Lucia will appreciate.
+flowers|Buy Lucia flowers. Lucia will appreciate this.
+robbery|So you rob the flower shop. Five stars.
+dinner|Cook Lucia dinner. Lucia will appreciate this.
+microwave|You microwave a hot dog with the wrapper on. The kitchen explodes.
+listen|Listen to Lucia's feelings. Lucia will appreciate this.
+cutscene|She talks for forty minutes. You can't skip the cutscene.
+car|Steal Lucia a nicer car.
+cop|It's a police car. The cop is still in it. He's in the relationship now.
+savings|Add money to the Family Savings. Lucia will appreciate this.
+twodollars|You put in two dollars. Then you take out two dollars for a hot dog.
+wait|Wait. Pick up Tomas from the restaurant.
+who|Who's Tomas?
+son|Tomas is your son. He's been waiting in that restaurant for six hours.
+bridge|Drive Lucia to the bridge. Lucia will appreciate this.
+cops|The bridge is full of cops. Every cop in the state.
+choice|The game asks: surrender, or jump.
+jump|You jump.
+nojump|Lucia does not jump.
+popup|New pop-up. Lucia did not appreciate this.
+ask|Would you jump, or surrender? JUMP or SURRENDER?

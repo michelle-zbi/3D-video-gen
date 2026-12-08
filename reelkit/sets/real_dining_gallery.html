@@ -1,0 +1,92 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      // Realistic dining set gallery (reelkit/sets/real_dining.js): one 2-second shot per view / mood. No story, no captions.
+      //   OUTDIR=<dir> reelkit/lock.sh node reelkit/stills.js reelkit/sets/real_dining_gallery.html 1 3 5 7 9 11 13 15
+      // 1 wide (day)  3 table close-up  5 food insert  7 candle mood  9 side: left window  11 side: kitchen doorway  13 reverse: front wall  15 golden / 17 night
+      import {createReel} from '/reelkit/engine.js';
+      import {makeRealDining} from '/reelkit/sets/real_dining.js';
+      const NAMES = ['wide', 'table', 'food', 'candle', 'side_window', 'side_kitchen', 'reverse', 'golden', 'night'];
+      const timing = {total: NAMES.length * 2, lines: NAMES.map((shot, i) => ({shot, text: '', start: i * 2 + 0.08, end: i * 2 + 2}))};
+      timing.lines[0].start = 0;
+      const E = await createReel({
+        look: 'day',
+        timing,
+        captions: {enabled: false},
+        camfx: {wobble: 0.6},
+        grain: {amount: 0.025, size: 1.6},
+        grade: 'neutral',
+        vignette: 0.35,
+        post: {bloom: [0.1, 0.4, 0.95]}
+      });
+      const {V, cam} = E;
+      const RD = await makeRealDining(E, {mood: 'day', seats: 6, food: 'thanksgiving', kitchen: true});
+      const T0 = RD.top;
+      const shots = {
+        wide(lt, f, T) {
+          RD.setMood('day');
+          RD.flicker(T);
+          cam(V(-1.7 + f * 0.1, 1.7, 2.0 - f * 0.1), V(0.35, 0.8, -0.7), 52);
+          RD.lens(0.5);
+        },
+        table(lt, f, T) {
+          RD.setMood('day');
+          RD.flicker(T);
+          cam(V(0.15, T0 + 0.55, 0.95), V(0, T0 + 0.02, -0.05), 44);
+          RD.lens(1);
+        },
+        food(lt, f, T) {
+          RD.setMood('day');
+          RD.flicker(T);
+          cam(V(0.02, T0 + 0.2, 0.52), V(-0.06, T0 + 0.02, 0.1), 40);
+          RD.lens(1.4);
+        },
+        candle(lt, f, T) {
+          RD.setMood('candle');
+          RD.flicker(T);
+          cam(V(0.9, T0 + 0.35, 0.9), V(0.1, T0 + 0.12, -0.15), 46);
+          RD.lens(1.1);
+        },
+        side_window(lt, f, T) {
+          RD.setMood('day');
+          RD.flicker(T);
+          cam(V(2.3, 1.55, 0.3), V(-1.5, 1.2, -0.1), 55);
+          RD.lens(0.4);
+        },
+        side_kitchen(lt, f, T) {
+          RD.setMood('day');
+          RD.flicker(T);
+          cam(V(-2.3, 1.55, 0.8), V(1.5, 1.1, -0.6), 55);
+          RD.lens(0.4);
+        },
+        reverse(lt, f, T) {
+          RD.setMood('day');
+          RD.flicker(T);
+          cam(V(0.4, 1.6, -2.0), V(-0.2, 1.0, 1.4), 55);
+          RD.lens(0.4);
+        },
+        golden(lt, f, T) {
+          RD.setMood('golden');
+          RD.flicker(T);
+          cam(V(1.3, 1.3, 1.5), V(-0.2, 0.85, -0.3), 50);
+          RD.lens(0.7);
+        },
+        night(lt, f, T) {
+          RD.setMood('night');
+          RD.flicker(T);
+          cam(V(1.5, 1.45, 1.8), V(-0.2, 0.85, -0.4), 50);
+          RD.lens(0.6);
+        }
+      };
+      window.RD = RD;
+      await E.run(shots);
+    </script>
+  </body>
+</html>

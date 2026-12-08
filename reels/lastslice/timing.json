@@ -1,0 +1,101 @@
+{
+ "total": 35.559,
+ "lines": [
+  {
+   "shot": "hook",
+   "text": "POV: you're the last slice of pie on Thanksgiving.",
+   "start": 0.04,
+   "end": 2.769
+  },
+  {
+   "shot": "stare",
+   "text": "Nine people want you. Nobody wants to look greedy.",
+   "start": 2.969,
+   "end": 5.346
+  },
+  {
+   "shot": "fork",
+   "text": "A fork creeps toward you... then backs away.",
+   "start": 5.486,
+   "end": 7.66
+  },
+  {
+   "shot": "polite",
+   "text": "\"Oh, I couldn't.\" \"No, you take it.\" \"I'm stuffed.\"",
+   "start": 7.86,
+   "end": 10.571
+  },
+  {
+   "shot": "half",
+   "text": "So Aunt Linda cuts you in half. \"Just half.\"",
+   "start": 10.711,
+   "end": 12.667
+  },
+  {
+   "shot": "gone",
+   "text": "Half of you leaves on her fork. You felt that.",
+   "start": 12.807,
+   "end": 14.684
+  },
+  {
+   "shot": "again",
+   "text": "Then Uncle Ray halves the half.",
+   "start": 14.904,
+   "end": 16.093
+  },
+  {
+   "shot": "quarter",
+   "text": "Now you're a quarter. Then an eighth.",
+   "start": 16.233,
+   "end": 17.709
+  },
+  {
+   "shot": "sliver",
+   "text": "\"I'll just take a sliver.\" A sliver of your sliver.",
+   "start": 17.869,
+   "end": 19.794
+  },
+  {
+   "shot": "crumb",
+   "text": "Now you're one crumb on a giant plate.",
+   "start": 19.954,
+   "end": 21.378
+  },
+  {
+   "shot": "standoff",
+   "text": "Nine forks. One crumb. Nobody blinks.",
+   "start": 21.598,
+   "end": 23.517
+  },
+  {
+   "shot": "candles",
+   "text": "The candles burn down. The coffee goes cold.",
+   "start": 23.817,
+   "end": 25.616
+  },
+  {
+   "shot": "tupper",
+   "text": "So Grandma saves you in a Tupperware.",
+   "start": 25.796,
+   "end": 27.107
+  },
+  {
+   "shot": "label",
+   "text": "She labels it \"PIE.\" Underlined. Twice.",
+   "start": 27.247,
+   "end": 29.42
+  },
+  {
+   "shot": "pies",
+   "text": "Then she brings out four more pies.",
+   "start": 29.64,
+   "end": 31.13
+  },
+  {
+   "shot": "loop",
+   "text": "And every single one ends up the last slice.",
+   "start": 31.33,
+   "end": 33.179
+  }
+ ]
+}

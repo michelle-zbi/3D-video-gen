@@ -1,0 +1,55 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// tree_test — compares reelkit/sets/trees.js (ez-tree based) with our old round tree, a Kenney house and a Roblox kid,
+// day and night. Stills: see reels/tree_test/compare.sh (writes compare.png).
+import {createReel} from '/reelkit/engine.js';
+import {makeTree} from '/reelkit/sets/trees.js';
+
+const E = await createReel({story: 'tree_test', look: 'day', captions: {enabled: false}, camfx: {whip: 0, kicks: false}, flash: []});
+const {THREE, V, cam, mood, face, put, idle, D, SKIN, scene, mesh, HP, A, lights} = E;
+
+const KID = E.makeChar({skin: SKIN.YEL, hair: 'none', shirt: 0xe8433a, pants: 0x2b3550, sleeves: true});
+D.addHair(KID, 'messy', 0x2a1a10); D.addShoes(KID, 0xf2f2f2, {style: 'sneaker'});
+
+const ground = mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({color: 0x5fae4a, roughness: .95}), scene, 0, 0, 0, false);
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
+const path = mesh(new THREE.PlaneGeometry(4, 60), new THREE.MeshStandardMaterial({color: 0xc9b38a, roughness: .9}), scene, 0, .03, 10, false); path.rotation.x = -Math.PI / 2; path.receiveShadow = true;
+
+const HOUSE = await A('kenney/city-kit-suburban/building-type-c', {width: 19}); scene.add(HOUSE);
+const OLD = HP.makeRoundTree(1.5, 4); scene.add(OLD);                        // the simple tree we use today
+const Q = new URLSearchParams(location.search);
+const T = {};
+for (const p of ['oak', 'pine', 'autumn', 'bush', 'dead', 'birch']) T['r_' + p] = await makeTree(E, {preset: p, seed: 7});
+for (const p of ['oak', 'pine', 'dead']) T['x_' + p] = await makeTree(E, {preset: p, seed: 7, style: 'real'});
+T.r_oak2 = await makeTree(E, {preset: 'oak', seed: 21, height: 11});
+T.r_dead2 = await makeTree(E, {preset: 'dead', seed: 3, height: 10});
+for (const o of Object.values(T)) scene.add(o);
+{ // determinism check: same preset + seed built twice must give identical vertex data (parallel workers rely on it)
+  const sig = o => { let h = 0; o.traverse(m => { if (m.isMesh) { const a = m.geometry.attributes.position.array; for (let i = 0; i < a.length; i += 7) h = (h * 31 + Math.round(a[i] * 1000)) | 0; } }); return h; };
+  for (const [p, st] of [['oak', 'roblox'], ['dead', 'roblox'], ['pine', 'real']]) { const a = await makeTree(E, {preset: p, seed: 7, style: st}), b = await makeTree(E, {preset: p, seed: 7, style: st});
+    if (sig(a) !== sig(b) || sig(a) === 0) throw new Error('tree not deterministic: ' + p + ' ' + st); } }
+const ALL = [HOUSE, OLD, ...Object.values(T)];
+const at = (o, x, z, ry = 0) => { o.visible = true; o.position.set(x, 0, z); o.rotation.y = ry; };
+
+function day() { mood('day'); E.sun.position.set(-40, 60, 40); E.sun.target.position.set(0, 0, -10); }
+function night() { mood('night'); E.grade('night', 1); E.sun.position.set(30, 50, 20); E.sun.target.position.set(0, 0, -10);
+  lights({p: V(-8, 6, -6), i: 40, c: 0xffc27a, d: 30}); }
+
+const lineup = () => { at(HOUSE, -16, -34, .3); at(OLD, -13, -12); at(T.r_oak, 8, -16); at(T.r_pine, 18, -30); at(T.r_autumn, -2, -36); at(T.r_bush, 6, -4); at(T.r_birch, -22, -46);
+  put(KID, -1, 2, .2); idle(KID, 0); face(KID, 'smile'); cam(V(-1, 9, 34), V(-1, 8, -12), 70); };
+const real = () => { at(HOUSE, -16, -34, .3); at(T.x_oak, 9, -16); at(T.x_pine, -10, -18); at(T.r_oak, -4, -38); at(T.x_dead, 16, -40);
+  put(KID, 0, 2, .2); idle(KID, 0); face(KID, 'shock'); cam(V(0, 9, 34), V(0, 8, -12), 70); };
+const spooky = () => { at(T.r_dead, -7, -6); at(T.r_dead2, 10, -16, 1.4); at(T.x_dead, -1, -40); at(HOUSE, 18, -44, -.4);
+  put(KID, 2, 2, -.2); idle(KID, 0); face(KID, 'shock'); cam(V(1, 7, 30), V(1, 8, -12), 70); };
+const close = () => { at(T.r_oak, 4, -6); at(T.r_oak2, -10, -18, 1); at(HOUSE, -14, -36, .3);
+  put(KID, 0, 0, .3); idle(KID, 0); face(KID, 'grin'); cam(V(-2, 6, 16), V(1, 7, -4), 70); };
+
+const shots = {
+  d_lineup() { day(); lineup(); }, d_real() { day(); real(); }, d_spooky() { day(); spooky(); }, d_close() { day(); close(); },
+  n_lineup() { night(); lineup(); }, n_real() { night(); real(); }, n_spooky() { mood('dead'); E.grade('night', 1); E.sun.position.set(30, 50, 20); spooky(); }, n_close() { night(); close(); },
+};
+window.E = E; window.T = T;
+await E.run(shots, {reset() { for (const o of ALL) o.visible = false; }});
+</script></body></html>

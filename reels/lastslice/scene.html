@@ -1,0 +1,200 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// "LASTSLICE" — POV: you're the last slice of pie on Thanksgiving. Nobody wants to look greedy, so the family keeps cutting
+// you in half (half -> quarter -> eighth -> sliver -> one crumb), Grandma saves the crumb in a Tupperware labelled PIE,
+// then brings out four more pies... and every one ends up the last slice (loops to the hook).
+// style: realistic — the props are the cast; people exist only as forks, a knife and voices (no humans on screen).
+// Kit used: sets/real_dining.js (realistic dining room, moods, DOF), lib/real_props.js (fork/knife/taper/Tupperware/pie dish/crumbs),
+//           shots.js (timing + sub-cuts), engine captions/camfx/grade.
+// Review: until mkdir .chrome_lock 2>/dev/null; do sleep 5; done; reelkit/review.sh lastslice; rmdir .chrome_lock
+// Full pipeline: reelkit/make_reel2.sh lastslice
+import {createReel} from '/reelkit/engine.js';
+import {makeRealDining} from '/reelkit/sets/real_dining.js';
+import * as RP from '/reelkit/lib/real_props.js';
+import {makeShotKit} from '/reelkit/shots.js';
+
+const HI = /^(POV|LAST|SLICE|NINE|GREEDY|FORK|COULDN'T|STUFFED|HALF|FELT|QUARTER|EIGHTH|SLIVER|CRUMB|FORKS|BLINKS|CANDLES|COLD|TUPPERWARE|PIE|TWICE|FOUR|PIES)$/i;
+const E = await createReel({story: 'lastslice', look: 'day',
+  captions: {style: 'caps', hi: HI, color: '#ffd23a', css: 'top:1410px'},
+  camfx: {whip: .22, wobble: .8},
+  grade: {temp: .04, contrast: 1.07, sat: 1.06, lift: [-.006, -.006, -.002]}, vignette: .38, grain: {amount: .022, size: 1.5},
+  post: {bloom: [.12, .45, .93]}});
+const {THREE, V, L, vl, cam, OV, camera, popS, txt, sc, ox, panel, FX, W, H} = E;
+const PI = Math.PI;
+const SK = makeShotKit(E); const {sm, cl01, wordT, sub} = SK;
+SK.scriptCaptions(HI, {map: {'PI': 'PIE'}});
+
+// ---------- the room (kit set) — the approved realistic look; the set's own pie/slice make way for the hero dish
+const RD = await makeRealDining(E, {mood: 'day', seats: 6, food: 'thanksgiving', kitchen: true});
+const TOP = RD.top, F = RD.food;
+for (const o of [F.pie, F.slice]) if (o) o.visible = false;
+const at = (x, z, y = 0) => V(x, TOP + y, z);   // table-local -> world (set is at the origin)
+
+// ---------- hero: the pie dish with the last slice (tip at the dish centre, crust toward the camera side)
+const DX = 0, DZ = .1, D = at(DX, DZ);
+const DISH = RP.makePieDish(E, {r: .15, depth: .026, color: 0x2f5c63, seed: 5}); DISH.g.position.copy(D); E.scene.add(DISH.g);
+const FLOOR = TOP + DISH.floor;
+const SL = await E.A('oga/random-food/pastafrola_slice', {width: .115, keepMaterials: true});
+SL.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+const SLEN = .115, WEDGE = 2 * Math.atan(.031 / .12);          // slice length (m), full wedge angle (rad)
+// a piece = a clone of the slice scaled across its width (a thinner wedge) and swung about the tip
+function piece() { const pv = new THREE.Group(); const s = SL.clone(); s.position.x = SLEN / 2; pv.add(s); E.scene.add(pv); return {pv, s}; }
+const PCS = [piece(), piece(), piece()];
+const BASE = -PI / 2 + .35;                                     // slice points from the dish centre toward camera-right-front
+function pc(i, {k = 1, a = 0, pos = null, lift = 0, show = true} = {}) { const p = PCS[i]; p.pv.visible = show; if (!show) return p;
+  p.s.scale.z = k; p.pv.position.copy(pos || V(D.x, FLOOR + lift, D.z)); p.pv.rotation.set(0, BASE + a, 0); return p; }
+const tipOf = (k, a, f = .55) => { const ang = BASE + a; return V(D.x + Math.cos(ang) * SLEN * f, FLOOR, D.z - Math.sin(ang) * SLEN * f); };   // point along a piece
+const SLDIR = a => V(Math.cos(BASE + a), 0, -Math.sin(BASE + a));
+const CRUMB = new THREE.Group(); {const c = SL.clone(); c.scale.multiplyScalar(.11); c.rotation.set(.3, 1.1, .15); c.position.set(-.0035, .0006, 0); CRUMB.add(c);} E.scene.add(CRUMB); E.transient(CRUMB);   // a real crumb: a 1 cm chip of the slice itself
+const CRUMB_P = tipOf(1, 0, .45);
+
+// ---------- hands-free cutlery (handles always leave the frame): a group whose origin is the TIP
+function held(obj, tipLocalZ) { const P = new THREE.Group(); P.rotation.order = 'YXZ'; obj.position.z = tipLocalZ; P.add(obj); E.scene.add(P); E.transient(P); return P; }
+const aim = (P, tip, dir, pitch = -.35, roll = 0) => { P.visible = true; P.position.copy(tip); P.rotation.set(pitch, Math.atan2(-dir.x, -dir.z), roll); };
+const FORK = held(RP.makeFork(E), .095), FORK2 = held(RP.makeFork(E), .095), KNIFE = held(RP.makeKnife(E), .11), SERVER = held(RP.makeServer(E), .125);
+const RING = Array.from({length: 9}, () => held(RP.makeFork(E), .095));
+
+// ---------- story props: coffee mug + steam, Tupperware, four more pies in dishes (each later down to its last slice)
+const MUG = await RD.place('oga/mug-glass-plate-knife/mug', {height: .095, x: .62, z: .2, ry: 2.3});
+const steamTex = E.cv(64, 128, (g, w, h) => { const gr = g.createRadialGradient(32, 64, 2, 32, 64, 30); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+const STEAM = Array.from({length: 6}, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map: steamTex, transparent: true, depthWrite: false, opacity: 0})); E.scene.add(s); E.transient(s); return s; });
+const MUGTOP = MUG ? new THREE.Box3().setFromObject(MUG).max.y : TOP + .095;
+function steam(T, k) { STEAM.forEach((s, i) => { const ph = (T * .55 + i / STEAM.length) % 1; s.visible = k > .01; s.position.set(.62 + Math.sin(T * 2 + i) * .012 * ph, MUGTOP + .01 + ph * .14, .2 + Math.cos(T * 1.7 + i * 2) * .01 * ph);
+  s.scale.set(.03 + ph * .05, .05 + ph * .07, 1); s.material.opacity = k * .45 * Math.sin(ph * PI); }); }
+const TUB = RP.makeTupperware(E); TUB.g.position.copy(at(DX, DZ)); E.scene.add(TUB.g); E.transient(TUB.g);
+const PIE4 = [[-.5, .1], [-.22, .2], [.26, .19], [.54, .1]].map(([x, z], i) => { const d = RP.makePieDish(E, {r: .14, depth: .026, color: [0x55687a, 0x7a4a3a, 0x6b6f58, 0x55687a][i], seed: 11 + i, leftovers: false}); d.g.position.copy(at(x, z)); E.scene.add(d.g); E.transient(d.g);
+  return {d, x, z, pie: null, last: null}; });
+for (const [i, p] of PIE4.entries()) { p.pie = (await E.A('oga/random-food/pastafrola', {width: .25, keepMaterials: true})); p.pie.rotation.y = i * 1.3; p.pie.position.set(0, p.d.floor, 0); p.d.g.add(p.pie);
+  p.last = SL.clone(); p.last.position.set(SLEN / 2 * Math.cos(i), p.d.floor, 0); const lp = new THREE.Group(); lp.add(p.last); lp.rotation.y = -PI / 2 + .35 + i * .9; lp.position.set(0, 0, 0); p.d.g.add(lp); p.lastG = lp;
+  p.last.position.set(SLEN / 2, p.d.floor, 0); }
+const CLUTTER = [F.basket, F.buns, F.woodPlate, ...(F.sweetPotatoes || []), F.apple, F.pear, F.pom].filter(Boolean);
+
+// ---------- overlay helpers
+function pill(t, x, y, lt, {size = 70, col = '#fff', bg = 'rgba(12,14,20,.86)', rot = 0} = {}) { if (lt < 0) return; const g = ox(); g.font = `900 ${size}px "Arial Black",Arial`;
+  const w = g.measureText(t).width + size * 1.2, h = size * 1.75; x = Math.max(w / 2 + 24, Math.min(W - w / 2 - 24, x));
+  sc(x, y, popS(lt, .2), 1, () => { g.save(); g.translate(x, y); g.rotate(rot); g.translate(-x, -y); panel(g, x - w / 2, y - h / 2, w, h, h / 2.4, bg); txt(t, x, y + size * .04, size, col, {sw: 0}); g.restore(); }); }
+const word = (text, lt, o = {}) => OV.sfxWord({text, lt, x: 540, y: 560, size: 130, color: '#fff2c0', angle: -7, ...o});
+function slat(T) { RD.flicker(T); }
+
+// ---------- camera grammar on the dish (metres): orbit-ish macro around a point
+function macro(p, {r = .32, yaw = .5, h = .1, fov = 38, push = 0, f = 0, lens = 1.4, look = null} = {}) { const d = r * (1 - push * sm(f));
+  cam(V(p.x + Math.sin(yaw) * d, p.y + h * (d / r), p.z + Math.cos(yaw) * d), look || p, fov); RD.lens(lens); }
+const SLC = () => tipOf(1, 0, .55).add(V(0, .012, 0));          // the slice's middle (camera target)
+
+// hook framing (also the loop's last frame): low macro on the last slice, candles and room soft behind
+function hookA(T, lt, f = 0) { RD.setMood('day'); slat(T); DISH.g.visible = true; pc(0); pc(1, {show: false}); pc(2, {show: false});
+  macro(SLC(), {r: .36 - lt * .045, yaw: .62 - lt * .05, h: .17, fov: 40, lens: 1.6, look: SLC().add(V(-.012, .016, -.012))}); }
+
+let ENDC = -1;
+const shots = {
+  hook(lt, f, T) { hookA(T, lt, f); pill('POV', 540, 330, lt + .25, {size: 92, bg: '#e8462a'}); },
+  stare(lt, f, T) { const t2 = wordT('stare', /^NOBODY$/i, 1.3) - .1; const [n, sl] = sub(lt, [t2]); RD.setMood('day'); slat(T); pc(0);
+    if (n === 0) { // top-down: every place setting's fork has turned to point at you
+      RD.seats.forEach((s, i) => { const fk = s.fork; fk.userData.ry0 ??= fk.rotation.y; const dx = D.x - fk.position.x, dz = D.z - fk.position.z; const want = Math.atan2(-dx, -dz) + PI;
+        fk.rotation.y = L(fk.userData.ry0, want, sm((lt - .15 - i * .07) / .35)); });
+      E.camera.up.set(0, 0, -1); cam(V(D.x, TOP + 1.5 - lt * .18, D.z + .02), V(D.x, TOP, D.z), 52); RD.lens(.3); pill('×9', 800, 420, lt - .35, {size: 80, bg: '#2b2b33'}); return; }
+    // the forks hover in, all aimed at the slice... then everyone pretends to look away
+    RD.seats.forEach(s => { s.fork.rotation.y = s.fork.userData.ry0 ?? s.fork.rotation.y; });
+    for (let i = 0; i < 3; i++) { const a = [1.45, 2.9, -1.45][i], dir = V(Math.sin(a), 0, Math.cos(a)).multiplyScalar(-1); const back = sm((sl - .55 - i * .12) / .35);
+      const fw = sm((sl - .05 - i * .08) / .3); const d0 = .42 - fw * .2 + back * .2; aim(RING[i], V(D.x - dir.x * d0, TOP + .0012, D.z - dir.z * d0), dir, 0, 0); }
+    macro(SLC(), {r: .4, yaw: .15 + sl * .06, h: .24, fov: 42, lens: 1.2}); },
+  fork(lt, f, T) { RD.setMood('day'); slat(T); pc(0); const tb = wordT('fork', /^BACKS$/i, 1.4);
+    const k = lt < tb - .25 ? sm(lt / (tb - .25)) * .92 : 1 - sm((lt - tb + .1) / .45);   // creep in, hesitate, back off fast
+    const dir = V(-1, 0, .12).normalize(); aim(FORK, SLC().add(dir.clone().multiplyScalar(-(.24 - .2 * k))).add(V(0, .03 - .02 * k, 0)), dir, -.28 - .08 * k);
+    macro(SLC(), {r: .34, yaw: .1 + f * .12, h: .13, fov: 40, push: .32, f, lens: 1.6}); if (lt > tb - .2) E.shake = .0015 * Math.max(0, 1 - (lt - tb + .2) * 3); },
+  polite(lt, f, T) { const tN = wordT('polite', /^NO$/i, .95) - .06, tI = wordT('polite', /^I'M$/i, 1.9) - .06; const [n, sl] = sub(lt, [tN, tI]); RD.setMood('day'); slat(T); pc(0);
+    if (n === 0) { // "Oh, I couldn't." — a fork is set down, very politely, on an empty plate
+      const s = RD.seats[0], p = s.plate.position.clone().add(V(0, .015, 0)); const k = sm(sl / .5); const dir = V(.6, 0, -.8).normalize();
+      aim(FORK2, p.clone().add(V(-.04, .05 * (1 - k) + .012, -.02)), dir, -.6 * (1 - k) - .05);
+      macro(p, {r: .42 - sl * .08, yaw: -.5 + sl * .1, h: .22, fov: 40, lens: 1.2}); return; }
+    if (n === 1) { // "No, you take it." — the server nudges the whole dish across the table
+      const k = sm(sl / .6); const off = V(-.05 * k, 0, -.03 * k); DISH.g.position.copy(D).add(off); pc(0, {pos: V(D.x + off.x, FLOOR, D.z + off.z)});
+      aim(SERVER, D.clone().add(off).add(V(.15, .012, .06)), V(-.9, 0, -.4).normalize(), -.05);
+      macro(D, {r: .5 - sl * .1, yaw: .9 - sl * .1, h: .2, fov: 42, lens: 1.1, look: D.clone().add(V(-.02, .02, 0))}); return; }
+    // "I'm stuffed." — a napkin drops onto a plate
+    const s = RD.seats[1], p = s.plate.position.clone(); s.napkin.userData.p0 ??= s.napkin.position.clone(); const k = sm(sl / .35);
+    s.napkin.position.copy(V(p.x, L(TOP + .18, TOP + .012, k), p.z)); s.napkin.rotation.set(.4 * (1 - k), s.ry + .3, .2 * (1 - k));
+    macro(p, {r: .45 - sl * .1, yaw: -.3, h: .26, fov: 40, lens: 1.2}); },
+  half(lt, f, T) { const tj = wordT('half', /^JUST$/i, 1.3) - .1; RD.setMood('day'); slat(T);
+    const cut = sm((lt - .35) / .45); const dir = SLDIR(0);   // the knife comes down the middle of the slice, tip to crust
+    const sep = sm((lt - tj) / .4) * .07;
+    pc(0, {k: .5, a: WEDGE / 4 + sep}); pc(1, {k: .5, a: -WEDGE / 4 - sep});
+    if (lt < .8) { pc(0, {k: 1, a: 0}); pc(1, {show: false}); }
+    const kp = SLC().add(V(0, .09 * (1 - cut) + .004, 0)); aim(KNIFE, kp.add(dir.clone().multiplyScalar(-.03)), dir.clone().multiplyScalar(-1), -.25, -PI / 2); if (lt > tj + .3) KNIFE.visible = false;
+    macro(SLC(), {r: .32, yaw: 1.4, h: .16, fov: 40, lens: 1.5}); if (lt > .78 && lt < .9) E.shake = .002;
+    pill('½', 820, 420, lt - tj, {size: 110, bg: '#e8462a'}); },
+  gone(lt, f, T) { const tf = wordT('gone', /^YOU$/i, 1.1) - .05; RD.setMood('day'); slat(T); const a = WEDGE / 4 + .07;
+    pc(0, {k: .5, a}); const lift = sm((lt - .25) / .7);
+    const hp = tipOf(.5, -a, .55); const away = V(-.25, .22, .15).multiplyScalar(lift);
+    pc(1, {k: .5, a: -a, pos: V(D.x, FLOOR, D.z).add(away)}); const dir = SLDIR(-a).multiplyScalar(-1);
+    aim(FORK, hp.clone().add(away).add(V(0, .004, 0)).add(dir.clone().multiplyScalar(.02)), dir, -.12 - lift * .4);
+    macro(SLC(), {r: .34, yaw: .5, h: .17, fov: 40, lens: 1.5}); if (lt > tf) { E.shake = .003 * Math.max(0, 1 - (lt - tf) * 2.5); E.grade({temp: -.05, sat: .85}, .6); } },
+  again(lt, f, T) { RD.setMood('day'); slat(T); const a0 = WEDGE / 4 + .07; const cut = sm((lt - .2) / .35);
+    if (lt < .55) pc(0, {k: .5, a: a0}); else { const sep = sm((lt - .6) / .3) * .05; pc(0, {k: .25, a: a0 + WEDGE / 8 + sep}); pc(1, {k: .25, a: a0 - WEDGE / 8 - sep}); }
+    const dir = SLDIR(a0); aim(KNIFE, tipOf(.5, a0, .55).add(V(0, .09 * (1 - cut) + .004, 0)).add(dir.clone().multiplyScalar(-.03)), dir.clone().multiplyScalar(-1), -.25, -PI / 2);
+    macro(SLC(), {r: .28, yaw: 1.3, h: .14, fov: 40, lens: 1.6}); if (lt > .53 && lt < .62) E.shake = .002; },
+  quarter(lt, f, T) { const tt = wordT('quarter', /^THEN$/i, .8) - .08; const [n, sl] = sub(lt, [tt]); RD.setMood('day'); slat(T); const a0 = WEDGE / 4 + .07 + WEDGE / 8;
+    if (n === 0) { pc(0, {k: .25, a: a0}); macro(tipOf(.25, a0, .55).add(V(0, .01, 0)), {r: .26, yaw: .45, h: .13, fov: 40, push: .2, f: sl / tt, lens: 1.7}); pill('¼', 820, 420, sl - .1, {size: 110, bg: '#e8462a'}); return; }
+    const cut = sm(sl / .2); pc(0, {k: sl < .22 ? .25 : .125, a: a0 + (sl < .22 ? 0 : WEDGE / 16)});
+    const dir = SLDIR(a0); KNIFE.visible = sl < .5; if (sl < .5) aim(KNIFE, tipOf(.25, a0, .55).add(V(0, .08 * (1 - cut) + .004 + sm((sl - .25) / .2) * .1, 0)).add(dir.clone().multiplyScalar(-.03)), dir.clone().multiplyScalar(-1), -.25, -PI / 2);
+    macro(tipOf(.125, a0, .55).add(V(0, .01, 0)), {r: .22, yaw: .2, h: .1, fov: 40, lens: 1.9}); pill('⅛', 820, 420, sl - .1, {size: 110, bg: '#e8462a'}); },
+  sliver(lt, f, T) { const ta = wordT('sliver', /^A$/i, 1.0, 1) - .08; RD.setMood('day'); slat(T); const a0 = WEDGE / 4 + .07 + WEDGE / 8 + WEDGE / 16;
+    // the server shaves most of the eighth away (it slides out of frame); what's left is a sliver of a sliver
+    const cut = sm((lt - .25) / .3); const slide = sm((lt - .7) / .6);
+    if (lt < .55) pc(0, {k: .125, a: a0}); else { pc(0, {k: .035, a: a0 + WEDGE * .05}); pc(1, {k: .09, a: a0 - WEDGE * .02, pos: V(D.x, FLOOR, D.z).add(V(-.18, 0, -.1).multiplyScalar(slide))}); }
+    const dir = SLDIR(a0); aim(KNIFE, tipOf(.125, a0, .55).add(V(0, .08 * (1 - cut) + .004, 0)).add(dir.clone().multiplyScalar(-.03)), dir.clone().multiplyScalar(-1), -.25, -PI / 2); if (lt > .7) KNIFE.visible = false;
+    const tgt = tipOf(.05, a0, .5).add(V(0, .008, 0)); macro(tgt, {r: lt < ta ? .24 : .16, yaw: .35, h: .1, fov: 40, lens: 2.0});
+    if (lt > ta) word('SNIP', lt - ta - .3, {x: 760, y: 560, size: 110}); },
+  crumb(lt, f, T) { RD.setMood('day'); slat(T); CRUMB.visible = true; DISH.leftovers.visible = false; CRUMB.position.copy(V(CRUMB_P.x, FLOOR, CRUMB_P.z));
+    // extreme macro on the crumb, then pull out until it's a dot in the middle of a giant empty dish
+    const k = sm((lt - .15) / 1.1); const r = L(.06, .5, k), h = L(.035, .45, k);
+    cam(V(CRUMB_P.x + .3 * r, FLOOR + h, CRUMB_P.z + .95 * r), V(CRUMB_P.x, FLOOR + .002, CRUMB_P.z), 40); RD.lens(L(2.2, .9, k)); },
+  standoff(lt, f, T) { const t1 = wordT('standoff', /^ONE$/i, .7) - .08, t2 = wordT('standoff', /^NOBODY$/i, 1.35) - .08; const [n, sl] = sub(lt, [t1, t2]); RD.setMood('golden'); slat(T); CLUTTER.forEach(o => o.visible = false);
+    CRUMB.visible = true; DISH.leftovers.visible = false; CRUMB.position.copy(V(CRUMB_P.x, FLOOR, CRUMB_P.z));
+    RING.forEach((P, i) => { const a = i / 9 * PI * 2 + .35, rr = .2 + (i % 3) * .035; const dir = V(-Math.sin(a), 0, -Math.cos(a)); const twitch = n === 2 ? .004 * Math.sin(T * 30 + i) : 0;
+      const tp = V(D.x + Math.sin(a) * (.2 + (i % 2) * .02), TOP + .005, D.z + Math.cos(a) * (.2 + (i % 2) * .02)); aim(P, tp, CRUMB_P.clone().sub(tp).setY(0).normalize(), 0, 0); P.rotation.y += twitch * 20; });
+    if (n === 0) { macro(D.clone(), {r: .75, yaw: .2 + sl * .15, h: .45, fov: 44, lens: .45}); pill('9', 300, 420, sl - .2, {size: 90, bg: '#2b2b33'}); return; }
+    if (n === 1) { macro(CRUMB_P.clone().add(V(0, .003, 0)), {r: .12, yaw: 2.6, h: .045, fov: 40, lens: 1.8}); pill('1', 780, 420, sl - .05, {size: 90, bg: '#e8462a'}); return; }
+    E.camera.up.set(0, 0, -1); cam(V(D.x, TOP + .95 - sl * .12, D.z + .01), D, 50); RD.lens(.3); },
+  candles(lt, f, T) { const tc = wordT('candles', /^COFFEE$/i, .95) - .15; const [n, sl] = sub(lt, [tc]);
+    const k = n === 0 ? sm(sl / Math.max(.5, tc)) : 1; F.tapers.forEach(t => t.set(1 - .82 * k)); RD.setMood(n === 0 ? (k < .5 ? 'golden' : 'candle') : 'candle'); slat(T); CLUTTER.forEach(o => o.visible = false);
+    CRUMB.visible = true; DISH.leftovers.visible = false; CRUMB.position.copy(V(CRUMB_P.x, FLOOR, CRUMB_P.z)); RING.forEach((P, i) => { const a = i / 9 * PI * 2 + .35, rr = .2 + (i % 3) * .035; const tp = V(D.x + Math.sin(a) * (.2 + (i % 2) * .02), TOP + .005, D.z + Math.cos(a) * (.2 + (i % 2) * .02)); aim(P, tp, CRUMB_P.clone().sub(tp).setY(0).normalize(), 0, 0); });
+    if (n === 0) { const t = F.tapers[0]; const tp = t.g.position.clone().add(V(0, .12 - .08 * k, 0)); macro(tp, {r: .42, yaw: .7, h: .03, fov: 40, lens: .9}); word('2 HOURS LATER', sl - .5, {x: 540, y: 520, size: 80, angle: -4, dur: 1.2}); return; }
+    steam(T, 1 - sm(sl / .9)); macro(V(.62, MUGTOP + .02, .2), {r: .38, yaw: -.4, h: .06, fov: 40, lens: 1.3}); },
+  tupper(lt, f, T) { RD.setMood('candle'); slat(T); F.tapers.forEach(t => t.set(.18)); DISH.g.visible = false; TUB.g.visible = true; TUB.write(0);
+    CRUMB.visible = true; CRUMB.position.copy(at(DX + .005, DZ, .004));
+    const k = sm((lt - .55) / .4); TUB.lid.position.y = .07 + .25 * (1 - k); TUB.lid.rotation.z = .5 * (1 - k);
+    macro(at(DX, DZ, .04), {r: .5, yaw: .35, h: .32, fov: 42, push: .2, f, lens: 1.1}); if (lt > .93 && lt < 1.02) E.shake = .002; },
+  label(lt, f, T) { RD.setMood('candle'); slat(T); F.tapers.forEach(t => t.set(.18)); DISH.g.visible = false; TUB.g.visible = true; TUB.lid.position.y = .07; TUB.lid.rotation.z = 0;
+    CRUMB.visible = true; CRUMB.position.copy(at(DX + .005, DZ, .004));
+    const tp = wordT('label', /^PIE$/i, .55), tu = wordT('label', /^UNDERLINED$/i, 1.3), tw = wordT('label', /^TWICE$/i, 1.9);
+    const w = lt < tp + .35 ? 4 * sm((lt - .1) / (tp + .25)) : lt < tw ? 4 + sm((lt - tu + .05) / .35) : 5 + sm((lt - tw + .05) / .3); TUB.write(w / 6);
+    E.camera.up.set(0, 0, -1); cam(at(DX, DZ + .02, .07 + .3 - lt * .04), at(DX, DZ, .07), 40); RD.lens(.6); },
+  pies(lt, f, T) { RD.setMood('candle'); slat(T); F.tapers.forEach(t => t.set(.18)); DISH.g.visible = false; TUB.g.visible = true; TUB.write(1); TUB.lid.position.y = .07;
+    CLUTTER.forEach(o => o.visible = false);
+    PIE4.forEach((p, i) => { const t0 = .25 + i * .22, k = cl01((lt - t0) / .25); p.d.g.visible = lt > t0; p.pie.visible = true; p.lastG.visible = false;
+      const b = k < 1 ? (1 - k) * (1 - k) * .25 : Math.max(0, Math.sin((lt - t0 - .25) * 18) * .012 * Math.exp(-(lt - t0 - .25) * 6)); p.d.g.position.copy(at(p.x, p.z, b)); });
+    cam(at(0, 1.0 - lt * .06, .75 - lt * .03), at(0, 0, .02), 46); RD.lens(.6); word('×4', lt - 1.1, {x: 780, y: 470, size: 120}); },
+  loop(lt, f, T) { const te = wordT('loop', /^EVERY$/i, .2) - .05, tl = wordT('loop', /^LAST$/i, 1.15) - .1; const [n, sl] = sub(lt, [tl]);
+    if (T > E.SH.loop.end + .25) { ENDC = T - E.SH.loop.end - .25; FX.sub(ENDC); hookA(T, ENDC * 1.2); return; }
+    RD.setMood('candle'); slat(T); F.tapers.forEach(t => t.set(.18)); DISH.g.visible = false; TUB.g.visible = true; TUB.write(1); TUB.lid.position.y = .07; CLUTTER.forEach(o => o.visible = false);
+    // time-lapse: each pie empties to one slice, one after another
+    PIE4.forEach((p, i) => { p.d.g.visible = true; p.d.g.position.copy(at(p.x, p.z)); const gone = lt > te + .12 * i; p.pie.visible = !gone; p.lastG.visible = gone; });
+    if (n === 0) { cam(at(0, .85 - lt * .1, .7), at(0, 0, .03), 46); RD.lens(.6); return; }
+    const p = PIE4[2]; const la = p.lastG.rotation.y; const c = at(p.x + Math.cos(la) * .06, p.z - Math.sin(la) * .06, .012); macro(c, {r: .34 - sl * .05, yaw: .6, h: .17, fov: 40, lens: 1.3}); },
+};
+
+function endCard(lt) { const g = ox(); g.fillStyle = `rgba(6,6,12,${Math.min(.3, lt * 2)})`; g.fillRect(0, 0, W, H);
+  sc(540, 360, popS(lt, .3), 1, () => { txt('WOULD YOU TAKE', 540, 300, 96, '#fff', {sw: 14}); txt('THE LAST SLICE?', 540, 418, 96, '#ffd23a', {sw: 14}); });
+  if (lt > .45) sc(540, 1565, popS(lt - .45, .25) * (1 + .03 * Math.sin(lt * 5)), 1, () => { const t = 'TAKE IT or LEAVE IT 👇'; g.font = '900 70px "Arial Black",Arial'; const w = Math.min(1010, g.measureText(t).width + 130); panel(g, 540 - w / 2, 1485, w, 160, 80, '#e8462a'); txt(t, 540, 1567, 70, '#fff', {sw: 0}); }); }
+
+await E.run(shots, {
+  reset(T) { ENDC = -1; DISH.g.visible = true; DISH.leftovers.visible = true; DISH.g.position.copy(D); PCS.forEach(p => p.pv.visible = false); CLUTTER.forEach(o => o.visible = true);
+    F.tapers.forEach(t => t.set(1)); E.camera.up.set(0, 1, 0);
+    for (const s of RD.seats) { if (s.fork.userData.ry0 != null) s.fork.rotation.y = s.fork.userData.ry0; if (s.napkin.userData.p0) { s.napkin.position.copy(s.napkin.userData.p0); s.napkin.rotation.set(0, s.ry, 0); } }
+    TUB.lid.position.y = .07; TUB.lid.rotation.z = 0; },
+  after(lt, T, ln, idx) { E.wordEl.style.opacity = ENDC >= 0 ? 0 : 1; if (ENDC >= 0) endCard(ENDC); },
+});
+</script></body></html>

@@ -1,0 +1,22 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// explore a splat: stills at t = 0.5 (top), 1.5.. 4.5 (eye level N/E/S/W), 5.5 (oblique). ?f=<file in assets/splats>&s=<scale>
+import {createReel} from '/reelkit/engine.js';
+import {makeSplat} from '/reelkit/sets/splat.js';
+const Q = new URLSearchParams(location.search); const file = Q.get('f') || 'fountain_place.splat', S = +(Q.get('s') || 1);
+const H = +(Q.get('h') || 120), cx = +(Q.get('x') || 0), cz = +(Q.get('z') || 0);
+const lines = ['top', 'n', 'e', 's', 'w', 'obl'].map((shot, i) => ({shot, text: shot, start: i, end: i + .9, cut: i}));
+const E = await createReel({timing: {total: 6, lines}, look: 'day', captions: {enabled: false}, camfx: {kicks: false}, grain: false});
+const {V, cam, mood, put, face} = E;
+const SP = await makeSplat(E, {url: '/assets/splats/' + file, scale: S});
+const YOU = E.makeChar({skin: E.SKIN.YEL, shirt: 0x2f6fe0, pants: 0x2b3550});
+const eye = 1.7 * S;
+const look = a => cam(V(cx, eye, cz), V(cx + Math.sin(a) * 10, eye, cz + Math.cos(a) * 10), 80);
+await E.run({
+  top() { mood('day'); cam(V(cx, H, cz + .01), V(cx, 0, cz), 70); put(YOU, cx, cz, 0); YOU.g.scale.setScalar(S / 3.4); },
+  n() { mood('day'); look(0); }, e() { mood('day'); look(Math.PI / 2); }, s() { mood('day'); look(Math.PI); }, w() { mood('day'); look(-Math.PI / 2); },
+  obl() { mood('day'); cam(V(cx + 25 * S / 3.4, 12 * S / 3.4, cz + 25 * S / 3.4), V(cx, 0, cz), 60); put(YOU, cx, cz, 0); YOU.g.scale.setScalar(S / 3.4); },
+});
+</script></body></html>

@@ -1,0 +1,22 @@
+{
+  "name": "roblox-reel",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@dgreenheck/ez-tree": "^1.1.0",
+    "@sparkjsdev/spark": "^2.4.0",
+    "n8ao": "^2.1.0",
+    "puppeteer-core": "^25.18.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "prettier": "3.10.1"
+  }
+}

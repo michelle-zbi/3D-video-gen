@@ -1,0 +1,527 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// "THANKFUL" — in this town, whatever you say you're thankful for at dinner disappears. Thanksgiving, twenty people at a long
+// table. I'm "Pass" (I've never said anything). Little sister Junie says "I'm thankful for my mommy" and Mom vanishes; Junie
+// can still see her at the other table, under ours. I say "I'm thankful my mom is gone": being gone disappears, Mom is back,
+// ice-cold, dirt under her nails. They have dinner down there too... a voice from under the floor: "I'm thankful for Ray."
+// Story module on reelkit/engine.js (docs: reelkit/ENGINE.md). One shot per line of lines.txt (sub-cuts inside long lines).
+// Review: until mkdir .chrome_lock 2>/dev/null; do sleep 5; done; reelkit/review.sh thankful; rmdir .chrome_lock
+// Full pipeline: reelkit/make_reel2.sh thankful
+import {createReel} from '/reelkit/engine.js';
+import {makeGround} from '/reelkit/sets/terrain.js';
+import {makeSuburb} from '/reelkit/sets/suburb_night.js';
+import {makeLivingRoom} from '/reelkit/sets/living_room.js';
+import {makeClassroom} from '/reelkit/sets/classroom.js';
+import {room} from '/reelkit/sets/room.js';
+import {makeParticles} from '/reelkit/lib/particles.js';
+
+const HI = /^(THANKFUL|DISAPPEARS|POOF|FOREVER|CAREFULLY|HAIR|COZY|WIFE|ALONE|CRANBERRY|1987|TENT|HOMEWORK|PASS|JUNIE|BROCCOLI|TWENTY|20|BREATH|MOMMY|EMPTY|WARM|GRAVY|CRYING|UNDER|SHOES|FLOORBOARDS|SCRAPE|LISTENING|RULE|PLATE|STOOD|GONE|DROPPED|BACK|ICE|DIRT|GRANDPA|FLOOR|DOWN|WHISPERED|VOICE|RAY|SINCE|SAY)$/i;
+const E = await createReel({story: 'thankful', look: 'night',
+  captions: {style: 'caps', hi: HI, color: '#ffb020', css: 'top:1390px', map: {}},
+  camfx: {whip: .24, wobble: 1.6},
+  grade: 'warm', vignette: .38, grain: {amount: .035, size: 1.6},
+  title: '<span style="font-size:58px">WHATEVER YOU SAY YOU\'RE THANKFUL FOR</span><br><b style="font-size:104px">DISAPPEARS</b>',
+  flash: ['fork', 'say', 'gone', 'lynn'], post: {bloom: [.2, .4, .92]}});
+const {renderer, GRADE_PRESETS, THREE, V, L, vl, cam, fr, mood, face, put, seat, sit, walk, idle, hp, OV, D, camera, popS, ease, txt, sc, ox, panel, SKIN, M, mesh, box, rbox, cv, lw, at, glow, scene, sun, hemi, FX, hash, W, H, PM} = E;
+const PI = Math.PI;
+const lights = (...a) => E.lights(...a.map(s => s && (s.d ?? 30) <= 12 ? {...s, i: s.i * .5} : s));   // close practicals at half strength (faces blew out)
+const K = (x, y, z) => V(x * 1.5, y * 1.15, z * 1.5);   // close-up camera offsets (heads are big)
+GRADE_PRESETS.cold = {temp: -.2, tint: -.015, lift: [.01, .022, .05], gain: [.9, .96, 1.08], gamma: [1.0, 1.0, 1.04], contrast: 1.1, sat: .7, shadows: [-.01, .006, .04], highlights: [-.01, .01, .03]};
+const LIFT0 = {exp: .95, hemi: 1.0, sun: 1.0}; let LIFT = {...LIFT0};
+const lift = o => Object.assign(LIFT, o);
+
+// ---------- captions: script words where whisper heard the same count; keywords
+{const Wd = E.WORDS; for (const l of E.timing.lines) { const toks = l.text.replace(/["“”]/g, '').split(/\s+/).filter(Boolean); const ix = [];
+   Wd.forEach((w, i) => { if (w.s >= l.start - .12 && w.s < l.end + .05) ix.push(i); });
+   if (ix.length === toks.length) ix.forEach((wi, k) => { Wd[wi].w = toks[k].replace(/[.,!?;]+$/, '').replace(/\.\.\.$/, '').toUpperCase(); }); }
+ for (const w of Wd) { w.w = w.w.replace(/^["“]|["”]$/g, '').replace(/[.,!?;]+$/, ''); if (/^T-COZY$/i.test(w.w)) w.w = 'TEA COZY'; if (/^20$/.test(w.w)) w.w = 'TWENTY'; w.y = HI.test(w.w) || w.w === 'TEA COZY'; }
+ FX.kicks = Wd.filter(w => w.y).map(w => w.s - E.LEAD);}
+const cutOf = n => { const l = E.SH[n]; return l.i === 0 ? 0 : l.start - .08; };
+const wordT = (shot, re, def = .5, nth = 0) => { const l = E.SH[shot]; if (!l) return def; const ws = E.WORDS.filter(w => w.s >= l.start - .2 && w.s <= l.end + .05 && re.test(w.w)); return ws[nth] ? ws[nth].s - cutOf(shot) : def; };
+const lineEnd = shot => { const l = E.SH[shot]; return l.end - cutOf(shot); };
+const sub = (lt, ts) => { let n = 0; for (const t of ts) if (lt >= t) n++; const t0 = n ? ts[n - 1] : 0; if (n) FX.sub(lt - t0); return [n, lt - t0]; };
+const cl01 = x => Math.min(1, Math.max(0, x));
+const sm = x => { x = cl01(x); return x * x * (3 - 2 * x); };
+const T_COLD = cutOf('fork') + .2;
+
+// ---------- textures
+const tiled = (t, rx, ry) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); return t; };
+const patternTex = (kind, col, ink = 'rgba(255,255,255,.7)') => { const c = new THREE.Color(col), base = `rgb(${c.r * 255 | 0},${c.g * 255 | 0},${c.b * 255 | 0})`;
+  return cv(256, 256, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h);
+    if (kind === 'plaid') for (let i = 0; i < 8; i++) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(i * 32, 0, 12, h); g.fillRect(0, i * 32, w, 12); g.fillStyle = 'rgba(255,230,190,.22)'; g.fillRect(i * 32 + 20, 0, 3, h); g.fillRect(0, i * 32 + 20, w, 3); }
+    else if (kind === 'stripe') for (let i = 0; i < 8; i++) { g.fillStyle = ink; g.fillRect(0, i * 32, w, 13); }
+    else if (kind === 'knit') { for (let y = 0; y < h; y += 16) for (let x = 0; x < w; x += 16) { g.fillStyle = 'rgba(0,0,0,.14)'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 8, y + 14); g.lineTo(x + 16, y); g.lineTo(x + 8, y + 6); g.fill(); } for (let i = 0; i < 4; i++) { g.fillStyle = ink; g.fillRect(0, 40 + i * 60, w, 14); } }
+    else if (kind === 'leaves') { for (let i = 0; i < 26; i++) { g.save(); g.translate((i * 97) % 256, (i * 61) % 256); g.rotate(i); g.fillStyle = ['#d8642a', '#e8a030', '#a83a22', '#c8862a'][i % 4]; g.beginPath(); g.ellipse(0, 0, 14, 7, 0, 0, 7); g.fill(); g.restore(); } }
+    else if (kind === 'dots') { g.fillStyle = ink; for (let y = 0; y < h; y += 32) for (let x = (y / 32 % 2) * 16; x < w; x += 32) { g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); } } }); };
+const dress = (c, kind, col, ink) => E.setShirtMap(c, patternTex(kind, col ?? (c.o ? c.o.shirt : 0x888888), ink));
+const wpDamask = cv(512, 512, (g, w, h) => { g.fillStyle = '#6a3a2a'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,200,140,.09)'; for (let i = 0; i < 8; i++) g.fillRect(i * 64 + 26, 0, 10, h);
+  for (let y = 0; y < h; y += 128) for (let x = (y / 128 % 2) * 32; x < w; x += 64) { g.fillStyle = 'rgba(240,190,120,.14)'; g.beginPath(); g.ellipse(x + 16, y + 64, 12, 26, 0, 0, 7); g.fill(); g.beginPath(); g.arc(x + 16, y + 30, 8, 0, 7); g.fill(); } });
+const boardTex = cv(1024, 1024, (g, w, h) => { for (let i = 0; i < 16; i++) { const b = 95 + hash(i) * 40; g.fillStyle = `rgb(${b + 40},${b - 2},${b - 45})`; g.fillRect(i * 64, 0, 64, h);
+  for (let k = 0; k < 30; k++) { g.fillStyle = `rgba(60,30,10,${.06 + hash(i * 30 + k) * .08})`; g.fillRect(i * 64 + hash(k + i) * 60, hash(k * 3 + i) * h, 2 + hash(k) * 3, 40 + hash(k + 9) * 200); }
+  g.fillStyle = 'rgba(20,8,0,.85)'; g.fillRect(i * 64, 0, 4, h); const cy = hash(i + 50) * h; g.fillRect(i * 64, cy, 64, 3); g.fillStyle = 'rgba(30,20,10,.6)'; g.beginPath(); g.arc(i * 64 + 14, cy + 20, 3, 0, 7); g.arc(i * 64 + 50, cy + 20, 3, 0, 7); g.fill(); } });
+const leakTex = cv(1024, 1024, (g, w, h) => { g.clearRect(0, 0, w, h); for (let i = 0; i < 16; i++) { const gr = g.createLinearGradient(i * 64 - 6, 0, i * 64 + 6, 0); gr.addColorStop(0, 'rgba(255,160,60,0)'); gr.addColorStop(.5, 'rgba(255,170,70,.95)'); gr.addColorStop(1, 'rgba(255,160,60,0)'); g.fillStyle = gr; g.fillRect(i * 64 - 6, 0, 12, h); } });
+const nightView = cv(512, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#060a1c'); gr.addColorStop(1, '#1a2444'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+
+// ---------- CAST
+const KS = .8, JS = .56, CS = .72;
+const mk = (o, hair, hc, outfit, oc, scale) => { const c = E.makeChar({hair: 'none', sleeves: true, pants: 0x3a3a48, ...o, scale}); if (hair) D.addHair(c, hair, hc, {seed: Math.floor(hash(hc + (o.shirt || 0)) * 99)}); if (outfit) D.addOutfit(c, outfit, oc); return c; };
+const stache = (c, col) => { const m = M(col, {roughness: .9}); rbox(.62, .16, .14, m, c.headGroup, 0, -.2, .7, .06); for (const s of [-1, 1]) { const t = rbox(.22, .14, .12, m, c.headGroup, s * .36, -.25, .69, .05); t.rotation.z = s * .5; } };
+const ME = mk({skin: SKIN.YEL, shirt: 0x2f6fe0, pants: 0x2b3550}, 'messy', 0x3a2414, 'hoodie', {hoodie: 0x2f6fe0, pants: 0x2b3550, strings: 0xf2f2f2}, KS); D.addShoes(ME, 0xf2f2f2, {style: 'sneaker'});
+function makeMom() { const c = mk({skin: SKIN.YEL, shirt: 0xb8582a, pants: 0x3a3a4a}, 'long_wavy', 0x5a3418, 'cardigan', {cardigan: 0xb8582a, shirt: 0xf4f0e8, pants: 0x3a3a4a}); D.addShoes(c, 0x2a2a2a, {style: 'dress'}); return c; }
+const MOM = makeMom();
+const MOMG = makeMom();   // the version only Junie can see: translucent, cold
+MOMG.g.traverse(o => { if (o.isMesh) { const f = m => { m = m.clone(); m.transparent = true; m.opacity = .72; m.depthWrite = true; if (m.color) m.color.lerp(new THREE.Color(0x9ab8ff), .25); if (m.emissive) { m.emissive.setHex(0x1a2a4a); m.emissiveIntensity = .35; } return m; };
+  o.material = Array.isArray(o.material) ? o.material.map(f) : f(o.material); if (o.material === MOMG.faceM) {} } });
+MOMG.faceM = MOMG.head.material[4];
+const GHOSTM = []; MOMG.g.traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (!GHOSTM.includes(m)) GHOSTM.push(m); }); });
+const JUNIE = mk({skin: SKIN.YEL, shirt: 0xf08ab8, pants: 0xf08ab8}, 'ponytail', 0x6a3a1a, 'dress', {dress: 0xe86a9a, sash: 0xfff0f4}, JS);
+const RAY = mk({skin: SKIN.PALE, shirt: 0x7a3a2a, pants: 0x3a3a3a}, 'swept', 0x4a3a2a, null, null); dress(RAY, 'plaid', 0x7a3a2a); stache(RAY, 0x4a3a2a);
+const GPA = mk({skin: SKIN.PALE, shirt: 0x7a5a3a, pants: 0x4a4a52, scale: .95}, 'swept', 0xd8d8d4, 'cardigan', {cardigan: 0x8a6a3a, shirt: 0xf4ece0, pants: 0x4a4a52}, .95); D.addGlasses(GPA, 'round', {color: 0x6a4a2a}); stache(GPA, 0xe0e0dc);
+const GMA = mk({skin: SKIN.PALE, shirt: 0x6a3a5a}, 'bun', 0xd0d0d0, 'cardigan', {cardigan: 0x6a3a5a, shirt: 0xf4f0e8, pants: 0x3a3a48}); D.addGlasses(GMA, 'round');
+const DALE = mk({skin: SKIN.TAN, shirt: 0x4a5a3a, pants: 0x3a3a3a}, null, 0, 'cardigan', {cardigan: 0x4a5a3a, shirt: 0xf0e8d8, pants: 0x3a3a3a}); D.addGlasses(DALE, 'rect'); stache(DALE, 0x3a2a1a);
+const DALEH = mk({skin: SKIN.TAN, shirt: 0x4a5a3a, pants: 0x3a3a3a}, 'afro', 0x3a2a1a, 'cardigan', {cardigan: 0x4a5a3a, shirt: 0xf0e8d8, pants: 0x3a3a3a}); D.addGlasses(DALEH, 'rect'); stache(DALEH, 0x3a2a1a);
+// the tea cozy (knitted dome, pompom, spout hole)
+const COZY = E.group(DALE.headGroup, 0, .2, 0); {const km = new THREE.MeshStandardMaterial({map: patternTex('knit', 0xd86a2a, 'rgba(250,230,190,.8)'), roughness: 1});
+  const d = mesh(new THREE.SphereGeometry(.98, 24, 14, 0, PI * 2, 0, PI / 2), km, COZY, 0, 0, 0); d.scale.set(1, 1.05, .98);
+  mesh(new THREE.TorusGeometry(.92, .12, 8, 28), M(0xf0e0c0, {roughness: 1}), COZY, 0, .02, 0).rotation.x = PI / 2;
+  const pp = mesh(new THREE.SphereGeometry(.28, 12, 10), new THREE.MeshStandardMaterial({map: patternTex('knit', 0xf0e0c0, 'rgba(216,106,42,.6)'), roughness: 1}), COZY, 0, 1.08, 0); pp.scale.y = .85;
+  const sp = mesh(new THREE.CircleGeometry(.26, 16), M(0x2a1a10), COZY, .9, .3, 0, false); sp.rotation.y = PI / 2;}
+const HENM = mk({skin: SKIN.BRN, shirt: 0x3a5a7a, pants: 0x2a2a33}, 'buzz', 0x161616, null, null); dress(HENM, 'plaid', 0x3a5a7a);
+const HENW = mk({skin: SKIN.BRN, shirt: 0x8a4a6a}, 'afro', 0x161616, 'cardigan', {cardigan: 0x8a4a6a, shirt: 0xf0e8e0, pants: 0x3a3a48});
+const AUNT3 = mk({skin: SKIN.PALE, shirt: 0x2a6a5a}, 'bob', 0xc06a2a, 'cardigan', {cardigan: 0x2a6a5a, shirt: 0xf4f0e8, pants: 0x3a3a48});
+const AUNT1 = mk({skin: SKIN.TAN, shirt: 0xa83a3a}, 'long_wavy', 0x2a1a10, 'dress', {dress: 0xa83a3a, sash: 0xf4e8d8});
+const AUNT2 = mk({skin: SKIN.YEL, shirt: 0x6a4a8a}, 'bun', 0x3a2414, 'cardigan', {cardigan: 0x6a4a8a, shirt: 0xf4f4f0, pants: 0x2a2a3a});
+const AUNT4 = mk({skin: SKIN.PALE, shirt: 0xc8862a}, 'wavy', 0x8a4a1a, 'cardigan', {cardigan: 0xc8862a, shirt: 0xf4f0e8, pants: 0x3a3a48});
+const UNC1 = mk({skin: SKIN.YEL, shirt: 0x2a3a5a, pants: 0x2a2a33}, 'slick', 0x161616, 'suit', {jacket: 0x2a3a5a, tie: 0xb8582a, pants: 0x2a2a33});
+const UNC2 = mk({skin: SKIN.TAN, shirt: 0x5a7a4a, pants: 0x3a3a48}, 'buzz', 0x2a1a10, null, null); dress(UNC2, 'stripe', 0x5a7a4a, 'rgba(240,230,200,.55)'); stache(UNC2, 0x2a1a10);
+const UNC3 = mk({skin: SKIN.PALE, shirt: 0x8a2a2a, pants: 0x2a2a33}, 'swept', 0x9a9a9a, 'waistcoat', {waistcoat: 0x5a3a2a, shirt: 0xf4f0e8, pants: 0x2a2a33});
+const COUS = [[SKIN.YEL, 0xe8433a, 'curly', 0x8a4a1a, 'stripe'], [SKIN.TAN, 0x2f8f8a, 'bob', 0x2a1a10, 'dots'], [SKIN.BRN, 0xf2c21b, 'afro', 0x161616, 'plaid'], [SKIN.PALE, 0x5a8ad8, 'messy', 0xc0501a, 'stripe']].map(([s, c, h, hc, p], i) => {
+  const k = E.makeChar({skin: s, hair: 'none', shirt: c, pants: 0x2a3550, sleeves: true, scale: CS}); D.addHair(k, h, hc, {seed: 60 + i}); E.setShirtMap(k, patternTex(p, c)); return k; });
+const [COUS1, COUS2, COUS3, COUS4] = COUS;
+const TEACH = mk({skin: SKIN.TAN, shirt: 0x6a4a8a}, 'bob', 0x2a1a10, 'cardigan', {cardigan: 0x6a4a8a, shirt: 0xf4f4f0, pants: 0x2a2a3a}); D.addGlasses(TEACH, 'rect', {color: 0x8a1a1a});
+const LYNN = mk({skin: 0xd8d0c4, shirt: 0x6a7280}, 'long_wavy', 0x2a2420, 'dress', {dress: 0x5a6270, sash: 0x8a8478});
+const SHAD = [0, 1, 2, 3, 4, 5, 6, 7].map(() => E.makeShadow({scale: 1}));
+const SHOEC = [0x2a2a2a, 0x6a3a1a, 0xf2f2f2, 0x8a1a1a, 0x1a2a5a, 0xc8a060];
+const TABLE_CAST = [AUNT1, DALE, UNC1, COUS1, MOM, JUNIE, ME, COUS2, AUNT2, HENM, HENW, AUNT3, RAY, COUS3, UNC2, COUS4, AUNT4, UNC3, GPA, GMA];
+
+// ---------- DINING ROOM (x=0, z 114..150): long table along z, windows on the far wall look down the night street
+makeGround(E, {style: 'night'});
+const SUB = await makeSuburb(E, {hollis: false, tower: true, clock: [6, 30], lamps: true, length: 220, HZ: [-104, -78, -52, -26, 0, 26, 52, 78]});
+SUB.LAMPS.forEach(l => l.gl.scale.set(5, 5, 1)); SUB.HOUSES.forEach(h => h.gl.scale.set(4, 4, 1));
+const ZC = 132, RW = 28, RD = 36, RH = 12, ZB = ZC - RD / 2, ZF = ZC + RD / 2;
+const DR = E.group(scene, 0, 0, ZC);
+const wpM = new THREE.MeshStandardMaterial({map: tiled(wpDamask, 4, 1.6), roughness: .9});
+const wainM = M(0x4a2a1a, {roughness: .55});
+{const fl = mesh(new THREE.PlaneGeometry(RW, RD), new THREE.MeshStandardMaterial({map: tiled(boardTex, 2.2, 2.8), roughness: .6, color: 0xd8b890}), DR, 0, .1, 0, false); fl.rotation.x = -PI / 2;
+ const ce = mesh(new THREE.PlaneGeometry(RW, RD), M(0xd8c8b0, {roughness: .95}), DR, 0, RH, 0, false); ce.rotation.x = PI / 2;
+ for (const [x, z, w, d, ry] of [[-RW / 2, 0, RD, 0, PI / 2], [RW / 2, 0, RD, 0, -PI / 2], [0, RD / 2, RW, 0, PI]]) { const p = mesh(new THREE.PlaneGeometry(w, RH), wpM, DR, x * .995, RH / 2, z * .995, false); p.rotation.y = ry;
+   const wn = mesh(new THREE.BoxGeometry(w, 3.2, .25), wainM, DR, x * .99, 1.6, z * .99, false); wn.rotation.y = ry; const rail = mesh(new THREE.BoxGeometry(w, .25, .4), M(0x6a3a22), DR, x * .985, 3.25, z * .985, false); rail.rotation.y = ry; }
+ // outer shells so nothing outside shows through the side walls
+ for (const s of [-1, 1]) box(.5, RH, RD, M(0x3a2a22), DR, s * (RW / 2 + .3), RH / 2, 0); box(RW, RH, .5, M(0x3a2a22), DR, 0, RH / 2, RD / 2 + .3);
+ // back wall with two windows (holes) at x=±6.5, 5.6 wide, y 3.6..9.4
+ const bw = (w, h, x, y) => { const p = mesh(new THREE.BoxGeometry(w, h, .5), wpM, DR, x, y, -RD / 2, false); return p; };
+ bw(RW, 3.6, 0, 1.8); bw(RW, RH - 9.4, 0, (9.4 + RH) / 2); bw(4.7, 5.8, -RW / 2 + 2.35, 6.5); bw(7.4, 5.8, 0, 6.5); bw(4.7, 5.8, RW / 2 - 2.35, 6.5);
+ const fm = M(0xf0e8da, {roughness: .5}); for (const x of [-6.5, 6.5]) { for (const [w, h, dx, dy] of [[6.2, .35, 0, 2.9], [6.2, .5, 0, -2.95], [.35, 6, 2.95, 0], [.35, 6, -2.95, 0], [.15, 5.8, 0, 0], [5.6, .15, 0, 0]]) box(w, h, .35, fm, DR, x + dx, 6.5 + dy, -RD / 2 + .2);
+   // curtains (asset) + autumn garland
+ }
+ box(RW, .3, .3, 0xf4ece0, DR, 0, RH - .15, -RD / 2 + .3);}
+await Promise.all([-6.5, 6.5].map(x => at(DR, 'quaternius/house-interior/Curtains_Double', {height: 7.4}, x, 3.0, -RD / 2 + .6, 0)));
+// chandelier (asset) + warm bulb glow
+const CHAND = E.group(DR, 0, RH, 0); await at(CHAND, 'quaternius/house-interior/Light_Chandelier', {width: 4.2}, 0, -2.6, 0, 0); box(.1, 1.4, .1, 0x3a2a1a, CHAND, 0, -.7, 0);
+const CHG = [[0, -2.3, 0], [1.5, -2.2, 0], [-1.5, -2.2, 0], [0, -2.2, 1.5], [0, -2.2, -1.5]].map(([x, y, z]) => glow(CHAND, x, y, z, 1.5));
+// sideboard with pies and a sampler on the right wall, family photos + wreath on the left wall
+await Promise.all([at(DR, 'kenney/furniture-kit/kitchenCabinetDrawer', {width: 3.4}, RW / 2 - 1.2, 0, -8, -PI / 2), at(DR, 'kenney/furniture-kit/kitchenCabinetDrawer', {width: 3.4}, RW / 2 - 1.2, 0, -4.6, -PI / 2),
+  at(DR, 'kenney/holiday-kit/wreath', {height: 2.6}, -RW / 2 + .3, 7.6, -2, PI / 2), at(DR, 'kenney/furniture-kit/pottedPlant', {height: 4.6}, -RW / 2 + 1.6, 0, -RD / 2 + 1.8, 0),
+  at(DR, 'kenney/furniture-kit/pottedPlant', {height: 4.6}, RW / 2 - 1.6, 0, -RD / 2 + 1.8, 0), at(DR, 'kenney/food-kit/pie', {width: 1.8}, RW / 2 - 1.2, 3.6, -7.2, 0),
+  at(DR, 'kenney/food-kit/pumpkin', {width: 1.4}, RW / 2 - 1.2, 3.6, -4.2, 0), at(DR, 'kenney/food-kit/pumpkin-basic', {width: 1.0}, RW / 2 - 1.4, 3.6, -5.4, 0)]);
+const SAMPT = cv(512, 400, (g, w, h) => { g.fillStyle = '#f2ead6'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(150,120,80,.16)'; for (let i = 0; i < w; i += 6) g.fillRect(i, 0, 2, h); for (let j = 0; j < h; j += 6) g.fillRect(0, j, w, 2); g.strokeStyle = '#a8401e'; g.lineWidth = 10; g.setLineDash([12, 8]); g.strokeRect(24, 24, w - 48, h - 48); g.setLineDash([]);
+  g.textAlign = 'center'; g.fillStyle = '#7a2a12'; g.font = 'bold 46px Georgia'; g.fillText('BE CAREFUL', 256, 120); g.fillText('WHAT YOU\'RE', 256, 180); g.fillStyle = '#b8161e'; g.font = 'bold 64px Georgia'; g.fillText('THANKFUL', 256, 262); g.fillStyle = '#7a2a12'; g.font = 'bold 46px Georgia'; g.fillText('FOR', 256, 322);
+  for (let i = 0; i < 8; i++) { g.fillStyle = ['#d8642a', '#e8a030', '#a83a22'][i % 3]; g.beginPath(); g.ellipse(60 + i * 56, 360, 12, 7, i, 0, 7); g.fill(); } });
+const SAMPLER = E.group(DR, RW / 2 - .2, 7.3, 1.5); SAMPLER.rotation.y = -PI / 2; {rbox(4.4, 3.6, .25, M(0x5a3a1a), SAMPLER, 0, 0, 0, .05); mesh(new THREE.PlaneGeometry(3.9, 3.1), new THREE.MeshStandardMaterial({map: SAMPT, roughness: .95}), SAMPLER, 0, 0, .14, false);}
+const BANNER = mesh(new THREE.PlaneGeometry(12, 1.5), new THREE.MeshStandardMaterial({map: cv(1024, 128, (g, w, h) => { for (let i = 0; i < 11; i++) { g.fillStyle = ['#b8582a', '#e8a030', '#8a2a1a', '#c8862a'][i % 4]; g.beginPath(); g.moveTo(i * 93, 0); g.lineTo(i * 93 + 88, 0); g.lineTo(i * 93 + 44, 120); g.fill(); g.fillStyle = '#fff4e0'; g.font = 'bold 54px Georgia'; g.textAlign = 'center'; g.fillText('GIVETHANKS!'[i] || '', i * 93 + 44, 58); } }), transparent: true, side: THREE.DoubleSide}), DR, 0, 10.6, -RD / 2 + .5, false);
+for (let i = 0; i < 3; i++) { const f = E.group(DR, -RW / 2 + .2, 6.8 + (i % 2) * .7, 3 + i * 3.4); f.rotation.y = PI / 2; rbox(2.2, 1.8, .15, M(0x3a2414), f, 0, 0, 0, .04);
+  mesh(new THREE.PlaneGeometry(1.8, 1.4), new THREE.MeshStandardMaterial({map: cv(128, 100, g => { g.fillStyle = ['#8a7a5a', '#6a7a8a', '#7a6a6a'][i]; g.fillRect(0, 0, 128, 100); for (let k = 0; k < 2 + i; k++) { g.fillStyle = '#f5cd30'; g.fillRect(20 + k * 30, 34, 22, 22); g.fillStyle = '#4a3a2a'; g.fillRect(18 + k * 30, 58, 26, 42); } })}), f, 0, 0, .09, false); }
+
+// the table: top + cloth (top plane + 4 skirts; the near-side skirt at Ray's end can lift)
+const TW = 5.8, TL = 27.4, TY = 3.2;
+const TAB = E.group(DR, 0, 0, 0);
+const clothT = cv(512, 512, (g, w, h) => { g.fillStyle = '#f2ead8'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(180,150,110,.12)'; for (let i = 0; i < 32; i++) { g.fillRect(i * 16, 0, 2, h); g.fillRect(0, i * 16, w, 2); } });
+const clothM = new THREE.MeshStandardMaterial({map: tiled(clothT, 2, 8), roughness: .9, side: THREE.DoubleSide});
+{const wd = M(0x5a3420, {roughness: .5}); box(TW, .3, TL, wd, TAB, 0, TY - .2, 0); for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(.5, TY - .3, .5, wd, TAB, sx * (TW / 2 - .5), (TY - .3) / 2, sz * (TL / 2 - .6));
+ const top = mesh(new THREE.PlaneGeometry(TW + .3, TL + .3), clothM, TAB, 0, TY - .02, 0, false); top.rotation.x = -PI / 2;
+ const run = mesh(new THREE.PlaneGeometry(1.8, TL - 1), new THREE.MeshStandardMaterial({map: tiled(patternTex('leaves', 0x7a2a1a), 1, 8), roughness: .9}), TAB, 0, TY, 0, false); run.rotation.x = -PI / 2;}
+const SKIRT = {};
+for (const [k, x, z, w, ry] of [['L', -(TW + .3) / 2, 0, TL + .3, -PI / 2], ['R', (TW + .3) / 2, 0, TL + .3, PI / 2], ['F', 0, (TL + .3) / 2, TW + .3, 0], ['B', 0, -(TL + .3) / 2, TW + .3, PI]]) {
+  const p = E.group(TAB, x, TY - .02, z); p.rotation.order = 'YXZ'; p.rotation.y = ry; const s = mesh(new THREE.PlaneGeometry(w, 2.1), clothM, p, 0, -1.05, 0, false); SKIRT[k] = p; }
+// seats: 9 a side + both heads
+const SEATY = 2.15, SZ = i => -12 + i * 3;
+const SEATS = [];
+for (let i = 0; i < 9; i++) SEATS.push({x: -4.0, z: SZ(i), ry: PI / 2}); for (let i = 0; i < 9; i++) SEATS.push({x: 4.0, z: SZ(i), ry: -PI / 2});
+SEATS.push({x: 0, z: -TL / 2 - 1.7, ry: 0}, {x: 0, z: TL / 2 + 1.7, ry: PI});
+TABLE_CAST.forEach((c, i) => { if (c !== ME && c !== MOM) D.addShoes(c, SHOEC[i % SHOEC.length], {style: i % 3 ? 'dress' : 'sneaker'}); });
+const SEAT_OF = new Map(TABLE_CAST.map((c, i) => [c, i]));
+const CHAIRS = await Promise.all(SEATS.map(s => at(DR, 'kenney/furniture-kit/chairCushion', {height: 4.8}, s.x, 0, s.z, s.ry)));
+const CHAIR0 = CHAIRS.map(c => c.position.clone());
+const chairM = new Map(); CHAIRS.forEach(c => c.traverse(o => { if (o.isMesh) { if (!chairM.has(o.material)) { const m = o.material.clone(); m.color.multiply(new THREE.Color(0x9a6848)); chairM.set(o.material, m); } o.material = chairM.get(o.material); } }));
+// per-seat settings: plate, fork, knife, glass, place card
+const NAMES = ['AUNT JO', 'MR. DALE', 'UNCLE TED', 'MAX', 'MOM', 'JUNIE', 'PASS', 'LEO', 'AUNT BEA', 'MR. H', 'MRS. H', 'AUNT KAY', 'RAY', 'TY', 'UNCLE BO', 'MIA', 'AUNT LIZ', 'UNCLE AL', 'GRANDPA', 'GRANDMA'];
+const PLATES = [], FORKS = [], FORK0 = [], CARDS = [];
+const forkM = M(0xd8dce4, {metalness: .9, roughness: .25});
+function makeFork(parent) { const f = E.group(parent); box(.1, .05, .95, forkM, f, 0, 0, .2); box(.28, .05, .2, forkM, f, 0, 0, -.35); for (const x of [-.11, 0, .11]) box(.05, .05, .32, forkM, f, x, 0, -.6); return f; }
+const PLATE = await E.A('kenney/food-kit/plate-dinner', {width: 1.9}); const GLASS = await E.A('kenney/food-kit/glass-wine', {height: 1.1});
+SEATS.forEach((s, i) => { const dx = Math.sign(-s.x) || 0, inward = s.x ? V(dx, 0, 0) : V(0, 0, -Math.sign(s.z));
+  const pp = V(s.x * .58 + (s.x ? 0 : 0), TY, s.z + (s.x ? 0 : -Math.sign(s.z) * 2.0)); if (!s.x) pp.x = 0; else pp.x = s.x < 0 ? -1.8 : 1.8;
+  const pl = PLATE.clone(); pl.position.copy(pp); DR.add(pl); PLATES.push(pl);
+  const side = V(Math.sin(s.ry + PI / 2), 0, Math.cos(s.ry + PI / 2)); // eater's left
+  const f = makeFork(DR); f.position.copy(pp).add(side.clone().multiplyScalar(-1.25)); f.position.y = TY + .04; f.rotation.y = s.ry; FORKS.push(f); FORK0.push(f.position.clone());
+  const kn = box(.12, .05, 1.2, forkM, DR, 0, 0, 0); kn.position.copy(pp).add(side.clone().multiplyScalar(1.25)); kn.position.y = TY + .04; kn.rotation.y = s.ry;
+  const gl = GLASS.clone(); gl.position.copy(pp).add(side.clone().multiplyScalar(-1.1)).add(inward.clone().multiplyScalar(1.1)); DR.add(gl);
+  const card = E.group(DR); card.position.copy(pp).add(inward.clone().multiplyScalar(1.2)).add(side.clone().multiplyScalar(.9)); card.position.y = TY; card.rotation.y = s.ry + PI;
+  const ct = cv(256, 96, (g, w, h) => { g.fillStyle = '#fbf6ea'; g.fillRect(0, 0, w, h); g.strokeStyle = '#b8582a'; g.lineWidth = 6; g.strokeRect(6, 6, w - 12, h - 12); g.fillStyle = '#3a1a0a'; g.font = `bold ${NAMES[i].length > 8 ? 34 : 42}px Georgia`; g.textAlign = 'center'; g.fillText(NAMES[i], w / 2, 62); });
+  for (const sgn of [-1, 1]) { const p = mesh(new THREE.PlaneGeometry(.9, .36), new THREE.MeshStandardMaterial({map: ct, roughness: .8, side: THREE.DoubleSide}), card, 0, .17, sgn * .08, false); p.rotation.x = sgn * .35; p.rotation.y = sgn > 0 ? PI : 0; }
+  CARDS.push(card); });
+// centre: turkey on a platter, gravy boat, pies, pumpkins, candles, corn, bread; the empty cranberry dish
+const TURKEY = E.group(DR, 0, TY, -1.5); await at(TURKEY, 'kenney/food-kit/turkey', {width: 3.4}, 0, .25, 0, PI / 2); {const pl = mesh(new THREE.CylinderGeometry(2.4, 2.2, .18, 32), M(0xf4f0e6, {roughness: .3}), TURKEY, 0, .09, 0); pl.scale.z = .72;}
+const PLATTER = E.group(DR, 0, TY, -1.5); {const pl = mesh(new THREE.CylinderGeometry(2.4, 2.2, .18, 32), M(0xf4f0e6, {roughness: .3}), PLATTER, 0, .09, 0); pl.scale.z = .72;} E.transient(PLATTER);
+await Promise.all([at(DR, 'kenney/food-kit/pie', {width: 1.9}, 0, TY, 7.5), at(DR, 'kenney/food-kit/pie', {width: 1.9}, .2, TY, -9.8), at(DR, 'kenney/food-kit/pumpkin', {width: 1.3}, -.3, TY, 3.2),
+  at(DR, 'kenney/food-kit/pumpkin-basic', {width: .9}, .4, TY, -6.6), at(DR, 'kenney/food-kit/corn', {width: .8}, -.4, TY, 10.6), at(DR, 'kenney/food-kit/bread', {width: 1.4}, .3, TY, 11.8),
+  at(DR, 'kenney/food-kit/salad', {width: 1.5}, 0, TY, -4.6), at(DR, 'kenney/food-kit/carrot', {height: .9}, .5, TY, 9.4),
+  ...[-11.6, -7.8, 8.4, 5, 12.6].map((z, i) => at(DR, 'kenney/graveyard-kit/candle', {height: 1.3}, (i % 2 ? .45 : -.45), TY, z))]);
+const CANDLE_GL = [-11.6, -7.8, 8.4, 5, 12.6].map((z, i) => glow(DR, (i % 2 ? .45 : -.45), TY + 1.4, z, .9));
+// gravy boat (none in the asset library): lathe bowl stretched into a boat, spout, handle, gravy surface, ladle; sits by Mom
+const GRAVY = E.group(DR, -.5, TY, 2.6);
+{const pts = [[0, 0], [.42, .02], [.55, .18], [.62, .45], [.66, .62], [.6, .64], [.54, .45], [.47, .2], [0, .16]].map(([r, y]) => new THREE.Vector2(r, y));
+ const b = mesh(new THREE.LatheGeometry(pts, 28), M(0xf4f0e8, {roughness: .25}), GRAVY, 0, .1, 0); b.scale.set(1.5, 1, .9);
+ mesh(new THREE.CylinderGeometry(.6, .6, .5, 24), M(0xf4f0e8, {roughness: .25}), GRAVY, 0, .05, 0).scale.set(.9, .2, .6);
+ const sp = rbox(.5, .14, .3, M(0xf4f0e8, {roughness: .25}), GRAVY, 1.05, .66, 0, .06); sp.rotation.z = .3;
+ const hd = mesh(new THREE.TorusGeometry(.22, .06, 8, 16, PI), M(0xf4f0e8, {roughness: .25}), GRAVY, -.95, .55, 0); hd.rotation.z = PI / 2;
+ const gs = mesh(new THREE.CircleGeometry(.56, 24), M(0x6a3a14, {roughness: .2}), GRAVY, 0, .58, 0, false); gs.rotation.x = -PI / 2; gs.scale.set(1.45, .85, 1);}
+const SPOON = E.group(DR, -1.5, TY + .12, .5); {box(.12, .06, 1.3, forkM, SPOON, 0, 0, -.45); const bowl = mesh(new THREE.SphereGeometry(.26, 12, 8, 0, PI * 2, PI / 2, PI / 2), forkM, SPOON, 0, .1, .32); bowl.scale.set(1, .45, 1.3);
+ const gv = mesh(new THREE.CircleGeometry(.22, 14), M(0x6a3a14, {roughness: .15}), SPOON, 0, .1, .32, false); gv.rotation.x = -PI / 2; gv.scale.y = 1.25;} SPOON.rotation.x = -.18;
+const GINS = E.group(scene, -140, 0, 0); {box(16, 10, .3, wpM, GINS, 0, 5, -5); box(16, TY, 10, M(0x5a3420), GINS, 0, TY / 2 - .05, 0); const t = mesh(new THREE.PlaneGeometry(14, 14), clothM, GINS, 0, TY, 0, false); t.rotation.x = -PI / 2; const gb = GRAVY.clone(); gb.position.set(0, TY, 0); GINS.add(gb);
+  const pl = PLATE.clone(); pl.position.set(-2.2, TY, 1.2); GINS.add(pl); const pd = PUDDLE0(); pd.position.set(.25, TY + .015, .9); GINS.add(pd);}
+const GSP = SPOON.clone(); GSP.position.set(.3, TY + .62, .25); GSP.rotation.set(-.42, .5, 0); GINS.add(GSP); GINS.visible = false; E.transient(GINS);
+const DRIPS = [0, 1, 2].map(i => { const d = mesh(new THREE.SphereGeometry(.07, 10, 8), M(0x6a3a14, {roughness: .15}), DR, 0, 0, 0, false); d.scale.y = 1.5; E.transient(d); return d; });
+function PUDDLE0() { const p = mesh(new THREE.CircleGeometry(.34, 18), M(0x6a3a14, {roughness: .15}), null, 0, 0, 0, false); p.rotation.x = -PI / 2; scene.remove(p); return p; }
+const PUDDLE = mesh(new THREE.CircleGeometry(.3, 18), M(0x6a3a14, {roughness: .15}), DR, -1.5, TY + .012, 1.05, false); PUDDLE.rotation.x = -PI / 2;
+// cranberry dish: crystal bowl, empty, a dusty card "CRANBERRY SAUCE  1987"
+const CRAN = E.group(DR, .35, TY, -9.0); {const gm = new THREE.MeshStandardMaterial({color: 0xd8e8ff, roughness: .05, metalness: .1, transparent: true, opacity: .55});
+ const pts = [[0, 0], [.3, 0], [.32, .2], [.12, .28], [.14, .4], [.7, .55], [.78, .9], [.72, .9], [.64, .6], [.1, .46], [0, .46]].map(([r, y]) => new THREE.Vector2(r, y));
+ mesh(new THREE.LatheGeometry(pts, 28), gm, CRAN, 0, 0, 0); const c = E.group(CRAN, 0, 0, 1.0); const ct = cv(256, 128, (g, w, h) => { g.fillStyle = '#efe6cc'; g.fillRect(0, 0, w, h); g.fillStyle = '#8a1424'; g.font = 'bold 30px Georgia'; g.textAlign = 'center'; g.fillText('CRANBERRY', w / 2, 46); g.fillText('SAUCE', w / 2, 80); g.fillStyle = '#3a1a0a'; g.font = 'bold 28px Georgia'; g.fillText('1987', w / 2, 114); });
+ const p = mesh(new THREE.PlaneGeometry(.9, .45), new THREE.MeshStandardMaterial({map: ct, side: THREE.DoubleSide, roughness: .9}), c, 0, .22, 0, false); p.rotation.x = -.35; p.rotation.y = PI / 2;
+ const ring = mesh(new THREE.RingGeometry(.5, .62, 24), new THREE.MeshBasicMaterial({color: 0x6a1020, transparent: true, opacity: .5}), CRAN, 1.0, .012, .3, false); ring.rotation.x = -PI / 2;}
+// floor leak (light between the boards from below) + floorboard dust
+const LEAK = mesh(new THREE.PlaneGeometry(RW, RD), new THREE.MeshBasicMaterial({map: tiled(leakTex, 2.2, 2.8), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0}), DR, 0, .115, 0, false); LEAK.rotation.x = -PI / 2; E.transient(LEAK);
+// steam from the warm chair
+// ---------- the "ice" insert: Mom's hand on Junie's sleeve, dirt packed under the nails, frost
+const HAND = E.group(scene, -120, 3, 0); {const sk = M(SKIN.YEL, {roughness: .7}); rbox(2.2, .7, 2.0, sk, HAND, 0, 0, 0, .25);
+  const nailT = cv(128, 128, g => { g.fillStyle = '#e8d8c0'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#3a2410'; g.fillRect(0, 70, 128, 58); for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(${30 + hash(i) * 40},${18 + hash(i + 1) * 20},8,.9)`; g.beginPath(); g.arc(hash(i + 3) * 128, 60 + hash(i + 5) * 40, 3 + hash(i) * 8, 0, 7); g.fill(); } });
+  const nm = new THREE.MeshStandardMaterial({map: nailT, roughness: .5});
+  for (let i = 0; i < 4; i++) { const f = E.group(HAND, -.78 + i * .52, 0, .9); const fg = rbox(.44, .5, 1.6, sk, f, 0, 0, .75, .18); f.rotation.x = .25 + i * .04; const n = rbox(.36, .1, .42, nm, f, 0, .26, 1.32, .06); }
+  const th = E.group(HAND, 1.1, -.05, .1); th.rotation.y = -.7; rbox(.48, .5, 1.2, sk, th, 0, 0, .5, .18); rbox(.38, .1, .38, nm, th, 0, .26, .9, .06);
+  const sleeve = rbox(2.6, 1.2, 1.4, M(0xb8582a, {roughness: .95}), HAND, 0, 0, -1.4, .3);
+  const fab = rbox(9, .6, 7, new THREE.MeshStandardMaterial({map: patternTex('dots', 0xe86a9a, 'rgba(255,240,245,.8)'), roughness: 1}), HAND, .5, -.7, .5, .3);
+  const fr0 = mesh(new THREE.PlaneGeometry(3, 3), new THREE.MeshBasicMaterial({map: cv(256, 256, g => { g.clearRect(0, 0, 256, 256); g.strokeStyle = 'rgba(225,240,255,.8)'; g.lineWidth = 2; for (let i = 0; i < 70; i++) { const x = hash(i) * 256, y = hash(i + 4) * 256, a = hash(i + 8) * 6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 18, y + Math.sin(a) * 18); g.stroke(); } }), transparent: true, depthWrite: false}), HAND, 0, .37, .9, false); fr0.rotation.x = -PI / 2;}
+HAND.visible = false; E.transient(HAND);
+// gravy on Mom's chin (after she comes back)
+const CHIN = rbox(.36, .2, .1, M(0x6a3a14, {roughness: .15}), MOM.headGroup, .2, -.55, .66, .05); E.transient(CHIN);
+const CHIN2 = mesh(new THREE.SphereGeometry(.07, 8, 6), M(0x6a3a14, {roughness: .15}), MOM.headGroup, .25, -.72, .66); E.transient(CHIN2);
+
+// ---------- UNDER: the other dinner (x=-300), low plank ceiling, dirt walls, candles, shadow guests
+const UX = -300, UH = 7.5;
+const UR = room(E, UX, {w: 30, d: 22, h: UH, floor: 'sand', floorC: 0x4a3a2a, wall: 0x3a3028});
+{const ce = mesh(new THREE.PlaneGeometry(30, 22), new THREE.MeshStandardMaterial({map: tiled(boardTex, 2.4, 1.8), roughness: .8, color: 0x9a7a5a}), UR, 0, UH, 0, false); ce.rotation.x = PI / 2;
+ const lk = mesh(new THREE.PlaneGeometry(30, 22), new THREE.MeshBasicMaterial({map: tiled(leakTex, 2.4, 1.8), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .55}), UR, 0, UH - .02, 0, false); lk.rotation.x = PI / 2;
+ for (let i = -3; i <= 3; i++) box(.6, .6, 22, 0x3a2414, UR, i * 4.4, UH - .3, 0);
+ box(30, UH, .4, M(0x2a2420), UR, 0, UH / 2, 11.2); for (const s of [-1, 1]) box(.4, UH, 22, M(0x2a2420), UR, s * 15.2, UH / 2, 0);
+ // roots + stones on the walls
+ for (let i = 0; i < 30; i++) { const r = mesh(new THREE.CylinderGeometry(.06, .12, 2 + hash(i) * 3, 5), M(0x3a2414, {roughness: 1}), UR, -14 + hash(i + 3) * 28, UH - 1 - hash(i + 5) * 2, -10.6, false); r.rotation.z = (hash(i + 9) - .5) * 1.5; }
+ const tb = M(0x2a1a10, {roughness: .9}); box(4.6, .3, 18, tb, UR, 0, 2.9, 0); for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(.4, 2.8, .4, tb, UR, sx * 1.9, 1.4, sz * 8.4);
+ const cl = mesh(new THREE.PlaneGeometry(4.2, 17.6), new THREE.MeshStandardMaterial({color: 0x8a8478, roughness: 1}), UR, 0, 3.06, 0, false); cl.rotation.x = -PI / 2;}
+const UPL = await E.A('kenney/food-kit/plate-dinner', {width: 1.7}); const UCAND = [];
+for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { const p = UPL.clone(); p.position.set(s * 1.4, 3.05, -7.5 + i * 3); UR.add(p); }
+await Promise.all([-6, -1, 4].map(z => at(UR, 'kenney/graveyard-kit/candle-multiple', {height: 1.2}, 0, 3.05, z)));
+for (const z of [-6, -1, 4]) UCAND.push(glow(UR, 0, 4.4, z, 2.4));
+const UTURKEY = await at(UR, 'kenney/food-kit/turkey', {width: 2.6}, 0, 3.1, -3.5, 0); UTURKEY.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.multiplyScalar(.35); } });
+const USEAT = i => ({x: UX + (i % 2 ? 3.4 : -3.4), z: -7.5 + Math.floor(i / 2) * 3, ry: i % 2 ? -PI / 2 : PI / 2});
+
+// ---------- living room (x=300): Ray's card table; Mom + Junie practising
+const LR = await makeLivingRoom(E, {x: 300, pizza: false});
+const CARD = E.group(LR.LIV, 6, 0, 3); await at(CARD, 'kenney/furniture-kit/table', {width: 6.6}, 0, 0, 0, 0);
+await Promise.all([at(CARD, 'kenney/furniture-kit/chair', {height: 4.8}, -4.0, 0, 0, PI / 2), at(CARD, 'kenney/furniture-kit/chair', {height: 4.8}, 4.0, 0, 0, -PI / 2)]);
+const CARDTOP = (() => { const b = new THREE.Box3().setFromObject(CARD); return b.max.y; })();
+{const p = PLATE.clone(); p.position.set(-1.1, CARDTOP, 0); CARD.add(p); const p2 = PLATE.clone(); p2.position.set(1.1, CARDTOP, 0); CARD.add(p2);
+ const tv = rbox(1.6, .2, 1.2, M(0x3a3a3a, {roughness: .4}), CARD, -1.1, CARDTOP + .2, 0, .05);
+ const ct = cv(256, 96, (g, w, h) => { g.fillStyle = '#fbf6ea'; g.fillRect(0, 0, w, h); g.strokeStyle = '#6a7a8a'; g.lineWidth = 6; g.strokeRect(6, 6, w - 12, h - 12); g.fillStyle = '#2a2a3a'; g.font = 'bold 48px Georgia'; g.textAlign = 'center'; g.fillText('LYNN', w / 2, 64); });
+ const c = mesh(new THREE.PlaneGeometry(.9, .36), new THREE.MeshStandardMaterial({map: ct, side: THREE.DoubleSide}), CARD, .5, CARDTOP + .2, 0, false); c.rotation.y = -PI / 2; c.rotation.x = .3;
+ const dust = mesh(new THREE.PlaneGeometry(1.6, 1.6), new THREE.MeshBasicMaterial({color: 0xbab0a0, transparent: true, opacity: .35}), CARD, 1.1, CARDTOP + .06, 0, false); dust.rotation.x = -PI / 2;}
+const BROC = await E.A('kenney/food-kit/broccoli', {height: 1.1}); scene.add(BROC); E.transient(BROC);
+const PHONE2 = E.group(scene); rbox(.7, .08, 1.4, 0x15151a, PHONE2, 0, 0, 0, .06); {const s = mesh(new THREE.PlaneGeometry(.62, 1.28), new THREE.MeshBasicMaterial({color: 0x7fc8ff, toneMapped: false}), PHONE2, 0, .05, 0, false); s.rotation.x = -PI / 2;} E.transient(PHONE2);
+
+// ---------- classroom (x=540): homework
+const CL = makeClassroom(E, {x: 540, board: [['THANKFUL', '#1a3a8a'], [' FOR:', '#c4281c']]});
+box(36, 14, .4, M(0xe6dcc0), CL.CLASS, 0, 7, 14); {const c = mesh(new THREE.PlaneGeometry(36, 28), M(0xf0ece4), CL.CLASS, 0, 14, 0, false); c.rotation.x = PI / 2;}
+const HW = cv(256, 320, (g, w, h) => { g.fillStyle = '#fbfbf4'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(80,120,200,.5)'; g.lineWidth = 2; for (let y = 60; y < h; y += 28) { g.beginPath(); g.moveTo(10, y); g.lineTo(w - 10, y); g.stroke(); }
+  g.strokeStyle = 'rgba(220,60,60,.6)'; g.beginPath(); g.moveTo(34, 0); g.lineTo(34, h); g.stroke(); g.fillStyle = '#1a2a6a'; g.font = 'bold 26px "Comic Sans MS","Marker Felt",Arial'; g.fillText("I'M THANKFUL", 44, 50); g.fillText('FOR:', 44, 86);
+  g.fillStyle = '#c4281c'; g.font = 'bold 40px "Comic Sans MS","Marker Felt",Arial'; g.fillText('HOMEWORK', 40, 150); g.fillStyle = '#1a2a6a'; g.font = 'bold 24px "Comic Sans MS",Arial'; g.fillText('(every year)', 50, 200); g.fillStyle = '#c4281c'; g.font = 'bold 54px Arial'; g.fillText('A+', 170, 290); });
+const HWM = new THREE.MeshStandardMaterial({map: HW, roughness: .9, side: THREE.DoubleSide});
+const PAPERS = [0, 1, 2, 3, 4, 5].map(() => { const p = mesh(new THREE.PlaneGeometry(1.6, 2.0), HWM, scene, 0, 0, 0, false); E.transient(p); return p; });
+const STACK = E.group(CL.CLASS, 9, 0, -9); {for (let i = 0; i < 14; i++) { const s = box(2.0, .5, 1.6, M(0xf4f4ec, {roughness: 1}), STACK, (hash(i) - .5) * .2, 3.4 + i * .5, (hash(i + 3) - .5) * .2); s.rotation.y = (hash(i + 7) - .5) * .3; }}
+await at(CL.CLASS, 'kenney/furniture-kit/desk', {width: 4.8}, 9, 0, -9, 0);
+
+// ---------- exterior: Mr. Dale's porch (left house at z=-26) and the Hendersons' empty lot (right house at z=-15)
+const DH = SUB.HOUSES.find(h => h.side < 0 && h.z === -26);
+const HL = SUB.HOUSES.find(h => h.side > 0 && h.z === -15); HL.m.visible = false; SUB.setPorch(HL, false); HL.bulb.visible = false;
+const LOT = E.group(SUB.STREET, 30, 0, -15);
+{const dirt = mesh(new THREE.PlaneGeometry(26, 24), PM('sand', 0x5a4632, {repeat: [3, 3]}), LOT, 0, .09, 0, false); dirt.rotation.x = -PI / 2;
+ for (let i = 0; i < 26; i++) { const w = mesh(new THREE.ConeGeometry(.2, .9 + hash(i) * .8, 4), M(0x6a7a3a, {roughness: 1}), LOT, (hash(i + 2) - .5) * 24, .4, (hash(i + 5) - .5) * 22, false); }
+ const ft = cv(512, 256, (g, w, h) => { g.fillStyle = '#f4f0e0'; g.fillRect(0, 0, w, h); g.strokeStyle = '#b8161e'; g.lineWidth = 14; g.strokeRect(10, 10, w - 20, h - 20); g.fillStyle = '#b8161e'; g.font = 'bold 84px "Arial Black",Arial'; g.textAlign = 'center'; g.fillText('EMPTY LOT', w / 2, 120); g.fillStyle = '#1a1a1a'; g.font = 'bold 40px Arial'; g.fillText('since thanksgiving', w / 2, 200); });
+ const sg = E.group(LOT, -10.5, 0, 7); box(.25, 5, .25, M(0x6a5040), sg, -1.6, 2.5, 0); box(.25, 5, .25, M(0x6a5040), sg, 1.6, 2.5, 0); const sp = mesh(new THREE.PlaneGeometry(4.2, 2.1), new THREE.MeshStandardMaterial({map: ft, side: THREE.DoubleSide}), sg, 0, 4.3, .15, false); sg.rotation.y = -PI / 2 + .4;
+ const mb = E.group(LOT, -17.8, 0, 9); box(.3, 3.6, .3, 0x6a5040, mb, 0, 1.8, 0); rbox(1.3, 1.1, 2, 0x2a2f38, mb, 0, 4, 0, .3);
+ const nm = cv(256, 64, (g, w, hh) => { g.fillStyle = '#e8e2d0'; g.fillRect(0, 0, w, hh); g.fillStyle = '#111'; g.font = 'bold 34px Arial'; g.textAlign = 'center'; g.fillText('HENDERSON', w / 2, 46); });
+ const n = mesh(new THREE.PlaneGeometry(1.7, .45), new THREE.MeshBasicMaterial({map: nm}), mb, -.66, 4, 0, false); n.rotation.y = -PI / 2;}
+const TENT = await at(LOT, 'kenney/survival-kit/tent-canvas', {width: 9}, 1, 0, -1, -PI / 2);
+await Promise.all([at(LOT, 'kenney/survival-kit/campfire-pit', {width: 2.2}, -5, 0, 3.5), at(LOT, 'kenney/holiday-kit/lantern', {height: 2.4}, -3.2, 0, -4.6)]);
+const LOTFIRE_P = lw(LOT, -5, .6, 3.5);
+
+// ---------- particles
+const PX = makeParticles(E);
+const POOFS = [0, 1].map(i => PX.add('smoke', {rate: 0, burst: 46, burstSpread: .03, life: [.5, 1.1], radius: .5, vel: [0, 1.2, 0], velJit: [4.5, 3, 4.5], g: [0, .5, 0], k: 3.2, size: [.5, 2.0], seed: 11 + i, color: [[0, 1, .98, .95, 0], [.05, 1, .98, .95, .75], [1, .9, .9, .95, 0]]}));
+const SPARK = PX.add('sparks', {rate: 0, burst: 40, life: [.3, .7], vel: [0, 2, 0], velJit: [6, 5, 6], g: [0, -4, 0], size: [.16, .05], blend: 'add', tex: 'soft', color: [[0, 1, .95, .7, 1], [1, 1, .8, .5, 0]], intensity: 1.4});
+const STEAM = PX.add('smoke', {rate: 14, life: [1.0, 1.8], radius: .7, vel: [0, 1.4, 0], velJit: [.3, .3, .3], g: [0, .3, 0], k: 1, wind: [0, 0, 0], size: [.4, 1.8], color: [[0, 1, 1, 1, 0], [.2, 1, 1, 1, .18], [1, 1, 1, 1, 0]]});
+const DUSTF = PX.add('dust', {rate: 0, burst: 30, burstSpread: .1, life: [.8, 1.6], radius: 2.4, vel: [0, 1.2, 0], velJit: [.6, 1.2, .6], g: [0, -.2, 0], size: [.15, .4], color: [[0, .7, .6, .5, 0], [.1, .7, .6, .5, .6], [1, .7, .6, .5, 0]]});
+const FROSTP = PX.add('snow', {rate: 40, box: [4, 0, 4], height: 3, vel: [0, -.4, 0], velJit: [.2, .2, .2], size: [.08, .08], blend: 'add', tex: 'soft', color: [[0, .8, .9, 1, 0], [.2, .8, .9, 1, .8], [1, .8, .9, 1, 0]]});
+const BREATH = PX.add('smoke', {rate: 10, life: [.9, 1.4], radius: .05, vel: [0, .25, 1.2], velJit: [.2, .15, .2], g: [0, .2, 0], k: 1.5, wind: [0, 0, 0], size: [.2, 1.1], color: [[0, 1, 1, 1, 0], [.12, 1, 1, 1, .35], [1, 1, 1, 1, 0]]});
+const MOTES = PX.add('snow', {rate: 50, box: [16, 0, 16], height: 8, vel: [0, -.25, 0], velJit: [.1, .1, .1], sway: [.3, .5], size: [.06, .06], sizeJit: .5, blend: 'add', tex: 'soft', color: [[0, 1, .9, .7, 0], [.15, 1, .9, .7, .45], [.85, 1, .9, .7, .45], [1, 1, .9, .7, 0]]});
+const FIREP = PX.add('fire', {rate: 50, radius: .5, size: [.6, .1]});
+const TEARS = [MOMG, JUNIE, GPA, ME, AUNT2, GMA, MOM].map(c => PX.tears(c));
+const TEAR = c => TEARS[[MOMG, JUNIE, GPA, ME, AUNT2, GMA, MOM].indexOf(c)];
+
+// ---------- overlay helpers
+function bubble(t, x, y, lt, {size = 58, col = '#1a1a1a', bg = '#fff', tail = 'l'} = {}) { if (lt < 0) return; sc(x, y, popS(lt, .2), 1, g => { g.font = `900 ${size}px "Arial Black",Arial`; const lines = t.split('\n'); const w = Math.max(...lines.map(s => g.measureText(s).width)) + 70, h = lines.length * size * 1.15 + 44;
+  panel(g, x - w / 2, y - h / 2, w, h, 40, bg); g.fillStyle = bg; g.beginPath(); const tx = tail === 'l' ? x - w * .25 : x + w * .25; g.moveTo(tx - 30, y + h / 2 - 4); g.lineTo(tx + (tail === 'l' ? -40 : 40), y + h / 2 + 60); g.lineTo(tx + 30, y + h / 2 - 4); g.fill();
+  lines.forEach((s, i) => txt(s, x, y - (lines.length - 1) * size * .575 + i * size * 1.15, size, col, {sw: 0})); }); }
+function lab(t, lt, y = 330, col = '#fff', bg = 'rgba(8,8,12,.88)', size = 70) { if (lt < 0) return; sc(540, y, popS(lt, .2), 1, g => { g.font = `900 ${size}px "Arial Black",Arial`; const w = g.measureText(t).width + 80; panel(g, 540 - w / 2, y - size * .9, w, size * 1.8, 24, bg); txt(t, 540, y, size, col, {sw: 0}); }); }
+
+// ---------- lighting + table helpers
+const dw = (x, y, z) => lw(DR, x, y, z);
+const CHL = dw(0, RH - 2.6, 0);
+function dine({cold = 0} = {}) { mood('inside'); scene.fog.color.setHex(0x101830); scene.fog.near = 60; scene.fog.far = 260;
+  hemi.color.setHex(cold ? 0x8a9ad0 : 0xffd8a8); hemi.groundColor.setHex(0x3a2418); hemi.intensity = .6; sun.color.setHex(cold ? 0xc8d0ff : 0xffc890); sun.intensity = cold ? .4 : .55;
+  SUB.lampsAll(1); SUB.allPorch(true); SUB.setPorch(HL, false); }
+function chand(i = 30) { return {p: CHL, i, c: 0xffb468, d: 30}; }
+// put a seated character at seat i (scale-aware), at the dining table
+function sitAt(c, i, dy = 0) { const s = SEATS[i]; const p = dw(s.x, 0, s.z); put(c, p.x, p.z, s.ry, SEATY - 2 * c.baseScale + dy); sit(c); D.sync(c); c.RA.rotation.x = -1.25; c.LA.rotation.x = -1.25; }
+const seatW = i => dw(SEATS[i].x, SEATY, SEATS[i].z);
+// everyone at the table; o.skip = chars to leave out; o.face = default face; eating motion unless o.still
+function dinner(T, o = {}) { const skip = new Set(o.skip || []); TABLE_CAST.forEach((c, i) => { if (skip.has(c)) return; sitAt(c, i, c === JUNIE ? 1.0 : 0); face(c, o.face || (o.faces && o.faces.get(c)) || 'smile');
+    if (!o.still) { idle(c, T, i * 1.7); const e = Math.sin(T * 3 + i * 2.1); c.RA.rotation.x = -1.3 + Math.max(0, e) * .5; } }); }
+const COLD = () => 0;
+
+// ---------- shots
+const shots = {
+  hook(lt, f, T) { const td = wordT('hook', /^DISAPPEARS$/i, 1.9) - .1; const [n, sl] = sub(lt, [td]);
+    hookFrame(lt, T, n ? 1 : 0, sl); if (!n) E.title.style.opacity = 1; },
+  poof(lt, f, T) { const tp = wordT('poof', /^POOF$/i, 1.4) - .05, tg = wordT('poof', /^GONE$/i, 1.8) - .06; const [n, sl] = sub(lt, [tp, tg]); dine(); dinner(T);
+    const c = COUS3; face(c, n ? 'shock' : 'grin'); c.RA.rotation.set(-1.9, 0, -.3); const hpnt = c.RA.localToWorld(V(0, -2.1, .3));
+    if (lt < tp + .05) { PHONE2.visible = true; PHONE2.position.copy(hpnt); PHONE2.quaternion.copy(c.g.quaternion); PHONE2.rotateX(-1.1); }
+    const h = hp(c); lights(chand(), {p: h.clone().add(V(-2.5, 1, 1)), i: 16, c: 0xffc080, d: 9});
+    if (n === 0) { cam(h.clone().add(V(-7.2 + lt * .5, .9, 2.0 - lt * .2)), h.clone().add(V(0, -.8, 0)), 56); bubble("I'M THANKFUL\nFOR MY PHONE", 420, 420, lt - .2, {size: 52}); }
+    else if (n === 1) { POOFS[0].update(sl, {at: hpnt}); SPARK.update(sl, {at: hpnt}); cam(h.clone().add(V(-5.4, 1.6, 2.6)), hpnt.clone().lerp(h, .4), 52); E.OV.sfxWord({text: 'POOF!', x: 560, y: 520, lt: sl, size: 170, color: '#fff2c0', angle: -8}); E.shake = .2 * Math.exp(-sl * 5); }
+    else { POOFS[0].update(sl + .4, {at: hpnt}); c.RA.rotation.set(-1.6, 0, -.2); c.LA.rotation.set(-1.6, 0, .2); c.headPivot.rotation.x = .35; cam(hpnt.clone().add(K(-2.4 + sl * .3, 2.4, .2)), hpnt.clone().add(V(0, -.2, 0)), 52); } },
+  table(lt, f, T) { dine(); dinner(T, {face: 'shock', still: true}); TABLE_CAST.forEach((c, i) => { c.headPivot.rotation.y = Math.sin(T * 1.6 + i) * .6; c.RA.rotation.x = -1.2; c.LA.rotation.x = -1.2; }); face(GPA, 'intense'); face(JUNIE, 'smile');
+    lights(chand(50), {p: dw(-6, 7, 0), i: 12, c: 0xffb070, d: 16});
+    const z = -10 + lt * 6; cam(dw(7.5, 9.5, z + 5), dw(0, 3, z - 2), 60); },
+  dale(lt, f, T) { const tw = wordT('dale', /^HE$/i, 1.3, 1) - .06; const [n, sl] = sub(lt, [tw]);
+    if (!n) { dine(); dinner(T, {skip: [DALE]}); sitAt(DALEH, SEAT_OF.get(DALE)); face(DALEH, 'grin'); DALEH.RA.rotation.set(-2.6, 0, .3); const h = hp(DALEH);
+      lights(chand(), {p: h.clone().add(V(2.5, 1, 2)), i: 18, c: 0xffc080, d: 9}); cam(h.clone().add(K(4.2 - lt * .4, .4, 2.6 - lt * .3)), h.clone().add(V(0, -.2, 0)), 56); bubble("I'M THANKFUL\nFOR MY HAIR!", 620, 400, lt - .2, {size: 54, tail: 'r'});
+      if (lt > tw - .35) { POOFS[0].update(lt - (tw - .35), {at: h.clone().add(V(0, 1, 0))}); } return; }
+    // now: the tea cozy, tipped like a hat on his porch under the light
+    streetNight(); const p = V(DH.fx + 2.6, 0, DH.z + 2.6); put(DALE, p.x, p.z, PI / 2 - .3); face(DALE, 'smile'); DALE.RA.rotation.set(-2.9, 0, .5); COZY.rotation.z = -.15 * sm(sl / .4); COZY.position.y = .2 + .25 * Math.sin(cl01(sl / .5) * PI);
+    const h = hp(DALE); lights({p: V(DH.fx + .6, 6.4, DH.z + 2.6), i: 30, c: 0xffb060, d: 14}, {p: h.clone().add(V(3, 0, 2)), i: 10, c: 0x9ab4ff, d: 10});
+    cam(h.clone().add(K(4.6 - sl * .6, -.6 + sl * .2, 1.4)), h.clone().add(V(0, .2, 0)), 54); },
+  ray(lt, f, T) { const tn = wordT('ray', /^HE'S$/i, 1.6) - .06; const [n, sl] = sub(lt, [tn]); LR.lamp(); lift({exp: 1.05});
+    const cp = lw(CARD, -4.0, 0, 0); put(RAY, cp.x + .2, cp.z, PI / 2, CARDTOP * 0 + 2.15 - 2); sit(RAY); D.sync(RAY); face(RAY, n ? 'sad' : 'grin'); RAY.RA.rotation.x = -1.3 + (n ? Math.max(0, Math.sin(T * 3)) * .4 : 0); RAY.LA.rotation.x = -1.3;
+    const h = hp(RAY), ep = lw(CARD, 3.4, 3.4, 0); lights({p: h.clone().add(V(2, 2.5, 3)), i: 20, c: 0xffb070, d: 12}, {p: lw(LR.LIV, -12, 7.2, -11), i: 16, c: 0xffb060, d: 24});
+    if (!n) { cam(V(cp.x + 3.4 - lt * 1.2, 6.6 - lt * .3, cp.z + 10 - lt * 1.8), V(cp.x + 2.4, 4.2, cp.z), 58); bubble('"MY WIFE"\nlol jk', 400, 420, lt - .2, {size: 54}); if (lt > 1.0) { POOFS[0].update(lt - 1.0, {at: ep}); } }
+    else { cam(h.clone().add(K(4.4 - sl * .3, .7, 3.0 - sl * .5)), h.clone().lerp(ep, .45).add(V(0, -.6, 0)), 56); E.OV.statPop({text: '9 YEARS', x: 760, y: 470, lt: sl - .3, color: '#ff4d3a', size: 100}); } },
+  cranberry(lt, f, T) { const tn = wordT('cranberry', /^NOBODY'S$/i, 2.2) - .06; const [n, sl] = sub(lt, [tn]); dine(); dinner(T); const g = GPA; face(g, 'grin'); g.RA.rotation.set(-2.5 + Math.sin(T * 6) * .15, 0, .3);
+    const h = hp(g); lights(chand(), {p: h.clone().add(V(1, 1, 3)), i: 18, c: 0xffc080, d: 10}, {p: dw(-1, 5.5, -7), i: 6, c: 0xffd0a0, d: 6});
+    if (!n) { cam(h.clone().add(K(1.6 - lt * .2, .6, 5.4 - lt * .4)), h.clone().add(V(0, -.4, 0)), 56); bubble('CRANBERRY\nSAUCE!', 380, 380, lt - .3, {size: 60}); }
+    else { const cpt = lw(CRAN, 0, .5, 0); cam(cpt.clone().add(V(-1.5 + sl * .3, 2.5 - sl * .3, 3.4 - sl * .7)), cpt.clone().lerp(h, .3).add(V(0, -.3, 0)), 54); if (sl > .9) E.OV.statPop({text: 'SINCE 1987', x: 540, y: 760, lt: sl - .9, color: '#ff4d3a', size: 96}); } },
+  hendersons(lt, f, T) { const tt = wordT('hendersons', /^TENT$/i, 1.9) - .15; const [n, sl] = sub(lt, [tt]); streetNight();
+    const tp = lw(LOT, -1.6, 0, 1.5); put(HENM, tp.x - 1.6, tp.z + 2.4, -PI / 2 + .3); face(HENM, 'tired'); put(HENW, tp.x - 1.4, tp.z - 1.2, -PI / 2 + .6); face(HENW, 'smile'); HENW.RA.rotation.set(-1.4, 0, -.3);
+    FIREP.update(T, {at: LOTFIRE_P}); lights({p: LOTFIRE_P.clone().add(V(0, 1.2, 0)), i: 30, c: 0xff8a30, d: 14}, {p: V(10, 9, -15), i: 20, c: 0xffb060, d: 24});
+    if (!n) { const look = lw(LOT, -1.5, 2.4, 0); cam(lw(LOT, -16 + lt * 2.6, 8.2 - lt * 1.0, -3.5 + lt * 1.4), look, 58); lab('THE HENDERSONS', lt - .2, 360, '#fff', 'rgba(8,8,12,.85)', 62); }
+    else { const h = hp(HENM); cam(h.clone().add(K(-5.2 + sl * 1.4, .7 - sl * .2, 2.4 - sl * .5)), h.clone().add(V(1.2, -.6, -1.4)), 56); } },
+  kids(lt, f, T) { CL.day(); E.grade('warm', .4); lift({exp: 1.05}); [0, 1, 2, 3].forEach((i, k) => { const kid = COUS[i]; const s = CL.seatAt([4, 5, 6, 7][k]); put(kid, s.x, s.z, PI, s.y - 2 * .9); sit(kid); kid.baseScale0 = 1; kid.g.scale.setScalar(.9); face(kid, 'grin');
+      kid.RA.rotation.set(-2.3, 0, -.25); kid.LA.rotation.set(-2.3, 0, .25); const pp = kid.RA.localToWorld(V(-.75, -2.2, .4)); PAPERS[k].visible = true; PAPERS[k].position.copy(pp); });
+    {const s = CL.seatAt(1); put(ME, s.x, s.z, PI, s.y - 1.8); sit(ME); ME.g.scale.setScalar(.9); face(ME, 'tired'); D.sync(ME);}
+    const tp = lw(CL.CLASS, -13, 0, -4); put(TEACH, tp.x, tp.z, 1.2); face(TEACH, 'grin'); E.cheer(TEACH, T);
+    cam(vl(lw(CL.CLASS, 12, 6.4, -6), lw(CL.CLASS, 10, 6.0, -4.5), f), lw(CL.CLASS, -1, 4.8, 1.5), 58); PAPERS.forEach(p => { if (p.visible) p.lookAt(camera.position); }); },
+  me(lt, f, T) { const tp = wordT('me', /^PASS$/i, 1.9) - .08; const [n, sl] = sub(lt, [tp]); dine(); dinner(T, {face: 'smile'}); const m = ME; face(m, n ? 'tired' : 'smile'); m.RA.rotation.set(-1.4, 0, -.2);
+    const h = hp(m); lights(chand(), {p: h.clone().add(V(2, 1.2, 2.5)), i: 18, c: 0xffc080, d: 10});
+    TABLE_CAST.forEach(c => { if (c !== m && c !== JUNIE) { c.headPivot.rotation.y = 0; } });
+    if (!n) { cam(dw(4.0 - lt * 1.0, 6.9 - lt * .3, 12.2 - lt * 1.3), h.clone().add(V(0, -.8, -.6)), 56); }
+    else { cam(h.clone().add(K(4.0 - sl * .6, .3, .9)), h.clone().add(V(0, -.15, 0)), 52); E.OV.sfxWord({text: 'PASS.', x: 700, y: 560, lt: sl, size: 150, color: '#e8e8e8', angle: -6}); } },
+  mocked(lt, f, T) { const tt = wordT('mocked', /^EVEN$/i, 1.1) - .06; const [n, sl] = sub(lt, [tt]);
+    if (!n) { dine(); dinner(T); [COUS1, COUS2, COUS3, COUS4].forEach((c, i) => { face(c, 'grin'); E.point(c); c.RA.rotation.x = -1.7 + Math.sin(T * 9 + i) * .1; c.root.position.y = Math.abs(Math.sin(T * 9 + i)) * .2; });
+      face(ME, 'sad'); const h = hp(ME); lights(chand(), {p: h.clone().add(V(-1, 1, 3)), i: 16, c: 0xffc080, d: 10}); cam(dw(-1.6, 6.6, 18.6 - lt * 1.0), dw(-1.4, 4.2, 6.5), 58);
+      bubble('PASS!', 300, 420, lt - .15, {size: 72}); bubble('HEY PASS!', 760, 560, lt - .4, {size: 60, tail: 'r'}); return; }
+    CL.day(); lift({exp: 1.05}); const tp = lw(CL.CLASS, -2, 0, -9); put(TEACH, tp.x, tp.z, .15); face(TEACH, 'smile'); E.point(TEACH); TEACH.RA.rotation.x = -1.8; const h = hp(TEACH);
+    {const s = CL.seatAt(2); put(ME, s.x, s.z, PI, s.y - 1.8); sit(ME); ME.g.scale.setScalar(.9); face(ME, 'tired'); D.sync(ME);}
+    cam(h.clone().add(K(1.4 - sl * .4, -.3, 5.4 - sl * .6)), h.clone().add(V(0, -.3, 0)), 56); bubble('PASS?', 380, 400, sl - .1, {size: 72}); },
+  junie(lt, f, T) { dine(); dinner(T, {skip: [JUNIE]}); sitAt(JUNIE, SEAT_OF.get(JUNIE), 1.0); face(JUNIE, 'grin'); E.cheer(JUNIE, T); JUNIE.root.position.y = 0; const h = hp(JUNIE);
+    lights(chand(), {p: h.clone().add(V(2.5, 1, 2)), i: 18, c: 0xffc080, d: 10}); cam(h.clone().add(K(4.4 - lt * .8, .6, 2.8 - lt * .3)), h.clone().add(V(-.2, -.5, -.6)), 56); lab('JUNIE, 4', lt - .5, 400, '#fff', 'rgba(232,106,154,.92)', 64); },
+  mom(lt, f, T) { const ty = wordT('mom', /^YOU$/i, 1.4) - .06; const [n, sl] = sub(lt, [ty]); LR.lamp(); lift({exp: 1.1});
+    const p = lw(LR.LIV, -6, 0, 4); put(JUNIE, p.x, p.z, PI / 2 - .5); face(JUNIE, 'smile'); idle(JUNIE, T); put(MOM, p.x + 3.0, p.z, -PI / 2 + .55, -1.0); MOM.RL.rotation.x = -1.2; MOM.LL.rotation.x = .3; face(MOM, 'grin'); D.sync(MOM);
+    MOM.RA.rotation.set(-1.0, 0, -.25); BROC.visible = true; BROC.position.copy(MOM.RA.localToWorld(V(0, -2.3, .2))); BROC.rotation.y = T;
+    const hm = hp(MOM), hj = hp(JUNIE); lights({p: hm.clone().lerp(hj, .5).add(V(1, 2, 3)), i: 20, c: 0xffb070, d: 12}, {p: lw(LR.LIV, -12, 7.2, -11), i: 18, c: 0xffb060, d: 24});
+    if (!n) cam(hm.clone().lerp(hj, .5).add(K(1.6 - lt * 1.2, 1.1 - lt * .2, 7.8 - lt * 1.6)), hm.clone().lerp(hj, .5).add(V(0, -.6, 0)), 58);
+    else { cam(hm.clone().add(K(-3.0 + sl * .9, .3 - sl * .2, 4.0 - sl * 1.1)), hm.clone().add(V(0, -.4, 0)), 52); bubble('BROCCOLI.\nALWAYS\nBROCCOLI.', 380, 400, sl - .1, {size: 56}); } },
+  turn(lt, f, T) { const t2 = wordT('turn', /^TWENTY$/i, .9) - .06, t3 = wordT('turn', /^JUNIE$/i, 2.0) - .06; const [n, sl] = sub(lt, [t2, t3]); dine();
+    if (n < 2) dinner(T); else { dinner(T, {skip: [JUNIE]}); const s = seatW(SEAT_OF.get(JUNIE)); const k = sm(sl / .6); put(JUNIE, s.x, s.z, PI / 2, SEATY + 1.0 - 2 * JS + k * 1.2); JUNIE.RL.rotation.x = -PI / 2 * (1 - k); JUNIE.LL.rotation.x = -PI / 2 * (1 - k); D.sync(JUNIE); face(JUNIE, 'grin'); }
+    lights(chand(52), {p: dw(-6, 7, 6), i: 12, c: 0xffb070, d: 16});
+    if (n === 0) { cam(dw(-8 + lt * 1.6, 9.6, 16), dw(0, 3, 0), 64); lab('THURSDAY', lt - .1, 360, '#fff', 'rgba(184,88,42,.92)', 80); }
+    else if (n === 1) { cam(dw(0, 11.2 - sl * .4, 17.6), dw(0, 2.6, -1 - sl * 2), 66); E.OV.statPop({text: '20 PEOPLE', x: 540, y: 380, lt: sl, color: '#ffb020', size: 100}); }
+    else { const h = hp(JUNIE); lights(chand(), {p: h.clone().add(V(2.5, 1, 2)), i: 20, c: 0xffc080, d: 10}); cam(h.clone().add(K(4.6, -.8 + sl * .3, 2.2 - sl * .4)), h.clone().add(V(0, -.8, 0)), 58); } },
+  breath(lt, f, T) { dine(); dinner(T, {face: 'closed', still: true}); TABLE_CAST.forEach(c => { c.headPivot.rotation.x = -.1; }); face(JUNIE, 'grin'); const s = seatW(SEAT_OF.get(JUNIE)); put(JUNIE, s.x, s.z, PI / 2, SEATY + 2.2 - 2 * JS); D.sync(JUNIE);
+    lights(chand(), {p: dw(3, 6, 0), i: 14, c: 0xffc080, d: 12});
+    const z = -8 + lt * 7; cam(dw(-1.2, 5.6, z + 1.5), dw(5, 4.8, z - 1.5), 56); },
+  point(lt, f, T) { const ti = wordT('point', /^I'M$/i, 1.5) - .1; const [n, sl] = sub(lt, [ti]); dine(); dinner(T, {skip: [JUNIE], face: 'shock', still: true}); const s = seatW(SEAT_OF.get(JUNIE));
+    put(JUNIE, s.x, s.z, PI / 2 + .55, SEATY + 2.2 - 2 * JS); D.sync(JUNIE); face(JUNIE, 'grin'); E.point(JUNIE); JUNIE.RA.rotation.x = -1.75; face(MOM, n ? 'shock' : 'smile');
+    TABLE_CAST.forEach(c => { if (c !== JUNIE) c.headPivot.rotation.y = c.g.position.z > s.z ? -.6 : .5; });
+    const h = hp(JUNIE), hm = hp(MOM); lights(chand(), {p: h.clone().lerp(hm, .5).add(V(3, 1.5, 0)), i: 18, c: 0xffc080, d: 10});
+    if (!n) cam(h.clone().lerp(hm, .5).add(K(6.0 - lt * 1.2, 1.0 - lt * .2, 2.4 - lt * .6)), h.clone().lerp(hm, .5).add(V(0, -.4, 0)), 58);
+    else { cam(h.clone().add(K(3.4 - sl * .6, -.2, 1.2)), h.clone().add(V(0, -.15, -.3)), 50); bubble("I'M THANKFUL\nFOR MY MOMMY ♥", 560, 400, sl, {size: 56}); } },
+  fork(lt, f, T) { const tc = wordT('fork', /^HER$/i, 1.3) - .06; const [n, sl] = sub(lt, [tc]); dine({cold: 1}); const mi = SEAT_OF.get(MOM), sm0 = seatW(mi);
+    dinner(T, {skip: [MOM], face: 'shock', still: true}); const fk = FORKS[mi];
+    if (!n) { const k = cl01(lt / .45); fk.position.copy(FORK0[mi]).add(V(.2, 2.0 * (1 - k * k), 0)); fk.rotation.z = (1 - k) * 2.2; if (lt < .12) { sitAt(MOM, mi); face(MOM, 'smile'); }
+      POOFS[0].update(lt - .1, {at: sm0.clone().add(V(0, 2.4, 0))}); SPARK.update(lt - .1, {at: sm0.clone().add(V(0, 2.6, 0))});
+      lights(chand(36), {p: sm0.clone().add(V(2.5, 3, 2)), i: 18, c: 0xffc080, d: 10}); cam(sm0.clone().add(K(4.6 - lt * .6, 4.2, 3.4)), sm0.clone().add(V(.8, 1.2, -.2)), 58); E.OV.sfxWord({text: 'POOF', x: 560, y: 480, lt: lt - .1, size: 140, color: '#fff2c0'}); }
+    else { STEAM.update(sl + 1.5, {at: sm0.clone().add(V(0, .2, 0))}); lights(chand(30), {p: sm0.clone().add(V(1.5, 2.5, 2)), i: 14, c: 0xffa060, d: 8}); cam(sm0.clone().add(K(3.4 - sl * .5, 3.0, 2.4 - sl * .3)), sm0.clone().add(V(0, .6, 0)), 54); E.OV.statPop({text: 'STILL WARM', x: 540, y: 430, lt: sl - .8, color: '#ffb020', size: 90}); } },
+  gravy(lt, f, T) { dine({cold: 1}); GINS.visible = true; GINS.updateMatrixWorld(true);
+    const tip = lw(GSP, 0, .1, .55); DRIPS.forEach((d, i) => { const ph = (lt * 1.1 + i / 3) % 1; d.visible = true; d.position.copy(tip).add(V(0, -ph * ph * .9 - .05, 0)); d.scale.setScalar(.8 + ph * .4); d.scale.y *= 1.5; });
+    lights({p: tip.clone().add(V(1.2, 1.5, -1.4)), i: 16, c: 0xffb070, d: 7}, chand(26)); cam(tip.clone().add(V(2.6 - lt * .9, .85 - lt * .2, 3.2 - lt * 1.0)), tip.clone().add(V(-.3, -.3, -.3)), 46); },
+  silent(lt, f, T) { dine({cold: 1}); dinner(T, {skip: [MOM], face: 'shock', still: true}); TABLE_CAST.forEach(c => { c.headPivot.rotation.y = c.g.position.x < 0 ? .4 : -.4; }); lights(chand(30));
+    cam(dw(0, 10.2 - lt * .6, 17.8 - lt * 1.4), dw(0, 3, 1), 62); },
+  junie2(lt, f, T) { const tw = wordT('junie2', /^WHY$/i, 1.4) - .06; const [n, sl] = sub(lt, [tw]); dine({cold: 1}); dinner(T, {skip: [MOM, JUNIE], face: 'shock', still: true});
+    const s = seatW(SEAT_OF.get(JUNIE)); put(JUNIE, s.x, s.z, PI / 2 + .6, SEATY + 1.0 - 2 * JS); sit(JUNIE); D.sync(JUNIE); face(JUNIE, n ? 'sad' : 'smile'); E.wave(JUNIE, T); const h = hp(JUNIE), sm0 = seatW(SEAT_OF.get(MOM));
+    lights(chand(30), {p: h.clone().add(V(2.5, 1, 1.5)), i: 16, c: 0xffc080, d: 10});
+    if (!n) cam(h.clone().lerp(sm0, .5).add(K(5.4 - lt * .5, 2.2, 1.6)), h.clone().lerp(sm0, .5).add(V(0, .4, 0)), 58);
+    else { cam(h.clone().add(K(3.0 - sl * .5, 0, 1.6)), h.clone().add(V(0, -.15, 0)), 50); bubble('WHY IS\nMOMMY CRYING?', 560, 400, sl, {size: 56}); } },
+  see(lt, f, T) { dine({cold: 1}); E.grade('cold', 1); dinner(T, {skip: [MOM], face: 'shock', still: true}); const mi = SEAT_OF.get(MOM); sitAt(MOMG, mi); face(MOMG, 'sad'); MOMG.headPivot.rotation.x = .2; MOMG.RA.rotation.set(-1.1, 0, -.3); MOMG.LA.rotation.set(-1.1, 0, .3); GHOSTM.forEach(m => m.opacity = .38);
+    const js = seatW(SEAT_OF.get(JUNIE)); put(JUNIE, js.x, js.z, PI / 2 + .55, SEATY + 1.0 - 2 * JS); sit(JUNIE); D.sync(JUNIE); face(JUNIE, 'smile'); E.wave(JUNIE, T, 'LA');
+    TEAR(MOMG).update(lt + 1); const h = hp(MOMG), hj = hp(JUNIE), m = h.clone().lerp(hj, .5); lights({p: m.clone().add(V(2.2, 1.6, .6)), i: 24, c: 0xffc890, d: 11}, {p: h.clone().add(V(1, 1, 0)), i: 18, c: 0x9ab4ff, d: 8}, chand(24));
+    cam(V(m.x + 7.6 - lt * 1.0, 5.3 + lt * .1, m.z + .6 - lt * .3), V(m.x, m.y - 1.2, m.z), 54); },
+  where(lt, f, T) { const tu = wordT('where', /^LOTS$/i, 2.2) - .06; const [n, sl] = sub(lt, [tu]);
+    if (!n) { dine({cold: 1}); dinner(T, {skip: [MOM, JUNIE], face: 'shock', still: true}); const s = seatW(SEAT_OF.get(JUNIE)); put(JUNIE, s.x, s.z, PI / 2, SEATY + 1.0 - 2 * JS); sit(JUNIE); D.sync(JUNIE); face(JUNIE, 'smile'); E.point(JUNIE); JUNIE.RA.rotation.x = -.6; JUNIE.headPivot.rotation.x = .15; lift({exp: 1.2});
+      const h = hp(JUNIE); lights(chand(34), {p: h.clone().add(V(2.6, .8, -.6)), i: 24, c: 0xffc890, d: 11}, {p: h.clone().add(V(1.5, -2, 1.5)), i: 16, c: 0x9ab4ff, d: 8}); cam(V(h.x + 4.0 - lt * .5, 4.55, h.z - .9 + lt * .2), h.clone().add(V(0, -.5, 0)), 54); return; }
+    // down through the floor: the other table
+    under(T, {mom: true}); const y = 13 - sm(sl / 1.2) * 7; cam(V(UX + .2 + sl * .4, y, 10.3), V(UX, 3, -2), 64); if (sl < .5) { E.flashEl.style.opacity = 0; } },
+  lift(lt, f, T) { const tj = wordT('lift', /^JUST$/i, 1.4) - .06; const [n, sl] = sub(lt, [tj]); dine({cold: 1}); dinner(T, {skip: [MOM], face: 'shock', still: true});
+    const k = sm(lt / .6); SKIRT.L.rotation.x = (n ? 0 : 1) * k * 1.25;
+    const s6 = seatW(SEAT_OF.get(ME)); ME.RA.rotation.set(-1.2 - k * .3, 0, .2); ME.headPivot.rotation.x = .5;
+    if (!n) { lights({p: dw(0, 1.2, 6), i: 40 + k * 20, c: 0xc8d4ff, d: 18}, chand(20), {p: dw(-3, 1.0, -2), i: 30, c: 0xffb070, d: 16}); cam(dw(2.0 - lt * .8, 7.4 - lt * .5, 8.6 - lt * .6), dw(-3.6, 2.2, 6), 58); }
+    else { lift({exp: 1.15}); TABLE_CAST.forEach((c, i) => { if (c.g.visible && c !== GPA && c !== GMA) { c.RL.rotation.x = -1.45 + .08 * Math.sin(T * 3 + i); c.LL.rotation.x = -1.5; } });
+      lights({p: dw(-.4, .35, 7.5), i: 34, c: 0xffc080, d: 13}, {p: dw(.4, .35, 1 - sl * 2), i: 30, c: 0xffb070, d: 13}, {p: dw(0, .4, -6), i: 20, c: 0xc8d4ff, d: 13});
+      CHAIRS.forEach(c => c.visible = false); SKIRT.L.rotation.x = 0; cam(dw(-.3, 1.5, 13.3 - sl * 1.4), dw(-.6, 1.75, 0), 76); } },
+  scrape(lt, f, T) { dine({cold: 1}); dinner(T, {skip: [MOM], face: 'shock', still: true}); LEAK.visible = true; LEAK.material.opacity = .25 + .15 * Math.sin(T * 9);
+    DUSTF.update(lt - .2, {at: dw(-1.5, .2, 4)}); lights({p: dw(-1, .6, 4), i: 10, c: 0xff9a40, d: 6}, chand(22));
+    cam(dw(-1.6 + lt * .6, .6, 9.4 - lt * .4), dw(-1, .1, 2), 62); E.OV.sfxWord({text: 'SCRRRK...', x: 540, y: 620, lt: lt - .2, size: 120, color: '#d8c8b0', angle: -4, dur: 1.6}); },
+  stop(lt, f, T) { const tl = wordT('stop', /^LIKE$/i, 1.1) - .06; const [n, sl] = sub(lt, [tl]);
+    if (!n) { dine({cold: 1}); dinner(T, {skip: [MOM], face: 'shock', still: true}); TABLE_CAST.forEach(c => { c.headPivot.rotation.x = .5; }); lights(chand(26));
+      cam(dw(3.0, 7.4, 16.4 - lt * 1.4), dw(0, 3.2, 4), 58); return; }
+    under(T, {}); SHAD.forEach((c, i) => { c.headPivot.rotation.x = -.7; }); cam(V(UX - 8.5, 3.4, 1.5 - sl * .6), V(UX + 3.4, 5.2, -1.5), 62); },
+  think(lt, f, T) { const tw = wordT('think', /^WHATEVER$/i, 1.4) - .06; const [n, sl] = sub(lt, [tw]); dine({cold: 1}); dinner(T, {skip: [MOM], face: 'shock', still: true}); face(ME, 'intense'); ME.headPivot.rotation.y = .3;
+    const h = hp(ME); lights(chand(26), {p: h.clone().add(V(2, 1, 2)), i: 16, c: 0xffc080, d: 9});
+    if (!n) cam(h.clone().add(K(2.8 - lt * .5, .2, 1.4)), h.clone().add(V(0, -.1, 0)), 48);
+    else { const sp = lw(SAMPLER, 0, 0, 0); lift({exp: 1.35}); lights({p: sp.clone().add(V(-3, 1.2, .5)), i: 40, c: 0xffc080, d: 10}, {p: sp.clone().add(V(-3, -3.5, -4)), i: 26, c: 0xffb070, d: 9}, chand(30)); cam(sp.clone().add(V(-9.5 + sl * 1.6, -1.6, -3.4 + sl * .4)), sp.clone().add(V(0, -2.0, -.9)), 63); } },
+  words(lt, f, T) { dine({cold: 1}); dinner(T, {skip: [MOM], still: true, face: 'shock'}); const pp = PLATES[SEAT_OF.get(ME)].position.clone().applyMatrix4(DR.matrixWorld); lights(chand(30), {p: pp.clone().add(V(0, 3, 0)), i: 14, c: 0xffc080, d: 8});
+    cam(pp.clone().add(K(.01, 4.6 - lt * .9, .4)), pp, 56);
+    [['HAIR', 300, 520, 0], ['A HOUSE', 760, 760, .35], ['A WIFE', 380, 1020, .7]].forEach(([t, x, y, d]) => { E.OV.sfxWord({text: t, x, y, lt: lt - d, size: 110, color: '#fff', angle: (x > 500 ? 6 : -6), dur: 3}); if (lt - d > .3) sc(x, y, 1, 1, g => { g.strokeStyle = '#ff2b3a'; g.lineWidth = 16; g.beginPath(); g.moveTo(x - 190, y + 30); g.lineTo(x - 190 + 380 * cl01((lt - d - .3) / .2), y - 20); g.stroke(); }); }); },
+  stand(lt, f, T) { dine({cold: 1}); dinner(T, {skip: [MOM, ME], face: 'shock', still: true}); const i = SEAT_OF.get(ME), s = seatW(i); const k = sm(lt / .5);
+    CHAIRS[i].position.copy(CHAIR0[i]).add(V(-1.4 * k, 0, 0)); put(ME, s.x - .6 * k, s.z, PI / 2, (SEATY - 2 * KS) * (1 - k)); ME.RL.rotation.x = -PI / 2 * (1 - k); ME.LL.rotation.x = -PI / 2 * (1 - k); face(ME, 'intense'); D.sync(ME);
+    TABLE_CAST.forEach(c => { if (c !== ME) c.headPivot.rotation.y = c.g.position.z > s.z ? .7 : -.7; });
+    const h = hp(ME); lights(chand(30), {p: h.clone().add(V(2.5, 0, 2)), i: 18, c: 0xffc080, d: 10}); cam(h.clone().add(V(6.4, 1.4 + lt * .3, 3.6 - lt * .4)), h.clone().add(V(0, -.6, 0)), 58); },
+  say(lt, f, T) { dine({cold: 1}); dinner(T, {skip: [MOM, ME], face: 'shock', still: true}); const i = SEAT_OF.get(ME), s = seatW(i); CHAIRS[i].position.copy(CHAIR0[i]).add(V(-1.4, 0, 0));
+    put(ME, s.x - .6, s.z, PI / 2 + .2); face(ME, 'shout'); E.point(ME, 'RA'); ME.RA.rotation.x = -1.4; const h = hp(ME); lights(chand(30), {p: h.clone().add(V(2, -1, 2)), i: 20, c: 0xffc080, d: 9});
+    cam(h.clone().add(V(5.2 - lt * .6, .2, 1.8)), h.clone().add(V(0, -.4, 0)), 50); E.shake = .12; },
+  gasp(lt, f, T) { dine({cold: 1}); dinner(T, {skip: [MOM, ME], face: 'shock', still: true}); const i = SEAT_OF.get(ME), s = seatW(i); CHAIRS[i].position.copy(CHAIR0[i]).add(V(-1.4, 0, 0)); put(ME, s.x - .6, s.z, PI / 2 + .2); face(ME, 'shock');
+    FORKS.forEach((fk, j) => { const d = (j * .037) % .3, k = cl01((lt - d) / .3); fk.position.copy(FORK0[j]).add(V(0, 1.8 * (1 - k * k), 0)); fk.rotation.z = (1 - k) * (j % 2 ? 2 : -2); });
+    lights(chand(36)); cam(dw(.01, 11.4 - lt * .6, 4 + lt), dw(0, 3, 1), 78); },
+  gone(lt, f, T) { const tp = wordT('gone', /^POOF$/i, 1.0) - .06; const [n, sl] = sub(lt, [tp]); dine({cold: 1}); const mi = SEAT_OF.get(MOM), sm0 = seatW(mi);
+    dinner(T, {skip: [MOM, ME], face: 'shock', still: true}); const i = SEAT_OF.get(ME), s = seatW(i); put(ME, s.x - .6, s.z, PI / 2 + .2); face(ME, 'intense');
+    if (n) { sitAt(MOM, mi); face(MOM, 'shock'); CHIN.visible = CHIN2.visible = true; POOFS[1].update(sl, {at: sm0.clone().add(V(0, 2.4, 0))}); SPARK.update(sl, {at: sm0.clone().add(V(0, 2.8, 0))}); E.OV.sfxWord({text: 'POOF!', x: 540, y: 460, lt: sl, size: 160, color: '#fff2c0'}); }
+    lights(chand(36), {p: sm0.clone().add(V(2.5, 3, 2)), i: 18, c: 0xffc080, d: 10}); cam(sm0.clone().add(V(6.6 - lt * 1.3, 4.6 - lt * .4, .9 + lt * .2)), sm0.clone().add(V(.3, 1.9, 0)), 58); },
+  back(lt, f, T) { const ts = wordT('back', /^SQUEEZING$/i, 1.7) - .06; const [n, sl] = sub(lt, [ts]); dine(); dinner(T, {skip: [MOM, JUNIE], face: 'grin', still: true}); const mi = SEAT_OF.get(MOM);
+    sitAt(MOM, mi); face(MOM, 'bliss'); CHIN.visible = CHIN2.visible = true; MOM.RA.rotation.set(-1.4, 0, -.5); MOM.LA.rotation.set(-1.4, 0, .5); const sm0 = seatW(mi);
+    const sq = Math.sin(T * 7) * .05; put(JUNIE, sm0.x + 1.0, sm0.z, PI / 2 + PI, SEATY + .6 - 2 * JS); JUNIE.g.rotation.y = -PI / 2; sit(JUNIE); D.sync(JUNIE); JUNIE.g.scale.set(JS * (1 - sq), JS * (1 + sq), JS); face(JUNIE, n ? 'closed' : 'grin');
+    const h = hp(MOM); lights(chand(46), {p: h.clone().add(V(2.5, 1, 2)), i: 18, c: 0xffc080, d: 10});
+    if (!n) cam(h.clone().add(V(6.2 - lt * .5, .9, -1.2)), h.clone().add(V(.5, -.7, 0)), 58);
+    else { cam(h.clone().add(K(2.6 - sl * .3, -.1, 1.2)), h.clone().add(V(.4, -.4, 0)), 48); E.OV.sfxWord({text: 'SQUEAK!', x: 760, y: 560, lt: sl - .2, size: 110, color: '#ffb0d0', angle: 8}); } },
+  ice(lt, f, T) { const tn = wordT('ice', /^NAILS$/i, 1.0) - .06; const [n, sl] = sub(lt, [tn]); mood('inside'); hemi.color.setHex(0xa8b8e8); hemi.intensity = .9; sun.intensity = .5; HAND.visible = true;
+    const hc = HAND.position; FROSTP.update(T, {at: hc.clone().add(V(0, .2, 0))}); lights({p: hc.clone().add(V(2, 3, 3)), i: 22, c: 0xb8c8ff, d: 12}, {p: hc.clone().add(V(-3, 2, -2)), i: 10, c: 0xffb070, d: 10});
+    if (!n) cam(hc.clone().add(K(3.2 - lt * .6, 3.2, 3.6 - lt * .4)), hc.clone().add(V(0, 0, .6)), 50);
+    else { cam(hc.clone().add(K(.4 - sl * .2, 1.5, 3.2 - sl * .4)), hc.clone().add(V(0, .2, 1.9)), 40); } },
+  cry(lt, f, T) { const tg = wordT('cry', /^GRANDPA$/i, 1.2) - .06; const [n, sl] = sub(lt, [tg]); dine({cold: 1}); dinner(T, {skip: [MOM], face: 'sad', still: true}); sitAt(MOM, SEAT_OF.get(MOM)); face(MOM, 'tired'); CHIN.visible = CHIN2.visible = true;
+    [JUNIE, ME, AUNT2, GMA].forEach(c => TEAR(c).update(lt + 1)); lights(chand(40));
+    if (!n) cam(dw(4.6, 7.2, 16.4 - lt * 1.2), dw(-1, 4, 3), 60);
+    else { face(GPA, 'sad'); TEAR(GPA).update(sl + 1); const h = hp(GPA); lights(chand(40), {p: h.clone().add(V(1, 1, 3)), i: 18, c: 0xffc080, d: 10}); cam(h.clone().add(K(.6, .1, 3.8 - sl * .5)), h.clone().add(V(0, -.2, 0)), 50); } },
+  but(lt, f, T) { const ts = wordT('but', /^SHE$/i, 1.3) - .06; const [n, sl] = sub(lt, [ts]); dine({cold: 1}); dinner(T, {skip: [MOM], face: 'sad', still: true}); const mi = SEAT_OF.get(MOM); sitAt(MOM, mi); CHIN.visible = CHIN2.visible = true;
+    face(MOM, 'intense'); MOM.headPivot.rotation.x = .55; MOM.headPivot.rotation.y = .2; const h = hp(MOM); lights(chand(26), {p: h.clone().add(V(2, -1.2, 1.5)), i: 16, c: 0x9ab4ff, d: 8});
+    if (!n) cam(h.clone().add(K(4.8 - lt * 1.5, .4 - lt * .15, 1.9 - lt * .5)), h.clone().add(V(0, -.3, 0)), 54);
+    else { LEAK.visible = true; LEAK.material.opacity = .14; cam(h.clone().add(V(5.4 - sl * .7, -1.0, 1.2)), h.clone().add(V(0, -.6, 0)), 54); } },
+  whisper(lt, f, T) { const ta = wordT('whisper', /^AND$/i, 1.9) - .06; const [n, sl] = sub(lt, [ta]);
+    if (!n) { dine({cold: 1}); dinner(T, {skip: [MOM], face: 'sad', still: true}); sitAt(MOM, SEAT_OF.get(MOM)); CHIN.visible = CHIN2.visible = true; face(MOM, 'shock'); MOM.headPivot.rotation.set(.28, -.3, 0); MOM.RA.rotation.set(-.35, 0, .15); MOM.LA.rotation.set(-.35, 0, -.15); const h = hp(MOM);
+      BREATH.update(T, {at: h.clone().add(V(.5, -.5, .5))}); lights(chand(20), {p: h.clone().add(V(2.0, -1.4, 1.0)), i: 16, c: 0x9ab4ff, d: 7}); cam(h.clone().add(V(4.8 - lt * 1.25, -.1 + lt * .06, -1.6 + lt * .35)), h.clone().add(V(0, -.2, 0)), 44); return; }
+    under(T, {}); SHAD.forEach((c, i) => { const k = sm((sl - i * .14) / .25); c.headPivot.rotation.y = k * (i % 2 ? -1.2 : 1.2); });
+    const k0 = sm(sl / .4); SHAD[0].headPivot.rotation.y = 0; cam(V(UX - 6.5 + sl * 1.2, 6.2, 10.5 - sl), V(UX, 3.2, -2), 60); },
+  voice(lt, f, T) { const tu = wordT('voice', /^UNCLE$/i, 1.5) - .06; const [n, sl] = sub(lt, [tu]); dine({cold: 1}); dinner(T, {skip: [MOM], face: 'shock', still: true}); sitAt(MOM, SEAT_OF.get(MOM)); CHIN.visible = CHIN2.visible = true; face(MOM, 'intense');
+    if (!n) { LEAK.visible = true; LEAK.material.opacity = .35 + .2 * Math.sin(T * 7); lights({p: dw(.5, .4, -2), i: 16, c: 0xff9a40, d: 9}, chand(20)); cam(dw(1.0 + lt * .5, .75, 3.6 - lt * .9), dw(-.5, .1, -5), 60); return; }
+    const r = RAY; face(r, 'shock'); r.headPivot.rotation.x = .45; r.RA.rotation.x = -1.1; const h = hp(r); lights(chand(14), {p: h.clone().add(V(-1.5, -1, 1.5)), i: 8, c: 0x9ab4ff, d: 8});
+    cam(h.clone().add(K(-3.6 + sl * 1.5, .2 - sl * .15, 1.4 - sl * .4)), h.clone().add(V(0, -.2, 0)), 50); },
+  lynn(lt, f, T) { under(T, {lynn: true}); const h = hp(LYNN); lights({p: h.clone().add(V(0, -2.2, 1.6)), i: 22, c: 0xffa040, d: 8}, {p: V(UX, 6, 6), i: 10, c: 0x9ab4ff, d: 18});
+    cam(h.clone().add(K(4.0 - lt * .7, -.6 + lt * .1, .8 - lt * .2)), h.clone().add(V(0, -.1, 0)), 50); },
+  empty(lt, f, T) { dine({cold: 1}); dinner(T, {skip: [MOM, RAY], face: 'shock', still: true}); sitAt(MOM, SEAT_OF.get(MOM)); CHIN.visible = CHIN2.visible = true; face(MOM, 'intense'); const ri = SEAT_OF.get(RAY), sr = seatW(ri);
+    POOFS[0].update(lt + .35, {at: sr.clone().add(V(0, 2.4, 0))}); const fk = FORKS[ri]; const k = cl01(lt / .4); fk.position.copy(FORK0[ri]).add(V(0, 1.6 * (1 - k * k), 0)); fk.rotation.z = (1 - k) * 2;
+    lights(chand(24), {p: sr.clone().add(V(-2, 3, 2)), i: 14, c: 0x9ab4ff, d: 9}); cam(sr.clone().add(V(-5.4 + lt * .6, 4.6, 2.4)), sr.clone().add(V(-.2, 1.4, 0)), 56); },
+  last(lt, f, T) { under(T, {lynn: true, ray: true}); const h = hp(RAY), hl = hp(LYNN); lights({p: h.clone().lerp(hl, .5).add(V(0, -1.8, 2)), i: 22, c: 0xffa040, d: 9}, {p: V(UX, 6, 6), i: 8, c: 0x9ab4ff, d: 18});
+    const m = h.clone().lerp(hl, .5); cam(m.clone().add(V(8.5 - lt * 1.2, .2, .6 - lt * .5)), m.clone().add(V(0, -.6, 0)), 56); },
+  ask(lt, f, T) { const tL = lineEnd('ask') + .9; if (lt >= tL) { FX.sub(lt - tL); hookFrame(0, T, 0, 0); E.title.style.opacity = 1; return; }
+    dine({cold: 1}); dinner(T, {skip: [RAY], face: 'shock', still: true}); CHIN.visible = CHIN2.visible = true; face(MOM, 'intense'); MOM.headPivot.rotation.x = .5; CHAND.visible = false; lights(chand(30)); const a = lt * .45;
+    cam(dw(Math.sin(a) * 9, 8.6 - lt * .3, 16.6 - lt * .6), dw(0, 3.2, -1), 64); ENDC = lt; },
+};
+function streetNight() { mood('night'); scene.fog.color.setHex(0x1c2a54); scene.fog.near = 70; scene.fog.far = 420; hemi.color.setHex(0x7a90e0); hemi.groundColor.setHex(0x2a2a3a); hemi.intensity = .95; sun.color.setHex(0xb0c4ff); sun.intensity = 1.6; SUB.lampsAll(1); SUB.allPorch(true); SUB.setPorch(HL, false); HL.bulb.visible = false; }
+// the hook frame: wide down the table, Aunt Kay standing mid-toast "I'm thankful for the TURKEY"; at "disappears" the turkey POOFs
+function hookFrame(lt, T, n, sl) { dine(); const TO = UNC1; dinner(T, {skip: [TO]}); const s = seatW(SEAT_OF.get(TO)); put(TO, s.x - .3, s.z, PI / 2 + .35); face(TO, 'grin'); TO.RA.rotation.set(-2.7, 0, .2); TO.LA.rotation.set(-.3, 0, -.1);
+  TABLE_CAST.forEach((c, i) => { if (c !== TO) { c.headPivot.rotation.y = .3 * Math.sign(c.g.position.x) * Math.sign(c.g.position.z - s.z); face(c, i % 3 ? 'shock' : 'smile'); } });
+  lights(chand(52), {p: dw(-6, 7, 8), i: 12, c: 0xffb070, d: 18}, {p: hp(TO).add(V(2, 1, 2)), i: 14, c: 0xffc080, d: 9});
+  if (!n) { cam(dw(6.2 - lt * .5, 10.6 - lt * .4, 16.8 - lt * .8), dw(-1.6, 3.4, -3), 64); bubble("I'M THANKFUL\nFOR THE TURKEY", 360, 700, lt - .15, {size: 50}); return; }
+  const tp = lw(TURKEY, 0, 1.0, 0); if (sl > .06) { TURKEY.visible = false; PLATTER.visible = true; } POOFS[1].update(sl, {at: tp}); SPARK.update(sl, {at: tp});
+  cam(tp.clone().add(K(-3.6 + sl * .4, 3.4, 4.6 - sl * .4)), tp.clone().add(V(0, -.5, 0)), 54); E.OV.sfxWord({text: 'POOF!', x: 540, y: 600, lt: sl - .04, size: 170, color: '#fff2c0', angle: -6}); }
+// the other dinner under the floor
+function under(T, {mom = false, lynn = false, ray = false} = {}) { mood('dead'); scene.background = new THREE.Color(0x050508); scene.fog.color.setHex(0x0a0a10); scene.fog.near = 8; scene.fog.far = 60; hemi.intensity = .7; hemi.color.setHex(0x7a8ac0); sun.intensity = .05; renderer.toneMappingExposure = 1.15; E.grade('cold', 1);
+  SHAD.forEach((c, i) => { const s = USEAT([0, 1, 2, 3, 5, 7, 9, 11][i]); put(c, s.x, s.z, s.ry, 2.15 - 2); sit(c); face(c, 'creepy'); c.RA.rotation.x = -1.25; c.LA.rotation.x = -1.25; idle(c, T, i); });
+  if (mom) { const s = USEAT(4); put(MOM, s.x, s.z, s.ry, .15); sit(MOM); D.sync(MOM); face(MOM, 'sad'); MOM.RA.rotation.x = -1.3; TEAR(MOM).update(T); }
+  if (lynn) { const s = USEAT(8); put(LYNN, s.x + .6, s.z, s.ry - .4); face(LYNN, 'smile'); LYNN.RA.rotation.set(-2.6, 0, .2); D.sync(LYNN); }
+  if (ray) { const s = USEAT(6); put(RAY, s.x, s.z + .4, s.ry, .15); sit(RAY); D.sync(RAY); face(RAY, 'smile'); RAY.LA.rotation.set(-1.0, 0, -.55); const sl = USEAT(8); put(LYNN, sl.x, sl.z - .4, sl.ry, .15); sit(LYNN); D.sync(LYNN); LYNN.RA.rotation.set(-1.0, 0, .55); face(LYNN, 'smile'); }
+  lights({p: V(UX, 4.6, -1), i: 34, c: 0xff9a40, d: 20}, {p: V(UX + 4, 6, 8), i: 12, c: 0x8aa0ff, d: 22}); UCAND.forEach((g, i) => g.material.opacity = .8 + .2 * Math.sin(T * 9 + i * 2)); }
+let ENDC = -1;
+function endCard(lt) { const g = ox(); g.fillStyle = `rgba(4,6,14,${Math.min(.6, lt * 3)})`; g.fillRect(0, 0, W, H);
+  sc(540, 640, popS(lt, .3) * (1 + .03 * Math.sin(lt * 5)), 1, () => { txt('WOULD YOU', 540, 540, 100, '#fff', {sw: 15}); txt('SAY IT?', 540, 670, 130, '#ffb020', {sw: 16}); });
+  if (lt > .45) sc(540, 1180, popS(lt - .45, .25), 1, () => { const t = 'SAY IT or PASS? 👇'; g.font = '900 72px "Arial Black",Arial'; const w = Math.min(1000, g.measureText(t).width + 120); panel(g, 540 - w / 2, 1100, w, 160, 80, '#d8462a'); txt(t, 540, 1182, w > 1000 ? 64 : 72, '#fff', {sw: 0}); }); }
+
+await E.run(shots, {
+  reset(T, {idx, ln}) { ENDC = -1; LIFT = {...LIFT0}; renderer.toneMappingExposure = 1; TURKEY.visible = true; CHAND.visible = true; SKIRT.L.rotation.set(0, -PI / 2, 0); COZY.rotation.set(0, 0, 0); COZY.position.y = .2;
+    FORKS.forEach((fk, i) => { fk.position.copy(FORK0[i]); fk.rotation.set(0, SEATS[i].ry, 0); }); CHAIRS.forEach((c, i) => { c.position.copy(CHAIR0[i]); c.visible = true; }); SPOON.position.set(-1.5, TY + .12, .5);
+    for (const c of E.CH) c.g.scale.setScalar(c.baseScale); E.flashEl.style.opacity = 0; },
+  after(lt, T, ln, idx) { renderer.toneMappingExposure *= LIFT.exp; hemi.intensity *= LIFT.hemi; sun.intensity *= LIFT.sun;
+    const k = cl01((T - T_COLD) / 1.2), back = cl01((T - cutOf('back')) / .3) * (T < cutOf('cry') ? 1 : 0);
+    if (!['see', 'lynn', 'last', 'where', 'stop', 'whisper'].includes(ln.shot) || (ln.shot === 'where' && lt < wordT('where', /^LOTS$/i, 2.2) - .06) || (ln.shot === 'stop' && lt < wordT('stop', /^LIKE$/i, 1.1) - .06) || (ln.shot === 'whisper' && lt < wordT('whisper', /^AND$/i, 1.9) - .06)) {
+      if (T < T_COLD || (ln.shot === 'ask' && lt >= lineEnd('ask') + .9)) E.grade('warm', .6); else if (back > 0) E.grade('warm', .35 * back); else E.grade('cold', .85 * k); }
+    E.wordEl.style.opacity = ENDC >= 0 ? 0 : 1; if (ENDC >= 0) endCard(ENDC); },
+});
+</script></body></html>

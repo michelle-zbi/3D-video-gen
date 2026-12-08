@@ -1,0 +1,21 @@
+# format: 2nd-person escalation chain (FORMATS #3), comedy, ~60 s, ~1.6 s cuts
+# runner: the thermostat number (72 -> 73 -> 90 -> 95/40 -> 72) | twist: the war turns the house into weather; you meet in the middle
+# cost: the house, the block's power | ending echoes the hook word "freezing" (loops into line 1)
+hook|Your girlfriend says she's freezing. It's seventy-two degrees. She's wearing three hoodies.
+up|So you turn it up one degree. Now you're sweating through your shirt.
+fan|So you turn on the fan. Now her hair's in her mouth, and she's glaring.
+sneak|At midnight, she sneaks to the thermostat and cranks it to ninety.
+melt|Your candles melt. Your ice cream melts. The cat melts flat like a rug.
+window|So you open every window. It's November. Snow blows in.
+frozen|By morning, she's frozen to the couch. You chip her out with a spatula.
+heaters|So she plugs in seven space heaters.
+blackout|Every light on the block goes out.
+neighbors|The neighbors show up with flashlights. "Is it the thermostat again?"
+tape|So you split the house in half with tape. Her side. Your side.
+beach|Her side is ninety-five. Sand, a palm tree, and she's tanning.
+igloo|Your side is forty. You built an igloo. A penguin moved in.
+cloud|Where the sides meet, a storm cloud forms over the couch.
+popcorn|It rains on movie night. Lightning hits the popcorn.
+bed|But then it's bedtime, and the bed is right on the line.
+middle|So you both scoot to the middle. Seventy-two. Perfect.
+whisper|She snuggles in and whispers, "Babe... I'm freezing."

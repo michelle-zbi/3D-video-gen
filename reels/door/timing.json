@@ -1,0 +1,263 @@
+{
+ "total": 123.313,
+ "lines": [
+  {
+   "shot": "rule",
+   "text": "In my town, there's one rule everyone follows.",
+   "start": 0.25,
+   "end": 2.403
+  },
+  {
+   "shot": "rule2",
+   "text": "Never open your door after 3 AM.",
+   "start": 2.523,
+   "end": 4.155
+  },
+  {
+   "shot": "notfor",
+   "text": "Not for your neighbor. Not for the police. Not even for your mom.",
+   "start": 4.625,
+   "end": 8.057
+  },
+  {
+   "shot": "plaque",
+   "text": "Every house has the same sign next to the front door.",
+   "start": 8.377,
+   "end": 10.724
+  },
+  {
+   "shot": "hollis",
+   "text": "Mr. Hollis across the street opened his once.",
+   "start": 10.844,
+   "end": 13.017
+  },
+  {
+   "shot": "slippers",
+   "text": "They found his slippers on the porch. Still warm. Nothing else.",
+   "start": 13.137,
+   "end": 16.576
+  },
+  {
+   "shot": "car",
+   "text": "The police said he moved away. But his car is still in the driveway. Five years later.",
+   "start": 16.996,
+   "end": 21.605
+  },
+  {
+   "shot": "jake",
+   "text": "My name is Jake. I'm fourteen, and I always thought the rule was a joke.",
+   "start": 22.075,
+   "end": 25.923
+  },
+  {
+   "shot": "parents",
+   "text": "Something parents made up to keep kids in bed.",
+   "start": 26.043,
+   "end": 28.034
+  },
+  {
+   "shot": "friday",
+   "text": "Until last Friday.",
+   "start": 28.154,
+   "end": 29.057
+  },
+  {
+   "shot": "wedding",
+   "text": "My parents drove two hours away for a wedding. I had the whole house to myself.",
+   "start": 29.777,
+   "end": 33.533
+  },
+  {
+   "shot": "pizza",
+   "text": "Pizza. Video games. No bedtime.",
+   "start": 33.653,
+   "end": 35.597
+  },
+  {
+   "shot": "flicker",
+   "text": "At 2:58, the power flickered.",
+   "start": 35.717,
+   "end": 37.693
+  },
+  {
+   "shot": "lightsout",
+   "text": "At 3:00, every porch light on my street turned off. One by one.",
+   "start": 38.063,
+   "end": 41.924
+  },
+  {
+   "shot": "walking",
+   "text": "Like someone was walking down the street, switching them off.",
+   "start": 42.044,
+   "end": 44.353
+  },
+  {
+   "shot": "knock",
+   "text": "Then someone knocked on my door. Three slow knocks.",
+   "start": 44.773,
+   "end": 47.937
+  },
+  {
+   "shot": "mom1",
+   "text": "\"Jake, sweetie? It's Mom. I forgot my keys.\"",
+   "start": 49.457,
+   "end": 51.802
+  },
+  {
+   "shot": "exactly",
+   "text": "It sounded exactly like her. Same voice. Same \"sweetie.\"",
+   "start": 52.222,
+   "end": 55.554
+  },
+  {
+   "shot": "miles",
+   "text": "But my mom was a hundred miles away.",
+   "start": 55.674,
+   "end": 57.721
+  },
+  {
+   "shot": "text",
+   "text": "I texted her. \"Are you home??\"",
+   "start": 58.191,
+   "end": 60.234
+  },
+  {
+   "shot": "reply",
+   "text": "She replied instantly. \"Yes honey. Open the door. It's cold.\"",
+   "start": 60.354,
+   "end": 64.095
+  },
+  {
+   "shot": "instant",
+   "text": "My mom takes ten minutes to text \"ok.\"",
+   "start": 64.215,
+   "end": 66.273
+  },
+  {
+   "shot": "peep",
+   "text": "So I looked through the peephole.",
+   "start": 66.693,
+   "end": 67.964
+  },
+  {
+   "shot": "itsher",
+   "text": "It was her. Her dress. Her purse. Her hair.",
+   "start": 68.434,
+   "end": 71.868
+  },
+  {
+   "shot": "smile",
+   "text": "But she was smiling. Not her normal smile. Too wide.",
+   "start": 71.988,
+   "end": 75.845
+  },
+  {
+   "shot": "blink",
+   "text": "And she wasn't blinking.",
+   "start": 76.165,
+   "end": 77.089
+  },
+  {
+   "shot": "feet",
+   "text": "Her feet were bare. And soaking wet.",
+   "start": 77.709,
+   "end": 80.06
+  },
+  {
+   "shot": "lean",
+   "text": "Then she leaned closer to the peephole. Like she knew I was looking.",
+   "start": 80.48,
+   "end": 84.124
+  },
+  {
+   "shot": "mom2",
+   "text": "\"Jake. Open. The. Door.\"",
+   "start": 84.244,
+   "end": 85.719
+  },
+  {
+   "shot": "ring",
+   "text": "Then my phone rang. It was Dad.",
+   "start": 86.339,
+   "end": 88.22
+  },
+  {
+   "shot": "whisper",
+   "text": "He was whispering.",
+   "start": 88.34,
+   "end": 89.026
+  },
+  {
+   "shot": "dad",
+   "text": "\"Don't open the door. Mom is right here. She's asleep in the car.\"",
+   "start": 89.146,
+   "end": 92.189
+  },
+  {
+   "shot": "stopped",
+   "text": "The knocking stopped. The porch was empty.",
+   "start": 92.709,
+   "end": 95.206
+  },
+  {
+   "shot": "backdoor",
+   "text": "Then I heard the back door handle turn. Slowly.",
+   "start": 95.826,
+   "end": 98.622
+  },
+  {
+   "shot": "hide",
+   "text": "I ran upstairs, locked my door, and hid under my bed.",
+   "start": 99.042,
+   "end": 101.65
+  },
+  {
+   "shot": "steps",
+   "text": "Footsteps on the stairs. Wet ones.",
+   "start": 101.77,
+   "end": 104.321
+  },
+  {
+   "shot": "outside",
+   "text": "They stopped right outside my room.",
+   "start": 104.741,
+   "end": 106.157
+  },
+  {
+   "shot": "knob",
+   "text": "The doorknob turned. Locked.",
+   "start": 106.777,
+   "end": 108.307
+  },
+  {
+   "shot": "myvoice",
+   "text": "Then something said, in my voice...",
+   "start": 108.927,
+   "end": 111.41
+  },
+  {
+   "shot": "letmein",
+   "text": "\"Jake. It's me. Let me in.\"",
+   "start": 111.83,
+   "end": 113.48
+  },
+  {
+   "shot": "buzz",
+   "text": "Then my phone buzzed. A text... from my own number.",
+   "start": 114.2,
+   "end": 117.565
+  },
+  {
+   "shot": "inside",
+   "text": "\"I'm already inside.\"",
+   "start": 118.285,
+   "end": 119.523
+  },
+  {
+   "shot": "ask",
+   "text": "Would you have opened the door?",
+   "start": 120.543,
+   "end": 121.693
+  }
+ ]
+}

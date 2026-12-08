@@ -1,0 +1,1038 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Reel Player</title>
+    <link rel="icon" href="data:," />
+    <!-- Reel player: scrub/play any engine scene with its voice, jump between shots, orbit a free camera and copy a cam() line.
+     node reelkit/serve.mjs  ->  http://localhost:8002/reelkit/player.html?scene=/reels/foodcoma/scene.html
+                                 http://localhost:8002/reelkit/player.html?set=bedroom&call=night&look=night   (set preview, see sets/preview.html)
+     Keys: space play/pause · ←/→ one frame (shift: 1 s) · [ ] previous/next shot · F free camera · C copy camera · R reset free camera
+           N note at this frame (draw on the frame, Enter saves) · L loop current shot · S safe zones
+     Notes are saved by serve.mjs to reels/<name>/notes.json + notes.md + notes/<id>.jpg (Claude reads notes.md).
+     The scene runs untouched in an iframe; the engine exposes window.__E and calls window.__camOverride (free camera only). -->
+    <style>
+      :root {
+        --bg: #121214;
+        --panel: #1c1c20;
+        --line: #2c2c33;
+        --text: #e8e8ec;
+        --dim: #8a8a96;
+        --acc: #ffd23a;
+        --cut: #3a3a44;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          13px/1.4 -apple-system,
+          system-ui,
+          sans-serif;
+      }
+      #app {
+        display: flex;
+        height: 100%;
+        gap: 16px;
+        padding: 16px;
+      }
+      #stage {
+        position: relative;
+        flex: none;
+        background: #000;
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      #stage iframe {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1080px;
+        height: 1920px;
+        border: 0;
+        transform-origin: 0 0;
+      }
+      #orbit {
+        position: absolute;
+        inset: 0;
+        cursor: grab;
+        display: none;
+      }
+      #orbit:active {
+        cursor: grabbing;
+      }
+      body.free #orbit {
+        display: block;
+      }
+      body.free #stage {
+        outline: 2px solid var(--acc);
+      }
+      #side {
+        flex: 1;
+        min-width: 280px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        overflow: hidden;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      button,
+      select {
+        background: var(--panel);
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        padding: 6px 10px;
+        font: inherit;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--dim);
+      }
+      button.on {
+        border-color: var(--acc);
+        color: var(--acc);
+      }
+      #play {
+        min-width: 74px;
+        font-weight: 600;
+      }
+      #time {
+        font-variant-numeric: tabular-nums;
+        color: var(--dim);
+      }
+      #bar {
+        position: relative;
+        height: 38px;
+        background: var(--panel);
+        border-radius: 5px;
+        cursor: pointer;
+        overflow: hidden;
+        user-select: none;
+      }
+      #bar .seg {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        border-left: 1px solid var(--cut);
+        padding: 3px 4px;
+        font-size: 10px;
+        color: var(--dim);
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      #bar .seg.cur {
+        background: rgba(255, 210, 58, 0.1);
+        color: var(--text);
+      }
+      #head {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: var(--acc);
+        pointer-events: none;
+      }
+      #shots {
+        flex: 1;
+        overflow: auto;
+        background: var(--panel);
+        border-radius: 5px;
+      }
+      #shots div {
+        padding: 5px 10px;
+        border-bottom: 1px solid var(--line);
+        cursor: pointer;
+        display: flex;
+        gap: 10px;
+      }
+      #shots div:hover {
+        background: #24242a;
+      }
+      #shots div.cur {
+        background: rgba(255, 210, 58, 0.12);
+      }
+      #shots b {
+        flex: none;
+        width: 96px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-weight: 600;
+      }
+      #shots span {
+        color: var(--dim);
+      }
+      #camout {
+        width: 100%;
+        background: var(--panel);
+        color: var(--acc);
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        padding: 6px 8px;
+        font:
+          12px ui-monospace,
+          Menlo,
+          monospace;
+      }
+      #status {
+        color: var(--dim);
+        font-size: 12px;
+        min-height: 1.4em;
+      }
+      #status.err {
+        color: #ff6b6b;
+        white-space: pre-wrap;
+      }
+      label {
+        color: var(--dim);
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        cursor: pointer;
+      }
+      kbd {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 3px;
+        padding: 0 4px;
+        font-size: 11px;
+      }
+      #bar .mk {
+        position: absolute;
+        bottom: 2px;
+        width: 9px;
+        height: 9px;
+        margin-left: -4px;
+        border-radius: 50%;
+        background: #ff5a5a;
+        border: 1px solid #000;
+        cursor: pointer;
+        z-index: 2;
+      }
+      #bar .mk.done {
+        background: #5a5a66;
+      }
+      #draw {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: none;
+        cursor: crosshair;
+        z-index: 3;
+      }
+      body.noting #draw {
+        display: block;
+      }
+      body.noting #stage {
+        outline: 2px solid #ff5a5a;
+      }
+      #safe {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        display: none;
+        z-index: 2;
+      }
+      body.safe #safe {
+        display: block;
+      }
+      #safe div {
+        position: absolute;
+        background: rgba(255, 60, 60, 0.22);
+        border: 1px dashed rgba(255, 120, 120, 0.7);
+      }
+      #safe span {
+        position: absolute;
+        left: 6px;
+        top: 4px;
+        font-size: 10px;
+        color: #fff;
+        text-shadow: 0 1px 2px #000;
+      }
+      .tabs {
+        display: flex;
+        gap: 4px;
+      }
+      .tabs button {
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+      }
+      #composer {
+        display: none;
+        background: var(--panel);
+        border: 1px solid #ff5a5a;
+        border-radius: 5px;
+        padding: 10px;
+        gap: 8px;
+        flex-direction: column;
+      }
+      body.noting #composer {
+        display: flex;
+      }
+      #composer textarea {
+        width: 100%;
+        min-height: 56px;
+        resize: vertical;
+        background: var(--bg);
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 6px 8px;
+        font: inherit;
+      }
+      #ctx {
+        color: var(--dim);
+        font-size: 12px;
+      }
+      #notes {
+        flex: 1;
+        overflow: auto;
+        background: var(--panel);
+        border-radius: 5px;
+        display: none;
+      }
+      body.tab-notes #notes {
+        display: block;
+      }
+      body.tab-notes #shots {
+        display: none;
+      }
+      #notes .n {
+        display: flex;
+        gap: 10px;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--line);
+        cursor: pointer;
+        align-items: flex-start;
+      }
+      #notes .n:hover {
+        background: #24242a;
+      }
+      #notes .n.done .txt {
+        text-decoration: line-through;
+        color: var(--dim);
+      }
+      #notes img {
+        width: 54px;
+        height: 96px;
+        object-fit: cover;
+        border-radius: 3px;
+        flex: none;
+        background: #000;
+      }
+      #notes .meta {
+        color: var(--dim);
+        font-size: 11px;
+      }
+      #notes .txt {
+        white-space: pre-wrap;
+      }
+      #notes .x {
+        margin-left: auto;
+        background: none;
+        border: 0;
+        color: var(--dim);
+        padding: 0 4px;
+      }
+      #notes .x:hover {
+        color: #ff6b6b;
+      }
+      #notes .empty {
+        padding: 14px;
+        color: var(--dim);
+      }
+      @media (max-width: 700px) {
+        #app {
+          flex-direction: column;
+          padding: 16px;
+        }
+        #side {
+          min-width: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div id="stage">
+        <iframe id="scene"></iframe>
+        <div id="orbit"></div>
+        <canvas id="draw"></canvas>
+        <div id="safe" title="approximate TikTok / Instagram Reels UI">
+          <div style="left: 0; right: 0; top: 0; height: 7%"><span>top bar</span></div>
+          <div style="right: 0; width: 13%; top: 42%; height: 40%"><span>buttons</span></div>
+          <div style="left: 0; right: 0; bottom: 0; height: 17%"><span>username · caption · sound</span></div>
+        </div>
+      </div>
+      <div id="side">
+        <div class="row"><strong id="name">…</strong><span id="status">loading…</span></div>
+        <div class="row">
+          <button id="play">▶ Play</button><span id="time">0.00 / 0.00</span>
+          <select id="speed">
+            <option value="1">1×</option>
+            <option value="0.5">0.5×</option>
+            <option value="0.25">0.25×</option>
+          </select>
+          <label><input type="checkbox" id="snd" checked />sound</label><label><input type="checkbox" id="caps" checked />captions</label>
+          <label title="loop the current shot (L)"><input type="checkbox" id="loopc" />loop shot</label
+          ><label title="TikTok / Reels UI overlay (S)"><input type="checkbox" id="safec" />safe zones</label>
+          <label title="half resolution, no depth of field / AO. Off = exact export look"
+            ><input type="checkbox" id="fast" checked />fast preview</label
+          ><span id="fps" style="color: var(--dim); font-variant-numeric: tabular-nums"></span>
+        </div>
+        <div id="bar"><div id="head"></div></div>
+        <div class="row">
+          <button id="free">Free camera (F)</button><button id="reset">Reset (R)</button><button id="copy">Copy camera (C)</button
+          ><button id="addnote">+ Note (N)</button>
+        </div>
+        <input id="camout" readonly placeholder="cam(V(x, y, z), V(lookX, lookY, lookZ), 70);" />
+        <div id="composer">
+          <div id="ctx"></div>
+          <textarea
+            id="ntext"
+            placeholder="What should change here? Draw on the frame to point at things. Enter saves, Shift+Enter new line, Esc cancels."
+          ></textarea>
+          <div class="row">
+            <button id="nsave">Save note</button><button id="nclear">Clear drawing</button><button id="ncancel">Cancel</button>
+          </div>
+        </div>
+        <div class="tabs"><button id="tshots" class="on">Shots</button><button id="tnotes">Notes</button></div>
+        <div id="shots"></div>
+        <div id="notes"></div>
+        <div style="color: var(--dim); font-size: 11px">
+          <kbd>space</kbd> play · <kbd>←</kbd><kbd>→</kbd> frame (shift 1 s) · <kbd>[</kbd><kbd>]</kbd> shot · <kbd>N</kbd> note ·
+          <kbd>L</kbd> loop · <kbd>S</kbd> safe zones · free camera: drag orbit, right-drag pan, scroll zoom · edits reload live
+        </div>
+      </div>
+    </div>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      import * as THREE from 'three';
+      import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+      const Q = new URLSearchParams(location.search),
+        $ = id => document.getElementById(id);
+      const SET_MODE = Q.has('set');
+      const SCENE = SET_MODE ? '/reelkit/sets/preview.html?' + Q.toString() : Q.get('scene') || '/reels/foodcoma/scene.html';
+      const STORY = SET_MODE ? null : SCENE.split('?')[0].replace(/\/[^/]*$/, '');
+      $('name').textContent = SET_MODE ? 'set: ' + Q.get('set') : SCENE.split('?')[0].replace(/^\/reels\//, '');
+      document.title = SET_MODE ? 'Set ' + Q.get('set') : 'Reel ' + $('name').textContent.split('/')[0];
+
+      const frame = $('scene'),
+        FPS = 30;
+      let W = null,
+        E = null,
+        T = +(Q.get('t') || 0),
+        playing = false,
+        dirty = true,
+        busy = false,
+        lastNow = 0,
+        free = SET_MODE;
+      const status = (s, err) => {
+        $('status').textContent = s;
+        $('status').className = err ? 'err' : '';
+      };
+
+      // ---- layout: scale the 1080x1920 iframe to the window height
+      function fit() {
+        const narrow = innerWidth <= 700;
+        const s = narrow ? (innerWidth - 32) / 1080 : Math.min((innerHeight - 32) / 1920, (innerWidth - 340) / 1080);
+        Object.assign($('stage').style, {width: 1080 * s + 'px', height: 1920 * s + 'px'});
+        frame.style.transform = `scale(${s})`;
+      }
+      addEventListener('resize', fit);
+      fit();
+
+      // ---- audio: voice + sfx from the story folder, voice is the clock while playing
+      const tracks = [];
+      async function addTrack(url, vol) {
+        try {
+          const r = await fetch(url, {method: 'HEAD'});
+          if (!r.ok) return;
+        } catch {
+          return;
+        }
+        const a = new Audio(url);
+        a.preload = 'auto';
+        a.volume = vol;
+        tracks.push(a);
+      }
+      if (STORY) {
+        await addTrack(STORY + '/voice.wav', 0.9);
+        await addTrack(STORY + '/audio/sfx.wav', 0.6);
+      }
+      const syncAudio = () => {
+        for (const a of tracks) {
+          a.muted = !$('snd').checked;
+          a.playbackRate = +$('speed').value;
+          if (playing) {
+            if (Math.abs(a.currentTime - T) > 0.08) a.currentTime = T;
+            if (a.paused) a.play().catch(() => {});
+          } else if (!a.paused) a.pause();
+        }
+      };
+
+      // ---- free camera: OrbitControls drive a proxy camera; the engine copies it after the shot code runs
+      const proxy = new THREE.PerspectiveCamera(70, 1080 / 1920, 0.05, 900);
+      const controls = new OrbitControls(proxy, $('orbit'));
+      controls.enableDamping = false;
+      controls.addEventListener('change', () => (dirty = forced = true));
+      function grabShotCamera() {
+        if (!E) return;
+        proxy.position.copy(E.camera.position);
+        controls.target.copy(E.camLook);
+        proxy.fov = E.camera.fov;
+        controls.update();
+      }
+      function setFree(on) {
+        free = on;
+        document.body.classList.toggle('free', on);
+        $('free').classList.toggle('on', on);
+        if (!W) return;
+        if (on) {
+          if (!proxy.userData.init) {
+            grabShotCamera();
+            proxy.userData.init = true;
+          }
+          W.__camOverride = () =>
+            E.cam(
+              E.V(proxy.position.x, proxy.position.y, proxy.position.z),
+              E.V(controls.target.x, controls.target.y, controls.target.z),
+              proxy.fov
+            );
+        } else W.__camOverride = null;
+        dirty = true;
+      }
+
+      // ---- timeline
+      const shotIdx = t => {
+        let i = 0;
+        E.timing.lines.forEach((l, k) => {
+          if (t >= l.cut) i = k;
+        });
+        return i;
+      };
+      function buildTimeline() {
+        const bar = $('bar'),
+          list = $('shots'),
+          tot = E.timing.total;
+        bar.querySelectorAll('.seg').forEach(n => n.remove());
+        list.innerHTML = '';
+        E.timing.lines.forEach((l, i) => {
+          const nx = E.timing.lines[i + 1],
+            end = nx ? nx.cut : tot;
+          const seg = document.createElement('div');
+          seg.className = 'seg';
+          seg.textContent = l.shot;
+          Object.assign(seg.style, {left: (l.cut / tot) * 100 + '%', width: ((end - l.cut) / tot) * 100 + '%'});
+          bar.insertBefore(seg, $('head'));
+          const row = document.createElement('div');
+          row.innerHTML = `<b></b><span></span>`;
+          row.firstChild.textContent = l.shot;
+          row.lastChild.textContent = l.text || '';
+          row.onclick = () => seek(l.cut + 0.001);
+          list.appendChild(row);
+        });
+        renderNotes();
+      }
+      function paintUI() {
+        const tot = E.timing.total,
+          i = shotIdx(T);
+        $('time').textContent = `${T.toFixed(2)} / ${tot.toFixed(2)}`;
+        $('head').style.left = (T / tot) * 100 + '%';
+        $('bar')
+          .querySelectorAll('.seg')
+          .forEach((n, k) => n.classList.toggle('cur', k === i));
+        const rows = $('shots').children;
+        for (let k = 0; k < rows.length; k++) rows[k].classList.toggle('cur', k === i);
+      }
+      function seek(t) {
+        T = Math.max(0, Math.min(E ? E.timing.total : t, t));
+        for (const a of tracks) a.currentTime = T;
+        dirty = forced = true;
+      }
+      let scrubbing = false;
+      const barT = e => {
+        const r = $('bar').getBoundingClientRect();
+        return ((e.clientX - r.left) / r.width) * E.timing.total;
+      };
+      $('bar').addEventListener('pointerdown', e => {
+        if (!E) return;
+        scrubbing = true;
+        $('bar').setPointerCapture(e.pointerId);
+        seek(barT(e));
+      });
+      $('bar').addEventListener('pointermove', e => {
+        if (scrubbing) seek(barT(e));
+      });
+      $('bar').addEventListener('pointerup', () => (scrubbing = false));
+
+      // ---- controls
+      function togglePlay() {
+        if (!E) return;
+        if (T >= E.timing.total - 0.01) seek(0);
+        playing = !playing;
+        $('play').textContent = playing ? '❚❚ Pause' : '▶ Play';
+        lastNow = performance.now();
+        syncAudio();
+      }
+      function camLine() {
+        if (!E) return '';
+        const p = free ? proxy.position : E.camera.position,
+          l = free ? controls.target : E.camLook,
+          n = v => +v.toFixed(2);
+        return `cam(V(${n(p.x)}, ${n(p.y)}, ${n(p.z)}), V(${n(l.x)}, ${n(l.y)}, ${n(l.z)}), ${n(free ? proxy.fov : E.camera.fov)});`;
+      }
+      async function copyCam() {
+        const s = camLine();
+        $('camout').value = s;
+        try {
+          await navigator.clipboard.writeText(s);
+          status('copied camera for shot ' + E.timing.lines[shotIdx(T)].shot);
+        } catch {
+          $('camout').select();
+        }
+      }
+      $('play').onclick = togglePlay;
+      $('free').onclick = () => setFree(!free);
+      $('copy').onclick = copyCam;
+      $('reset').onclick = () => {
+        if (W) {
+          W.__camOverride = null;
+          W.renderAt(T);
+          grabShotCamera();
+          setFree(true);
+        }
+      };
+      $('speed').onchange = $('snd').onchange = syncAudio;
+      $('caps').onchange = () => {
+        const w = W && W.document.getElementById('word');
+        if (w) w.style.visibility = $('caps').checked ? '' : 'hidden';
+      };
+      addEventListener('keydown', e => {
+        if (e.target.tagName === 'TEXTAREA' || (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') || !E) return;
+        const k = e.key,
+          lines = E.timing.lines,
+          i = shotIdx(T);
+        if (k === ' ') {
+          e.preventDefault();
+          togglePlay();
+        } else if (k === 'ArrowRight' || k === 'ArrowLeft') {
+          e.preventDefault();
+          seek(T + (k === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 1 : 1 / FPS));
+        } else if (k === ']' && lines[i + 1]) seek(lines[i + 1].cut + 0.001);
+        else if (k === '[') seek(lines[T - lines[i].cut > 0.3 || !i ? i : i - 1].cut + 0.001);
+        else if (k === 'f' || k === 'F') setFree(!free);
+        else if (k === 'c' || k === 'C') copyCam();
+        else if (k === 'r' || k === 'R') $('reset').click();
+        else if (k === 'n' || k === 'N') {
+          e.preventDefault();
+          openNote();
+        } else if (k === 'l' || k === 'L') $('loopc').click();
+        else if (k === 's' || k === 'S') $('safec').click();
+      });
+
+      // ---- quality: the stage shows the 1080x1920 frame at ~45 %, so half resolution looks the same on screen and costs ~4x less.
+      // Fast preview also drops depth of field and AO (the heaviest passes); untick it to see the exact export look.
+      try {
+        $('fast').checked = localStorage.getItem('player.fast') !== '0';
+      } catch {}
+      function applyQuality() {
+        if (!E) return;
+        const fast = $('fast').checked,
+          r = fast ? 0.5 : 1;
+        E.renderer.setPixelRatio(r);
+        E.composer.setPixelRatio(r);
+        E.composer.setSize(1080, 1920);
+        Object.assign(E.gl.style, {width: '1080px', height: '1920px'});
+        for (const p of E.composer.passes) if (p === E.bokeh || p.constructor.name === 'N8AOPass') p.enabled = !fast;
+        try {
+          localStorage.setItem('player.fast', fast ? '1' : '0');
+        } catch {}
+        dirty = true;
+      }
+      $('fast').onchange = applyQuality;
+      let nFrames = 0,
+        msSum = 0,
+        fpsT = 0,
+        lastFi = -1,
+        forced = false,
+        loopIdx = -1;
+
+      // ---- render loop: one renderAt per animation frame at most; renderAt may return a promise (splat sets)
+      function loop(now) {
+        requestAnimationFrame(loop);
+        if (!E) return;
+        if (playing) {
+          const a = tracks[0];
+          T = a && !a.paused ? a.currentTime : T + ((now - lastNow) / 1000) * +$('speed').value;
+          if (loopIdx >= 0) {
+            const L = E.timing.lines,
+              end = L[loopIdx + 1] ? L[loopIdx + 1].cut : E.timing.total;
+            if (T >= end - 0.5 / FPS || T < L[loopIdx].cut) {
+              seek(L[loopIdx].cut + 0.001);
+              syncAudio();
+            }
+          }
+          if (T >= E.timing.total) {
+            T = E.timing.total;
+            togglePlay();
+          }
+          dirty = true;
+        }
+        lastNow = now;
+        if (now - fpsT > 1000) {
+          $('fps').textContent = nFrames
+            ? `${playing ? Math.round((nFrames * 1000) / (now - fpsT)) + ' fps · ' : ''}${(msSum / nFrames).toFixed(0)} ms/frame`
+            : '';
+          nFrames = 0;
+          msSum = 0;
+          fpsT = now;
+        }
+        // draw only when the 30 fps frame index changes: a 120 Hz screen would otherwise queue 4x the GPU work and stutter
+        const fi = Math.floor(T * FPS + 1e-6);
+        if (playing && fi === lastFi && !forced) dirty = false;
+        forced = false;
+        if (!dirty || busy) return;
+        lastFi = fi;
+        dirty = false;
+        busy = true;
+        const t0 = performance.now();
+        Promise.resolve()
+          .then(() => W.renderAt(T))
+          .then(() => {
+            nFrames++;
+            msSum += performance.now() - t0;
+          })
+          .catch(e => status(String(e), true))
+          .finally(() => {
+            busy = false;
+            paintUI();
+          });
+      }
+      requestAnimationFrame(loop);
+
+      // ---- loop shot + safe zones
+      $('loopc').onchange = () => {
+        loopIdx = $('loopc').checked && E ? shotIdx(T) : -1;
+        status(loopIdx >= 0 ? 'looping shot ' + E.timing.lines[loopIdx].shot : '');
+      };
+      $('safec').onchange = () => document.body.classList.toggle('safe', $('safec').checked);
+
+      // ---- review notes (Frame.io-style): N pauses, auto-captures time/shot/narration/camera + the frame, you type and optionally draw
+      const NOTES_DIR = SET_MODE
+        ? 'reelkit/sets/notes/' +
+          Q.get('set')
+            .replace(/^.*\//, '')
+            .replace(/\.js$/, '')
+            .replace(/[^a-z0-9_-]/gi, '_')
+            .toLowerCase()
+        : STORY.slice(1);
+      let notes = [],
+        noteCtx = null,
+        strokes = [],
+        cur = null;
+      async function loadNotes() {
+        try {
+          const r = await fetch(`/${NOTES_DIR}/notes.json?_=${Date.now()}`);
+          notes = r.ok ? await r.json() : [];
+        } catch {
+          notes = [];
+        }
+        renderNotes();
+      }
+      async function saveNotes(img) {
+        const r = await fetch('/__notes?dir=' + encodeURIComponent(NOTES_DIR), {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({notes, img})
+        });
+        if (!r.ok) status('saving notes failed: ' + (await r.text()) + ' (restart node reelkit/serve.mjs if it is an old copy)', true);
+      }
+      const fmt = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`;
+      function renderNotes() {
+        const open = notes.filter(n => !n.done).length;
+        $('tnotes').textContent = `Notes (${open}${notes.length > open ? '/' + notes.length : ''})`;
+        if (!E) return;
+        $('bar')
+          .querySelectorAll('.mk')
+          .forEach(m => m.remove());
+        for (const n of notes) {
+          const m = document.createElement('div');
+          m.className = 'mk' + (n.done ? ' done' : '');
+          m.style.left = (n.t / E.timing.total) * 100 + '%';
+          m.title = n.text;
+          m.onpointerdown = e => {
+            e.stopPropagation();
+            gotoNote(n);
+          };
+          $('bar').appendChild(m);
+        }
+        const box = $('notes');
+        box.innerHTML = notes.length ? '' : '<div class="empty">No notes yet. Pause on a frame and press N.</div>';
+        for (const n of notes) {
+          const row = document.createElement('div');
+          row.className = 'n' + (n.done ? ' done' : '');
+          row.innerHTML = `<input type="checkbox" title="done"><img alt=""><div><div class="meta"></div><div class="txt"></div></div><button class="x" title="delete">✕</button>`;
+          const [cb, img, body, x] = row.children;
+          cb.checked = !!n.done;
+          if (n.img) img.src = `/${NOTES_DIR}/${n.img}?v=${n.id}`;
+          else img.remove();
+          body.firstChild.textContent = `${fmt(n.t)} · ${n.shot}${n.free ? ' · camera' : ''}${n.drawn ? ' · drawing' : ''}`;
+          body.lastChild.textContent = n.text || '(no text)';
+          cb.onclick = e => {
+            e.stopPropagation();
+            n.done = cb.checked;
+            saveNotes();
+            renderNotes();
+          };
+          x.onclick = e => {
+            e.stopPropagation();
+            if (confirm('Delete this note?')) {
+              notes = notes.filter(o => o !== n);
+              saveNotes();
+              renderNotes();
+            }
+          };
+          row.onclick = () => gotoNote(n);
+          box.appendChild(row);
+        }
+      }
+      function gotoNote(n) {
+        if (playing) togglePlay();
+        seek(n.t);
+        if (n.free && n.cam) {
+          proxy.position.fromArray(n.cam.p);
+          controls.target.fromArray(n.cam.l);
+          proxy.fov = n.cam.fov;
+          controls.update();
+          proxy.userData.init = true;
+          setFree(true);
+        }
+        status(`note ${n.id}: ${n.text}`);
+      }
+      function tab(name) {
+        document.body.classList.toggle('tab-notes', name === 'notes');
+        $('tnotes').classList.toggle('on', name === 'notes');
+        $('tshots').classList.toggle('on', name !== 'notes');
+      }
+      $('tshots').onclick = () => tab('shots');
+      $('tnotes').onclick = () => tab('notes');
+
+      const dc = $('draw'),
+        dctx = dc.getContext('2d');
+      function sizeDraw() {
+        const r = $('stage').getBoundingClientRect();
+        dc.width = Math.round(r.width * devicePixelRatio);
+        dc.height = Math.round(r.height * devicePixelRatio);
+        paintStrokes(dctx, dc.width, dc.height);
+      }
+      function paintStrokes(g, w, h) {
+        g.clearRect(0, 0, w, h);
+        g.lineCap = g.lineJoin = 'round';
+        g.strokeStyle = '#ff3030';
+        g.lineWidth = Math.max(3, w / 110);
+        for (const st of strokes) {
+          g.beginPath();
+          st.forEach(([x, y], i) => (i ? g.lineTo(x * w, y * h) : g.moveTo(x * w, y * h)));
+          g.stroke();
+        }
+      }
+      const pt = e => {
+        const r = dc.getBoundingClientRect();
+        return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+      };
+      dc.onpointerdown = e => {
+        dc.setPointerCapture(e.pointerId);
+        cur = [pt(e)];
+        strokes.push(cur);
+      };
+      dc.onpointermove = e => {
+        if (cur) {
+          cur.push(pt(e));
+          paintStrokes(dctx, dc.width, dc.height);
+        }
+      };
+      dc.onpointerup = () => {
+        cur = null;
+        $('ntext').focus();
+      };
+      addEventListener('resize', () => document.body.classList.contains('noting') && sizeDraw());
+
+      function openNote() {
+        if (!E) return;
+        if (playing) togglePlay();
+        const i = shotIdx(T),
+          ln = E.timing.lines[i],
+          p = free ? proxy.position : E.camera.position,
+          l = free ? controls.target : E.camLook;
+        noteCtx = {
+          t: +T.toFixed(3),
+          frame: Math.floor(T * FPS + 1e-6),
+          shot: ln.shot,
+          line: ln.text || '',
+          free,
+          cam: {p: p.toArray().map(v => +v.toFixed(3)), l: l.toArray().map(v => +v.toFixed(3)), fov: free ? proxy.fov : E.camera.fov},
+          camLine: camLine()
+        };
+        $('ctx').textContent =
+          `${fmt(T)} · frame ${noteCtx.frame} · shot ${ln.shot}${free ? ' · your free-camera framing is saved with it' : ''}`;
+        strokes = [];
+        document.body.classList.add('noting');
+        sizeDraw();
+        tab('notes');
+        $('ntext').value = '';
+        $('ntext').focus();
+      }
+      function closeNote() {
+        document.body.classList.remove('noting');
+        noteCtx = null;
+        strokes = [];
+      }
+      function snapshot() {
+        // the WebGL frame (+ 2D overlay canvas + caption word) with the drawing burned in, 540x960 JPEG
+        const c = document.createElement('canvas');
+        c.width = 540;
+        c.height = 960;
+        const g = c.getContext('2d');
+        g.drawImage(E.gl, 0, 0, 540, 960);
+        W.document.querySelectorAll('#ui canvas:not(#grain)').forEach(o => {
+          try {
+            g.drawImage(o, 0, 0, 540, 960);
+          } catch {}
+        });
+        const w = E.wordEl;
+        if ($('caps').checked && w && w.textContent) {
+          const r = w.getBoundingClientRect(),
+            cs = W.getComputedStyle(w);
+          g.font = `${cs.fontWeight} ${parseFloat(cs.fontSize) / 2}px ${cs.fontFamily}`;
+          g.textAlign = 'center';
+          g.textBaseline = 'top';
+          g.lineJoin = 'round';
+          g.lineWidth = 6;
+          g.strokeStyle = '#000';
+          g.fillStyle = cs.color;
+          g.strokeText(w.textContent, (r.left + r.width / 2) / 2, r.top / 2);
+          g.fillText(w.textContent, (r.left + r.width / 2) / 2, r.top / 2);
+        }
+        if (strokes.length) {
+          const d = document.createElement('canvas');
+          d.width = 540;
+          d.height = 960;
+          paintStrokes(d.getContext('2d'), 540, 960);
+          g.drawImage(d, 0, 0);
+        }
+        return c.toDataURL('image/jpeg', 0.85);
+      }
+      async function commitNote() {
+        if (!noteCtx) return;
+        const id = 'n' + Date.now().toString(36),
+          n = {
+            id,
+            ...noteCtx,
+            text: $('ntext').value.trim(),
+            drawn: strokes.length > 0,
+            img: `notes/${id}.jpg`,
+            done: false,
+            created: new Date().toISOString()
+          };
+        if (!n.free) {
+          delete n.cam;
+        } // the shot's own camera is in the code already; keep only user-framed cameras
+        let data;
+        try {
+          data = snapshot();
+        } catch (e) {
+          delete n.img;
+          status('frame capture failed: ' + e, true);
+        }
+        notes.push(n);
+        notes.sort((a, b) => a.t - b.t);
+        closeNote();
+        renderNotes();
+        await saveNotes(data ? {id, data} : null);
+        status(`saved note at ${fmt(n.t)} → ${NOTES_DIR}/notes.md`);
+      }
+      $('addnote').onclick = openNote;
+      $('nsave').onclick = commitNote;
+      $('ncancel').onclick = closeNote;
+      $('nclear').onclick = () => {
+        strokes = [];
+        paintStrokes(dctx, dc.width, dc.height);
+      };
+      $('ntext').addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          commitNote();
+        } else if (e.key === 'Escape') closeNote();
+        e.stopPropagation();
+      });
+      loadNotes();
+
+      // ---- (re)load the scene; keeps T, play state and the free camera across live reloads
+      function load() {
+        E = null;
+        status('loading…');
+        frame.onload = () => {
+          W = frame.contentWindow;
+          W.addEventListener('error', e =>
+            status((e.message || 'error') + (e.filename ? `\n${e.filename.replace(location.origin, '')}:${e.lineno}` : ''), true)
+          );
+          W.addEventListener('unhandledrejection', e => status('unhandled: ' + ((e.reason && e.reason.message) || e.reason), true));
+          const t0 = performance.now();
+          const wait = () => {
+            if (W.ready === true && W.__E) {
+              E = W.__E;
+              applyQuality();
+              buildTimeline();
+              $('caps').onchange();
+              seek(T);
+              W.__camOverride = null;
+              Promise.resolve(W.renderAt(T)).then(() => {
+                // free camera starts from this shot's camera
+                if (free && !proxy.userData.init) {
+                  grabShotCamera();
+                  proxy.userData.init = true;
+                }
+                setFree(free);
+              });
+              status(
+                `ready in ${((performance.now() - t0) / 1000).toFixed(1)} s · ${E.timing.lines.length} shots` +
+                  (W.SET_INFO ? ` · ${W.SET_INFO.fn} size ${W.SET_INFO.size.join('×')}` : '')
+              );
+            } else if (performance.now() - t0 > 60000)
+              status('scene never set window.ready — open it directly and check the console', true);
+            else setTimeout(wait, 50);
+          };
+          wait();
+        };
+        frame.src = SCENE;
+      }
+      if (SET_MODE) T = 1.5; // set preview starts on the 3/4 view
+      load();
+      try {
+        const ev = new EventSource('/__events');
+        ev.onmessage = m => {
+          if (m.data.startsWith('reload')) {
+            status(m.data);
+            load();
+          } else if (m.data.startsWith('notes ' + NOTES_DIR + '/notes.json')) loadNotes();
+        };
+      } catch {}
+    </script>
+  </body>
+</html>

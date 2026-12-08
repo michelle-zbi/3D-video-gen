@@ -1,0 +1,5 @@
+local_name,title,format,hook_type,length_s,wpm,cuts_per_min,voice,music,posted_at,ig_media_id,permalink,caption_hint,story_dir,tags
+never-open-the-door,Never open the door,horror,"town rule: ""In my town, there's one rule everyone follows.""",123,176,20.9,elevenlabs-liam (eleven_multilingual_v2),no,,,,open the door;never open;door,door,horror;rule-hook;long
+mars-bff,Mars BFF,what-if,"quote cold open: ""You're like a brother to me.""",108,195,26.6,elevenlabs-liam (eleven_multilingual_v2),no,,,,mars;bff;brother,mars,what-if;quote-hook;long
+six-seven,Six seven,horror (In this town),"town rule: ""In this town, nobody goes outside at six oh seven.""",57,169,29.3,elevenlabs-liam (eleven_multilingual_v2),no,,,,six seven;6:07;607;sixseven;#67,six7,horror;in-this-town;rule-hook;short
+stole-the-car,Stole the car,GTA-style escalation,"2nd-person setup: ""You need a car, so you steal the first one...""",55,230,23.0,elevenlabs-liam (eleven_multilingual_v2),no,,,,driving school;stole;steal;instructor,steal,escalation;gta;you-pov;short

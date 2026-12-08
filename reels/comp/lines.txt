@@ -1,0 +1,33 @@
+drone|In this town, the number on your chest is your total compensation.
+babies|Babies are born with an h-index.
+kinder|Kindergarteners have citations.
+walkpast|My neighbor once walked past an AI lab.
+offer100|They offered him a hundred million dollars.
+said_no|He said no.
+offer200|Now it's two hundred.
+dad|My dad is a software engineer.
+dadfall|His number keeps going down. He says it's the market.
+me|Me? My number is zero. I'm twenty two. I just graduated.
+apply|So I applied to be an AI researcher.
+posting|The job posting said: five years of experience in a technology invented two years ago.
+posting2|Must have a top paper. Must be under nineteen. Must enjoy sleeping at the office.
+kevin|My interviewer was a kid named Kevin. He's fourteen. He has forty thousand citations.
+attention|He asked me to explain attention.
+notpaying|I said I wasn't paying any.
+reject1|Rejected.
+quant|So I tried quant.
+room|The interview was in a room with no windows and one coin.
+flip|He flipped it and asked how much I'd pay to play.
+lunch|I asked if lunch was included.
+ev|He wrote down my expected value. It was negative.
+reject2|Rejected again.
+buzz|I was about to give up when my phone buzzed.
+final|A frontier AI lab. Final round. Today.
+screen|The interviewer was a screen. A very polite one.
+why|It asked one question. Why should we hire you?
+human|I said, because I'm human.
+asking|It said, that's exactly why we're asking.
+offer40|Then it offered me forty million dollars.
+title|The job title: teach the AI to do my job.
+monday|I start Monday. My number is going up.
+faster|Its number is going up faster.

@@ -1,0 +1,36 @@
+.env
+node_modules/
+.venv/
+*.mp4
+*.wav
+*.m4a
+*.mp3
+*.png
+*.jpg
+frames*/
+shots*/
+**/review_frames/
+**/voice/
+ref/
+assets/
+music/
+*.log
+.chrome_lock/
+*.rbxlx*
+
+# generated: check.py reports, archived intermediate frames, finished exports
+**/check/
+archive/generated/
+renders/
+logs/
+**/.render_cache/
+__pycache__/
+
+# experiments/painted_test: rendered passes, paintings, frames, videos
+experiments/painted_test/out/
+
+# third-party reference material and own account data (keep local)
+library/refs/
+library/comments/
+library/discover.*
+library/results.*

@@ -1,0 +1,25 @@
+aerial|In this town, everyone is born with a glowing number on their chest.
+chest|It's how many jumps you get. For your whole life.
+stuck|And when it hits zero, your feet stick to the ground. Forever.
+street|So nobody here jumps. Ever.
+puddle|Puddles? You walk around them.
+hoop|Basketball? Totally banned.
+grandma|Grandma Pearl has saved ninety-nine jumps for eighty years.
+grandma2|She says she's saving them for something special.
+kid|But me? I only had three.
+kidchest|Three jumps. The smallest number in town.
+school|The kids at school call me Three.
+truck|Then one day, the ice cream truck was parked at the top of the big hill.
+roll|And it started rolling.
+empty|Nobody was inside.
+playground|And at the bottom of the hill was the playground. Full of kids.
+crowd|Everybody froze. Nobody wanted to waste a jump.
+run|So I ran.
+jump1|Jump one. I landed on the side step.
+jump2|Jump two. I grabbed the window.
+jump3|Jump three. I dove inside and slammed the brake.
+stop|The truck stopped one inch from the swings.
+zero|My number hit zero.
+feet|My feet stuck to the floor of that truck. Forever.
+live|So now I live in an ice cream truck.
+best|Best. Life. Ever.

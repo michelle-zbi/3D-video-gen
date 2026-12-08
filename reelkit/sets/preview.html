@@ -1,0 +1,97 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      // Generic set preview: builds ONE set/prop factory and frames it from 4 automatic cameras (1 s "shot" each).
+      //   ?set=bedroom                 -> /reelkit/sets/bedroom.js (or a path: ?set=/reelkit/props/huss_props.js)
+      //   &fn=makeBedroom              -> factory to call (default: the first export named make*)
+      //   &opts={"clock":"4:20"}       -> JSON options passed as the 2nd argument
+      //   &call=night                  -> method on the returned object called every frame (lighting: night/day/lit/lamp...)
+      //   &look=day|night  &mood=inside  &ground=0  &ref=0 (no scale character)
+      // Shots: front (t 0-1), three_q (1-2), top (2-3), eye (3-4, reference character framed 'full' in front of the set).
+      // Used by reelkit/set_preview.sh (stills sheet) and reelkit/player.html?set=... (orbit around it).
+      import {createReel} from '/reelkit/engine.js';
+      import {makeGround} from '/reelkit/sets/terrain.js';
+
+      const Q = new URLSearchParams(location.search);
+      const setArg = Q.get('set') || 'bedroom',
+        look = Q.get('look') || 'day';
+      const modUrl = setArg.includes('/') ? setArg : `/reelkit/sets/${setArg}.js`;
+      const mod = await import(modUrl);
+      const fnName = Q.get('fn') || Object.keys(mod).find(k => k.startsWith('make') && typeof mod[k] === 'function');
+      if (!mod[fnName]) throw new Error(`${modUrl}: no factory ${fnName || 'make*'} (exports: ${Object.keys(mod).join(', ')})`);
+
+      const NAMES = ['front', 'three_q', 'top', 'eye'];
+      const timing = {total: NAMES.length, lines: NAMES.map((shot, i) => ({shot, text: '', start: i, end: i + 1}))};
+      const E = await createReel({look, timing, captions: {enabled: false}, camfx: {whip: 0}, grain: false});
+      const {THREE, V, cam, fr, mood, put, SKIN} = E;
+
+      if (Q.get('ground') !== '0') makeGround(E, {style: look === 'night' ? 'night' : 'day'});
+      const REF = Q.get('ref') === '0' ? null : E.makeChar({skin: SKIN.YEL, hair: 'none', shirt: 0x2f6fe0, pants: 0x2b3550, sleeves: true});
+
+      // build the set; everything it adds to the scene (or returns unparented) is what we frame
+      const before = new Set(E.scene.children);
+      const SET = await mod[fnName](E, JSON.parse(Q.get('opts') || '{}'));
+      for (const o of [SET, SET && SET.g, SET && SET.group]) if (o && o.isObject3D && !o.parent) E.scene.add(o);
+      const added = E.scene.children.filter(o => !before.has(o) && !(REF && o === REF.g));
+      const box = new THREE.Box3();
+      added.forEach(o => box.expandByObject(o));
+      if (box.isEmpty()) box.set(V(-5, 0, -5), V(5, 5, 5));
+      const C = box.getCenter(new THREE.Vector3()),
+        S = box.getSize(new THREE.Vector3());
+      window.SET_INFO = {
+        fn: fnName,
+        center: C.toArray().map(v => +v.toFixed(2)),
+        size: S.toArray().map(v => +v.toFixed(2)),
+        handles: SET && typeof SET === 'object' ? Object.keys(SET) : []
+      };
+      console.log('set preview', JSON.stringify(window.SET_INFO));
+
+      // framing: portrait 70 deg vertical FOV -> ~43 deg horizontal; fit the box's width/height, then step back half its depth
+      const TV = Math.tan(THREE.MathUtils.degToRad(35)),
+        TH = (TV * 1080) / 1920;
+      const fit = (w, h, d) => Math.max(w / 2 / TH, h / 2 / TV) * 1.08 + d / 2;
+      const big = Math.max(S.x, S.z) > 14; // rooms/streets: stand the scale character inside; props: beside it
+      const refPos = big ? V(C.x, box.min.y, C.z + S.z * 0.15) : V(box.max.x + 2.5, box.min.y, C.z);
+      const call = Q.get('call');
+      const light = () => {
+        mood(Q.get('mood') || (look === 'night' ? 'night' : 'day'));
+        if (call && SET && typeof SET[call] === 'function') SET[call]();
+      };
+
+      const shots = {
+        front(lt, f) {
+          const d = fit(S.x, S.y, S.z);
+          cam(V(C.x, C.y + S.y * 0.25, C.z + d), C, 70);
+        },
+        three_q(lt, f) {
+          const d = fit(Math.hypot(S.x, S.z), S.y, 0) * 0.85;
+          cam(V(C.x + d * 0.4, C.y + d * 0.6, C.z + d * 0.7), C, 70);
+        }, // 30 deg off the open +z side, high enough to see over side walls
+        top(lt, f) {
+          const d = fit(S.x, S.z, 0);
+          cam(V(C.x, box.max.y + d, C.z + 0.01), C, 70);
+        },
+        eye(lt, f) {
+          if (REF) fr(REF, 'full', 0);
+          else cam(V(C.x, 5, C.z + fit(S.x * 0.5, 6, 0)), V(C.x, 4, C.z), 70);
+        }
+      };
+      await E.run(shots, {
+        reset() {
+          light();
+          if (REF) {
+            put(REF, refPos.x, refPos.z, 0, Math.max(0, refPos.y));
+            E.face(REF, 'smile');
+          }
+        }
+      });
+    </script>
+  </body>
+</html>

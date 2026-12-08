@@ -1,0 +1,316 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// "MOG OFF" — comedy, third person. 1621: the Plymouth pilgrims challenge the Wampanoag to a mog off (aura stare-down) and lose
+// every round: hat drip (the hat buckle is a 19th-century myth), navigation (aimed for the Hudson, landed on Cape Cod),
+// farming (Tisquantum's fish-and-corn), dinner (5 deer vs one duck). Massasoit came with ~90 men for 3 days.
+// The Wampanoag are written as the calm, competent winners; the joke is pilgrim incompetence. Dress: deerskin mantles,
+// breechcloths, leggings, moccasins, shell beads; roach / long hair. No headdresses, no face paint.
+// Facts checked 2026-11-26 (sources in the commit message / report). Anime faces: reelkit/lib/anime_face.js.
+// Review: until mkdir .chrome_lock 2>/dev/null; do sleep 5; done; reelkit/review.sh mogoff; rmdir .chrome_lock
+// Full pipeline: reelkit/make_reel2.sh mogoff
+import {createReel} from '/reelkit/engine.js';
+import {makeGround} from '/reelkit/sets/terrain.js';
+import {makeParticles} from '/reelkit/lib/particles.js';
+import {animeFace} from '/reelkit/lib/anime_face.js';
+import {chadFace} from '/reelkit/lib/chad_face.js';
+import * as SkelU from 'three/addons/utils/SkeletonUtils.js';
+
+const HI = /^(POV|1621|MOG|OFF|ROUND|ONE|TWO|THREE|FINAL|JAWLINE|JAW|COLLAR|LOOKSMAXXING|MAXXING|MEWING|LOSS|INSTANT|ZERO|RESULTS|BUILT|DIFFERENT|AURA|MAYFLOWER|TWELVE|THOUSAND|FARMING|SEED|FISH|CORN|GROWS|NOTES|DINNER|FIVE|DEER|ONE|DUCK|NINETY|THREE|MOGGED|SWEATING)$/i;
+const E = await createReel({story: 'mogoff', look: 'day',
+  captions: {style: 'caps', hi: HI, color: '#ffd23a', css: 'top:1390px', map: {}},
+  camfx: {whip: .26, wobble: 1.4},
+  grade: 'warm', vignette: .3, grain: {amount: .03, size: 1.6},
+  title: '<span style="font-size:64px">THANKSGIVING 1621</span><br><b style="font-size:132px;color:#ffb020">MOG OFF</b>',
+  post: {bloom: [.1, .4, .97]}});
+const {renderer, THREE, V, vl, cam, mood, put, idle, P: POSE, hp, OV, D, popS, txt, sc, ox, panel, SKIN, M, mesh, box, rbox, cv, at, scene, sun, hemi, FX, hash, W, H} = E;
+const PI = Math.PI;
+const lights = (...a) => E.lights(...a);
+
+// ---------- captions: script words where whisper heard the same count; keywords
+{const Wd = E.WORDS; for (const l of E.timing.lines) { const toks = l.text.replace(/["“”]/g, '').split(/\s+/).filter(Boolean); const ix = [];
+   Wd.forEach((w, i) => { if (w.s >= l.start - .12 && w.s < l.end + .05) ix.push(i); });
+   if (ix.length === toks.length) ix.forEach((wi, k) => { Wd[wi].w = toks[k].replace(/[.,!?;:]+$/, '').toUpperCase(); }); }
+ for (const w of Wd) w.w = w.w.replace(/^["“]|["”]$/g, '').replace(/[.,!?;:]+$/, '').toUpperCase();
+ const FIXW = {MAGOFF: 'MOG OFF', MAXING: 'MAXXING', QUANTUM: 'TISQUANTUM', MOCKED: 'MOGGED', TUSCANTUM: 'TISQUANTUM'};
+ Wd.forEach((w, i) => { if (FIXW[w.w]) w.w = FIXW[w.w]; if (w.w === 'HIS' && Wd[i + 1] && /^QUANTUM/.test(Wd[i + 1].w)) w.w = 'TIS-'; });
+ for (const w of Wd) w.y = HI.test(w.w) || w.w === 'MOG OFF';
+ FX.kicks = Wd.filter(w => w.y).map(w => w.s - E.LEAD);}
+const cutOf = n => { const l = E.SH[n]; return l.i === 0 ? 0 : l.start - .08; };
+const wordT = (shot, re, def = .5) => { const l = E.SH[shot]; if (!l) return def; const w = E.WORDS.find(w => w.s >= l.start - .2 && w.s <= l.end + .05 && re.test(w.w)); return w ? w.s - cutOf(shot) : def; };
+const lineEnd = shot => { const l = E.SH[shot]; return l.end - cutOf(shot); };
+const sub = (lt, ts) => { let n = 0; for (const t of ts) if (lt >= t) n++; const t0 = n ? ts[n - 1] : 0; if (n) FX.sub(lt - t0); return [n, lt - t0]; };
+const cl01 = x => Math.min(1, Math.max(0, x));
+const sm = x => { x = cl01(x); return x * x * (3 - 2 * x); };
+
+// ---------- anime faces (set after put(): the engine resets faces every frame)
+const hx = c => '#' + new THREE.Color(c).getHexString();
+function af(c, ex) { const ch = c.chadMap && c.chadMap[ex]; if (ch) { c.faceM.map = chadFace(E.cv, ch, {skin: hx(c.skin), iris: c.iris, brow: c.browC}); c.faceM.needsUpdate = true; return; }
+  c.faceM.map = animeFace(E.cv, ex, {skin: hx(c.skin), iris: c.iris || ['#1a0c06', '#3a1c0c', '#7a4a20'], brow: c.browC || '#2a160c'}); c.faceM.needsUpdate = true; }
+// close-up on a head: d = distance in front of the face, yaw off the facing direction
+function cu(c, d, yaw = 0, {dy = 0, fov = 46, ly = -.1, lx = 0, lz = 0} = {}) { const h = hp(c); const a = c.g.rotation.y + yaw;
+  cam(V(h.x + Math.sin(a) * d, h.y + dy, h.z + Math.cos(a) * d), V(h.x + lx, h.y + ly, h.z + lz), fov); }
+
+// ---------- pilgrim kit (from reels/pilgrim): capotain hat with the (mythical) buckle, falling-band collar, coif, buckle shoes
+const BLK = M(0x1c1a1c, {roughness: .75}), WHT = M(0xf4f1e8, {roughness: .9}), GOLD = M(0xd8b048, {metalness: .8, roughness: .3});
+function pilgrimize(c, {woman = false, hat = true} = {}) {
+  if (woman) { rbox(1.62, .75, 1.55, WHT, c.headGroup, 0, .42, -.05, .2); rbox(1.62, .9, .25, WHT, c.headGroup, 0, .05, -.68, .1);
+    rbox(2.1, 1.7, .12, WHT, c.root, 0, 2.35, .56, .04); }
+  else if (hat) { const H_ = new THREE.Group(); H_.position.set(0, .62, 0); c.headGroup.add(H_); c.hat = H_;
+    mesh(new THREE.CylinderGeometry(1.15, 1.15, .07, 32), BLK, H_, 0, 0, 0); mesh(new THREE.CylinderGeometry(.6, .74, 1.15, 28), BLK, H_, 0, .6, 0);
+    mesh(new THREE.CylinderGeometry(.75, .76, .2, 28), M(0x0c0c0c, {roughness: .5}), H_, 0, .14, 0);
+    const bk = new THREE.Group(); bk.position.set(0, .14, .75); H_.add(bk); c.buckle = bk; for (const [w, h, x, y] of [[.36, .06, 0, .15], [.36, .06, 0, -.15], [.06, .36, .15, 0], [.06, .36, -.15, 0]]) box(w, h, .05, GOLD, bk, x, y, 0); }
+  const col = new THREE.Group(); col.position.set(0, 3.96, 0); c.root.add(col); c.collar = col; rbox(2.3, .1, 1.35, WHT, col, 0, 0, 0, .04);
+  for (const s of [-1, 1]) { const f = rbox(.75, .55, .08, WHT, col, s * .36, -.3, .55, .03); f.rotation.z = s * .12; }
+  if (!woman) { box(2.06, .3, 1.06, BLK, c.root, 0, 2.25, 0); box(.36, .26, .08, GOLD, c.root, 0, 2.25, .53); }
+  for (const L of [c.RL, c.LL]) { rbox(1.04, .32, 1.3, BLK, L, 0, -1.85, .1, .08); box(.4, .22, .06, GOLD, L, 0, -1.78, .76); }
+  return c; }
+const PIRIS = ['#10203a', '#2f5f9a', '#86b8e0'];
+const pilgrim = (o, hair, hc, {woman = false, hat = true, scale = 1} = {}) => { const c = E.makeChar({hair: 'none', sleeves: true, scale, ...o}); if (hair) D.addHair(c, hair, hc, {seed: 5}); c.iris = PIRIS; c.browC = '#5a3418'; return pilgrimize(c, {woman, hat}); };
+
+// ---------- Wampanoag kit: bare torso, deerskin mantle (cape + one-shoulder drape), breechcloth + belt, leggings, moccasins,
+// a wampum/shell bead necklace; hair = 'roach' (shaved sides, centre crest of hair + a short deer-hair roach) or 'long'
+const HAIR = M(0x141012, {roughness: .55});
+const DEER = [0x7a5a3a, 0x6e5034, 0x8a6a48], MOC = M(0x5a3a22, {roughness: .9});
+const SHELL = M(0xf2ece0, {roughness: .35}), PURP = M(0x5a3a6a, {roughness: .35});
+function wampanoag(skin, {hair = 'long', mantle = true, hide = 0, scale = 1} = {}) {
+  const dm = DEER[hide % 3], dark = M(new THREE.Color(dm).multiplyScalar(.72).getHex(), {roughness: .95}), hideM = M(dm, {roughness: .95});
+  const c = E.makeChar({skin, shirt: skin, pants: dm, hair: hair === 'long' ? 'long' : 'none', hairColor: 0x141012, sleeves: false, scale});
+  c.iris = ['#0e0806', '#2e180c', '#6a4220']; c.browC = '#1a0e08';
+  if (hair === 'roach') { rbox(.5, .3, 1.5, HAIR, c.headGroup, 0, .66, -.02, .12);
+    for (let i = 0; i < 6; i++) { const b = rbox(.32, .42, .16, M(i % 2 ? 0x8a2a1a : 0x1a1210, {roughness: .9}), c.headGroup, 0, .88, .5 - i * .2, .05); b.rotation.x = -.35; }
+    const lock = rbox(.3, .8, .25, HAIR, c.headGroup, 0, .1, -.72, .1); lock.rotation.x = .15; }
+  // breechcloth: belt + front/back flaps
+  box(2.06, .22, 1.06, dark, c.root, 0, 2.1, 0); rbox(.85, 1.35, .08, hideM, c.root, 0, 1.45, .56, .03); rbox(.85, 1.2, .08, hideM, c.root, 0, 1.5, -.56, .03);
+  // leggings seam + fringe, moccasins
+  for (const L of [c.RL, c.LL]) { box(.06, 1.5, .5, dark, L, L === c.RL ? .52 : -.52, -.9, 0); rbox(1.06, .34, 1.28, MOC, L, 0, -1.85, .1, .1); box(1.08, .08, 1.3, dark, L, 0, -1.66, .1); }
+  // mantle: cape on the back + a drape over the left shoulder to the right hip
+  if (mantle) { rbox(2.15, 2.0, .16, hideM, c.root, 0, 3.0, -.6, .05); const dr = rbox(.95, 2.7, 1.12, hideM, c.root, -.15, 3.05, 0, .1); dr.rotation.z = -.62;
+    for (let i = 0; i < 7; i++) box(.06, .3, .06, dark, c.root, -.95 + i * .3, 1.92, -.66); }
+  // shell bead necklace (white + purple wampum)
+  for (let i = 0; i < 11; i++) { const a = -1.2 + i * .24; mesh(new THREE.SphereGeometry(.085, 8, 6), i % 3 === 1 ? PURP : SHELL, c.root, Math.sin(a) * .62, 3.72 - Math.cos(a) * .3 + .3, .52 + Math.cos(a) * .02); }
+  return c; }
+
+// ---------- CAST
+const PIL = pilgrim({skin: SKIN.PALE, shirt: 0x2a2626, pants: 0x2a2626}, 'swept', 0x6a3a1c);
+D.addOutfit(PIL, 'waistcoat', {vest: 0x1c1a1c, shirt: 0xe8e2d2, pants: 0x2a2626});
+const PIL2 = pilgrim({skin: SKIN.PALE, shirt: 0x4a3a2a, pants: 0x3a3028}, 'short', 0x8a5a2a);
+const PIL3 = pilgrim({skin: SKIN.PALE, shirt: 0x5a6a4a, pants: 0x2a2a2a}, null, 0, {woman: true});
+const PILS = [PIL, PIL2, PIL3];
+const W1 = wampanoag(0x8a5a3c, {hair: 'roach', hide: 0, scale: 1.04});
+const W2 = wampanoag(0x7e5236, {hair: 'long', hide: 1});
+const W3 = wampanoag(0x946446, {hair: 'roach', hide: 2, mantle: false});
+const TIS = wampanoag(0x80553a, {hair: 'long', hide: 2});
+const WX = [0, 1, 2, 3, 4, 5].map(i => wampanoag([0x8a5a3c, 0x6f4a32, 0x946446, 0x7e5236][i % 4], {hair: i % 2 ? 'long' : 'roach', hide: i, mantle: i % 3 !== 2, scale: .96 + hash(i + 40) * .08}));
+const WAMP = [W1, W2, W3, TIS, ...WX];
+// chad faces (lib/chad_face.js): the Wampanoag win effortlessly, the pilgrim is a try-hard chad that falls apart
+for (const c of WAMP) c.chadMap = {serene: 'smolder', unimpressed: 'stoic', deadpan: 'unbothered', determined: 'sigma'};
+PIL.chadMap = {smug: 'smirk', determined: 'jawclench', furious: 'jawclench', mewing: 'mewing', nervous: 'cope', despair: 'mogged'};
+
+// ---------- props
+const PX = makeParticles(E);
+// notebook + quill
+const BOOK = new THREE.Group(); scene.add(BOOK); E.transient(BOOK);
+rbox(1.0, .14, 1.3, M(0x5a2a18), BOOK, 0, 0, 0, .03); rbox(.92, .08, 1.22, M(0xf4ecd8), BOOK, 0, .1, 0, .02);
+const QUILL = new THREE.Group(); scene.add(QUILL); E.transient(QUILL);
+{const q = mesh(new THREE.CylinderGeometry(.03, .05, 1.4, 6), M(0xf8f8f0), QUILL, 0, .7, 0); const v = rbox(.3, 1.0, .04, M(0xf2f0e8), QUILL, .12, 1.0, 0, .02); v.rotation.z = -.2;}
+// seed, fish, mounds, corn
+const SEED = mesh(new THREE.SphereGeometry(.12, 10, 8), M(0xe8c040), scene, 0, 0, 0); E.transient(SEED);
+const MOUNDM = M(0x5a3a22, {roughness: 1});
+const mound = () => { const m = mesh(new THREE.SphereGeometry(1.4, 20, 10, 0, PI * 2, 0, PI / 2), MOUNDM, scene, 0, 0, 0); m.scale.y = .45; return m; };
+const MOUND1 = mound(), MOUND2 = mound();
+const FISH = await E.A('kenney/survival-kit/fish', {width: 1.6}); scene.add(FISH); E.transient(FISH);
+const CORN = await E.A('kenney/nature-kit/crops_cornStageD', {height: 7}); scene.add(CORN); E.transient(CORN);
+const CORNS = []; for (let i = 0; i < 6; i++) { const cc = CORN.clone(); scene.add(cc); E.transient(cc); CORNS.push(cc); }
+const SPARK = PX.add('sparks', {rate: 40, life: [.4, .9]});
+// animals: five deer, one duck
+const DEERM = await E.A('polyfork/deer-base', {height: 5.2});
+const DEERS = [0, 1, 2, 3, 4].map(() => { const d = SkelU.clone(DEERM); scene.add(d); E.transient(d); return d; });
+const DUCK = await E.A('polyfork/duck-base', {height: 2.4}); scene.add(DUCK); E.transient(DUCK);
+
+// ---------- WORLD: the 1621 village (from reels/pilgrim, x=-800) + a few wetus (Wampanoag houses) on the east side
+const GRND = makeGround(E, {style: 'day', hills: true});
+const VX = -800;
+const VIL_G = new THREE.Group(); VIL_G.position.set(VX, 0, 0); scene.add(VIL_G);
+const clap = cv(256, 256, (g, w, h) => { g.fillStyle = '#7a5a3a'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 32) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, y + 28, w, 4); g.fillStyle = 'rgba(255,230,190,.08)'; g.fillRect(0, y, w, 6); } for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(40,20,10,${hash(i) * .2})`; g.fillRect(hash(i + 1) * w, hash(i + 2) * h, 20 + hash(i + 3) * 40, 2); } });
+clap.wrapS = clap.wrapT = THREE.RepeatWrapping;
+const thatch = cv(256, 256, (g, w, h) => { g.fillStyle = '#b8954e'; g.fillRect(0, 0, w, h); for (let i = 0; i < 2200; i++) { const x = hash(i) * w, y = hash(i + 9) * h; g.strokeStyle = `rgba(${hash(i + 3) > .5 ? '90,60,20' : '240,210,140'},${.25 + hash(i + 4) * .3})`; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (hash(i + 5) - .5) * 4, y + 14); g.stroke(); } for (let y = 0; y < h; y += 42) { g.fillStyle = 'rgba(60,40,10,.35)'; g.fillRect(0, y, w, 4); } });
+thatch.wrapS = thatch.wrapT = THREE.RepeatWrapping;
+function cottage(x, z, ry, w = 10, d = 8, hw = 6) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; VIL_G.add(g);
+  const t = clap.clone(); t.needsUpdate = true; t.repeat.set(w / 6, hw / 6); box(w, hw, d, new THREE.MeshStandardMaterial({map: t, roughness: .9}), g, 0, hw / 2, 0);
+  const sh = new THREE.Shape(); sh.moveTo(-d / 2 - .8, 0); sh.lineTo(0, d * .75); sh.lineTo(d / 2 + .8, 0); sh.lineTo(-d / 2 - .8, 0);
+  const rg = new THREE.ExtrudeGeometry(sh, {depth: w + 1.4, bevelEnabled: false}); rg.translate(0, 0, -(w + 1.4) / 2);
+  const tt = thatch.clone(); tt.needsUpdate = true; tt.repeat.set(.15, .15); const roof = mesh(rg, new THREE.MeshStandardMaterial({map: tt, roughness: 1}), g, 0, hw - .2, 0); roof.rotation.y = PI / 2;
+  box(1.6, 4, 1.6, M(0x7a6a5a, {roughness: 1}), g, w * .3, hw + d * .55, 0);
+  box(2.2, 4, .3, M(0x4a2e18), g, -w * .15, 2, d / 2 + .1); for (const s of [-1, 1]) box(1.6, 1.4, .3, M(0x2a2018), g, w * .25 * s + w * .1, 3.6, d / 2 + .1);
+  return g; }
+for (const [x, z, ry, w] of [[-26, -30, .2, 11], [-6, -40, 0, 12], [16, -34, -.15, 10], [34, -18, -.6, 9], [-40, -8, .7, 9], [6, -70, .1, 11], [-24, -64, .3, 10]]) cottage(x, z, ry, w);
+for (let i = 0; i < 70; i++) { const a = -PI * .95 + i / 69 * PI * .9, r = 88; const p = mesh(new THREE.CylinderGeometry(.55, .6, 9 + hash(i) * 2, 7), M(0x6a4a2a, {roughness: 1}), VIL_G, Math.cos(a) * r, 4.5, Math.sin(a) * r * .9 - 20); mesh(new THREE.ConeGeometry(.6, 1.2, 7), M(0x6a4a2a), VIL_G, p.position.x, 9.8 + hash(i) * 2, p.position.z); }
+await Promise.all([['kenney/nature-kit/tree_oak_fall', -48, -40, 22], ['kenney/nature-kit/tree_default_fall', 46, -46, 20], ['kenney/nature-kit/tree_fat_fall', 28, -62, 18], ['kenney/nature-kit/tree_oak_fall', -14, -86, 24], ['kenney/nature-kit/tree_tall_fall', 66, -10, 22],
+  ['kenney/nature-kit/tree_default_fall', -66, 4, 18], ['kenney/nature-kit/tree_oak_fall', 74, 40, 22], ['kenney/nature-kit/tree_fat_fall', -70, 52, 18], ['polyfork/cozy-farm/hay-bale', 22, -12, 3.2], ['polyfork/cozy-farm/hay-bale', 25, -10, 3.2], ['polyfork/cozy-farm/corn-crop', -30, -18, 6], ['polyfork/cozy-farm/pumpkin-crop', 14, -20, 3],
+  ['kenney/survival-kit/campfire-pit', 16, 4, 3]].map(([id, x, z, h]) => at(VIL_G, id, {height: h}, x, 0, z, hash(x) * 6).catch(() => null)));
+const FIRE = PX.add('fire', {at: V(VX + 16, .8, 4), scale: 1.6});
+// wetus: domed houses of bent saplings covered with bark/mats
+const bark = cv(256, 256, (g, w, h) => { g.fillStyle = '#8a7258'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 22) { g.fillStyle = `rgba(${hash(x) > .5 ? '60,44,30' : '170,150,120'},.45)`; g.fillRect(x, 0, 20, h); }
+  for (let y = 0; y < h; y += 64) { g.fillStyle = 'rgba(40,28,16,.6)'; g.fillRect(0, y, w, 5); } for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(30,20,10,${hash(i + 3) * .25})`; g.fillRect(hash(i) * w, hash(i + 1) * h, 2, 10 + hash(i + 2) * 20); } });
+bark.wrapS = bark.wrapT = THREE.RepeatWrapping; bark.repeat.set(4, 2);
+function wetu(x, z, r, ry) { const g = new THREE.Group(); g.position.set(VX + x, 0, z); g.rotation.y = ry; scene.add(g);
+  const d = mesh(new THREE.SphereGeometry(r, 28, 12, 0, PI * 2, 0, PI / 2), new THREE.MeshStandardMaterial({map: bark, roughness: 1}), g, 0, 0, 0); d.scale.y = .72;
+  for (const k of [.3, .6]) { const t = mesh(new THREE.TorusGeometry(r * Math.cos(Math.asin(k)) * 1.01, .1, 6, 40), M(0x4a3420), g, 0, r * .72 * k, 0); t.rotation.x = PI / 2; }
+  const dr = box(2.0, 3.0, 1.4, M(0x1a120a), g, 0, 1.5, r - .45); mesh(new THREE.CylinderGeometry(.6, .6, .3, 12), M(0x2a1c10), g, 0, r * .72, 0); return g; }
+for (const [x, z, r, ry] of [[40, 22, 6, -1.4], [52, 40, 6.5, -1.9], [36, 52, 5.5, -2.4], [58, 10, 5, -1.1]]) wetu(x, z, r, ry);
+// the harvest table (outdoors, x=VX, z=-6): plank table, benches on both sides, fowl, corn, bread
+const FT = new THREE.Group(); FT.position.set(VX, 0, -6); scene.add(FT);
+{const wood = M(0x7a5232, {roughness: .85}); rbox(20, .45, 4.2, wood, FT, 0, 3.4, 0, .08); for (const x of [-9, 9]) for (const z of [-1.6, 1.6]) box(.5, 3.2, .5, wood, FT, x, 1.6, z);
+ for (const z of [-3.4, 3.4]) { rbox(20, .35, 1.6, wood, FT, 0, 2.0, z, .06); for (const x of [-8.5, 8.5]) box(.4, 2, .4, wood, FT, x, 1, z); }
+ const fowl = await E.A('kenney/food-kit/turkey', {width: 2.4}); for (const x of [-6.5, 6.5]) { const f = fowl.clone(); f.position.set(x, 3.65, -.3); FT.add(f); }
+ for (const [id, x, z, h] of [['kenney/food-kit/corn', -3, .8, .5], ['kenney/food-kit/corn', 3.8, 1, .5], ['kenney/food-kit/bread', 4.5, -.6, .7], ['kenney/food-kit/meat-ribs', -8.5, .6, .6], ['kenney/food-kit/meat-ribs', 1.2, -.8, .6], ['kenney/food-kit/bread', -4, -1, .7], ['kenney/food-kit/pumpkin', 8.6, -.9, 1.2]])
+   await at(FT, id, {height: h}, x, 3.62, z, hash(x) * 6).catch(() => null);}
+
+// ---------- arena: pilgrims on the west (facing +x), Wampanoag on the east (facing -x)
+const AX = VX, AZ = 24;
+function lineup(T, pe = 'determined', we = 'serene', {all = true} = {}) {
+  put(PIL, AX - 4.2, AZ, PI / 2); idle(PIL, T); af(PIL, pe);
+  put(W1, AX + 4.2, AZ, -PI / 2); idle(W1, T, 3); af(W1, we); fold(W1);
+  if (!all) return;
+  put(PIL2, AX - 7.4, AZ - 3.6, PI / 2 + .2); idle(PIL2, T, 1); af(PIL2, 'grin');
+  put(PIL3, AX - 7.4, AZ + 3.6, PI / 2 - .2); idle(PIL3, T, 2); af(PIL3, 'nervous');
+  put(W2, AX + 7.4, AZ - 3.6, -PI / 2 - .2); idle(W2, T, 4); af(W2, 'serene');
+  put(W3, AX + 7.4, AZ + 3.6, -PI / 2 + .2); idle(W3, T, 5); af(W3, 'unimpressed'); fold(W3); }
+const fold = c => { c.RA.rotation.set(-.95, 0, -.8); c.LA.rotation.set(-.95, 0, .8); };
+const villageLight = (T) => { mood('day'); sun.intensity *= 1.05; hemi.color.setHex(0xfff0d8); E.grade('warm', .9); scene.fog.color.setHex(0xe8d8c0); FIRE.update(T); };
+function kneel(c, lean = .35) { c.RL.rotation.x = 1.5; c.LL.rotation.x = 1.5; c.root.position.y = -1.75 * c.baseScale; c.root.rotation.x = lean; }
+// ROUND n card over an orbiting low two-shot
+function roundCard(lt, T, n, label, dir = 1) { villageLight(T); E.grade('punchy', .5); lineup(T, 'determined', 'unimpressed');
+  const a = dir * (.12 + lt * .3), r = 21 - lt * 3.5; cam(V(AX + Math.sin(a) * r, 3.6 + lt * .8, AZ + Math.cos(a) * r), V(AX, 4.4, AZ), 54);
+  const g = ox(); g.fillStyle = 'rgba(8,4,2,.35)'; g.fillRect(0, 0, W, H);
+  OV.sfxWord({text: n, x: 540, y: 720, lt, color: '#ffd23a', size: n.length > 7 ? 140 : 190, dur: 9, angle: -6});
+  if (lt > .15) sc(540, 900, popS(lt - .15, .22), 1, () => txt(label, 540, 900, 84, '#fff', {sw: 14})); }
+// a deer walking (bob + leg-less glide; the model is static)
+function deerAt(d, x, z, ry, t, ph = 0) { d.visible = true; d.position.set(x, Math.abs(Math.sin(t * 7 + ph)) * .18, z); d.rotation.set(0, ry, Math.sin(t * 7 + ph) * .03); }
+
+// ---------- aura meter (top HUD), a pure function of T: the pilgrim share drops at each lost round
+const absW = (shot, re, def) => cutOf(shot) + wordT(shot, re, def);
+let DROPS = null;
+function auraP(T) { if (!DROPS) DROPS = [[absW('loss', /^MINUS$/, 1.6), .36], [absW('mew', /^ZERO$/, 2.9), .24], [absW('fish', /^NOTES$/, 3.6), .13], [absW('duck', /^DUCK$/, .9), .06], [absW('guests', /^MOGGED$/, 3.2), .0]];
+  let p = .5, last = -9, from = .5; for (const [t, v] of DROPS) { if (T < t) break; last = t; p = from + (v - from) * sm((T - t) / .35); from = v; }
+  return {p, kick: Math.max(0, 1 - (T - last) * 3)}; }
+function auraHUD(T) { const g = ox(); const {p, kick} = auraP(T); const x0 = 70, w = 940, y = 120, h = 54;
+  sc(540, 150, 1 + kick * .06, 1, () => { panel(g, x0 - 24, 52, w + 48, 170, 34, 'rgba(14,10,8,.78)');
+    txt('AURA', 540, 84, 40, '#ffd23a', {sw: 0});
+    txt('PILGRIMS', x0 + 6, 84, 34, '#fff', {sw: 0, align: 'left'}); txt('WAMPANOAG', x0 + w - 6, 84, 34, '#fff', {sw: 0, align: 'right'});
+    g.save(); g.beginPath(); g.roundRect(x0, y, w, h, 27); g.clip(); g.fillStyle = '#2a7a4a'; g.fillRect(x0, y, w, h);
+    const pw = Math.max(0, p * w); g.fillStyle = kick > .3 ? '#ff4a3a' : '#c8b8a0'; g.fillRect(x0, y, pw, h); g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(x0, y, w, h * .35); g.restore();
+    g.strokeStyle = '#fff'; g.lineWidth = 5; g.beginPath(); g.roundRect(x0, y, w, h, 27); g.stroke();
+    txt(`${Math.round(p * 100)}%`, x0 + 60, y + h / 2 + 2, 36, '#111', {sw: 0}); txt(`${Math.round((1 - p) * 100)}%`, x0 + w - 66, y + h / 2 + 2, 36, '#fff', {sw: 0}); }); }
+
+let ENDC = -1;
+// ---------- SHOTS
+const shots = {
+  hook(lt, f, T) { const tp = wordT('hook', /^PILGRIMS$/, 2.6) - .15, tm = wordT('hook', /^MOG$/, 4.3) - .2; const t1 = 1.3; const [n0, sl] = sub(lt, [t1, tp, tm]); villageLight(T);
+    if (n0 === 1) { lineup(T, 'smug', 'serene'); E.title.style.opacity = 1; cam(V(AX + 1.5 - sl * 2.2, 3.0 + sl * .5, AZ + 11 - sl * 1.5), V(AX - 6, 4.4, AZ), 54); return; }
+    const n = n0 > 1 ? n0 - 1 : 0;
+    if (n === 0) { lineup(T, 'smug', 'serene'); E.title.style.opacity = 1; const k = lt / t1;
+      cam(V(AX + 2 - k * 2, 3.4 + k * .6, AZ + 23 - k * 7), V(AX, 4.4, AZ), 62); OV.sfxWord({text: 'POV', x: 540, y: 560, lt, color: '#ffd23a', size: 120, dur: 9}); return; }
+    if (n === 1) { lineup(T, 'smug', 'serene'); POSE.point(PIL); PIL.RA.rotation.y = .15; cu(PIL, 5.2 - sl * 1.2, -.45, {dy: -.6, fov: 48, ly: -.5}); return; }
+    lineup(T, 'smug', 'unimpressed'); cu(W1, 4.6 - sl * 1.1, .3, {dy: -.4, fov: 46, ly: -.4});
+    OV.sfxWord({text: 'MOG OFF', x: 540, y: 1180, lt: sl, color: '#ff4a3a', size: 170, dur: 9, angle: -7}); },
+  stare(lt, f, T) { const t1 = .75, t2 = wordT('stare', /^THE$/, 1.7) - .1; const [n, sl] = sub(lt, [t1, t2]); villageLight(T);
+    if (n === 0) { lineup(T, 'determined', 'deadpan'); cu(PIL, 3.4 - sl * .6, 0, {fov: 44}); return; }
+    if (n === 1) { lineup(T, 'determined', 'unimpressed'); cu(W1, 5.4 - sl * 1.2, .35, {fov: 46, dy: .3, ly: -.3}); return; }
+    lineup(T, 'nervous', 'deadpan'); PIL.root.position.x = Math.sin(sl * 40) * .03; cu(PIL, 4.4 - sl * .8, .25, {fov: 46, dy: .2});
+    E.sweat(380, 520, sl); E.sweat(700, 470, sl + .4); },
+  round1(lt, f, T) { roundCard(lt, T, 'ROUND 1', 'JAWLINE', 1); },
+  jaw(lt, f, T) { const tp = wordT('jaw', /^POPS$/, 1.8), tw = wordT('jaw', /^WAMPANOAG$/, 2.9) - .2; const [n, sl] = sub(lt, [tw]); villageLight(T);
+    if (n === 0) { lineup(T, 'furious', 'serene'); PIL.root.position.x = Math.sin(lt * 50) * .025; PIL.headPivot.rotation.x = -.08;
+      const k = Math.max(0, lt - tp + .05); if (k > 0) { PIL.collar.position.set(.4 * k, 3.96 + 5 * k - 9 * k * k, .9 * k); PIL.collar.rotation.set(k * 7, k * 3, k * 5); }
+      if (lt < tp - .5) cu(PIL, 5.2 - lt * 1.2, -.35 + lt * .2, {fov: 46, dy: -.4, ly: -.4});
+      else { FX.sub(lt - tp + .5); cu(PIL, 7.5 - (lt - tp) * .8, .2, {fov: 52, dy: -.6, ly: -1.2}); if (k > 0) OV.sfxWord({text: 'POP!', x: 760, y: 560, lt: k, color: '#fff', size: 130, dur: 9}); }
+      E.shake = .06; return; }
+    lineup(T, 'nervous', 'serene'); PIL.collar.position.set(.6, -10, 0); W1.headPivot.rotation.x = -.12; cu(W1, 6.2 - sl * 2.2, -.45 + sl * .35, {fov: 46, dy: -.5, ly: -.15});
+    OV.statPop({text: 'JAWLINE: 10/10', x: 540, y: 1180, lt: sl - .25, color: '#ffd23a', size: 100, dur: 9, rise: 30}); },
+  loss(lt, f, T) { const tm = wordT('loss', /^MINUS$/, 1.6) - .12; const [n, sl] = sub(lt, [tm]); villageLight(T); PIL.collar.position.set(.6, -10, 0);
+    if (n === 0) { lineup(T, 'despair', 'deadpan'); E.grade('bleach', .5); cu(PIL, 6.5 - sl * 2, .4, {fov: 50, dy: .6, ly: -.8});
+      OV.sfxWord({text: 'AURA LOSS', x: 540, y: 1150, lt: sl - .05, color: '#ff3a2a', size: 150, dur: 9, angle: -8}); OV.glitch && OV.glitch(Math.max(0, .6 - sl), T); return; }
+    lineup(T, 'cry', 'deadpan'); E.grade('bleach', .6); PIL.headPivot.rotation.x = .18; cu(PIL, 4.2 - sl * 1.0, -.2, {fov: 46});
+    OV.statPop({text: '−1000 AURA', x: 540, y: 640, lt: sl - .1, color: '#ff3a2a', size: 120, dur: 9, rise: 40}); },
+  round2(lt, f, T) { roundCard(lt, T, 'ROUND 2', 'LOOKSMAXXING', -1); },
+  mew(lt, f, T) { const th = wordT('mew', /^HE'S$/, 1.3) - .12, tz = wordT('mew', /^ZERO$/, 2.9) - .12; const [n, sl] = sub(lt, [th, tz]); villageLight(T);
+    if (n === 0) { lineup(T, 'mewing', 'unimpressed'); PIL.headPivot.rotation.x = -.18; cu(PIL, 3.6 - sl * .7, .3, {fov: 44, dy: -.5, ly: -.3});
+      OV.sfxWord({text: 'MEWING…', x: 540, y: 1180, lt: sl - .15, color: '#9fd8ff', size: 110, dur: 9, angle: -4}); return; }
+    if (n === 1) { lineup(T, 'nervous', 'unimpressed'); PIL.headPivot.rotation.x = -.18; const h = hp(PIL); cam(V(h.x + 6.5 - sl * 1.4, h.y + .2, h.z - 3.5 + sl), h.clone().add(V(0, -.3, 0)), 48);
+      E.sweat(560, 520, sl); const d = Math.floor(1 + 365 * sm(sl / (tz - th)));
+      sc(540, 1180, popS(sl, .2), 1, () => { panel(ox(), 250, 1110, 580, 140, 30, 'rgba(12,15,22,.88)'); txt(`DAY ${d}`, 540, 1182, 84, '#fff', {sw: 0}); }); return; }
+    lineup(T, 'despair', 'serene'); cu(PIL, 5.2 - sl * 1.4, -.35, {fov: 48, dy: .3});
+    E.stampPass(sl - .05, '0 RESULTS', '#e8201a'); },
+  home(lt, f, T) { const t1 = wordT('home', /^TWELVE$/, 1.6) - .25; const [n, sl] = sub(lt, [t1]); villageLight(T);
+    put(W1, VX + 30, 20, -1.1); af(W1, 'serene'); idle(W1, T); put(W2, VX + 33, 25, -1.4); af(W2, 'serene'); idle(W2, T, 1); fold(W1);
+    put(WX[0], VX + 44, 30, -1.6); af(WX[0], 'smile'); idle(WX[0], T, 2); put(WX[1], VX + 47, 18, -1.2); af(WX[1], 'serene');
+    if (n === 0) { cam(V(VX + 16 + lt * 3, 3.2 + lt * 4, 36 - lt * 2.5), V(VX + 36, 4.5 + lt * .8, 26), 60 - lt * 4); return; }
+    cu(W1, 5.2 - sl * 1.2, -.2, {fov: 46, dy: -.3, ly: -.6});
+    OV.statPop({text: '12,000+ YEARS', x: 540, y: 700, lt: sl - .1, color: '#ffd23a', size: 110, dur: 9, rise: 40});
+    OV.sfxWord({text: 'BUILT DIFFERENT', x: 540, y: 1180, lt: sl - (wordT('home', /^BUILT$/, 2.4) - t1) + .05, color: '#7ae05a', size: 110, dur: 9, angle: -6}); },
+  round3(lt, f, T) { roundCard(lt, T, 'ROUND 3', 'FARMING', 1); },
+  seed(lt, f, T) { const tg = wordT('seed', /^GLARES$/, 1.3) - .15; const [n, sl] = sub(lt, [tg]); villageLight(T);
+    const fx = VX - 28, fz = 36; MOUND1.visible = true; MOUND1.position.set(fx, 0, fz); put(PIL, fx - 2.6, fz, PI / 2); kneel(PIL, .45);
+    PIL.RA.rotation.set(-.55, 0, -.15); PIL.LA.rotation.set(-.3, 0, .2); af(PIL, n ? 'furious' : 'determined');
+    if (n === 0) { SEED.visible = true; const t = Math.max(0, lt - .45); SEED.position.set(fx - .3, Math.max(.6, 2.4 - 6 * t * t), fz);
+      cam(V(fx + 4.5 - lt * .7, 3.0, fz + 7.5 - lt * .8), V(fx - 1.2, 2.0, fz), 46); return; }
+    // the pilgrim glaring down at the mound, seen from just above the dirt
+    const h = hp(PIL); cam(V(fx + 1.8, 1.9 + sl * .2, fz + .8), h.clone().add(V(0, -.4, 0)), 50 - sl * 4);
+    sc(540, 1180, popS(sl, .2), 1, () => txt('0 CORN', 540, 1180, 120, '#ff4a3a', {sw: 18})); },
+  fish(lt, f, T) { const tg = wordT('fish', /^GROWS$/, 2.0) - .3, tn = wordT('fish', /^TAKES$/, 3.4) - .4; const [n, sl] = sub(lt, [tg, tn]); villageLight(T);
+    const fx = VX - 22, fz = 40; MOUND2.visible = true; MOUND2.position.set(fx, 0, fz);
+    if (n === 0) { put(TIS, fx, fz - 2.5, 0); TIS.root.rotation.x = .3; af(TIS, 'determined'); TIS.RA.rotation.set(-.75, 0, .25); TIS.headPivot.rotation.x = .25;
+      FISH.visible = true; TIS.g.updateMatrixWorld(true); const hnd = TIS.RA.localToWorld(V(0, -2.1, .2)); const d = sm((lt - .6) / .7);
+      FISH.position.set(hnd.x + (fx - hnd.x) * d, hnd.y + (.5 - hnd.y) * d, hnd.z + (fz - hnd.z) * d); FISH.rotation.set(0, 0, PI / 2 - d * .4);
+      cam(V(fx + 4.2 - lt * .6, 3.6 - lt * .2, fz + 6.5 - lt * .9), V(fx, 2.6, fz - 1.2), 50); return; }
+    if (n === 1) { put(TIS, fx + 3.4, fz + .6, -PI / 2 - .3); af(TIS, 'serene'); idle(TIS, T); const g = sm(sl / .9);
+      CORNS.forEach((c, i) => { const k = sm((sl - i * .12) / .7); c.visible = k > 0; c.scale.setScalar(Math.max(.001, k) * CORN.scale.x); c.position.set(fx + (i % 3 - 1) * 1.6, 0, fz + (i < 3 ? -.8 : .8)); c.rotation.y = i; });
+      SPARK.update(sl, {at: () => V(fx, 1 + g * 4, fz)}); cam(V(fx - 1.5, 2 + sl * 3.2, fz + 9 - sl), V(fx, 2.5 + g * 3, fz), 54);
+      OV.sfxWord({text: '+CORN', x: 540, y: 600, lt: sl - .2, color: '#7ae05a', size: 140, dur: 9}); return; }
+    CORNS.forEach((c, i) => { c.visible = true; c.scale.setScalar(CORN.scale.x); c.position.set(fx + (i % 3 - 1) * 1.6, 0, fz + (i < 3 ? -.8 : .8)); c.rotation.y = i; });
+    put(PIL, fx - 4.5, fz + 3.5, PI * .75); af(PIL, 'awe'); PIL.LA.rotation.set(-1.3, 0, -.3); PIL.RA.rotation.set(-1.25 + Math.sin(sl * 18) * .08, 0, .35);
+    PIL.headPivot.rotation.x = .3; PIL.g.updateMatrixWorld(true); BOOK.visible = true; BOOK.position.copy(PIL.g.localToWorld(V(-.15, 3.0, 2.1))); BOOK.quaternion.copy(PIL.g.quaternion); BOOK.rotateX(.5);
+    QUILL.visible = true; QUILL.position.copy(PIL.RA.localToWorld(V(0, -2.15, .2))); QUILL.quaternion.copy(PIL.g.quaternion); QUILL.rotateX(-.6); QUILL.rotateZ(Math.sin(sl * 18) * .2);
+    cu(PIL, 5.6 - sl * 1.2, .35, {fov: 48, dy: .4, ly: -.9}); },
+  round4(lt, f, T) { roundCard(lt, T, 'FINAL ROUND', 'WHO BROUGHT DINNER?', -1); },
+  deer(lt, f, T) { villageLight(T); const z0 = 14 + lt * 3.2;
+    const crew = [W1, W2, W3, WX[0], WX[1]], off = [[0, 0], [-4, -3.5], [4, -3.5], [-8, -7], [8, -7]];
+    crew.forEach((c, i) => { const x = AX + 18 + off[i][0], z = z0 + off[i][1]; put(c, x, z, 0); E.walk(c, T + i * .3, .45, 6); af(c, i === 0 ? 'determined' : 'serene');
+      deerAt(DEERS[i], x + (i % 2 ? -2.6 : 2.6), z + .8, (i % 2 ? .45 : -.45), T, i); });
+    cam(V(AX + 18 + Math.sin(lt * .5) * 1.5, 2.6 + lt * .4, z0 + 15 - lt * .6), V(AX + 18, 4, z0 - 3), 58);
+    OV.statPop({text: '5 DEER', x: 540, y: 620, lt: lt - wordT('deer', /^FIVE$/, 1.0) + .1, color: '#7ae05a', size: 150, dur: 9, rise: 40}); },
+  duck(lt, f, T) { villageLight(T); put(PIL, AX - 4.2, AZ, PI / 2 + .35); idle(PIL, T); af(PIL, lt < .45 ? 'grin' : 'nervous');
+    PIL.RA.rotation.set(0, 0, 2.7 - Math.sin(lt * 9) * .08); PIL.g.updateMatrixWorld(true); DUCK.visible = true; DUCK.position.copy(PIL.RA.localToWorld(V(0, -2.4, 0))); DUCK.position.y -= .4;
+    DUCK.rotation.set(0, PI / 2 + .35 + Math.sin(lt * 6) * .3, 0);
+    put(W1, AX + 4.2, AZ, -PI / 2); af(W1, 'deadpan'); fold(W1);
+    const h = hp(PIL); cam(V(h.x + 7.5 - lt * 1.6, h.y - .6, h.z + 3.5), V(h.x + .2, h.y + .8, h.z), 52);
+    OV.statPop({text: '1 DUCK', x: 540, y: 620, lt: lt - wordT('duck', /^DUCK$/, .9) + .15, color: '#c8c8c8', size: 150, dur: 9, rise: 40}); },
+  guests(lt, f, T) { const tp = wordT('guests', /^THE$/, 2.6) - .12; const [n, sl] = sub(lt, [tp]); villageLight(T);
+    // Wampanoag seated along the south bench and standing behind; three pilgrims squeezed on the north bench
+    const seatW = [W1, W2, W3, TIS, WX[0]], standW = [WX[1], WX[2], WX[3], WX[4], WX[5]];
+    seatW.forEach((c, i) => { const p = FT.localToWorld(V(-8 + i * 4, 0, -3.4)); put(c, p.x, p.z, 0); E.sit(c); c.g.position.y = 2.15 - 2 * c.baseScale; D.sync(c); c.RA.rotation.x = -1.2; c.LA.rotation.x = -1.2; af(c, i === 0 ? 'serene' : 'smile'); });
+    standW.forEach((c, i) => { const p = FT.localToWorld(V(-9 + i * 4.5, 0, -7 - (i % 2) * 1.5)); put(c, p.x, p.z, (i - 2) * -.1); idle(c, T, i); af(c, 'smile'); });
+    PILS.forEach((c, i) => { const p = FT.localToWorld(V(-2.6 + i * 2.6, 0, 3.4)); put(c, p.x, p.z, PI); E.sit(c); c.g.position.y = 2.15 - 2 * c.baseScale; D.sync(c); c.RA.rotation.x = -1.2; c.LA.rotation.x = -1.2; af(c, n ? 'cry' : 'nervous'); });
+   
+    if (n === 0) { const c = FT.localToWorld(V(0, 3, 2)); cam(V(c.x + 6 - lt * 2, 17 - lt * 1.6, c.z + 19 - lt * 2.5), FT.localToWorld(V(0, 3.5, -4)), 52);
+      OV.statPop({text: '90 GUESTS · 3 DAYS', x: 540, y: 640, lt: lt - .35, color: '#ffd23a', size: 92, dur: 9, rise: 40}); return; }
+    cu(PIL, 4.4 - sl * .9, .15, {fov: 46, dy: .1}); OV.sfxWord({text: 'MOGGED', x: 540, y: 700, lt: sl - wordT('guests', /^MOGGED$/, 3.2) + tp + .05, color: '#ff3a2a', size: 190, dur: 9, angle: -8}); },
+  ask(lt, f, T) { const tL = lineEnd('ask') + 1.0; if (lt >= tL) { FX.sub(lt - tL); shots.hook(lt - tL, 0, T); ENDC = -1; return; }
+    villageLight(T); lineup(T, 'cry', 'serene'); 
+    const a = -.35 + lt * .35; cam(V(AX + Math.sin(a) * (24 - lt * 5), 3.0 + lt * 1.2, AZ + Math.cos(a) * (24 - lt * 5)), V(AX, 4.6, AZ), 58); ENDC = lt; },
+};
+function endCard(lt) { const g = ox(); g.fillStyle = `rgba(6,4,2,${Math.min(.45, lt * 2)})`; g.fillRect(0, 0, W, H);
+  sc(540, 560, popS(lt, .3), 1, () => { txt('WHO HAD', 540, 500, 104, '#fff', {sw: 16}); txt('MORE AURA?', 540, 630, 112, '#ffd23a', {sw: 16}); });
+  if (lt > .6) sc(540, 1585, popS(lt - .6, .25) * (1 + .03 * Math.sin(lt * 5)), 1, () => { const t = 'Rate the mog 1–10 👇'; g.font = '900 72px "Arial Black",Arial'; const w = Math.min(1000, g.measureText(t).width + 140); panel(g, 540 - w / 2, 1500, w, 170, 85, '#d8462a'); txt(t, 540, 1587, 72, '#fff', {sw: 0}); }); }
+
+await E.run(shots, {
+  reset(T) { ENDC = -1; PIL.collar.position.set(0, 3.96, 0); PIL.collar.rotation.set(0, 0, 0); MOUND1.visible = false; MOUND2.visible = false;
+    for (const c of E.CH) { c.root.rotation.x = 0; c.root.position.x = 0; c.headPivot.rotation.z = 0; } },
+  after(lt, T, ln, idx) { E.wordEl.style.opacity = ENDC >= 0 ? 0 : 1;
+    if (idx >= 1 && idx <= E.idxOf('guests')) auraHUD(T);
+    if (ENDC >= 0) endCard(ENDC); },
+});
+</script></body></html>

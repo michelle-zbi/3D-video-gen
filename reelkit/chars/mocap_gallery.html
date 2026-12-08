@@ -1,0 +1,70 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      // Mocap aliases on the blocky rig, 3x3 grid. ?n=run,walk,... picks clips; ?page=0..3 pages through all aliases; ?yaw=.6 turns the cast.
+      // Stills: OUTDIR=<dir> node reelkit/stills.js "reelkit/chars/mocap_gallery.html?page=0" 0.3 0.6   (under the Chrome lock)
+      import {createReel} from '/reelkit/engine.js';
+      import {makeGround} from '/reelkit/sets/terrain.js';
+      import {loadMocap} from '/reelkit/chars/mocap.js';
+      const E = await createReel({
+        timing: {total: 10, lines: [{shot: 'g', text: '', start: 0, end: 10}]},
+        captions: {enabled: false},
+        camfx: {whip: 0, kicks: false},
+        grain: false
+      });
+      const {V, cam, mood, put, SKIN} = E;
+      makeGround(E, {style: 'day'});
+      const MO = await loadMocap(E);
+      const q = new URLSearchParams(location.search),
+        page = +(q.get('page') || 0);
+      const strip = q.get('strip'),
+        solo = q.get('solo'); // ?solo=run : one char close up (render several T)
+      // ?strip=run : one clip at 9 phases (filmstrip)
+      const names = solo
+        ? [solo]
+        : strip
+          ? Array(9).fill(strip)
+          : q.get('n')
+            ? q.get('n').split(',')
+            : MO.names.slice(page * 9, page * 9 + 9);
+      const yaw = +(q.get('yaw') ?? 0.6);
+      const C = names.map((n, i) =>
+        E.makeChar({
+          skin: [SKIN.YEL, SKIN.PALE, SKIN.TAN, SKIN.BRN][i % 4],
+          shirt: [0x2f6fe0, 0xd8262c, 0x1fa84f][i % 3],
+          pants: 0x2b3550,
+          sleeves: true
+        })
+      );
+      const at = i => (solo ? V(0, 0, 0) : V(((i % 3) - 1) * 9, 0, -Math.floor(i / 3) * 12));
+      await E.run({
+        g(lt, f, T) {
+          mood('day');
+          names.forEach((n, i) => {
+            const p = at(i);
+            put(C[i], p.x, p.z, yaw);
+            MO.play(C[i], n, T + (strip ? (i * (MO.clipInfo(n)?.duration || 1)) / 9 : 0));
+          });
+          if (solo) {
+            cam(V(0, 4.5, 16), V(0, 3.2, 0), 42);
+            return;
+          }
+          cam(V(0, 30, 52), V(0, 3, -12), 44);
+          names.forEach((n, i) => {
+            const p = at(i)
+              .add(V(0, 7, 2))
+              .project(E.camera);
+            E.txt(strip ? n + ' ' + (i + 1) + '/9' : n, ((p.x + 1) / 2) * 1080, ((1 - p.y) / 2) * 1920, 40, '#fff', {sw: 7});
+          });
+        }
+      });
+    </script>
+  </body>
+</html>

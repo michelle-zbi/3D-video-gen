@@ -1,0 +1,41 @@
+# format: In-this-town horror rule story (F1), 95-125 s
+# runner: Grandpa's pepper shaker / "bless you" | twist: the thing becomes the narrator's, and he has never sneezed | cost: it waits for his first sneeze | ending echoes: "whatever blesses you gets to keep you" + "I've never sneezed"
+hook|In this town, if you sneeze and nobody says bless you, something does.
+keep|And whatever blesses you gets to keep you.
+fast|So here, everyone says it. Fast. Loud. All the time.
+pepper|Pepper is illegal. Grandpa keeps the last shaker in town in his sock drawer.
+class|Teachers stop mid-sentence to bless a kid in the back row.
+choir|In allergy season, our whole street yells it like a choir.
+baby|Babies here say bless you before they say mama.
+hobb|Mr. Hobb sneezed alone in his car in 2019. His car still drives around town. Empty. Window down.
+me|And then there's me. I've never sneezed. Not once in my whole life.
+nose|Doctors drove in from three towns just to look up my nose.
+cork|Kids at school call me Cork.
+milo|My little brother Milo is the opposite. He's five, and he sneezes like a cannon.
+wall|His bed is on the other side of my bedroom wall.
+mom|Every night, Mom knocks twice on that wall. "If he sneezes, you say it. Even in your sleep."
+night|Then came the first freezing night of winter. Milo had a fever.
+asleep|And I fell asleep.
+achoo|I woke up to a sneeze through the wall.
+silence|Then silence. One second. Two.
+voice|Then a voice. Low. Wet. Slow. "Bless... you."
+notmine|It wasn't Mom. It wasn't Dad. It wasn't me.
+cold|I ran to his room. It was so cold my breath came out white.
+corner|Something was standing in the corner, so tall its head was bent against the ceiling.
+hand|Its arms were long and grey, and it was holding Milo's hand.
+smile|Milo was smiling at it, like he'd known it his whole life.
+key|Around its wrist hung a car key on a ring. Mr. Hobb's.
+pull|Then it pulled. Milo's feet slid off the bed.
+reach|He grabbed my sleeve with his other hand. He wasn't smiling anymore.
+mouth|Its mouth opened, and from deep inside, I heard a hundred people sneezing.
+grab|I ran to Grandpa's room. Sock drawer. The last pepper shaker in town.
+throw|I threw the whole thing in its face.
+wrinkle|For one second, nothing. Then its huge grey nose wrinkled.
+sneeze|It sneezed so hard every window in the house cracked.
+say|And before anything else in this town could, I said it. "Bless you."
+letgo|It let go of Milo.
+kneel|Then it bent all the way down and looked at me, like a dog looks at its new owner.
+rule|Whatever blesses you gets to keep you. And now it was mine.
+sleeps|It sleeps curled around my bed now, all nine feet of it.
+wait|Waiting for my first sneeze.
+ask|Would you have said it? BLESS or RUN?

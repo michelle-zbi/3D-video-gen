@@ -1,0 +1,324 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// "THERMO" — second-person couple escalation (comedy, no horror). She's freezing at 72°, you turn it up one degree, you sweat,
+// fan, she cranks it to 90, everything melts, you open the windows, snow, she freezes to the couch, seven space heaters, the
+// block blacks out, the neighbours come with flashlights, you split the house with tape (her beach / your igloo), a storm
+// cloud forms where the sides meet, lightning hits the popcorn, the bed is on the line, you meet in the middle at 72... "Babe, I'm freezing."
+// Story module on reelkit/engine.js (docs: reelkit/ENGINE.md). One shot per line of lines.txt (sub-cuts inside lines).
+// Kit used: sets/living_room.js, sets/bedroom.js, sets/suburb_night.js, sets/room.js, sets/home_props.js (new, harvested from here),
+//           cast.js (girlfriend/boyfriend/neighbours), shots.js (timing + camera grammar), lib/particles.js, lib/mocap.js.
+// Review: until mkdir .chrome_lock 2>/dev/null; do sleep 5; done; reelkit/review.sh thermo; rmdir .chrome_lock
+// Full pipeline: reelkit/make_reel2.sh thermo
+import {createReel} from '/reelkit/engine.js';
+import {makeLivingRoom} from '/reelkit/sets/living_room.js';
+import {makeBedroom} from '/reelkit/sets/bedroom.js';
+import {makeSuburb} from '/reelkit/sets/suburb_night.js';
+import {nightWinTex, dayWinTex} from '/reelkit/sets/room.js';
+import * as HP from '/reelkit/sets/home_props.js';
+import {castOption} from '/reelkit/cast.js';
+import {makeShotKit} from '/reelkit/shots.js';
+import {makeParticles} from '/reelkit/lib/particles.js';
+import {loadMocap} from '/reelkit/lib/mocap.js';
+
+const HI = /^(FREEZING|72°|THREE|HOODIES|DEGREE|SWEATING|FAN|MOUTH|GLARING|MIDNIGHT|90°|CANDLES|MELTS|CAT|RUG|WINDOW|NOVEMBER|SNOW|FROZEN|SPATULA|SEVEN|HEATERS|BLOCK|FLASHLIGHTS|THERMOSTAT|TAPE|95°|TANNING|40°|IGLOO|PENGUIN|STORM|RAINS|LIGHTNING|POPCORN|BEDTIME|LINE|MIDDLE|PERFECT)$/i;
+const NUM = {'SEVENTY-TWO': '72°', '72': '72°', 'NINETY': '90°', '90': '90°', 'NINETY-FIVE': '95°', '95': '95°', 'FORTY': '40°', '40': '40°'};
+const E = await createReel({story: 'thermo', look: 'day',
+  captions: {style: 'caps', hi: HI, color: '#ffd23a', css: 'top:1390px', map: {}},
+  camfx: {whip: .26, wobble: 1.3},
+  grade: 'warm', vignette: .3, grain: {amount: .03, size: 1.6},
+  flash: ['blackout'], post: {bloom: [.12, .4, .96]}});
+const {renderer, GRADE_PRESETS, THREE, V, L, vl, cam, fr, mood, face, put, seat, sit, walk, idle, hp, OV, D, camera, popS, ease, txt, sc, ox, panel, SKIN, M, mesh, box, rbox, cv, lw, at, glow, scene, sun, hemi, FX, hash, W, H} = E;
+const PI = Math.PI;
+const SK = makeShotKit(E); const {sm, cl01, cutOf, wordT, sub} = SK;
+SK.scriptCaptions(HI, {map: NUM});
+GRADE_PRESETS.cold = {temp: -.25, tint: -.01, lift: [.01, .025, .06], gain: [.9, .97, 1.1], gamma: [1, 1, 1.03], contrast: 1.08, sat: .8, shadows: [-.01, .006, .04], highlights: [-.01, .01, .04]};
+GRADE_PRESETS.hot = {temp: .3, tint: .02, lift: [.03, .01, -.01], gain: [1.1, 1.0, .86], gamma: [1, 1, .98], contrast: 1.08, sat: 1.15, shadows: [.02, 0, -.02], highlights: [.03, .01, -.03]};
+const lights = (...a) => E.lights(...a);
+const MO = await loadMocap(E);
+
+// ---------- LIVING ROOM (kit set, x=300, no default furniture): sofa against the back wall facing the camera
+const LR = await makeLivingRoom(E, {x: 300, pizza: false, chain: false, stairs: false, furniture: false, wall: 0xd8c8a8});
+const LV = LR.LIV; const lv = (x, y, z) => lw(LV, x, y, z);
+await Promise.all([at(LV, 'kenney/furniture-kit/loungeSofa', {width: 9}, 2, 0, -9.6, 0), at(LV, 'kenney/furniture-kit/rugRectangle', {width: 13}, 2, .09, -3.5, 0),
+  at(LV, 'kenney/furniture-kit/lampRoundFloor', {height: 7.5}, -9.5, 0, -11.5), at(LV, 'kenney/furniture-kit/bookcaseOpen', {height: 8}, -16.4, 0, -6, PI / 2),
+  at(LV, 'kenney/furniture-kit/pottedPlant', {height: 5}, 13, 0, -11.8), at(LV, 'kenney/furniture-kit/sideTable', {width: 2.4}, 8.4, 0, -10.5, 0)]);
+const TABLE = await at(LV, 'kenney/furniture-kit/tableCoffee', {width: 5.5}, 2, 0, -3.6, 0);
+const TBTOP = new THREE.Box3().setFromObject(TABLE).max.y;
+const LAMPGL = glow(LV, -9.5, 7.0, -11.5, 3);
+// texture for the close-ups: plaid table runner + patterned throw pillows (keeps inserts from reading as flat frames)
+{const plaid = cv(256, 256, (g, w, h) => { g.fillStyle = '#c8402a'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,240,210,.55)'; for (let i = 0; i < w; i += 32) { g.fillRect(i, 0, 10, h); g.fillRect(0, i, w, 10); } g.fillStyle = 'rgba(30,20,60,.35)'; for (let i = 16; i < w; i += 32) { g.fillRect(i, 0, 4, h); g.fillRect(0, i, w, 4); } });
+ plaid.wrapS = plaid.wrapT = THREE.RepeatWrapping; plaid.repeat.set(3, 1.5);
+ const run = mesh(new THREE.PlaneGeometry(4.6, 2.2), new THREE.MeshStandardMaterial({map: plaid, roughness: .9}), LV, 2, TBTOP + .02, -3.6, false); run.rotation.x = -PI / 2;
+ const dots = cv(128, 128, (g, w, h) => { g.fillStyle = '#3a7ab8'; g.fillRect(0, 0, w, h); g.fillStyle = '#f4e8c8'; for (let y = 8; y < h; y += 22) for (let x = (y / 22 % 2) * 11 + 6; x < w; x += 22) { g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); } });
+ for (const [x, r, t] of [[-1.7, .35, dots], [6.1, -.35, plaid]]) { const pw = rbox(1.7, 1.7, .55, new THREE.MeshStandardMaterial({map: t, roughness: .9}), LV, x, 3.1, -9.9, .25); pw.rotation.set(-.25, r, r * .3); }}
+{const ce = mesh(new THREE.PlaneGeometry(36, 28), M(0xf4f0e4), LV, 0, 14, 0, false); ce.rotation.x = PI / 2;}
+const SEAT_H = V(0, 2.05, -8.7), SEAT_Y = V(4.2, 2.05, -8.7);   // her seat (left), your seat (right), room-local
+// thermostat by the door (hers) + a second one on the right wall area (yours, only after the split)
+const TH = HP.makeThermostat(E); TH.g.position.set(-2.2, 6.6, -13.7); LV.add(TH.g);
+const TH2 = HP.makeThermostat(E); TH2.g.position.set(10.5, 6.6, -13.7); LV.add(TH2.g); E.transient(TH2.g);
+const thW = () => TH.g.getWorldPosition(V()); const th2W = () => TH2.g.getWorldPosition(V());
+// my own window over the set's (switchable view + two sashes that swing open)
+const snowWin = cv(512, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#5a6a88'); gr.addColorStop(1, '#c8d4e4'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#f4f8ff'; g.fillRect(0, 380, w, h); for (let i = 0; i < 260; i++) { g.globalAlpha = .5 + hash(i) * .5; g.beginPath(); g.arc(hash(i * 1.3) * w, hash(i * 2.9) * h, 2 + hash(i * 4.1) * 5, 0, 7); g.fill(); } g.globalAlpha = 1; });
+const WIN = new THREE.Group(); WIN.position.set(5, 7.2, -13.55); LV.add(WIN);
+const WINM = new THREE.MeshBasicMaterial({map: dayWinTex(E)}); mesh(new THREE.PlaneGeometry(6, 5.4), WINM, WIN, 0, 0, 0, false);
+{const tr = M(0xf4f4f0); for (const [a, b, c, d] of [[6.5, .4, 0, 2.7], [6.5, .4, 0, -2.7], [.4, 5.8, 3, 0], [.4, 5.8, -3, 0]]) rbox(a, b, .3, tr, WIN, c, d, .05, .04);}
+const SASH = [-1, 1].map(s => { const p = new THREE.Group(); p.position.set(s * 3, 0, .15); WIN.add(p); const fm = M(0xf4f4f0);
+  for (const [a, b, c, d] of [[3, .25, -s * 1.5, 2.55], [3, .25, -s * 1.5, -2.55], [.25, 5.3, -s * .12, 0], [.25, 5.3, -s * 2.88, 0], [3, .15, -s * 1.5, 0]]) rbox(a, b, .2, fm, p, c, d, 0, .03);
+  mesh(new THREE.PlaneGeometry(2.8, 5.1), new THREE.MeshStandardMaterial({color: 0xcfe8ff, transparent: true, opacity: .18, roughness: .05, depthWrite: false}), p, -s * 1.5, 0, 0, false); return p; });
+// outdoor night behind the front door (shown when the door is open)
+const DOORV = mesh(new THREE.PlaneGeometry(4.6, 9.1), new THREE.MeshBasicMaterial({map: nightWinTex(E)}), LV, -6, 4.8, -13.78, false); E.transient(DOORV);
+
+// split-house dressing: tape down the middle, her sand + palm + towel (left), your snow + igloo + drifts (right)
+const TAPE = HP.makeTapeLine(E, {len: 27.6, w: .5}); TAPE.g.position.set(2, .13, -13.8); LV.add(TAPE.g); E.transient(TAPE.g);
+const ROLL = HP.makeTapeRoll(E); scene.add(ROLL); E.transient(ROLL);
+const SPLIT = new THREE.Group(); LV.add(SPLIT); E.transient(SPLIT);
+{const sand = HP.makeSandPatch(E, {w: 19.8, d: 27.6}); sand.position.set(-8, .11, 0); SPLIT.add(sand);
+ const snow = mesh(new THREE.PlaneGeometry(15.8, 27.6), M(0xd4deee, {roughness: .95}), SPLIT, 10, .11, 0, false); snow.rotation.x = -PI / 2;
+ const towel = HP.makeBeachTowel(E, {w: 3.4, l: 7}); towel.position.set(-8, .14, -1.5); SPLIT.add(towel);
+ for (const [x, z, s] of [[7.5, 4, 0], [14, 1, 1], [13, 8, 2], [6, -12, 3]]) { const d = HP.makeSnowDrift(E, {w: 4 + s, d: 2.5, h: 1, seed: 7 + s}); d.position.set(x, .1, z); SPLIT.add(d); }
+ const ig = HP.makeIgloo(E, {r: 3.6}); ig.position.set(11.5, .1, -7.5); SPLIT.add(ig);
+ const umb = new THREE.Group(); umb.position.set(-12.5, 0, 2.5); SPLIT.add(umb); mesh(new THREE.CylinderGeometry(.08, .08, 7, 8), M(0xf2f2f2), umb, 0, 3.5, 0);
+ const canopy = mesh(new THREE.ConeGeometry(3.6, 1.4, 12, 1, true), new THREE.MeshStandardMaterial({map: cv(256, 64, (g, w, h) => { for (let i = 0; i < 12; i++) { g.fillStyle = i % 2 ? '#fff4e0' : '#ff5a6a'; g.fillRect(i * w / 12, 0, w / 12, h); } }), side: THREE.DoubleSide, roughness: .7}), umb, 0, 7, 0); canopy.rotation.z = .15;}
+const PALM = await E.A('kenney/nature-kit/tree_palmTall', {height: 12}); PALM.position.copy(lv(-14, .1, -9)); scene.add(PALM); E.transient(PALM);
+const PENG = await E.A('quaternius/cute-monsters/Penguin', {height: 1.7}); scene.add(PENG); E.transient(PENG);
+const CLOUD = HP.makeStormCloud(E, {r: 2.6, seed: 5}); CLOUD.g.position.copy(lv(2, 11.2, -8.4)); scene.add(CLOUD.g); E.transient(CLOUD.g);
+const BOLT = HP.makeBolt(E, {len: 7.6, seed: 9}); scene.add(BOLT); E.transient(BOLT);
+const BOWL = HP.makePopcornBowl(E, {r: .9, n: 60}); scene.add(BOWL.g); E.transient(BOWL.g);
+// fan, heaters, spatula, ice block, flashlights
+const FAN = HP.makeStandFan(E, {h: 5.2}); scene.add(FAN.g); E.transient(FAN.g);
+const HEAT = [0, 1, 2, 3, 4, 5, 6].map(i => { const h = HP.makeSpaceHeater(E, {color: [0xe8e4dc, 0xd8e0e8, 0xe8dcc8][i % 3]}); scene.add(h.g); E.transient(h.g); return h; });
+const SPAT = HP.makeSpatula(E); scene.add(SPAT); E.transient(SPAT);
+const ICE = HP.makeIceBlock(E, {w: 4.2, h: 6.2, d: 3.6}); scene.add(ICE); E.transient(ICE);
+const FL = [0, 1].map(() => { const f = HP.makeFlashlight(E, {beam: 12}); scene.add(f.g); E.transient(f.g); return f; });
+const DRIFTS = new THREE.Group(); LV.add(DRIFTS); E.transient(DRIFTS);
+for (const [x, z, s] of [[-6, -6, 0], [8, -5, 1], [2, 2, 2], [-12, 1, 3], [12, 4, 4], [2, -12.5, 5]]) { const d = HP.makeSnowDrift(E, {w: 5, d: 3, h: 1.1, seed: 20 + s}); d.position.set(x, .1, z); DRIFTS.add(d); }
+// coffee-table melt gag: three candles + an ice-cream cone (procedural so they can melt)
+const CANDLES = [0, 1, 2].map(i => { const g = new THREE.Group(); g.position.copy(lv(.6 + i * .7, TBTOP, -3.9 + (i % 2) * .4)); scene.add(g); E.transient(g);
+  const body = mesh(new THREE.CylinderGeometry(.2, .2, 1, 14), M([0xf4ecd8, 0xe8b8c8, 0xf4ecd8][i], {roughness: .6}), g, 0, .5, 0); body.scale.y = 1.1 + i * .3;
+  const fl = mesh(new THREE.SphereGeometry(.09, 8, 6), new THREE.MeshBasicMaterial({color: 0xffc860, toneMapped: false}), g, 0, 1, 0, false); fl.scale.y = 1.8;
+  const gl = glow(g, 0, 1.1, 0, .45); const pud = mesh(new THREE.CylinderGeometry(.45, .45, .03, 18), M([0xf4ecd8, 0xe8b8c8, 0xf4ecd8][i], {roughness: .4}), g, 0, .02, 0, false);
+  return {g, body, fl, gl, pud, h: 1.1 + i * .3}; });
+const ICECR = new THREE.Group(); scene.add(ICECR); E.transient(ICECR);
+const CONE = mesh(new THREE.ConeGeometry(.32, 1.1, 14), new THREE.MeshStandardMaterial({map: cv(64, 64, (g, w, h) => { g.fillStyle = '#d8a050'; g.fillRect(0, 0, w, h); g.strokeStyle = '#a8702a'; g.lineWidth = 3; for (let i = -64; i < 128; i += 12) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 64, 64); g.stroke(); g.beginPath(); g.moveTo(i + 64, 0); g.lineTo(i, 64); g.stroke(); } }), roughness: .8}), ICECR, 0, .55, 0); CONE.rotation.x = PI;
+const SCOOP = mesh(new THREE.SphereGeometry(.42, 16, 12), M(0xffb8d0, {roughness: .5}), ICECR, 0, 1.25, 0);
+const DRIP = mesh(new THREE.CylinderGeometry(.6, .6, .04, 20), M(0xffb8d0, {roughness: .3}), ICECR, 0, .02, 0, false);
+const CONESTAND = rbox(.9, .1, .9, M(0xf4f4f0), ICECR, 0, 0, 0, .03);
+const CAT = await E.A('quaternius/animals-vol2/Cat', {height: 2.0}); scene.add(CAT); E.transient(CAT);
+
+// ---------- BEDROOM (kit set, x=420): wider bed, tape on the blanket, sand half / snow half
+const BR = await makeBedroom(E, {x: 420, blanket: '#3a6ab8', clock: '11:58', wall: 0x4a5a7e});
+BR.BED.scale.x = 1.5;
+const bv = (x, y, z) => lw(BR.BEDR, x, y, z);
+const BTAPE = HP.makeTapeLine(E, {len: 7.4, w: .45}); BTAPE.g.position.set(-6.5, 3.79, -5.1); BR.BEDR.add(BTAPE.g); E.transient(BTAPE.g);
+const BSIDES = new THREE.Group(); BR.BEDR.add(BSIDES); E.transient(BSIDES);
+{const s = HP.makeSandPatch(E, {w: 4.4, d: 7.2}); s.position.set(-8.85, 3.78, -1.4); BSIDES.add(s);
+ const w = mesh(new THREE.PlaneGeometry(4.4, 7.2), M(0xf4f8ff, {roughness: .9}), BSIDES, -4.15, 3.78, -1.4, false); w.rotation.x = -PI / 2;
+ for (const [x, z, s2] of [[-3.6, .8, 0], [-4.8, -3, 1]]) { const d = HP.makeSnowDrift(E, {w: 1.8, d: 1.2, h: .45, seed: 40 + s2}); d.position.set(x, 3.78, z); BSIDES.add(d); }}
+
+// ---------- SUBURB at night (kit set, x=0) for the blackout; add lit windows on every house front
+const SUB = await makeSuburb(E, {hollis: false, tower: true, clock: [12, 3]});
+const WINON = new THREE.MeshBasicMaterial({color: 0xffd890, toneMapped: false}), WINOFF = M(0x1a1e2a, {roughness: .4});
+const HWIN = [];
+for (const h of SUB.HOUSES) for (const [dz, y] of [[-4.5, 4], [4.5, 4], [-4.5, 10], [4.5, 10]]) { const p = mesh(new THREE.PlaneGeometry(2.6, 2.2), WINON, SUB.STREET, h.fx - h.side * .08, y, h.z + dz, false); p.rotation.y = h.side < 0 ? PI / 2 : -PI / 2; HWIN.push(p); }
+const winsOn = on => HWIN.forEach(p => p.material = on ? WINON : WINOFF);
+
+// ---------- CAST (options from reelkit/cast.js): her (always cold, pink hoodie), you (blue tee), two neighbours
+const HER = castOption(E, 'girlfriend', {outfit: 'hoodie', col: {hoodie: 0xe0508a, pants: 0x3a3f5a, strings: 0xffffff}, hairColor: 0x4a2a18});
+const YOU = castOption(E, 'boyfriend', {col: {shirt: 0x3a8fd8, pants: 0x2b3550}});
+const NBM = castOption(E, 'neighbor_man', {col: {hoodie: 0x7a5a3a}});
+const NBW = castOption(E, 'neighbor_woman', {hair: 'curly', hairColor: 0x2a1a10, col: {cardigan: 0x8a4a8a}});
+// three hoodies: two more hoods stacked behind her head + a puffier torso
+const HOODS = new THREE.Group(); HER.root.add(HOODS); E.transient(HOODS);
+for (const [i, c] of [[1, 0x9aa0aa], [2, 0x3ab8a8]]) { const m = M(c, {roughness: .9}); rbox(2.3 + i * .3, .7, 1.0, m, HOODS, 0, 4.05 + i * .02, -.55 - i * .32, .3); rbox(2.25 + i * .3, 2.1, .5, m, HOODS, 0, 3.0, -.62 - i * .3, .2); for (const s of [-1, 1]) rbox(.5, 2.1, 1.3, m, HOODS, s * (1.06 + i * .17), 3.0, -.2 - i * .1, .2); }
+// sweat patches (you), sunglasses (her), beanie (you), hair-in-mouth strands (her)
+const SWT = new THREE.Group(); YOU.root.add(SWT); E.transient(SWT); {const wm = new THREE.MeshStandardMaterial({color: 0x1f5a92, roughness: .5, transparent: true, opacity: .85});
+  for (const [x, y, s] of [[0, 3.3, .55], [-.75, 3.75, .38], [.75, 3.75, .38], [0, 2.6, .35]]) { const p = mesh(new THREE.CircleGeometry(s, 16), wm, SWT, x, y, .53, false); p.scale.y = 1.3; }}
+const SHADES = new THREE.Group(); HER.headGroup.add(SHADES); E.transient(SHADES); {const sm2 = M(0x101014, {roughness: .15, metalness: .4}); for (const s of [-1, 1]) rbox(.48, .3, .08, sm2, SHADES, s * .3, .08, .7, .06); box(.2, .06, .06, sm2, SHADES, 0, .12, .7);}
+const BEANIE = new THREE.Group(); YOU.headGroup.add(BEANIE); E.transient(BEANIE); rbox(1.62, .62, 1.6, M(0xd83a3a, {roughness: .95}), BEANIE, 0, .65, -.02, .28); rbox(1.66, .26, 1.64, M(0xf4f0e8, {roughness: .95}), BEANIE, 0, .38, -.02, .1); mesh(new THREE.SphereGeometry(.28, 10, 8), M(0xf4f0e8, {roughness: 1}), BEANIE, 0, 1.05, 0);
+const STRANDS = new THREE.Group(); HER.headGroup.add(STRANDS); E.transient(STRANDS); {const hm = M(0x4a2a18, {roughness: .7}); for (let i = 0; i < 5; i++) { const s = rbox(.05, 1.0, .05, hm, STRANDS, -.36 + i * .18, -.08, .72, .02); s.rotation.z = .9 - i * .12; }}
+const BLUSH = (() => { const g = new THREE.Group(); HER.headGroup.add(g); E.transient(g); const m = new THREE.MeshBasicMaterial({color: 0xff7a9a, transparent: true, opacity: .55}); for (const s of [-1, 1]) mesh(new THREE.CircleGeometry(.16, 14), m, g, s * .42, -.18, .67, false); return g; })();
+
+// ---------- particles
+const PX = makeParticles(E);
+const RAIN = PX.add('rain', {rate: 380, box: [7, 0, 4], height: 9, vel: [0, -16, 0], velJit: [.2, 2, .2], size: [.05, .05]});
+const SNOWIN = PX.add('snow', {rate: 320, shape: 'box', box: [5, 4, .5], height: 0, life: [1.4, 2.2], vel: [0, -1.2, 9], velJit: [2, 1.2, 2.5], sway: [.6, 1.1], prewarm: false, size: [.13, .13]});
+const SNOWF = PX.add('snow', {rate: 90, box: [14, 0, 9], height: 13, vel: [0, -1.6, 0], size: [.12, .12]});
+const CHIPS = PX.add('sparks', {rate: 0, burst: 22, life: [.3, .6], vel: [0, 3, 2], velJit: [3, 2, 3], g: [0, -14, 0], size: [.14, .06], blend: 'normal', color: [[0, .85, .95, 1, 1], [1, .85, .95, 1, 0]]});
+const ZAP = PX.add('sparks', {rate: 0, burst: 40, life: [.2, .5], vel: [0, 4, 0], velJit: [7, 5, 7], g: [0, -10, 0], size: [.25, .05], blend: 'add', tex: 'soft', color: [[0, .8, .9, 1, 1], [1, .6, .8, 1, 0]], intensity: 2});
+const SHIM = PX.add('smoke', {rate: 10, life: [.8, 1.4], radius: 2.5, vel: [0, 1.4, 0], velJit: [.3, .2, .3], g: [0, .4, 0], k: 1, wind: [0, 0, 0], size: [.6, 1.8], color: [[0, 1, .85, .6, 0], [.3, 1, .85, .6, .08], [1, 1, .85, .6, 0]]});
+const BREATH = PX.add('smoke', {rate: 9, life: [.8, 1.3], radius: .05, vel: [0, .3, .9], velJit: [.15, .1, .2], g: [0, .2, 0], k: 1.5, wind: [0, 0, 0], size: [.12, .7], color: [[0, 1, 1, 1, 0], [.12, 1, 1, 1, .35], [1, 1, 1, 1, 0]]});
+
+// ---------- overlay helpers (2D canvas): pills are sized from measureText and clamped to the frame
+function pill(t, x, y, lt, {size = 70, col = '#fff', bg = 'rgba(12,14,20,.9)', rot = 0} = {}) { if (lt < 0) return; const g = ox(); g.font = `900 ${size}px "Arial Black",Arial`;
+  const w = g.measureText(t).width + size * 1.2, h = size * 1.75; x = Math.max(w / 2 + 24, Math.min(W - w / 2 - 24, x));
+  sc(x, y, popS(lt, .2), 1, () => { g.save(); g.translate(x, y); g.rotate(rot); g.translate(-x, -y); panel(g, x - w / 2, y - h / 2, w, h, h / 2.4, bg); txt(t, x, y + size * .04, size, col, {sw: 0}); g.restore(); }); }
+const word = (text, lt, o = {}) => OV.sfxWord({text, lt, x: 540, y: 560, size: 150, color: '#fff2c0', angle: -7, ...o});
+const thCol = n => n >= 90 ? '#ff3b2a' : n >= 77 ? '#ff9a2a' : n >= 66 ? '#2fd06a' : '#3aa8ff';
+
+// ---------- room lighting presets
+function livDay(T, {grade = null, k = 1} = {}) { mood('indoorday'); sun.intensity = 1.5; hemi.intensity = .95; renderer.toneMappingExposure = .95;
+  lights({p: lv(-9.5, 7, -10.5), i: 22, c: 0xffc080, d: 18}, {p: lv(2, 10, 4), i: 26, c: 0xfff0d8, d: 30}); WINM.map = dayWinTex(E); if (grade) E.grade(grade, k); }
+function livNight(T) { mood('inside'); hemi.intensity = .45; WINM.map = nightWinTex(E); LAMPGL.visible = false; E.grade('cold', .5);
+  lights({p: lv(5, 7, -10), i: 14, c: 0x7a9aff, d: 22}, {p: lv(2, 9, 6), i: 6, c: 0x8aa0ff, d: 26}); }
+const sitSofa = (c, s, T, ph = 0) => { seat(c, lv(s.x, s.y, s.z), 0); idle(c, T, ph); };
+const sitH = (T) => sitSofa(HER, SEAT_H, T), sitY = (T) => sitSofa(YOU, SEAT_Y, T, 1.3);
+const shiver = (c, T, a = .05) => { c.root.position.x = Math.sin(T * 63) * a; c.root.rotation.z = Math.sin(T * 47) * a * .4; };
+const handW = (c, arm = 'RA', d = 2.15) => c[arm].localToWorld(V(0, -d, 0));
+let ENDC = -1;
+
+// the opening frame (her shivering in three hoodies on the sofa); the loop tail reuses it so the last frame runs into the first
+function hookA(T, sl) { livDay(T, {grade: 'cold', k: .35}); sitH(T); HOODS.visible = true; HER.torso.scale.set(1.12, 1, 1.25); E.crossArms(HER); shiver(HER, T, .06); face(HER, 'sad'); BLUSH.visible = true;
+  sitY(T); face(YOU, 'smile'); TH.set(72); const h = hp(HER);
+  lights({p: h.clone().add(V(2, 2, 5)), i: 20, c: 0xfff0e0, d: 16}, {p: lv(2, 10, 4), i: 20, c: 0xfff0d8, d: 30});
+  cam(h.clone().add(V(1.2 - sl * .5, -.4, 8.2 - sl * 1.2)), h.clone().add(V(0, -1.3, 0)), 54); BREATH.update(sl, {at: h.clone().add(V(0, -.35, .9))}); }
+
+// ---------- shots
+const shots = {
+  hook(lt, f, T) { const t1 = wordT('hook', /^IT'S$/i, 1.25) - .08, t2 = wordT('hook', /^WEARING$/i, 2.3) - .32; const [n, sl] = sub(lt, [t1, t2]);
+    if (n === 0) { hookA(T, sl); word('BRRR', lt - .25, {x: 300, y: 600, size: 120, color: '#bfe8ff', angle: -10}); return; }
+    livDay(T, {grade: 'cold', k: .35}); sitH(T); HOODS.visible = true; HER.torso.scale.set(1.12, 1, 1.25); E.crossArms(HER); shiver(HER, T, .06); face(HER, 'sad'); BLUSH.visible = true;
+    sitY(T); face(YOU, 'smile'); TH.set(72); const h = hp(HER);
+    lights({p: h.clone().add(V(2, 2, 5)), i: 20, c: 0xfff0e0, d: 16}, {p: lv(2, 10, 4), i: 20, c: 0xfff0d8, d: 30});
+    if (n === 1) { const p = thW(); SK.insert(p, {dist: 4.6, yaw: .22, up: .1, f: sl / 1.1, push: .25, fov: 46}); return; }
+    cam(h.clone().add(V(3.6 - sl * .6, -.4, 7.6 - sl * 1.2)), h.clone().add(V(-.2, -1.0, -.5)), 56); OV.statPop({text: 'x3', x: 790, y: 520, lt: sl - .15, color: '#ff8ab8', size: 150, rise: 40}); },
+  up(lt, f, T) { const tn = wordT('up', /^NOW$/i, 1.25) - .1; const [n, sl] = sub(lt, [tn]); livDay(T); sitH(T); HOODS.visible = true; HER.torso.scale.set(1.12, 1, 1.25); E.crossArms(HER); face(HER, 'smile');
+    if (n === 0) { const p = thW(); put(YOU, p.x - 1.3, p.z + 2.4, PI - .45); YOU.RA.rotation.set(-2.1, 0, -.1); face(YOU, 'smile'); D.sync(YOU);
+      const v = lt > .55 ? 73 : 72; TH.set(v); if (lt > .55) pill('+1°', 760, 600, lt - .55, {bg: '#ff8a2a', size: 76});
+      cam(p.clone().add(V(2.4 - lt * .3, .9, 5.0 - lt * .5)), p.clone().add(V(-.6, -.7, 0)), 52); return; }
+    TH.set(73); E.grade('hot', .55); const p = lv(6.5, 0, -2.5); put(YOU, p.x, p.z, -.25); face(YOU, 'tired'); idle(YOU, T); SWT.visible = true; SWT.scale.setScalar(.6 + sm(sl / .6) * .4); YOU.RA.rotation.set(0, 0, .45); YOU.LA.rotation.set(0, 0, -.45);
+    const h = hp(YOU); lights({p: h.clone().add(V(-2, 1, 5)), i: 22, c: 0xffc090, d: 16}); cam(h.clone().add(V(-.6, -1.1, 7.4 - sl * 1.2)), h.clone().add(V(0, -1.3, 0)), 56);
+    E.sweat(640, 430, sl); E.sweat(430, 470, sl + .4); SHIM.update(sl + 1, {at: h.clone().add(V(0, -3, 0))}); },
+  fan(lt, f, T) { const tn = wordT('fan', /^NOW$/i, 1.2) - .1; const [n, sl] = sub(lt, [tn]); livDay(T); TH.set(73); sitH(T); HOODS.visible = true; HER.torso.scale.set(1.12, 1, 1.25);
+    const fp = lv(7.2, 0, -3.2); FAN.g.visible = true; FAN.g.position.copy(fp); FAN.g.rotation.y = -2.4; FAN.spin(T, n ? 8 : Math.min(8, lt * lt * 10));
+    if (n === 0) { put(YOU, fp.x + 2.0, fp.z + .4, -1.4); face(YOU, 'grin'); YOU.RA.rotation.set(-1.3, 0, -.1); D.sync(YOU); face(HER, 'smile');
+      cam(fp.clone().add(V(-1.0, 4.2, 8.4 - lt * .8)), fp.clone().add(V(-.6, 3.4, -2.5)), 56); if (lt > .35) word('CLICK', lt - .35, {x: 760, y: 520, size: 110, color: '#fff'}); return; }
+    STRANDS.visible = true; STRANDS.children.forEach((s, i) => { s.rotation.z = .9 - i * .1 + Math.sin(T * 22 + i) * .25; }); face(HER, 'angry');
+    HER.headPivot.rotation.y = .25; const h = hp(HER); lights({p: h.clone().add(V(1.5, 1, 4)), i: 22, c: 0xfff0e0, d: 12}); cam(h.clone().add(V(.6, -.3, 5.6 - sl * .6)), h.clone().add(V(0, -.6, 0)), 50);
+    word('😠', sl - .3, {x: 820, y: 420, size: 110}); },
+  sneak(lt, f, T) { const tc = wordT('sneak', /^CRANKS$/i, 1.25) - .15; const [n, sl] = sub(lt, [tc]); livNight(T); sitY(T); face(YOU, 'sleep'); YOU.headPivot.rotation.z = .3; YOU.headPivot.rotation.x = .2;
+    const p0 = lv(-.2, 0, -6.2), p1 = lv(-2.0, 0, -11.6);
+    if (n === 0) { TH.set(73); const k = sm(lt / tc); const p = p0.clone().lerp(p1, k); put(HER, p.x, p.z, PI - .3); MO.play(HER, 'sneak', T); face(HER, 'intense'); D.sync(HER);
+      const h = hp(HER); lights({p: thW().add(V(0, 0, 1)), i: 8, c: 0x5ef08a, d: 8}, {p: lv(5, 7, -10), i: 12, c: 0x7a9aff, d: 22}, {p: h.clone().add(V(2, 2, 3)), i: 6, c: 0x9ab0ff, d: 10});
+      cam(lv(6.5 - lt * .6, 5.2, 4.5 - lt * .6), h.clone().add(V(-.5, -1.4, 0)), 56); E.clockOV('12:00', lt - .1, {y: 430}); return; }
+    const v = Math.round(L(73, 90, sm(sl / .55))); TH.set(v); const p = thW(); put(HER, p.x - .2, p.z + 2.0, PI); HER.RA.rotation.set(-2.25, 0, .35); face(HER, 'grin'); D.sync(HER);
+    lights({p: p.clone().add(V(0, 0, 1.4)), i: 10 + 18 * (v - 73) / 17, c: v > 85 ? 0xff5a2a : 0xffa040, d: 7}, {p: lv(5, 7, -10), i: 10, c: 0x7a9aff, d: 22});
+    SK.insert(p, {dist: 4.4, yaw: -.35, up: .15, f: sl / 1.2, push: .25, fov: 46}); if (v >= 90) pill('90°', 540, 470, sl - .55, {bg: '#ff3b2a', size: 110}); },
+  melt(lt, f, T) { const t1 = wordT('melt', /^YOUR$/i, 1.3, 1) - .08, t2 = wordT('melt', /^THE$/i, 2.5) - .08; const [n, sl] = sub(lt, [t1, t2]);
+    livDay(T, {grade: 'hot', k: .55}); renderer.toneMappingExposure = .9; TH.set(90); LAMPGL.visible = true;
+    if (n === 0) { const k = sm(sl / (t1 * .9)); CANDLES.forEach((c, i) => { c.g.visible = true; const s = Math.max(.12, 1 - k * (.75 + i * .06)); c.body.scale.y = c.h * s; c.body.position.y = c.h * s / 2; c.fl.position.y = c.h * s + .15; c.gl.position.y = c.h * s + .2;
+        c.body.scale.x = c.body.scale.z = 1 + k * .25; c.pud.scale.set(.3 + k * 1.3, 1, .3 + k * 1.3); c.fl.scale.set(1 + k * .5, 1.8 + k, 1 + k * .5); });
+      const c = CANDLES[1].g.position; lights({p: c.clone().add(V(0, 3, 3)), i: 6, c: 0xffa040, d: 8}, {p: lv(2, 10, 4), i: 14, c: 0xffd0a0, d: 30});
+      cam(c.clone().add(V(1.4 - sl * .9, 2.3 + sl * .2, 5.8 - sl * 1.0)), c.clone().add(V(0, .5, 0)), 48); return; }
+    if (n === 1) { const k = sm(sl / (t2 - t1)); ICECR.visible = true; ICECR.position.copy(lv(3.6, TBTOP, -3.3)); SCOOP.scale.set(1 + k * .3, Math.max(.2, 1 - k * .85), 1 + k * .3); SCOOP.position.y = 1.25 - k * .3; DRIP.scale.setScalar(.2 + k * 1.6); CONE.rotation.z = k * .25;
+      const c = ICECR.position; lights({p: c.clone().add(V(-1, 3, 3)), i: 6, c: 0xffc080, d: 9}, {p: lv(2, 10, 4), i: 14, c: 0xffd0a0, d: 30});
+      cam(c.clone().add(V(-1.8 + sl * .9, 2.2, 5.6 - sl * 1.0)), c.clone().add(V(0, .6, 0)), 46); OV.statPop({text: 'DRIP', x: 760, y: 560, lt: sl - .25, color: '#ff9ac0', size: 100, rise: 60}); return; }
+    // the cat melts into a rug
+    const k = sm((sl - .25) / .35); CAT.visible = true; CAT.position.copy(lv(4, .12, 1.5)); CAT.rotation.y = .4; CAT.scale.set(1 + k * .9, Math.max(.12, 1 - k * .88), 1 + k * 1.4);
+    const c = CAT.position; lights({p: c.clone().add(V(0, 5, 3)), i: 10, c: 0xffd0a0, d: 14}, {p: lv(2, 10, 4), i: 14, c: 0xffd0a0, d: 30});
+    cam(c.clone().add(V(-1.2 + sl * .8, 4.6 - sl * 1.0, 5.6 - sl * 1.2)), c.clone().add(V(0, .4, 0)), 50); if (k > 0) word('SPLAT', sl - .4, {x: 540, y: 520, size: 140, color: '#ffd23a'}); },
+  window(lt, f, T) { const t1 = wordT('window', /^IT'S$/i, 1.0) - .08, t2 = wordT('window', /^SNOW$/i, 1.75) - .1; const [n, sl] = sub(lt, [t1, t2]);
+    livDay(T); TH.set(90); const open = n === 0 ? sm((sl - .25) / .35) : 1; SASH[0].rotation.y = open * 1.7; SASH[1].rotation.y = -open * 1.7; if (open > .05) WINM.map = snowWin;
+    const wp = WIN.getWorldPosition(V());
+    if (n === 0) { put(YOU, wp.x, wp.z + 2.2, PI); YOU.RA.rotation.set(-2.6 + open * .3, 0, -.3 - open * .7); YOU.LA.rotation.set(-2.6 + open * .3, 0, .3 + open * .7); SWT.visible = true; D.sync(YOU); face(YOU, 'grin');
+      cam(wp.clone().add(V(6.6, -1.0, 9.6 - sl * .8)), wp.clone().add(V(-.6, -2.2, 1.4)), 56); if (open > .05) SNOWIN.update(sl - .3, {at: wp.clone().add(V(0, 0, .4))}); return; }
+    E.grade('cold', .7); SNOWIN.update(sl + t1 - .3 + (n === 2 ? t2 - t1 : 0), {at: wp.clone().add(V(0, 0, .4))});
+    if (n === 1) { cam(wp.clone().add(V(-2.6, -1.2, 8.0 - sl * .8)), wp.clone().add(V(0, -.6, 0)), 52); pill('NOVEMBER', 540, 470, sl - .05, {bg: '#3aa8ff', size: 80}); return; }
+    sitH(T); HOODS.visible = true; HER.torso.scale.set(1.12, 1, 1.25); E.crossArms(HER); shiver(HER, T, .08); face(HER, 'shock'); sitY(T); face(YOU, 'bliss');
+    lights({p: lv(2, 8, 2), i: 18, c: 0xd8e8ff, d: 26}); cam(lv(1.5, 7.4, 7.5 - sl * .9), lv(2.2, 4.0, -8.5), 60); word('WHOOSH', sl - .1, {x: 540, y: 470, size: 120, color: '#dff4ff'}); },
+  frozen(lt, f, T) { const tc = wordT('frozen', /^YOU$/i, 1.3) - .1; const [n, sl] = sub(lt, [tc]); livDay(T, {grade: 'cold', k: .8}); renderer.toneMappingExposure = .9; TH.set(41); WINM.map = snowWin; SASH[0].rotation.y = 1.7; SASH[1].rotation.y = -1.7;
+    DRIFTS.visible = true; sitH(T); HOODS.visible = true; HER.torso.scale.set(1.12, 1, 1.25); E.crossArms(HER); face(HER, 'shock'); ICE.visible = true; ICE.position.copy(lv(SEAT_H.x, .4, SEAT_H.z - .2)); SNOWF.update(T, {at: lv(2, 0, -8)});
+    const h = hp(HER); lights({p: h.clone().add(V(1, 3, 6)), i: 10, c: 0xdff0ff, d: 18}, {p: lv(2, 10, 4), i: 14, c: 0xe0ecff, d: 30});
+    if (n === 0) { cam(h.clone().add(V(-2.2 + sl * .4, .6, 8.6 - sl * 1.6)), h.clone().add(V(0, -1.5, 0)), 56); word('❄', sl - .2, {x: 820, y: 440, size: 120}); return; }
+    const p = lv(SEAT_H.x + 2.7, 0, SEAT_H.z + 3.4); put(YOU, p.x, p.z, -2.5); face(YOU, 'intense'); BEANIE.visible = true; const sw = Math.max(0, Math.sin(sl * 15)); YOU.RA.rotation.set(-1.4 - sw * .9, 0, .2); D.sync(YOU);
+    SPAT.visible = true; SPAT.position.copy(handW(YOU)); SPAT.quaternion.copy(YOU.RA.getWorldQuaternion(new THREE.Quaternion())); SPAT.rotateX(PI);
+    const hit = ICE.position.clone().add(V(1.6, 3.2, 1.4)); CHIPS.update(((sl * 15 / (2 * PI)) % 1) * .42, {at: hit});
+    cam(lv(-2.8, 6.2, 3.6 - sl * .8), lv(1.6, 3.8, -6.6), 56); word('CHIP!', sl - .1, {x: 360, y: 520, size: 110, color: '#dff4ff'}); word('CHIP!', sl - .55, {x: 740, y: 640, size: 110, color: '#dff4ff', angle: 8}); },
+  heaters(lt, f, T) { livDay(T, {grade: 'hot', k: .6}); renderer.toneMappingExposure = .88; TH.set(88); sitH(T); HOODS.visible = true; SHADES.visible = true; face(HER, 'bliss'); HER.RA.rotation.set(0, 0, 2.2); HER.LA.rotation.set(0, 0, -2.2);
+    const c = lv(SEAT_H.x, 0, SEAT_H.z + 1); HEAT.forEach((hh, i) => { const a = .25 + i * (2.0 / 6); hh.g.visible = true; hh.g.position.copy(c).add(V(Math.sin(a) * 4.6, 0, Math.cos(a) * 4.4)); hh.g.rotation.y = a + PI; hh.heat(sm((lt - i * .09) / .2)); });
+    const h = hp(HER); lights({p: c.clone().add(V(0, 2, 3)), i: 14, c: 0xff7a2a, d: 14}, {p: h.clone().add(V(0, 2, 4)), i: 8, c: 0xffd0a0, d: 12});
+    SK.orbit(c.clone().add(V(1.2, 2.4, 0)), {r: 14 - f * 2.5, h: 6.0, a0: -.75, a1: -.45, f, fov: 56}); OV.statPop({text: 'x7', x: 780, y: 470, lt: lt - .55, color: '#ff8a2a', size: 150, rise: 40}); },
+  blackout(lt, f, T) { mood('night'); renderer.toneMappingExposure = 1.1; const off = lt > .32; SUB.lampsAll(off ? 0 : 1); SUB.allPorch(!off); winsOn(!off);
+    hemi.intensity = off ? .35 : .55; E.grade('cold', .4); const k = lt / 1.0; cam(V(0, 24 - k * 1.2, 34 - k * 3), V(0, 3, -22), 62);
+    if (off) { word('BZZT', lt - .32, {x: 540, y: 520, size: 160, color: '#ffe066'}); } },
+  neighbors(lt, f, T) { const tq = wordT('neighbors', /^IS$/i, 1.2) - .1; const [n, sl] = sub(lt, [tq]); mood('inside'); hemi.intensity = .25; WINM.map = nightWinTex(E); LAMPGL.visible = false; E.grade('cold', .55);
+    LR.FDOOR.rotation.y = -1.3; DOORV.visible = true; TH.set(90); const dp = lv(-6, 0, -11.6); put(NBM, dp.x - 1.2, dp.z, .1); put(NBW, dp.x + 1.4, dp.z + .3, -.15); face(NBM, 'tired'); face(NBW, 'tired');
+    for (const [i, c] of [[0, NBM], [1, NBW]]) { c.RA.rotation.set(-1.5, 0, .05); D.sync(c); const f2 = FL[i]; f2.g.visible = true; f2.g.position.copy(handW(c)); f2.g.quaternion.copy(c.g.quaternion); f2.g.rotateY(i ? .12 : -.18); }
+    sitH(T); HOODS.visible = true; face(HER, 'shock'); sitY(T); face(YOU, 'shock'); SWT.visible = true;
+    lights({p: dp.clone().add(V(0, 5.5, 3.5)), i: 16, c: 0xfff0c0, d: 14}, {p: lv(2, 5, -6), i: 12, c: 0xfff0c0, d: 12}, {p: lv(2, 9, 6), i: 5, c: 0x8aa0ff, d: 26});
+    if (n === 0) { TABLE.visible = false; cam(lv(-.5 - lt * .3, 6.0, 1.5 - lt * .6), dp.clone().add(V(.4, 4.0, 0)), 58); return; }
+    NBW.RA.rotation.set(-.25, 0, .25); D.sync(NBW); FL[1].g.position.copy(handW(NBW)); FL[1].g.quaternion.copy(NBW.g.quaternion); FL[1].g.rotateX(-1.1); FL[1].beam.visible = false;
+    const h = hp(NBW); lights({p: h.clone().add(V(0, -1.6, 2.6)), i: 5, c: 0xfff0c0, d: 7}, {p: dp.clone().add(V(0, 5.5, 3.5)), i: 10, c: 0xfff0c0, d: 14});
+    cam(h.clone().add(V(-1.4 + sl * .8, -.3, 6.4 - sl * 1.6)), h.clone().add(V(0, -.6, 0)), 50); },
+  tape(lt, f, T) { const th = wordT('tape', /^HER$/i, 1.6) - .1; const ty = wordT('tape', /^YOUR$/i, 2.1) - .1 - th; const [n, sl] = sub(lt, [th]);
+    livDay(T); TH.set(72); TAPE.g.visible = true; LAMPGL.visible = true;
+    if (n === 0) { const k = sm(lt / (th + .1)); TAPE.set(.04 + k * .96); const z = -13.8 + 27.6 * (.04 + k * .96); put(YOU, lv(2, 0, 0).x + .9, z + .4, -PI / 2 + .2); YOU.root.rotation.x = .55; YOU.RL.rotation.x = -.9; YOU.LL.rotation.x = -.4; YOU.RA.rotation.set(-1.3, 0, -.2); face(YOU, 'intense');
+      ROLL.visible = true; ROLL.position.copy(lv(2, .5, z - 13.8 + 13.8)); ROLL.position.z = z; ROLL.position.y = .55; ROLL.rotation.x = -T * 6;
+      sitH(T); HOODS.visible = true; face(HER, 'angry'); E.crossArms(HER);
+      SK.topDown(lv(2, 0, -2.5), {h: 30, f: lt / th, push: .12, fov: 58}); return; }
+    TAPE.set(1); const ph = lv(-.9, 0, -1), py = lv(4.9, 0, -1); put(HER, ph.x, ph.z, .2); put(YOU, py.x, py.z, -.2); E.crossArms(HER); E.crossArms(YOU); face(HER, 'angry'); face(YOU, 'angry'); HOODS.visible = true; HER.headPivot.rotation.y = .5; YOU.headPivot.rotation.y = -.5; idle(HER, T); idle(YOU, T, 1);
+    cam(lv(2 - sl * 1.2, 6.4, 15.0 - sl * 2.4), lv(2, 3.6, -3), 60); pill('HER SIDE', 280, 500, sl - .05, {bg: '#ff6a9a', size: 66, rot: -.05}); pill('YOUR SIDE', 800, 500, sl - ty, {bg: '#3aa8ff', size: 66, rot: .05}); },
+  beach(lt, f, T) { const ts = wordT('beach', /^SAND$/i, 1.0) - .1; const [n, sl] = sub(lt, [ts]); livDay(T, {grade: 'hot', k: .55}); renderer.toneMappingExposure = .9; TAPE.g.visible = true; SPLIT.visible = true; PALM.visible = true; TABLE.visible = false;
+    if (n === 0) { TH.set(95); const p = thW(); lights({p: p.clone().add(V(0, 0, 3)), i: 16, c: 0xffa050, d: 10}); SK.insert(p, {dist: 5.4, yaw: .45 - sl * .35, up: .1, f: sl / 1.0, push: .45, fov: 46}); return; }
+    const tp = lv(-8, .3, -1.5); put(HER, tp.x, tp.z + 2.9, 0); E.lieBack(HER, .2); HER.RA.rotation.z = .4; HER.LA.rotation.z = -.4; SHADES.visible = true; HOODS.visible = false; face(HER, 'bliss');
+    lights({p: lv(-6, 12, 4), i: 16, c: 0xffb050, d: 30}, {p: lv(2, 10, 4), i: 10, c: 0xffe0b0, d: 30});
+    {const hh = hp(HER); cam(hh.clone().add(V(3.4 - sl * 1.6, 7.6 - sl * 1.6, 4.6 - sl * .6)), hh.clone().add(V(0, 0, 1.2)), 54);} OV.statPop({text: '☀', x: 820, y: 420, lt: sl - .4, color: '#ffd23a', size: 140, rise: 30}); },
+  igloo(lt, f, T) { const t1 = wordT('igloo', /^YOU$/i, 1.0) - .1, t2 = wordT('igloo', /^A$/i, 2.0) - .1; const [n, sl] = sub(lt, [t1, t2]);
+    livDay(T, {grade: 'cold', k: .8}); renderer.toneMappingExposure = .88; TAPE.g.visible = true; SPLIT.visible = true; TH2.g.visible = true; TH2.set(40); TH.set(95); TABLE.visible = false;
+    SNOWF.update(T, {at: lv(10, 0, -4)});
+    if (n === 0) { const p = th2W(); lights({p: p.clone().add(V(0, 0, 3)), i: 16, c: 0xbfe0ff, d: 10}); SK.insert(p, {dist: 5.4, yaw: -.45 + sl * .35, up: .1, f: sl / 1.0, push: .45, fov: 46}); return; }
+    const ig = lv(11.5, 0, -7.5); const yp = ig.clone().add(V(-3.4, 0, 4.0)); put(YOU, yp.x, yp.z, .45); E.crossArms(YOU); shiver(YOU, T, .05); BEANIE.visible = true; face(YOU, n === 2 ? 'shock' : 'tired'); D.sync(YOU);
+    lights({p: ig.clone().add(V(-3, 7, 9)), i: 12, c: 0xdff0ff, d: 26}, {p: lv(2, 10, 4), i: 8, c: 0xe0ecff, d: 30}); BREATH.update(sl + 1, {at: hp(YOU).add(V(.3, -.3, .9))});
+    if (n === 1) { cam(ig.clone().add(V(-1.6 + sl * .6, 5.0, 20 - sl * 1.4)), ig.clone().add(V(-1.2, 2.6, 2)), 54); return; }
+    const k = sm(sl / .9); PENG.visible = true; PENG.position.copy(ig.clone().add(V(-.3 - k * 1.3, 0, 4.9 + k * .5))); PENG.rotation.set(0, -.6, Math.sin(T * 10) * .12);
+    cam(ig.clone().add(V(-1.8, 4.2, 18.5 - sl * .8)), ig.clone().add(V(-1.6, 2.2, 4)), 54); OV.statPop({text: '🐧', x: 300, y: 520, lt: sl - .2, color: '#fff', size: 120, rise: 30}); },
+  cloud(lt, f, T) { livDay(T); TH.set(95); TABLE.visible = false; TH2.g.visible = true; TH2.set(40); TAPE.g.visible = true; SPLIT.visible = true; PALM.visible = true; E.grade('cold', .25);
+    sitH(T); HOODS.visible = false; SHADES.visible = true; face(HER, 'angry'); sitY(T); BEANIE.visible = true; face(YOU, 'angry'); E.crossArms(HER); E.crossArms(YOU);
+    CLOUD.g.visible = true; CLOUD.grow(.25 + .75 * sm(lt / 1.2)); CLOUD.flash(lt > 1.25 && lt < 1.38 ? 1 : 0); if (lt > .7) RAIN.update(lt - .7, {at: lv(2, 9.5, -8.4)});
+    lights({p: lv(-8, 9, 0), i: 20, c: 0xffa050, d: 22}, {p: lv(12, 9, 0), i: 20, c: 0x9ac8ff, d: 22}, {p: lv(2, 8, 6), i: 12, c: 0xfff0e0, d: 26});
+    cam(lv(2 + lt * .8, 8.5 - lt * .6, 15.5 - lt * 2.6), lv(2, 5.2, -8), 62); },
+  popcorn(lt, f, T) { const tl = wordT('popcorn', /^LIGHTNING$/i, 1.1) - .05; const [n, sl] = sub(lt, [tl]); livDay(T); TABLE.visible = false; renderer.toneMappingExposure = .85; TH.set(95); TAPE.g.visible = true; SPLIT.visible = true; E.grade('cold', .35);
+    sitH(T); SHADES.visible = false; sitY(T); BEANIE.visible = true; CLOUD.g.visible = true; CLOUD.grow(1); RAIN.update(lt + 3, {at: lv(2, 9.5, -8.4)});
+    const bp = lv(2.1, 2.2, -8.2); BOWL.g.visible = true; BOWL.g.position.copy(bp); HER.LA.rotation.set(-1.1, 0, -.4); YOU.RA.rotation.set(-1.1, 0, .4);
+    lights({p: lv(2, 5, 0), i: 14, c: 0x6a9aff, d: 18}, {p: lv(-6, 8, 2), i: 10, c: 0xffa050, d: 18}, {p: lv(10, 8, 2), i: 10, c: 0x9ac8ff, d: 18});
+    if (n === 0) { face(HER, 'tired'); face(YOU, 'tired'); BOWL.burst(-1); SK.twoShot(HER, YOU, {dist: 13, up: -.4, f: sl / tl, push: .3, fov: 54, dy: -.8}); return; }
+    const fl = sl < .12 ? 1 : Math.max(0, 1 - (sl - .12) * 5); BOLT.visible = sl < .3; BOLT.position.copy(CLOUD.g.position).add(V(0, -1.2, 0)); BOLT.scale.set(1, (CLOUD.g.position.y - 1.2 - bp.y - 1) / 7.6, 1); CLOUD.flash(fl);
+    BOWL.burst(sl - .08, bp.y - 2.1); ZAP.update(sl, {at: bp.clone().add(V(0, 1, 0))}); face(HER, 'shock'); face(YOU, 'shock'); HER.root.position.y = .25 * Math.max(0, Math.sin(sl * 8)); YOU.root.position.y = .25 * Math.max(0, Math.sin(sl * 8 + .5));
+    lights({p: bp.clone().add(V(0, 2, 2)), i: 60 * fl + 8, c: 0xcfe0ff, d: 18}, {p: lv(-6, 8, 2), i: 10, c: 0xffa050, d: 18}, {p: lv(10, 8, 2), i: 10, c: 0x9ac8ff, d: 18}); E.shake = .4 * Math.exp(-sl * 5);
+    if (sl < .1) { const g = ox(); g.fillStyle = `rgba(235,245,255,${.85 * (1 - sl / .1)})`; g.fillRect(0, 0, W, H); }
+    SK.twoShot(HER, YOU, {dist: 13.5, up: .4, f: sl, push: .1, fov: 58, dy: -.8}); word('KA-POP!', sl - .05, {x: 540, y: 460, size: 150, color: '#ffe066'}); },
+  bed(lt, f, T) { mood('inside'); hemi.intensity = .55; E.grade('neutral', 0); BTAPE.g.visible = true; BSIDES.visible = true;
+    const lie = (c, x) => { put(c, bv(x, 0, -.4).x, bv(x, 0, -.4).z, 0); E.lieBack(c, 3.75); c.RA.rotation.z = .15; c.LA.rotation.z = -.15; };
+    lie(HER, -9.9); lie(YOU, -3.1); SHADES.visible = true; BEANIE.visible = true; face(HER, 'angry'); face(YOU, 'angry'); HER.headPivot.rotation.y = .6; YOU.headPivot.rotation.y = -.6;
+    lights({p: bv(-11, 9, -2), i: 26, c: 0xffa050, d: 16}, {p: bv(-2, 9, -2), i: 26, c: 0x8ab8ff, d: 16}, {p: bv(-6.5, 12, 3), i: 8, c: 0xfff0e0, d: 20});
+    SNOWF.update(T, {at: bv(-3.2, -6, -2)}); BR.drawClock('11:58'); SK.topDown(bv(-6.5, 3.8, -2.6), {h: 18, f, push: .3, fov: 56, rot: .12 - f * .12}); },
+  middle(lt, f, T) { const tp = wordT('middle', /^(72°|SEVENTY-TWO)$/i, 1.6) - .1; const [n, sl] = sub(lt, [tp]); mood('inside'); hemi.intensity = .55; BTAPE.g.visible = true; BSIDES.visible = true;
+    const k = n ? 1 : sm((lt - .15) / Math.max(.5, tp - .3)); const lie = (c, x) => { put(c, bv(x, 0, -.4).x, bv(x, 0, -.4).z, 0); E.lieBack(c, 3.75); c.RA.rotation.z = .15; c.LA.rotation.z = -.15; };
+    lie(HER, L(-9.9, -8.5, k)); lie(YOU, L(-3.1, -4.5, k)); SHADES.visible = !n; BEANIE.visible = !n; face(HER, n ? 'bliss' : 'smile'); face(YOU, n ? 'bliss' : 'smile');
+    HER.headPivot.rotation.y = -.15 * k; YOU.headPivot.rotation.y = .15 * k;
+    lights({p: bv(-11, 9, -2), i: 26 * (1 - k * .5), c: 0xffa050, d: 16}, {p: bv(-2, 9, -2), i: 26 * (1 - k * .5), c: 0x8ab8ff, d: 16}, {p: bv(-6.5, 10, -3), i: 10 + 16 * k, c: 0xffd8a8, d: 18});
+    if (n === 0) { SK.topDown(bv(-6.5, 3.8, -2.6), {h: 16.5 - lt * 2.6, f: 0, push: 0, fov: 56}); return; }
+    E.grade('warm', .6); BLUSH.visible = true; SK.topDown(bv(-6.5, 3.8, -4.4), {h: 13 - sl * 2.0, f: 0, push: 0, fov: 54, rot: -.1 + sl * .1}); pill('72°', 540, 450, sl - .05, {bg: '#2fd06a', size: 110}); word('❤', sl - .35, {x: 760, y: 640, size: 120, color: '#ff5a7a'}); },
+  whisper(lt, f, T) { const tb = wordT('whisper', /^BABE$/i, 1.3) - .12; const [n, sl] = sub(lt, [tb]); mood('inside'); hemi.intensity = .55; BTAPE.g.visible = true; BSIDES.visible = true; E.grade('warm', .5);
+    const lie = (c, x) => { put(c, bv(x, 0, -.4).x, bv(x, 0, -.4).z, 0); E.lieBack(c, 3.75); c.RA.rotation.z = .15; c.LA.rotation.z = -.15; };
+    lie(HER, -8.5); lie(YOU, -4.5); HER.headPivot.rotation.y = -.15; YOU.headPivot.rotation.y = .15; BLUSH.visible = true;
+    lights({p: bv(-6.5, 10, -3), i: 26, c: 0xffd8a8, d: 18}, {p: bv(-11, 9, -2), i: 10, c: 0xffa050, d: 16}, {p: bv(-2, 9, -2), i: 10, c: 0x8ab8ff, d: 16});
+    if (n === 0) { face(HER, 'bliss'); face(YOU, 'sleep'); SK.topDown(bv(-6.5, 3.8, -4.2), {h: 13.5, f: sl / tb, push: .25, fov: 54}); return; }
+    if (T > E.SH.whisper.end + .3) { ENDC = T - E.SH.whisper.end - .3; FX.sub(ENDC); hookA(T, ENDC * .6); return; }
+    face(HER, 'sad'); shiver(HER, T, .05); face(YOU, sl > .5 ? 'shock' : 'sleep'); BREATH.update(sl, {at: hp(HER).add(V(.6, .4, 0))});
+    const tgt = hp(YOU).lerp(hp(HER), .5).add(V(0, 0, 1.2)); SK.topDown(tgt, {h: 12.4 - sm(sl / 1.4) * 1.2, f: 0, push: 0, fov: 54});
+    },
+};
+
+function endCard(lt) { const g = ox(); g.fillStyle = `rgba(6,6,12,${Math.min(.28, lt * 2)})`; g.fillRect(0, 0, W, H);
+  sc(540, 360, popS(lt, .3), 1, () => { txt('WHOSE SIDE', 540, 300, 104, '#fff', {sw: 16}); txt('ARE YOU ON?', 540, 425, 104, '#ffd23a', {sw: 16}); });
+  if (lt > .45) sc(540, 1565, popS(lt - .45, .25) * (1 + .03 * Math.sin(lt * 5)), 1, () => { const t = 'HOT or COLD? 👇'; g.font = '900 80px "Arial Black",Arial'; const w = Math.min(1000, g.measureText(t).width + 150); panel(g, 540 - w / 2, 1480, w, 172, 86, '#e8462a'); txt(t, 540, 1568, 80, '#fff', {sw: 0}); }); }
+
+await E.run(shots, {
+  reset(T) { ENDC = -1; renderer.toneMappingExposure = 1; HER.torso.scale.set(1, 1, 1); LR.FDOOR.rotation.y = 0; SASH[0].rotation.y = 0; SASH[1].rotation.y = 0; LAMPGL.visible = true; WINM.map = dayWinTex(E);
+    CLOUD.grow(1); CLOUD.flash(0); TH.set(72); SWT.scale.setScalar(1); TABLE.visible = true; FL.forEach(f => f.beam.visible = true); SUB.lampsAll(1); SUB.allPorch(true); winsOn(true); E.camera.up.set(0, 1, 0); TAPE.set(1); },
+  after(lt, T, ln, idx) { E.wordEl.style.opacity = ENDC >= 0 ? 0 : 1; if (ENDC >= 0) endCard(ENDC); },
+});
+</script></body></html>

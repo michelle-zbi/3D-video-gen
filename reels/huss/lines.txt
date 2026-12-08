@@ -1,0 +1,39 @@
+chant_open|Huss huss huss!
+drone|In Huss Valley, everybody is on their grindset.
+bed|Everybody except me.
+alarm|My dad wakes up at 4 a.m.
+pushups|Then at 3:59, to beat himself.
+treadmill|My mom takes Zoom calls on a treadmill.
+crib|My baby brother has a LinkedIn.
+opentowork|He's open to work.
+coffee|The coffee shop has no chairs.
+espresso|You catch your espresso on the run.
+chant2|Huss huss huss!
+dale|Last year, Mr. Dale took a lunch break.
+statue|There's a statue of him now.
+warning|As a warning.
+thenme|And then there's me.
+sleep8|I sleep eight hours.
+stroll|I walk. With a smoothie.
+dadyell|Every morning, my dad sprints past me and yells,
+grind|Grind, kid!
+smoothie|I am grinding. My smoothie.
+bigday|Then came the biggest day of the year.
+banner|The Huss Valley Hackathon. Twenty four hours.
+typing|The whole town started typing.
+chant3|Huss huss huss!
+sleepbag|I went to sleep.
+hour12|Hour twelve, my dad was coding with his eyes closed.
+hour18|Hour eighteen, my mom fell asleep on her keyboard.
+jjj|Her app is just the letter J.
+hour23|Hour twenty three, my brother was pitching to a wall.
+wake|Hour twenty three and a half, I woke up.
+build|I built an app in ten minutes.
+button|It's one button. It tells you to go to bed.
+judges|The judges were silent.
+won|I won.
+night|Now the whole town sleeps eight hours.
+softlife|Dad sleeps in till six. He calls it the soft life.
+investor|Then an investor from the next town came to buy my app.
+sprinting|Sprinting.
+chant_end|Huss huss huss!

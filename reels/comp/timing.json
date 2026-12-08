@@ -1,0 +1,203 @@
+{
+ "total": 58.381,
+ "lines": [
+  {
+   "shot": "drone",
+   "text": "In this town, the number on your chest is your total compensation.",
+   "start": 0.35,
+   "end": 2.645
+  },
+  {
+   "shot": "babies",
+   "text": "Babies are born with an h-index.",
+   "start": 2.765,
+   "end": 3.944
+  },
+  {
+   "shot": "kinder",
+   "text": "Kindergarteners have citations.",
+   "start": 4.064,
+   "end": 5.223
+  },
+  {
+   "shot": "walkpast",
+   "text": "My neighbor once walked past an AI lab.",
+   "start": 5.343,
+   "end": 6.699
+  },
+  {
+   "shot": "offer100",
+   "text": "They offered him a hundred million dollars.",
+   "start": 6.819,
+   "end": 8.086
+  },
+  {
+   "shot": "said_no",
+   "text": "He said no.",
+   "start": 8.206,
+   "end": 8.662
+  },
+  {
+   "shot": "offer200",
+   "text": "Now it's two hundred.",
+   "start": 9.032,
+   "end": 9.727
+  },
+  {
+   "shot": "dad",
+   "text": "My dad is a software engineer.",
+   "start": 9.847,
+   "end": 10.93
+  },
+  {
+   "shot": "dadfall",
+   "text": "His number keeps going down. He says it's the market.",
+   "start": 11.05,
+   "end": 12.895
+  },
+  {
+   "shot": "me",
+   "text": "Me? My number is zero. I'm twenty two. I just graduated.",
+   "start": 13.265,
+   "end": 15.913
+  },
+  {
+   "shot": "apply",
+   "text": "So I applied to be an AI researcher.",
+   "start": 16.283,
+   "end": 17.606
+  },
+  {
+   "shot": "posting",
+   "text": "The job posting said: five years of experience in a technology invented two years ago.",
+   "start": 17.726,
+   "end": 21.028
+  },
+  {
+   "shot": "posting2",
+   "text": "Must have a top paper. Must be under nineteen. Must enjoy sleeping at the office.",
+   "start": 21.148,
+   "end": 24.252
+  },
+  {
+   "shot": "kevin",
+   "text": "My interviewer was a kid named Kevin. He's fourteen. He has forty thousand citations.",
+   "start": 24.622,
+   "end": 27.948
+  },
+  {
+   "shot": "attention",
+   "text": "He asked me to explain attention.",
+   "start": 28.068,
+   "end": 29.269
+  },
+  {
+   "shot": "notpaying",
+   "text": "I said I wasn't paying any.",
+   "start": 29.389,
+   "end": 30.368
+  },
+  {
+   "shot": "reject1",
+   "text": "Rejected.",
+   "start": 30.738,
+   "end": 31.126
+  },
+  {
+   "shot": "quant",
+   "text": "So I tried quant.",
+   "start": 31.496,
+   "end": 32.223
+  },
+  {
+   "shot": "room",
+   "text": "The interview was in a room with no windows and one coin.",
+   "start": 32.343,
+   "end": 34.104
+  },
+  {
+   "shot": "flip",
+   "text": "He flipped it and asked how much I'd pay to play.",
+   "start": 34.224,
+   "end": 35.807
+  },
+  {
+   "shot": "lunch",
+   "text": "I asked if lunch was included.",
+   "start": 35.927,
+   "end": 36.931
+  },
+  {
+   "shot": "ev",
+   "text": "He wrote down my expected value. It was negative.",
+   "start": 37.301,
+   "end": 39.059
+  },
+  {
+   "shot": "reject2",
+   "text": "Rejected again.",
+   "start": 39.179,
+   "end": 39.774
+  },
+  {
+   "shot": "buzz",
+   "text": "I was about to give up when my phone buzzed.",
+   "start": 40.144,
+   "end": 41.498
+  },
+  {
+   "shot": "final",
+   "text": "A frontier AI lab. Final round. Today.",
+   "start": 41.618,
+   "end": 43.513
+  },
+  {
+   "shot": "screen",
+   "text": "The interviewer was a screen. A very polite one.",
+   "start": 43.633,
+   "end": 45.399
+  },
+  {
+   "shot": "why",
+   "text": "It asked one question. Why should we hire you?",
+   "start": 45.519,
+   "end": 47.261
+  },
+  {
+   "shot": "human",
+   "text": "I said, because I'm human.",
+   "start": 47.381,
+   "end": 48.472
+  },
+  {
+   "shot": "asking",
+   "text": "It said, that's exactly why we're asking.",
+   "start": 48.592,
+   "end": 50.146
+  },
+  {
+   "shot": "offer40",
+   "text": "Then it offered me forty million dollars.",
+   "start": 50.516,
+   "end": 51.796
+  },
+  {
+   "shot": "title",
+   "text": "The job title: teach the AI to do my job.",
+   "start": 51.916,
+   "end": 53.609
+  },
+  {
+   "shot": "monday",
+   "text": "I start Monday. My number is going up.",
+   "start": 53.729,
+   "end": 55.212
+  },
+  {
+   "shot": "faster",
+   "text": "Its number is going up faster.",
+   "start": 55.332,
+   "end": 56.411
+  }
+ ]
+}

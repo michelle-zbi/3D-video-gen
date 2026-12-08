@@ -1,0 +1,24 @@
+{
+ "total": 8.51,
+ "lines": [
+  {
+   "shot": "arrive",
+   "text": "So I moved to a tiny town in France.",
+   "start": 0.25,
+   "end": 2.75
+  },
+  {
+   "shot": "orbit",
+   "text": "There is one fountain, and everybody meets here.",
+   "start": 2.87,
+   "end": 5.27
+  },
+  {
+   "shot": "close",
+   "text": "Today nobody showed up. Except me.",
+   "start": 5.39,
+   "end": 7.79
+  }
+ ],
+ "estimated": true
+}

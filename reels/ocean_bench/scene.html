@@ -1,0 +1,116 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/webgpu":"/node_modules/three/build/three.webgpu.js","three/tsl":"/node_modules/three/build/three.tsl.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// ocean_bench: a 5 s benchmark shot. One of our R6 characters standing in a small rowboat on Open Water (the owner's
+// WebGPU FFT ocean, vendored read-only in ./ow) at sunset under a Poly Haven HDRI. Purpose: see how a detailed world
+// looks with our characters, and measure the render cost per frame.
+// Measured 2026-11-23 (M1 Pro, 150 frames, final): 1 worker 12 s, 2 workers 11 s, 3 workers 12 s, 4 workers 16 s
+// (GPU-bound: use --workers 1-2 for ocean shots). One worker steady state ~67 ms/frame wall, of which GPU ~14 ms,
+// sim+probe readback 2.5 ms, pass encoding 2.5 ms; the rest is the screenshot/JPEG round trip. Page load -> ready ~1.2-2 s.
+// Output ~3.7 MB/s at CRF 14 (toybox: ~9.7 MB/s). Measure again: node reels/ocean_bench/bench.mjs reels/ocean_bench/scene.html
+//
+// How it fits the engine: createReel still runs the shot (timing, characters, poses, camfx handheld), but its WebGL
+// composer is switched off and the picture comes from ocean.js's WebGPURenderer (three/webgpu shares three.core.js
+// with three.module.js, so makeChar meshes render there unchanged). The ocean work runs in an E.beforeRender hook,
+// so renderAt(T) returns a promise that page.evaluate awaits (as the splat sets do).
+//
+// Render:  until mkdir .chrome_lock 2>/dev/null; do sleep 5; done; node reelkit/render_fast.mjs reels/ocean_bench/scene.html 5 reels/ocean_bench/bench.mp4; rmdir .chrome_lock
+// Query: ?gputime=1 records per-frame timings in window.__frames (bench.mjs)
+import {createReel} from '/reelkit/engine.js';
+import {makeOcean} from '/reels/ocean_bench/ocean.js';
+
+const Q = new URLSearchParams(location.search);
+const tLoad0 = performance.now();
+const E = await createReel({
+  timing: {total: 5, lines: [{shot: 'boat', text: '', start: 0, end: 5}]},
+  look: 'day', grain: false, title: '', captions: {enabled: false},
+  camfx: {settle: .001, punch: 0, wobble: .7, kicks: false},
+});
+const {THREE, V, makeChar, SKIN, face, put, idle, D} = E;
+E.composer.render = () => {};                       // the WebGPU canvas draws the frame
+document.getElementById('vig').style.display = 'none';
+
+const OC = await makeOcean({hdri: '/assets/hdri/belfast_sunset_puresky_2k.hdr', gpuTime: Q.has('gputime'),
+  preset: {windSpeed: 4.5, windDirection: 200, seaAge: 1.0, swellHeight: .35, swellWavelength: 45, fog: .00012, hdriGain: 1, sunGain: 1.2}});
+
+// ---------- the boat (Kenney Watercraft Kit, CC0) ----------
+const M = 1 / 3.4;                                   // engine units -> metres (makeChar is 5.9 tall, about 1.75 m)
+const BOAT_L = 3.4;                                  // rowboat length in metres
+const boatRaw = await E.A('kenney/watercraft-kit/boat-row-small', {toy: false});
+const bb = new THREE.Box3().setFromObject(boatRaw), bs = bb.getSize(new THREE.Vector3());
+const along = bs.x >= bs.z ? 'x' : 'z';
+const bscale = BOAT_L / Math.max(bs.x, bs.z);
+const boatModel = new THREE.Group(); boatModel.add(boatRaw);
+boatModel.scale.setScalar(bscale);
+if (along === 'z') boatModel.rotation.y = Math.PI / 2;     // the bow along +x
+const DRAFT = .26;                                   // keel this far under the mean water at the hull
+boatModel.position.y = -bb.min.y * bscale - DRAFT;
+boatRaw.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } });
+const BEAM = Math.min(bs.x, bs.z) * bscale;
+const boat = new THREE.Group(); boat.add(boatModel); OC.scene.add(boat);
+const HULL = [[BOAT_L * .38, 0], [-BOAT_L * .38, 0], [0, BEAM * .4], [0, -BEAM * .4], [BOAT_L * .2, BEAM * .3], [-BOAT_L * .2, -BEAM * .3]];
+
+// ---------- the character, standing in the boat ----------
+const YOU = makeChar({skin: SKIN.YEL, shirt: 0xd8402e, pants: 0x2c3e66, hair: 'messy', hairColor: 0x3a2412});
+D.addShoes(YOU, 0xf2f2f2);
+const charRoot = new THREE.Group(); charRoot.scale.setScalar(M * .95); boat.add(charRoot); charRoot.add(YOU.g);
+const FLOOR = -DRAFT + .2;                           // standing height in the boat (keel + floorboards)
+charRoot.position.set(-.15, FLOOR, 0);
+
+// ---------- the shot ----------
+const sunH = new THREE.Vector2(OC.sunDir.x, OC.sunDir.z).normalize();
+const rot = (v, a) => new THREE.Vector2(v.x * Math.cos(a) - v.y * Math.sin(a), v.x * Math.sin(a) + v.y * Math.cos(a));
+const qn = (k, d) => Q.has(k) ? +Q.get(k) : d;      // (tuning knobs: ?off=&byaw=&cry=)
+const look = rot(sunH, THREE.MathUtils.degToRad(qn('off', -9)));          // the camera looks this far off the sun
+// the bow this far off the camera's axis: three-quarter on, the hull's side to the light
+const boatYaw = Math.atan2(-look.y, look.x) + THREE.MathUtils.degToRad(qn('byaw', 55));
+// a soft warm fill from behind the camera (artistic: against the sun the characters would be silhouettes)
+const fill = new THREE.DirectionalLight(0xffc9a0, OC.sun.intensity * qn('fill', .45));
+fill.position.set(-look.x * 50, 22, -look.y * 50); OC.scene.add(fill, fill.target);
+boat.rotation.order = 'YXZ';
+let sea = null;
+const shots = {
+  boat(lt, f, T) {
+    const e = f * f * (3 - 2 * f);
+    const dist = 8.4 - 2.2 * e, h = 1.55 - .2 * e, side = .6 - 1.1 * e;
+    const fwd = new THREE.Vector3(look.x, 0, look.y), right = new THREE.Vector3(-look.y, 0, look.x);
+    const pos = fwd.clone().multiplyScalar(-dist).addScaledVector(right, side); pos.y = h;
+    const tgt = new THREE.Vector3(0, 1.25, 0).addScaledVector(right, .1 - .2 * e);
+    E.cam(pos, tgt, 46);
+    put(YOU, 0, 0, Math.atan2(-look.x, -look.y) + qn('cry', .55) - boatYaw);   // three-quarter to camera (+z is the face)
+    idle(YOU, T);
+    YOU.headPivot.rotation.y += -.45 + Math.sin(T * .7) * .06;      // looking out toward the sun
+    face(YOU, 'smile');
+    if (Q.get('dbg')) {   // alignment check: look along the HDRI's sun (dbg=sun) or its z-mirror (dbg=mirror), no boat
+      const d = OC.sunDir.clone(); if (Q.get('dbg') === 'mirror') d.z *= -1; if (Q.get('dbg') === 'xmirror') d.x *= -1;
+      E.cam(V(0, 2, 0), V(d.x * 50, 2 + d.y * 50, d.z * 50), 60); boat.visible = false;
+    }
+  },
+};
+// the ocean step after the camera and poses are final, before the frame is drawn
+const FR = window.__frames = [];
+E.beforeRender(async T => {
+  const c0 = performance.now();
+  const pts = HULL.map(([x, z]) => { const v = new THREE.Vector3(x, 0, z).applyAxisAngle(new THREE.Vector3(0, 1, 0), boatYaw); return [v.x, v.z]; });
+  sea = await OC.prepare(T, E.camera, pts);
+  const c1 = performance.now();
+  // the boat rides the surface under its hull: heave = mean height, pitch/roll from bow-stern and side-side
+  const hm = sea.reduce((s, p) => s + p.h, 0) / sea.length;
+  const pitch = Math.atan2(sea[0].h - sea[1].h, BOAT_L * .76) * .8, roll = Math.atan2(sea[2].h - sea[3].h, BEAM * .8) * .7;
+  boat.position.set(0, hm, 0);
+  boat.rotation.set(0, boatYaw, 0);
+  boat.rotateZ(pitch); boat.rotateX(-roll);
+  // the character keeps upright-ish: counter part of the boat's roll at the ankles
+  YOU.root.rotation.x = roll * .5; YOU.root.rotation.z = -pitch * .5;
+  OC.render(E.camera, T);
+  const c2 = performance.now();
+  if (Q.has('gputime')) { await OC.gpuFinish(); FR.push({T, prep: c1 - c0, submit: c2 - c1, gpu: performance.now() - c2}); }
+});
+// compile every pipeline before the first real frame (the first render of a fresh page came out black)
+for (let i = 0; i < 2; i++) { E.cam(V(-6, 1.7, 0), V(0, 1, 0), 46); E.camera.updateMatrixWorld(); await OC.prepare(0, E.camera, HULL); OC.render(E.camera, 0); await OC.gpuFinish(); }
+await E.run(shots);
+window.__loadMs = performance.now() - tLoad0;
+window.__ocean = {sunElev: OC.sunElev, sunAz: OC.sunAz, hdrScale: OC.hdrScale, Ehdr: OC.Ehdr, Eow: OC.Eow, timings: OC.timings, boatSize: bs.toArray(), along};
+</script>
+</body></html>

@@ -1,0 +1,85 @@
+[
+ {
+  "id": "nmwxynrs0",
+  "t": 2.034,
+  "frame": 61,
+  "shot": "hook",
+  "line": "It's Thanksgiving, and you ate so much your jeans button just shot off.",
+  "free": false,
+  "camLine": "cam(V(-5.45, 4.88, 9.8), V(-6.07, 2.97, 6), 46);",
+  "text": "make the jeans button more obvious, maybe with a black outline or something,",
+  "drawn": false,
+  "img": "notes/nmwxynrs0.jpg",
+  "done": false,
+  "created": "2026-11-26T19:44:04.704Z"
+ },
+ {
+  "id": "nmwxyo741",
+  "t": 4.421,
+  "frame": 132,
+  "shot": "grandma",
+  "line": "It lands in Grandma's mashed potatoes. She eats it. \"Crunchy!\"",
+  "free": false,
+  "camLine": "cam(V(-0.9, 5.38, -4.16), V(0, 4.21, -9.4), 52);",
+  "text": "the candle here is too large and is obstructing grandmas food and her character",
+  "drawn": false,
+  "img": "notes/nmwxyo741.jpg",
+  "done": false,
+  "created": "2026-11-26T19:44:24.577Z"
+ },
+ {
+  "id": "nmwxyp88y",
+  "t": 13.345,
+  "frame": 400,
+  "shot": "plate5",
+  "line": "Fifth plate. Your shirt doesn't reach your pants anymore.",
+  "free": true,
+  "cam": {
+   "p": [
+    -0.606,
+    6.079,
+    6.809
+   ],
+   "l": [
+    -2.396,
+    3.888,
+    2.628
+   ],
+   "fov": 54
+  },
+  "camLine": "cam(V(-0.61, 6.08, 6.81), V(-2.4, 3.89, 2.63), 54);",
+  "text": "cam(V(-0.61, 6.08, 6.81), V(-2.4, 3.89, 2.63), 54); is better here, and make the plates look dramatically piled high",
+  "drawn": false,
+  "img": "notes/nmwxyp88y.jpg",
+  "done": false,
+  "created": "2026-11-26T19:45:12.706Z"
+ },
+ {
+  "id": "nmwxyvef3",
+  "t": 27.179,
+  "frame": 815,
+  "shot": "couch",
+  "line": "Eight people heave you onto the couch. The couch hits the floor.",
+  "free": false,
+  "camLine": "cam(V(294.03, 4.6, 2.7), V(297, 2, -8.3), 53.13);",
+  "text": "the couch hitting the floor should have some movement lines going down or something emphasizing motion",
+  "drawn": false,
+  "img": "notes/nmwxyvef3.jpg",
+  "done": false,
+  "created": "2026-11-26T19:50:00.639Z"
+ },
+ {
+  "id": "nmwxyvqv8",
+  "t": 33.062,
+  "frame": 991,
+  "shot": "horn",
+  "line": "Dad shakes you. Your little brother blasts an air horn. Too late.",
+  "free": false,
+  "camLine": "cam(V(301.24, 5.95, -2.22), V(296.24, 1.75, -6.7), 58);",
+  "text": "this shaking doesn't look good",
+  "drawn": false,
+  "img": "notes/nmwxyvqv8.jpg",
+  "done": false,
+  "created": "2026-11-26T19:50:16.772Z"
+ }
+]

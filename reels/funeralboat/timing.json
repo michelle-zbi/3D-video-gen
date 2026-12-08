@@ -1,0 +1,239 @@
+{
+ "total": 90.918,
+ "lines": [
+  {
+   "shot": "hook",
+   "text": "In this world, when you die, they put you in a boat and push you out to sea at sunset.",
+   "start": 0.04,
+   "end": 3.355
+  },
+  {
+   "shot": "notdead",
+   "text": "I wasn't dead.",
+   "start": 3.475,
+   "end": 3.939
+  },
+  {
+   "shot": "woke",
+   "text": "I woke up in flowers, already drifting, and the whole town was on the beach, waving goodbye.",
+   "start": 4.409,
+   "end": 7.959
+  },
+  {
+   "shot": "mom",
+   "text": "My mom was crying so hard she couldn't even wave.",
+   "start": 8.079,
+   "end": 9.99
+  },
+  {
+   "shot": "rule",
+   "text": "Nobody ever rows after a funeral boat. Not even moms.",
+   "start": 10.11,
+   "end": 12.371
+  },
+  {
+   "shot": "fever",
+   "text": "I'd had a fever for three days. The doctor said I stopped breathing.",
+   "start": 12.491,
+   "end": 15.52
+  },
+  {
+   "shot": "shout",
+   "text": "I screamed. They kept waving.",
+   "start": 15.64,
+   "end": 17.193
+  },
+  {
+   "shot": "grandma",
+   "text": "Grandma used to sit with me on the dock and say,",
+   "start": 17.613,
+   "end": 19.192
+  },
+  {
+   "shot": "saying",
+   "text": "Never look back at the shore, sweetheart. Not once.",
+   "start": 19.312,
+   "end": 23.974
+  },
+  {
+   "shot": "why",
+   "text": "I always asked why. She'd just squeeze my hand.",
+   "start": 24.394,
+   "end": 26.343
+  },
+  {
+   "shot": "dark",
+   "text": "Then the sun went down.",
+   "start": 26.463,
+   "end": 27.178
+  },
+  {
+   "shot": "cold",
+   "text": "The water went flat and black, like a mirror.",
+   "start": 27.748,
+   "end": 29.419
+  },
+  {
+   "shot": "crying",
+   "text": "I could still hear my mom crying across the water. For hours.",
+   "start": 29.739,
+   "end": 32.172
+  },
+  {
+   "shot": "paddle",
+   "text": "I tried paddling with my hands. Something cold touched my fingers.",
+   "start": 32.292,
+   "end": 35.193
+  },
+  {
+   "shot": "pulled",
+   "text": "I pulled them back so fast I almost tipped over.",
+   "start": 35.313,
+   "end": 37.032
+  },
+  {
+   "shot": "fog",
+   "text": "Around midnight, the fog rolled in.",
+   "start": 37.402,
+   "end": 38.862
+  },
+  {
+   "shot": "boat2",
+   "text": "And in the fog, there was another boat.",
+   "start": 39.282,
+   "end": 40.712
+  },
+  {
+   "shot": "pell",
+   "text": "Mr. Pell. My teacher. We buried him in spring.",
+   "start": 41.182,
+   "end": 43.622
+  },
+  {
+   "shot": "alive",
+   "text": "He was sitting up. Alive. Staring straight ahead.",
+   "start": 43.742,
+   "end": 45.997
+  },
+  {
+   "shot": "more",
+   "text": "Then I saw more. The mailman. Winnie's grandpa. Kids from my school.",
+   "start": 46.417,
+   "end": 50.325
+  },
+  {
+   "shot": "hundreds",
+   "text": "Hundreds of funeral boats. All the dead people. All alive.",
+   "start": 50.445,
+   "end": 52.63
+  },
+  {
+   "shot": "silent",
+   "text": "Nobody talked. Nobody rowed. They all faced the same way.",
+   "start": 52.75,
+   "end": 55.536
+  },
+  {
+   "shot": "glow",
+   "text": "Out there, under the water, something was glowing.",
+   "start": 55.906,
+   "end": 57.997
+  },
+  {
+   "shot": "drift",
+   "text": "And every boat was drifting toward it. Including mine.",
+   "start": 58.417,
+   "end": 60.385
+  },
+  {
+   "shot": "dawn",
+   "text": "When the sun came up, I broke Grandma's rule.",
+   "start": 60.505,
+   "end": 62.086
+  },
+  {
+   "shot": "lookback",
+   "text": "I looked back at the shore.",
+   "start": 62.206,
+   "end": 63.03
+  },
+  {
+   "shot": "pushing",
+   "text": "The whole town was on the beach again, pushing out another boat.",
+   "start": 63.7,
+   "end": 65.797
+  },
+  {
+   "shot": "tied",
+   "text": "But the girl in it wasn't dead. She was tied down. And she was screaming.",
+   "start": 65.917,
+   "end": 69.091
+  },
+  {
+   "shot": "knew",
+   "text": "That's when I understood.",
+   "start": 69.511,
+   "end": 70.346
+  },
+  {
+   "shot": "truth",
+   "text": "The sea doesn't take the dead.",
+   "start": 70.766,
+   "end": 71.611
+  },
+  {
+   "shot": "whoever",
+   "text": "It takes whoever is in the boat.",
+   "start": 71.731,
+   "end": 72.673
+  },
+  {
+   "shot": "feed",
+   "text": "Every night, the town feeds it one person, so the waves stay calm.",
+   "start": 73.243,
+   "end": 75.818
+  },
+  {
+   "shot": "checked",
+   "text": "Nobody ever checked if I was breathing.",
+   "start": 75.938,
+   "end": 77.049
+  },
+  {
+   "shot": "light",
+   "text": "The glow got brighter. The water started to turn.",
+   "start": 77.719,
+   "end": 79.552
+  },
+  {
+   "shot": "underneath",
+   "text": "Something was opening underneath us.",
+   "start": 79.672,
+   "end": 80.839
+  },
+  {
+   "shot": "last",
+   "text": "Then one more boat drifted out of the fog.",
+   "start": 81.309,
+   "end": 82.782
+  },
+  {
+   "shot": "momboat",
+   "text": "It was my mom's.",
+   "start": 83.102,
+   "end": 83.757
+  },
+  {
+   "shot": "smile",
+   "text": "She was smiling. She had rowed after me.",
+   "start": 84.327,
+   "end": 85.882
+  },
+  {
+   "shot": "ask",
+   "text": "Would you stay in the boat, or swim back? BOAT or SHORE?",
+   "start": 86.252,
+   "end": 88.798
+  }
+ ]
+}

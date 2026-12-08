@@ -1,0 +1,37 @@
+# format: In-this-world emotional life-currency story (F2), 95-125 s, battery % counter on every chest
+# runner: "Still got some juice, buddy." | twist: Dad turns MY phone off, because a phone that's off isn't dead | cost: Dad spends his last percent calling for help | ending echoes: the juice line
+hook|In this world, when your phone dies, you die with it.
+chest|Your battery glows right on your chest. A hundred percent, you're fine. One percent, you're grey and shaking.
+purse|Grandmas carry power banks like purses.
+dates|First dates end at twenty percent. Nobody wants to die on a date.
+nurse|Our school nurse is a charging cart.
+scream|When anyone hits ten percent, the whole family screams.
+old|Old people switch their phones off to save it. Off isn't dead. It's just very boring.
+bell|Mr. Bell scrolled in the bathroom for nine hours. We buried him with his charger.
+me|And then there's me. Always a hundred percent, because I never use my phone.
+mocked|Kids call me Grandpa. Even my actual grandpa calls me Grandpa.
+dad|My dad drives the night bus. He gets home at seven percent and plugs in next to my bed.
+climb|While he snores, I watch his chest climb from seven to a hundred.
+juice|Every morning he ruffles my hair and says, "Still got some juice, buddy."
+storm|Then, the week of Thanksgiving, the ice storm hit.
+out|Every light in town went out. Every outlet. Every charger.
+drop|And every chest in town started counting down.
+candles|By midnight, people were holding their phones up in the snow like candles, hunting for one bar.
+late|Dad didn't come home.
+ditch|I found his bus in a ditch on Route 9. Heater dead. Windows frosted.
+grey|Dad was in the back seat, grey and shaking. Three percent.
+hands|His hands shook so hard his phone kept slipping into the snow.
+share|You can share battery, phone to phone. Every percent you give, you lose.
+give|So I pressed our phones together. Ninety. Seventy. Fifty.
+wait|But wait. His number wasn't climbing. The cold was eating it as fast as I gave it.
+both|By sunrise we were both at two percent, shaking in the back seat.
+smile|Dad smiled at me, took my phone, and held down the power button.
+off|My screen went black. So did everything else.
+rule|Off isn't dead. It's just very boring.
+wake|I woke up in a hospital, plugged into the wall. A hundred percent.
+call|They said someone called for help from the bus with one percent left.
+found|They found Dad's phone frozen in his hand. Zero.
+zero|A year later, it still says zero.
+plug|I keep it plugged in next to my bed anyway.
+last|Every morning I say, "Still got some juice, buddy."
+ask|Would you have shared? SHARE or SAVE?

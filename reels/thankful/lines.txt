@@ -1,0 +1,42 @@
+# format: In-this-town horror rule story (F1) + Thanksgiving news hook (Thu 26 Nov 2026), 95-125 s
+# runner: Uncle Ray eating alone / "pass" | twist: there's a second dinner under the floor, and they go around the table too | cost: Uncle Ray is taken | ending echoes: "He's eaten alone for nine years"
+hook|In this town, whatever you say you're thankful for at dinner disappears.
+poof|Say it out loud on Thanksgiving, and poof. Gone. Forever.
+table|So every year, we go around the table very, very carefully.
+dale|Mr. Dale said he was thankful for his hair. He wears a tea cozy now.
+ray|Uncle Ray said "my wife" as a joke. He's eaten alone for nine years.
+cranberry|Grandpa is thankful for cranberry sauce. Every year. Nobody's seen cranberry sauce since 1987.
+hendersons|The Hendersons were thankful for their house. They live in a tent on the empty lot now.
+kids|Every kid in town is thankful for homework. Every single year.
+me|And then there's me. I've never said anything. I just say "pass."
+mocked|My cousins call me Pass. Even my teacher calls me Pass.
+junie|But this year, my little sister Junie was finally old enough to talk at the table.
+mom|Mom practiced with her all week. "You say broccoli, sweetheart. Always broccoli."
+turn|Thursday came. Twenty people at the table. Junie climbed up on her chair.
+breath|Everyone held their breath.
+point|She looked right at Mom, smiled, and said, "I'm thankful for my mommy."
+fork|Mom's fork hit the plate. Her chair was empty. Still warm.
+gravy|Gravy was still dripping off her spoon.
+silent|Twenty people, and not one sound.
+junie2|Then Junie waved at the empty chair. "Why is Mommy crying?"
+see|Junie could still see her. Nobody else could.
+where|"She's at the other table," Junie said. "Under ours. Lots of people are down there."
+lift|I lifted the tablecloth. Just the floor. Just everyone's shoes.
+scrape|But through the floorboards, I heard a fork scrape a plate.
+stop|Then the scraping stopped, like someone down there was listening.
+think|Then I thought about the rule. Whatever you say you're thankful for disappears.
+words|Whatever. Even things you can't put on a plate.
+stand|So I stood up. My first time ever not saying pass.
+say|"I'm thankful my mom is gone."
+gasp|Twenty forks dropped.
+gone|And Mom being gone... went poof.
+back|She was back in her chair, gravy on her chin, squeezing Junie so hard she squeaked.
+ice|Her hands were ice cold, and her nails were packed with dirt.
+cry|The whole table cried. Even Grandpa.
+but|But Mom wasn't looking at us. She was staring at the floor.
+whisper|"They have dinner down there too," she whispered. "And they go around the table."
+voice|Then, from under the floor, a voice Uncle Ray hadn't heard in nine years.
+lynn|"I'm thankful for Ray."
+empty|Uncle Ray's chair was empty.
+last|He hasn't eaten alone since.
+ask|Would you say it, or say pass? SAY IT or PASS?

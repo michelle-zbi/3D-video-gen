@@ -1,0 +1,208 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      // Camera moves demo: every move in reelkit/look/camera_moves.js on the living-room set, one 3 s shot each.
+      //   ?move=<name>  one move only (t = 0..3)      ?fx=0  no camfx (base camera only, used for the contact sheet)
+      //   all moves: move i plays at t = i*3 .. i*3+3 (order = M.MOVES)
+      //   OUTDIR=<dir> reelkit/lock.sh node reelkit/stills.js "reelkit/look/camera_moves_demo.html?fx=0" 0.05 1.5 2.95
+      import {createReel} from '/reelkit/engine.js';
+      import {makeLivingRoom} from '/reelkit/sets/living_room.js';
+      import {makeCameraMoves} from '/reelkit/look/camera_moves.js';
+      import {castOption} from '/reelkit/cast.js';
+      import * as PR from '/reelkit/props/misc_props.js';
+      import * as HP from '/reelkit/props/home_props.js';
+
+      const Q = new URLSearchParams(location.search),
+        DUR = 3,
+        FX = Q.get('fx') !== '0';
+      const ALL = [
+        'pushIn',
+        'pullBack',
+        'dollyZoom',
+        'orbit',
+        'arcRise',
+        'craneUp',
+        'craneDown',
+        'panReveal',
+        'tiltReveal',
+        'whipPan',
+        'topDown',
+        'heroRise',
+        'overShoulder',
+        'turntable',
+        'fpvGlide',
+        'truck',
+        'rackDolly',
+        'handheldDrift',
+        'crashZoom',
+        'leadWalk'
+      ];
+      const NAMES = Q.get('move') ? [Q.get('move')] : ALL;
+      const timing = {
+        total: NAMES.length * DUR,
+        lines: NAMES.map((shot, i) => ({shot, text: '', start: i * DUR + 0.08, end: i * DUR + DUR}))
+      };
+      timing.lines[0].start = 0;
+      const E = await createReel({
+        look: 'day',
+        timing,
+        captions: {enabled: false},
+        camfx: FX ? {whip: 0.28} : {punch: 0, roll: 0, yaw: 0, wobble: 0, whip: 0}
+      });
+      const {V, put, face, THREE} = E;
+      const M = makeCameraMoves(THREE, E);
+
+      const LR = await makeLivingRoom(E, {pizza: true});
+      const X = LR.X,
+        W = (x, y, z) => V(X + x, y, z); // room-local -> world (room open toward +z)
+      const ROOM = new THREE.Box3(W(-17, 0.6, -13), W(17, 40, 60)); // keeps cameras out of the walls
+      const HER = castOption(E, 'girlfriend'),
+        HIM = castOption(E, 'boyfriend');
+      // product on a pedestal (turntable) + a foreground lamp for the rack
+      const PED = E.box(2.4, 2.6, 2.4, 0xf2efe8, LR.LIV, 9, 1.3, 3);
+      const DUCK = PR.makeRubberDuck(E, {transient: false});
+      DUCK.scale.setScalar(0.13);
+      DUCK.position.copy(W(9, 2.6, 3));
+      const POP = HP.makePopcornBowl(E, {r: 0.6});
+      POP.g.position.copy(W(-0.3, 3.1, 4.8));
+      E.scene.add(POP.g);
+      const STOOL = E.box(1.1, 3.1, 1.1, 0x5a3820, LR.LIV, -0.3, 1.55, 4.8);
+      E.transient(POP.g, STOOL); // only the rack shot shows them
+      const DOF0 = {...E.DOF};
+      const label = s => E.txt(s, 540, 150, 64, '#fff');
+      let BLUR = 0; // whipPan's in-shot motion blur, applied in after() (camfx owns the canvas filter before that)
+
+      const herAt = (x = 2, z = 1, ry = 0) => {
+        put(HER, X + x, z, ry);
+      };
+      const shots = {
+        pushIn(lt, f) {
+          herAt();
+          face(HER, 'shock');
+          M.pushIn(E.camera, f, {target: HER, from: 0.25});
+        },
+        pullBack(lt, f) {
+          herAt();
+          face(HER, 'sad');
+          M.pullBack(E.camera, f, {target: HER, from: -0.15, box: ROOM});
+        },
+        dollyZoom(lt, f) {
+          herAt();
+          face(HER, 'shock');
+          M.dollyZoom(E.camera, f, {target: HER, box: ROOM});
+        },
+        orbit(lt, f) {
+          herAt();
+          face(HER, 'intense');
+          M.orbit(E.camera, f, {target: HER, box: ROOM});
+        },
+        arcRise(lt, f) {
+          herAt();
+          face(HER, 'sad');
+          M.arcRise(E.camera, f, {target: HER, box: ROOM});
+        },
+        craneUp(lt, f) {
+          herAt();
+          face(HER, 'tired');
+          M.craneUp(E.camera, f, {target: HER, from: 0.3, box: ROOM});
+        },
+        craneDown(lt, f) {
+          herAt();
+          face(HER, 'smile');
+          M.craneDown(E.camera, f, {target: HER, from: -0.3, box: ROOM});
+        },
+        panReveal(lt, f) {
+          herAt();
+          face(HER, 'creepy');
+          M.panReveal(E.camera, f, {target: HER, from: 0.2, pan: 0.8});
+        },
+        tiltReveal(lt, f) {
+          herAt();
+          face(HER, 'grin');
+          M.tiltReveal(E.camera, f, {target: HER, from: 0.15});
+        },
+        whipPan(lt, f) {
+          herAt();
+          face(HER, 'shock');
+          BLUR = M.whipPan(E.camera, f, {target: HER, from: -0.2}).blur;
+        },
+        topDown(lt, f) {
+          put(HER, X + 2, 1, 0);
+          E.lieBack(HER, 0.08);
+          face(HER, 'sleep');
+          M.topDown(E.camera, f, {target: HER, look: W(2, 0.8, 1 - 2.9)});
+        },
+        heroRise(lt, f) {
+          herAt();
+          face(HER, 'intense');
+          M.heroRise(E.camera, f, {target: HER});
+        },
+        overShoulder(lt, f) {
+          herAt();
+          put(HIM, X + 2.6, 10, Math.PI);
+          face(HER, 'angry');
+          M.overShoulder(E.camera, f, {target: HER, over: HIM, box: ROOM});
+        },
+        turntable(lt, f) {
+          herAt(-5, -4, 0.4);
+          M.turntable(E.camera, f, {target: DUCK, spin: 'object', ry: -0.35, from: 0.15});
+        },
+        fpvGlide(lt, f) {
+          herAt();
+          face(HER, 'smile');
+          M.fpvGlide(E.camera, f, {target: HER, from: 0.3, box: ROOM});
+        },
+        truck(lt, f) {
+          herAt();
+          face(HER, 'tired');
+          M.truck(E.camera, f, {target: HER, from: 0.1});
+        },
+        rackDolly(lt, f) {
+          herAt();
+          face(HER, 'shock');
+          POP.g.visible = STOOL.visible = true;
+          E.DOF.aperture = 0.02;
+          E.DOF.maxblur = 0.02;
+          M.rackDolly(E.camera, f, {target: HER, fg: POP.g, from: -0.12, width: 2});
+        },
+        handheldDrift(lt, f) {
+          herAt();
+          face(HER, 'sad');
+          M.handheldDrift(E.camera, f, {target: HER, from: 0.2});
+        },
+        crashZoom(lt, f) {
+          herAt();
+          face(HER, 'shock');
+          M.crashZoom(E.camera, f, {target: HER, from: 0.1});
+        },
+        leadWalk(lt, f, T) {
+          const z = -6 + 8 * f;
+          put(HER, X + 2, z, 0);
+          E.walk(HER, T);
+          face(HER, 'smile');
+          M.leadWalk(E.camera, f, {target: HER, box: ROOM});
+        }
+      };
+      for (const n of NAMES) if (!shots[n]) throw new Error('no demo shot for ' + n);
+      await E.run(shots, {
+        reset() {
+          E.mood('indoorday');
+          Object.assign(E.DOF, DOF0);
+          DUCK.rotation.y = -0.35;
+          BLUR = 0;
+        },
+        after(lt, T, ln) {
+          label(ln.shot);
+          if (ln.shot === 'whipPan') E.gl.style.filter = BLUR > 0.05 ? `blur(${(BLUR * 10).toFixed(1)}px)` : '';
+        }
+      });
+    </script>
+  </body>
+</html>

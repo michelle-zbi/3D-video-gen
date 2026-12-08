@@ -1,0 +1,22 @@
+hook|You're an NPC in GTA 6, and nineteen million players just logged in.
+counter|Every time you die, this counter goes up. Respawn number one.
+car|Someone rips you out of your car. Respawn two.
+walk|So you walk. On the sidewalk. Like a normal guy.
+sidewalk|A player drives on the sidewalk. Respawn three hundred.
+home|So you go home and lock the door.
+wall|A player parachutes through the wall. Respawn four thousand.
+job|You get a safe job. Flipping burgers.
+heist|The burger place is a heist mission now. Respawn ninety thousand.
+wait|Wait. One player stops. He doesn't shoot you.
+outfit|He just copies your outfit.
+friend|Now you're best friends. He follows you everywhere.
+bridge|He follows you off a bridge. Respawn two million.
+union|So you start an NPC union. Every pedestrian in the city.
+strike|You go on strike. Nobody walks the streets.
+empty|Nineteen million players, and nothing to shoot.
+bored|They get bored. They log off. The city is quiet. Finally.
+patch|Then a patch drops. Patch notes: NPCs now fight back.
+launcher|You pick up a rocket launcher.
+logged|Nineteen million players log back in.
+nineteen|Respawn nineteen million. One for every player.
+ask|Would you rather be the NPC or the player? NPC or PLAYER?

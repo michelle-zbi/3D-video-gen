@@ -1,0 +1,180 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #000;
+        overflow: hidden;
+      }
+      #gl {
+        position: absolute;
+        left: 0;
+        top: 0;
+      }
+      #ui {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1080px;
+        height: 1920px;
+        pointer-events: none;
+      }
+      #lbl {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 40px;
+        text-align: center;
+        font:
+          24px 'Arial Rounded MT Bold',
+          Arial;
+        color: rgba(255, 255, 255, 0.6);
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="gl" width="1080" height="1920"></canvas>
+    <div id="ui"><div id="lbl"></div></div>
+    <script type="importmap">
+      {"imports": {"three": "../../node_modules/three/build/three.module.js"}}
+    </script>
+    <script type="module">
+      import * as THREE from 'three';
+      import {makeOverlay, newsTexture, cardsTexture, glitchCurve} from '../overlay.js';
+
+      const W = 1080,
+        H = 1920;
+      const renderer = new THREE.WebGLRenderer({canvas: document.getElementById('gl'), antialias: true, preserveDrawingBuffer: true});
+      renderer.setSize(W, H, false);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x1b2233);
+      scene.fog = new THREE.Fog(0x1b2233, 18, 45);
+      const camera = new THREE.PerspectiveCamera(50, W / H, 0.1, 200);
+      scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x2a2230, 1.2));
+      const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+      sun.position.set(4, 8, 6);
+      scene.add(sun);
+      const box = (w, h, d, c, x, y, z) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({color: c}));
+        m.position.set(x, y, z);
+        scene.add(m);
+        return m;
+      };
+      box(40, 0.2, 40, 0x3a4152, 0, -0.1, 0);
+      // one blocky character
+      box(2, 2, 1, 0x111111, 0, 3, 0); // torso (black hoodie)
+      box(0.95, 2, 1, 0x222244, -0.5, 1, 0);
+      box(0.95, 2, 1, 0x222244, 0.5, 1, 0);
+      box(0.9, 2, 0.9, 0x111111, -1.45, 3, 0);
+      box(0.9, 2, 0.9, 0x111111, 1.45, 3, 0);
+      const head = box(1.2, 1.2, 1.2, 0x5a3a22, 0, 4.6, 0);
+      box(0.16, 0.24, 0.02, 0xff2020, -0.25, 4.7, 0.61);
+      box(0.16, 0.24, 0.02, 0xff2020, 0.25, 4.7, 0.61);
+      const headTop = new THREE.Vector3(0, 5.3, 0);
+
+      // 3D screens with the canvas textures
+      const news = {
+        headline: 'BLACK JHON ATTACKS AGAIN',
+        sub: 'Seventh victim found near the docks',
+        ticker: 'Police urge residents to stay inside after dark  ●  Curfew starts 21:00  ●  Reward raised to $10,000',
+        victim: {title: 'VICTIM #7', lines: ['Name: NOOB_2011', 'Last seen: 21:52', 'Place: Docks']}
+      };
+      const people = [
+        {name: 'BLACK JHON', line: 'Black hoodie, red eyes', contact: '21:52', color: '#ff2b3a', skin: '#5a3a22', stamp: 'WANTED'},
+        {name: 'Lily_Rose', line: 'Neighbour, heard screams', contact: '21:40', color: '#ff7ac8'},
+        {name: 'Unknown', line: 'Seen on doorbell camera', contact: '21:58', color: '#7a8699', unknown: true}
+      ];
+      const tvTex = newsTexture(THREE, {...news, t: 0});
+      const tv = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.6), new THREE.MeshBasicMaterial({map: tvTex}));
+      tv.position.set(-7, 4.2, -8);
+      tv.rotation.y = 0.35;
+      scene.add(tv);
+      const tvFrame = box(6.8, 4, 0.3, 0x0a0a0c, -7.06, 4.2, -8.16);
+      tvFrame.rotation.y = 0.35;
+      const camTex = cardsTexture(THREE, {items: people, footer: '3 PERSONS OF INTEREST', t: 0});
+      const mon = new THREE.Mesh(new THREE.PlaneGeometry(4, 3), new THREE.MeshBasicMaterial({map: camTex}));
+      mon.position.set(7, 3.2, -7.5);
+      mon.rotation.y = -0.4;
+      scene.add(mon);
+      const monFrame = box(4.3, 3.3, 0.3, 0x0a0a0c, 7.06, 3.2, -7.66);
+      monFrame.rotation.y = -0.4;
+
+      const OV = makeOverlay(document.getElementById('ui'));
+      const lbl = document.getElementById('lbl');
+      // shots: [start, name]
+      const SHOTS = [
+        [0, 'nameTag'],
+        [3, 'news'],
+        [6.5, 'cards'],
+        [10, 'glitch'],
+        [11, 'rec + sfx + stat'],
+        [14, 'type'],
+        [17.5, 'textures']
+      ];
+      window.DURATION = 21;
+      window.renderAt = T => {
+        let si = 0;
+        for (let i = 0; i < SHOTS.length; i++) if (T >= SHOTS[i][0]) si = i;
+        const lt = T - SHOTS[si][0],
+          name = SHOTS[si][1];
+        lbl.textContent = `overlay demo · ${name} · T=${T.toFixed(2)}`;
+        const orbit = 0.25 * Math.sin(T * 0.4);
+        if (name === 'textures') {
+          const a = lt < 1.75 ? 0 : 1;
+          if (a) camera.position.set(3.9, 3.2, -0.13);
+          else camera.position.set(-2.5, 4.4, 4.2);
+          camera.lookAt(a ? 7 : -7, a ? 3.2 : 4.2, a ? -7.5 : -8);
+        } else {
+          camera.position.set(Math.sin(orbit) * 9, 5.2, Math.cos(orbit) * 9);
+          camera.lookAt(0, 3.4, 0);
+        }
+        camera.updateMatrixWorld();
+        tvTex.update(T);
+        camTex.update(T, {lt: name === 'textures' ? lt - 1.75 : 9});
+
+        OV.begin();
+        if (name === 'nameTag')
+          OV.nameTag({id: 'jhon', name: 'BLACK JHON', sub: 'SERIAL KILLER', world: headTop, camera, lt, side: 'left'});
+        if (name === 'news') OV.news({...news, t: T, lt});
+        if (name === 'cards') OV.cards({items: people, footer: '3 persons of interest', title: 'CASE FILE #0291', lt});
+        if (name === 'glitch') {
+          OV.cards({items: people, footer: '3 persons of interest', lt: 9});
+          OV.glitch(glitchCurve(lt, 1.0), T);
+        }
+        if (name === 'rec + sfx + stat') {
+          OV.rec({t: lt, start: 3 * 3600 + 21 * 60 + 52});
+          OV.sfxWord({text: 'ZAP!', x: 640, y: 760, lt: lt - 0.3, color: '#ffd23a', angle: -10, burst: '#ff3b4a'});
+          OV.statPop({text: '+$1,000', x: 540, y: 1250, lt: lt - 1.0});
+          OV.sfxWord({text: 'POOF!', x: 440, y: 640, lt: lt - 1.9, color: '#c9b8ff', angle: 8, size: 160});
+        }
+        if (name === 'type')
+          OV.type({
+            text: 'Nobody in this town knew who BLACK JHON really was... until the night of the seventh victim.',
+            lt,
+            speaker: 'Narrator'
+          });
+        if (name === 'textures') {
+          OV.nameTag({
+            name: 'CH. 24',
+            sub: 'LIVE COVERAGE',
+            world: new THREE.Vector3(-6.2, 6.25, -7.7),
+            camera,
+            lt,
+            side: 'right',
+            rise: 120
+          });
+          OV.sfxWord({text: 'VRRRM', x: 540, y: 1450, lt: lt - 2.0, color: '#59e1ff', angle: -6, size: 150, dur: 1.4});
+        }
+        renderer.render(scene, camera);
+        OV.end();
+      };
+      await document.fonts.ready;
+      window.renderAt(0);
+      window.ready = true;
+    </script>
+  </body>
+</html>

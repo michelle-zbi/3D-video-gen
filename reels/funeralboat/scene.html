@@ -1,0 +1,523 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/webgpu":"/node_modules/three/build/three.webgpu.js","three/tsl":"/node_modules/three/build/three.tsl.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// "THE FUNERAL BOAT" — in this world the dead are pushed out to sea at sunset in flower-covered boats. I wasn't dead.
+// Night: fog, a field of funeral boats with the dead sitting up alive, a glow under the water. Dawn: the town pushes out
+// a living girl, tied down. The sea takes whoever is in the boat. Last boat out of the fog: mom, smiling — she rowed.
+//
+// Picture: Open Water (the owner's WebGPU ocean, read-only copy in reels/ocean_bench/ow) through ./ocean.js, with four
+// looks (sunset, dusk, night, dawn) switched per shot. createReel still runs timing, captions, camfx and the characters;
+// its WebGL composer is off and every object lives in OC.scene (metres; characters sit in holders scaled M = 1/3.4).
+// The ocean step runs in E.beforeRender, so renderAt(T) returns a promise (render_fast/stills await it).
+// GPU-bound: render with 1-2 workers.
+//   Review: until mkdir .chrome_lock 2>/dev/null; do sleep 5; done; reelkit/review.sh funeralboat; rmdir .chrome_lock
+//   Render: until mkdir .chrome_lock 2>/dev/null; do sleep 5; done; node reelkit/render_fast.mjs reels/funeralboat/scene.html 91 reels/funeralboat/funeralboat_render.mp4 --workers 2; rmdir .chrome_lock
+//   Mix + check: reelkit/make_reel2.sh funeralboat --reuse-render
+import {createReel} from '/reelkit/engine.js';
+import {makeOcean} from '/reels/funeralboat/ocean.js';
+
+const Q = new URLSearchParams(location.search);
+const HI = /^(DEAD|BOAT|BOATS|SHORE|SCREAMED|RULE|NEVER|FOG|ALIVE|HUNDREDS|GLOWING|DAWN|TIED|SCREAMING|FEEDS|BREATHING|TURN|OPENING|MOM'S|SMILING|ROWED|MOMS|NOBODY)$/i;
+// the whip blur goes to the WebGPU canvas (created later by makeOcean)
+const GPU = {c: null};
+const blurProxy = {style: {set filter(v) { if (GPU.c) GPU.c.style.filter = v; }, get filter() { return ''; }}};
+const E = await createReel({story: 'funeralboat', look: 'day', grain: false,
+  captions: {style: 'caps', hi: HI, color: '#ff2b3a', css: 'top:1390px', map: {}},
+  camfx: {whip: .24, wobble: 1.5, blurEl: blurProxy},
+  title: '<span style="font-size:60px">IN THIS WORLD, THE DEAD</span><br><b style="font-size:84px">GO OUT TO SEA</b>',
+  flash: []});
+const {THREE, V, L, cam, face, put, sit, walk, idle, wave, hp, OV, D, popS, ease, txt, sc, ox, panel, SKIN, M: MAT, cv, FX, hash, W, H, PM} = E;
+const PI = Math.PI;
+E.composer.render = () => {};                       // the WebGPU canvas draws the frame
+document.getElementById('vig').style.display = 'none';
+const cl01 = x => Math.min(1, Math.max(0, x));
+const sm = x => { x = cl01(x); return x * x * (3 - 2 * x); };
+const R = (a, b, s) => a + (b - a) * hash(s);
+
+// ---------- captions: script words where whisper heard the same count; keywords
+{const Wd = E.WORDS; for (const l of E.timing.lines) { const toks = l.text.replace(/["“”]/g, '').split(/\s+/).filter(Boolean); const ix = [];
+   Wd.forEach((w, i) => { if (w.s >= l.start - .12 && w.s < l.end + .05) ix.push(i); });
+   if (ix.length === toks.length) ix.forEach((wi, k) => { Wd[wi].w = toks[k].replace(/[.,!?;]+$/, '').toUpperCase(); }); }
+ for (const w of Wd) { w.w = w.w.replace(/^["“]|["”]$/g, '').replace(/[.,!?;]+$/, ''); w.y = HI.test(w.w); }
+ FX.kicks = Wd.filter(w => w.y).map(w => w.s - E.LEAD);}
+const cutOf = n => { const l = E.SH[n]; return l.i === 0 ? 0 : l.start - .08; };
+const wordT = (shot, re, def = .5, nth = 0) => { const l = E.SH[shot]; if (!l) return def; const ws = E.WORDS.filter(w => w.s >= l.start - .2 && w.s <= l.end + .05 && re.test(w.w)); return ws[nth] ? ws[nth].s - cutOf(shot) : def; };
+const lineEnd = shot => { const l = E.SH[shot]; return l.end - cutOf(shot); };
+const sub = (lt, ts) => { let n = 0; for (const t of ts) if (lt >= t) n++; const t0 = n ? ts[n - 1] : 0; if (n) FX.sub(lt - t0); return [n, lt - t0]; };
+
+// ---------- the ocean, four looks (sun over the sea at +z in every look, so faces turned to the sea are lit)
+const OC = await makeOcean({
+  preset: {fog: .00012, sunGain: 1.15, glitterWiden: .002},
+  looks: {
+    sunset: {hdri: '/assets/hdri/belfast_sunset_puresky_2k.hdr', az: 6, preset: {windSpeed: 4.2, windDirection: 250, seaAge: 1, swellHeight: .3, swellWavelength: 45}},
+    dusk: {hdri: '/assets/hdri/qwantani_dusk_2_puresky_2k.hdr', az: 4, preset: {windSpeed: 2.6, windDirection: 250, seaAge: 1, swellHeight: .18, swellWavelength: 50}},
+    night: {hdri: '/assets/hdri/qwantani_moonrise_puresky_2k.hdr', az: 28, preset: {windSpeed: 1.6, windDirection: 250, seaAge: 1, swellHeight: .1, swellWavelength: 60, exposureEV: -2.3, lookTint: [.66, .8, 1.18], lookSaturation: .8}},
+    dawn: {hdri: '/assets/hdri/qwantani_dawn_puresky_2k.hdr', az: 0, preset: {windSpeed: 2.2, windDirection: 250, seaAge: 1, swellHeight: .15, swellWavelength: 55}},
+  }});
+GPU.c = OC.canvas;
+OC.canvas.style.zIndex = 0;
+const S3 = OC.scene;
+
+// ---------- lights we drive per shot (fixed count: changing the number of lights recompiles shaders)
+const FILL = new THREE.DirectionalLight(0xffd2b0, 0); S3.add(FILL, FILL.target);
+const RIM = new THREE.DirectionalLight(0xbfd4ff, 0); S3.add(RIM, RIM.target);
+const PLS = [0, 1, 2, 3].map(() => { const l = new THREE.PointLight(0xffb060, 0, 12, 1.6); S3.add(l); return l; });
+function pls(...a) { PLS.forEach((l, i) => { const s = a[i]; if (!s) { l.intensity = 0; return; } l.position.copy(s.p); l.intensity = s.i; l.color.setHex(s.c ?? 0xffb060); l.distance = s.d ?? 12; }); }
+const FOGC = new THREE.FogExp2(0x8090a8, 0); S3.fog = FOGC;
+const GLOWL = new THREE.PointLight(0x5fffd8, 0, 140, 1.2); S3.add(GLOWL);
+
+// ---------- small helpers
+const M = 1 / 3.4;                                   // engine units -> metres
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const grp = (parent = S3, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
+const mk = (geo, mat, parent, x = 0, y = 0, z = 0, cast = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; parent.add(m); return m; };
+const SMAT = (c, o = {}) => new THREE.MeshStandardMaterial({color: c, roughness: .75, ...o});
+const glowMat = (c, k) => new THREE.MeshBasicMaterial({color: new THREE.Color(c).multiplyScalar(k), fog: false});
+const softTex = (r, g, b) => cv(128, 128, (x) => { const gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, `rgba(${r},${g},${b},1)`); gr.addColorStop(.3, `rgba(${r},${g},${b},.4)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); });
+const HALO = softTex(255, 200, 130);
+function halo(parent, x, y, z, s, op = .8, tex = HALO) { const m = mk(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({map: tex, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, fog: false}), parent, x, y, z, false); m.userData.halo = true; HALOS.push(m); return m; }
+const HALOS = [];   // billboarded to the camera every frame
+async function asset(id, o) { const m = await E.A(id, o); m.traverse(k => { if (k.isMesh) { k.castShadow = true; k.receiveShadow = true; } }); return m; }
+
+// instancing: one InstancedMesh per mesh of a (posed) source object; set(i, matrix) places copy i
+function instancer(src, max, parent = S3) {
+  src.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(src.matrixWorld).invert(); const parts = []; const g = grp(parent);
+  src.traverseVisible(o => { if (!o.isMesh) return; const rel = new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld);
+    const mat = Array.isArray(o.material) ? o.material.map(m => m.clone()) : o.material.clone();
+    const im = new THREE.InstancedMesh(o.geometry, mat, max); im.count = 0; im.frustumCulled = false; im.castShadow = false; im.receiveShadow = true; g.add(im); parts.push({im, rel}); });
+  const tm = new THREE.Matrix4();
+  return {g, parts, set(i, m) { for (const p of parts) { tm.multiplyMatrices(m, p.rel); p.im.setMatrixAt(i, tm); } },
+    count(n) { for (const p of parts) { p.im.count = n; p.im.instanceMatrix.needsUpdate = true; } }};
+}
+
+// ---------- characters (engine R6 rigs, re-parented into metre-space holders)
+function hold(c) { const h = new THREE.Group(); h.scale.setScalar(M); h.add(c.g); S3.add(h); c.h = h; return c; }
+function at(c, parent, x, y, z, ry = 0) { parent.add(c.h); c.h.position.set(x, y, z); c.h.rotation.set(0, ry, 0); put(c, 0, 0, 0); return c; }
+const HEAD = c => c.headGroup.getWorldPosition(V3(0, 0, 0));
+const patternTex = (kind, col) => { const c = new THREE.Color(col), base = `rgb(${c.r * 255 | 0},${c.g * 255 | 0},${c.b * 255 | 0})`;
+  return cv(256, 256, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h);
+    if (kind === 'plaid') for (let i = 0; i < 8; i++) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(i * 32, 0, 12, h); g.fillRect(0, i * 32, w, 12); g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(i * 32 + 20, 0, 3, h); g.fillRect(0, i * 32 + 20, w, 3); }
+    else if (kind === 'stripe') for (let i = 0; i < 8; i++) { g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(0, i * 32, w, 13); }
+    else if (kind === 'floral') { for (let i = 0; i < 26; i++) { const x = hash(i) * w, y = hash(i + 50) * h; g.fillStyle = ['#ffe2ec', '#fff3b0', '#ffffff'][i % 3]; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(x + Math.cos(k * 1.26) * 8, y + Math.sin(k * 1.26) * 8, 6, 0, 7); g.fill(); } g.fillStyle = '#e8a020'; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); } }
+    else if (kind === 'lace') { g.strokeStyle = 'rgba(160,140,120,.35)'; g.lineWidth = 3; for (let y = 0; y < h; y += 32) { g.beginPath(); for (let x = 0; x <= w; x += 16) g.arc(x, y, 8, 0, PI); g.stroke(); } } }); };
+const dress = (c, kind, col) => E.setShirtMap(c, patternTex(kind, col ?? (c.o ? c.o.shirt : 0x888888)));
+const KS = .8;
+// the kid (narrator): funeral whites, flower crown
+const YOU = hold(E.makeChar({skin: SKIN.YEL, hair: 'none', shirt: 0xf2efe6, pants: 0xe6e2d6, sleeves: true, scale: KS}));
+D.addHair(YOU, 'messy', 0x4a2c16); dress(YOU, 'lace', 0xf2efe6); D.addShoes(YOU, 0xf4f4f4, {style: 'sneaker'});
+const CROWN = grp(YOU.headGroup, 0, .62, 0);
+{const cols = [0xff6a8a, 0xffd23a, 0xffffff, 0xb07aff, 0xff8a3a]; for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2;
+  const f = mk(new THREE.SphereGeometry(.17, 10, 8), SMAT(cols[i % 5], {roughness: .55}), CROWN, Math.cos(a) * .78, .0, Math.sin(a) * .78, false); f.scale.y = .6;
+  mk(new THREE.SphereGeometry(.07, 8, 6), SMAT(0xffc020), CROWN, Math.cos(a) * .82, .08, Math.sin(a) * .82, false); }}
+const MOM = hold(E.makeChar({skin: SKIN.YEL, hair: 'none', shirt: 0x2f8f8a, pants: 0x3a3a4a, sleeves: true}));
+D.addHair(MOM, 'long_wavy', 0x5a3418); D.addOutfit(MOM, 'cardigan', {cardigan: 0x2f8f8a, shirt: 0xf4f0e8, pants: 0x3a3a4a}); D.addShoes(MOM, 0x2a2a2a, {style: 'dress'});
+const G = hold(E.makeChar({skin: SKIN.PALE, hair: 'none', shirt: 0x9a5a7a, pants: 0x6a5a74, sleeves: true, scale: .94}));
+D.addHair(G, 'bun', 0xd9d9d6); D.addOutfit(G, 'cardigan', {cardigan: 0xa8607e, shirt: 0xf4ece0, pants: 0x6a5a74}); D.addGlasses(G, 'round', {color: 0x6a4a2a});
+const PELL = hold(E.makeChar({skin: SKIN.PALE, hair: 'none', shirt: 0x7a6a4a, pants: 0x3a3a48, sleeves: true}));
+D.addHair(PELL, 'swept', 0x9a9a9a); D.addOutfit(PELL, 'cardigan', {cardigan: 0x7a6a4a, shirt: 0xf4f4f0, pants: 0x3a3a48}); D.addGlasses(PELL, 'rect');
+const MAIL = hold(E.makeChar({skin: SKIN.TAN, hair: 'cap', capColor: 0x1f3a7a, shirt: 0x6a8ac0, pants: 0x1f2a4a, sleeves: true}));
+D.addOutfit(MAIL, 'tshirt', {shirt: 0x6a8ac0, pants: 0x1f2a4a});
+const GPA = hold(E.makeChar({skin: SKIN.BRN, hair: 'none', shirt: 0x8a6a3a, pants: 0x4a4038, sleeves: true}));
+D.addHair(GPA, 'buzz', 0xd8d8d8); dress(GPA, 'plaid', 0x8a5a3a); D.addGlasses(GPA, 'rect', {color: 0x222222});
+const KIDS = [[SKIN.PALE, 0x3a9a5a, 'curly', 0xc0501a, 'stripe'], [SKIN.YEL, 0xf08ab8, 'ponytail', 0x2a1a10, 'floral']].map(([s, c, h, hc, pat], i) => {
+  const k = hold(E.makeChar({skin: s, hair: 'none', shirt: c, pants: 0x2a3550, sleeves: true, scale: .72})); D.addHair(k, h, hc, {seed: 11 + i}); dress(k, pat, c); return k; });
+const GIRL = hold(E.makeChar({skin: SKIN.TAN, hair: 'none', shirt: 0xf4f0f0, pants: 0xf4f0f0, sleeves: true, scale: .74}));
+D.addHair(GIRL, 'ponytail', 0x1a1008, {seed: 9}); dress(GIRL, 'lace', 0xf4f0f0);
+const DOC = hold(E.makeChar({skin: SKIN.PALE, hair: 'none', shirt: 0xf4f4f4, pants: 0x3a3f4a, sleeves: true}));
+D.addHair(DOC, 'slick', 0x3a2a1a); D.addGlasses(DOC, 'rect'); D.addOutfit(DOC, 'suit', {suit: 0xf2f2f2, shirt: 0x9ab8e0, tie: 0x2a4a8a, pants: 0x3a3f4a});
+const MAYOR = hold(E.makeChar({skin: SKIN.TAN, hair: 'none', shirt: 0x2a2a3a, pants: 0x2a2a3a, sleeves: true}));
+D.addHair(MAYOR, 'slick', 0x161616); D.addOutfit(MAYOR, 'suit', {suit: 0x2a2a3a, shirt: 0xf4f4f0, tie: 0x8a1a1a, pants: 0x2a2a3a});
+const TCOL = [[SKIN.TAN, 0x8a3a2a, 'slick', 0x161616, 'suit'], [SKIN.PALE, 0x3a6aa0, 'long_wavy', 0xa06a2a, 'cardigan'], [SKIN.BRN, 0x2f7a4a, 'buzz', 0x161616, 'stripe'],
+  [SKIN.YEL, 0x6a4a8a, 'bob', 0x2a1a10, 'cardigan'], [SKIN.PALE, 0x4a4a52, 'swept', 0x9a9a9a, 'suit'], [SKIN.BRN, 0xa0682a, 'afro', 0x161616, 'plaid'], [SKIN.YEL, 0x2a5a8a, 'wavy', 0x6a3a1a, 'cardigan'],
+  [SKIN.PALE, 0x5a2a2a, 'buzz', 0x5a3a22, 'tshirt'], [SKIN.TAN, 0xd8a020, 'ponytail', 0x2a1a10, 'floral'], [SKIN.YEL, 0xc0402a, 'curly', 0x3a2414, 'plaid'], [SKIN.BRN, 0x3a8a9a, 'bob', 0x161616, 'cardigan'],
+  [SKIN.PALE, 0x7a7a2a, 'slick', 0x6a4a2a, 'stripe'], [SKIN.TAN, 0x9a3a6a, 'long_wavy', 0x161616, 'floral'], [SKIN.YEL, 0x2a2a2a, 'swept', 0x3a2414, 'suit']];
+const TOWN = TCOL.map(([s, c, h, hc, o], i) => { const k = hold(E.makeChar({skin: s, hair: 'none', shirt: c, pants: [0x2a2a33, 0x3a3020, 0x2b3550][i % 3], sleeves: true, scale: i % 5 === 3 ? .76 : 1}));
+  D.addHair(k, h, hc, {seed: 20 + i});
+  if (['stripe', 'plaid', 'floral'].includes(o)) dress(k, o, c); else D.addOutfit(k, o, {suit: c, cardigan: c, shirt: o === 'tshirt' ? c : 0xf4f4f0, tie: 0x6a1a1a, pants: 0x2a2a33}); return k; });
+// grandma's painted face + age lines
+const gfCache = {};
+function gface(t) { face(G, t); if (!gfCache[t]) { const base = G.faceM.map.image; gfCache[t] = cv(256, 256, g => { g.drawImage(base, 0, 0); g.strokeStyle = 'rgba(130,80,60,.5)'; g.lineWidth = 3.5; g.lineCap = 'round';
+    for (const [x, s] of [[60, -1], [196, 1]]) for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(x, 110 + i * 9); g.lineTo(x + s * 16, 106 + i * 15); g.stroke(); }
+    g.beginPath(); g.arc(84, 146, 30, PI * .58, PI * .92); g.stroke(); g.beginPath(); g.arc(172, 146, 30, PI * .08, PI * .42); g.stroke();
+    for (const y of [50, 63]) { g.beginPath(); g.moveTo(94, y); g.quadraticCurveTo(128, y - 7, 162, y); g.stroke(); } }); }
+  G.faceM.map = gfCache[t]; G.faceM.needsUpdate = true; }
+// a pale "dead" stare: open eyes, flat mouth, grey-blue under the eyes
+const stareCache = {};
+function stare(c) { face(c, 'tired'); const k = c.skin; if (!stareCache[k]) { const base = c.faceM.map.image; stareCache[k] = cv(256, 256, g => { g.drawImage(base, 0, 0);
+    g.fillStyle = `#${new THREE.Color(c.skin).getHexString()}`; g.fillRect(60, 80, 140, 34); g.fillStyle = '#fff'; for (const x of [90, 166]) { g.beginPath(); g.ellipse(x, 116, 15, 15, 0, 0, 7); g.fill(); g.fillStyle = '#111'; g.beginPath(); g.arc(x, 118, 6, 0, 7); g.fill(); g.fillStyle = '#fff'; }
+    g.fillStyle = 'rgba(70,90,140,.28)'; g.fillRect(0, 0, 256, 256); }); }
+  c.faceM.map = stareCache[k]; c.faceM.needsUpdate = true; }
+// tears: two small glossy drops on the cheeks (transient meshes on the head)
+function tears(c, lt) { if (!c._tear) { c._tear = [-1, 1].map(s => { const t = mk(new THREE.SphereGeometry(.09, 8, 6), new THREE.MeshStandardMaterial({color: 0x9fd8ff, roughness: .05, emissive: 0x204060}), c.headGroup, s * .34, -.2, .67, false); t.scale.y = 1.6; return t; }); }
+  c._tear.forEach((t, i) => { t.visible = true; t.position.y = -.05 - ((lt * .9 + i * .45) % 1) * .5; }); }
+const TEARED = [];
+function hideTears() { for (const c of [YOU, MOM, G, GIRL, ...TOWN]) if (c._tear) c._tear.forEach(t => t.visible = false); }
+
+// poses
+function cryPose(c) { c.RA.rotation.set(-1.05, 0, -.6); c.LA.rotation.set(-1.15, 0, .6); c.headPivot.rotation.x = -.08; }
+function sitIn(c, parent, x, floorY, z, ry = 0) { const s = c.baseScale; at(c, parent, x, floorY + .1 - 2 * s * M, z, ry); sit(c); D.sync(c); return c; }
+function lieIn(c, parent, x, floorY, z, ry = 0, raise = .42) { at(c, parent, x, floorY, z, ry); E.lieBack(c, 0); c.g.rotation.x = -PI / 2 + raise; c.g.position.y = .55; c.RA.rotation.set(-.2, 0, .5); c.LA.rotation.set(-.2, 0, -.5); D.sync(c); return c; }
+function pushPose(c, t, ph = 0) { c.RA.rotation.set(-1.55, 0, -.1); c.LA.rotation.set(-1.55, 0, .1); c.root.rotation.x = .38; const s = Math.sin(t * 5 + ph) * .45; c.RL.rotation.x = s - .3; c.LL.rotation.x = -s + .2; }
+
+// ---------- boats
+const BOATL = 3.6;
+const canoeRaw = await asset('kenney/nature-kit/canoe', {toy: true});
+canoeRaw.traverse(o => { if (o.isMesh) { const ms = Array.isArray(o.material) ? o.material : [o.material]; const nm = ms.map(m => { const c = m.clone(); c.color.setHex(/leaf/i.test(m.name) ? 0x4a2e1a : 0x8a5a34); c.roughness = .62; c.metalness = 0; return c; }); o.material = Array.isArray(o.material) ? nm : nm[0]; } });
+const cb = new THREE.Box3().setFromObject(canoeRaw), cs = cb.getSize(V3(0, 0, 0));
+const CSC = BOATL / Math.max(cs.x, cs.z);
+const BEAM = Math.min(cs.x, cs.z) * CSC, BH = cs.y * CSC;
+const DRAFT = .16, FLOOR = -DRAFT + .1;
+const canoeModel = () => { const m = canoeRaw.clone(); m.scale.setScalar(CSC); if (cs.x > cs.z) m.rotation.y = PI / 2; m.position.y = -cb.min.y * CSC - DRAFT; return m; };
+// flower carpet: blossoms (petals + centre), instanced
+const petalGeo = (() => { const gs = []; for (let k = 0; k < 5; k++) { const s = new THREE.SphereGeometry(.045, 8, 6); s.scale(1, .45, 1.6); s.translate(0, 0, .05); s.rotateY(k / 5 * PI * 2); gs.push(s); }
+  const pos = [], idx = []; let o = 0; for (const s of gs) { const p = s.attributes.position.array; for (let i = 0; i < p.length; i++) pos.push(p[i]); const ix = s.index.array; for (let i = 0; i < ix.length; i++) idx.push(ix[i] + o); o += p.length / 3; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; })();
+const centreGeo = new THREE.SphereGeometry(.035, 8, 6); centreGeo.scale(1, .6, 1);
+const leafGeo = new THREE.SphereGeometry(.06, 6, 4); leafGeo.scale(1.8, .3, .8);
+const FCOL = [0xff4f78, 0xffd23a, 0xffffff, 0xb07aff, 0xff8a3a, 0xff9ab8, 0xf4f0ff, 0xe8302a];
+function flowerBed(parent, n, {len = BOATL * .78, beam = BEAM * .66, y = FLOOR + .06, h = .28, seed = 1, skip = null, zc = 0} = {}) {
+  const P = new THREE.InstancedMesh(petalGeo, SMAT(0xffffff, {roughness: .5}), n), C = new THREE.InstancedMesh(centreGeo, SMAT(0xffc22a, {roughness: .6}), n), Lf = new THREE.InstancedMesh(leafGeo, SMAT(0x3f8a3a, {roughness: .7}), n);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), col = new THREE.Color(); let k = 0;
+  for (let i = 0; k < n && i < n * 4; i++) { const u = hash(seed * 1000 + i) * 2 - 1, v = hash(seed * 1000 + i + 500) * 2 - 1; const x = v * beam / 2 * Math.sqrt(1 - u * u * .85), z = u * len / 2;
+    if (skip && skip(x, z)) continue; const yy = y + hash(seed * 77 + i) * h * (1 - Math.abs(u) * .5);
+    e.set((hash(i + 3) - .5) * .9, hash(i + 9) * 6.3, (hash(i + 5) - .5) * .9); q.setFromEuler(e); const s = .75 + hash(i + 11) * .7;
+    m.compose(V3(x, yy, z + zc), q, V3(s, s, s)); P.setMatrixAt(k, m); C.setMatrixAt(k, m); m.compose(V3(x + .04, yy - .03, z + zc), q, V3(s, s, s)); Lf.setMatrixAt(k, m);
+    P.setColorAt(k, col.setHex(FCOL[(hash(seed + i * 3) * FCOL.length) | 0])); k++; }
+  for (const I of [P, C, Lf]) { I.count = k; I.castShadow = false; I.receiveShadow = true; I.frustumCulled = false; parent.add(I); }
+  return {P, C, Lf}; }
+const lanternRaw = await asset('kenney/holiday-kit/lantern-hanging', {height: .42});
+function boatLantern(parent, x, y, z) { const pole = mk(new THREE.CylinderGeometry(.025, .03, 1.1, 6), SMAT(0x3a2a1a), parent, x, y + .55, z); const l = lanternRaw.clone(); l.position.set(x, y + 1.05 - .42, z + .12); parent.add(l);
+  const core = mk(new THREE.SphereGeometry(.07, 10, 8), glowMat(0xffb050, 9), parent, x, y + .82, z + .12, false); const h = halo(parent, x, y + .82, z + .12, 1.4, .55); return {pole, l, core, h, p: V3(x, y + .82, z + .12)}; }
+function makeCanoe({flowers = 420, lantern = true, seed = 1, skip = null} = {}) {
+  const g = grp(S3); g.rotation.order = 'YXZ'; const m = canoeModel(); g.add(m); const b = {g, model: m, L: BOATL, beam: BEAM};
+  if (flowers) b.fl = flowerBed(g, flowers, {seed, skip});
+  if (lantern) b.lan = boatLantern(g, 0, FLOOR, BOATL * .42);
+  g.visible = false; return b; }
+// kid's boat: flowers leave his face and chest free
+const KB = makeCanoe({seed: 3, skip: (x, z) => z < .2 && z > -.95 && Math.abs(x) < .26});
+KB.legs = flowerBed(KB.g, 110, {len: .95, beam: .52, y: FLOOR + .3, h: .18, seed: 41, zc: .42});
+const PB = makeCanoe({seed: 5, flowers: 260}), XB = makeCanoe({seed: 7, flowers: 260}), YB = makeCanoe({seed: 8, flowers: 260}), GB = makeCanoe({seed: 9, flowers: 160, lantern: false});
+// mom's rowboat (Kenney Watercraft Kit): not a funeral boat, she rowed
+const rowRaw = await asset('kenney/watercraft-kit/boat-row-large', {toy: true});
+const rb = new THREE.Box3().setFromObject(rowRaw), rs = rb.getSize(V3(0, 0, 0)); const RL = 3.3, RSC = RL / Math.max(rs.x, rs.z);
+const MB = {g: grp(S3), L: RL, beam: Math.min(rs.x, rs.z) * RSC}; MB.g.rotation.order = 'YXZ'; MB.g.visible = false;
+{const m = rowRaw; m.scale.setScalar(RSC); if (rs.x > rs.z) m.rotation.y = PI / 2; m.position.y = -rb.min.y * RSC - .22; MB.g.add(m); MB.lan = boatLantern(MB.g, 0, -.1, -RL * .44);}
+const BOATS = [KB, PB, XB, YB, GB, MB];
+// bobbing boats this frame: {b, x, z, yaw, rollK}
+let FLOAT = [];
+function boat(b, x, z, yaw = 0, o = {}) { b.g.visible = true; FLOAT.push({b, x, z, yaw, ...o}); b.g.position.set(x, 0, z); b.g.rotation.set(0, yaw, 0); return b; }
+function beached(b, x, y, z, yaw = 0, tilt = 0) { b.g.visible = true; b.g.position.set(x, y + DRAFT, z); b.g.rotation.set(tilt, yaw, 0); return b; }
+
+// ---------- the beach town (sunset / dawn), shore at z = -32, inland toward -z
+const BEACH = grp(S3);
+const hS = (x, z) => { const d = -z - 32; let y = d < 0 ? Math.max(-3, d * .13) : Math.min(2.6, d * .085); if (d > 6) y += .18 * Math.sin(x * .07 + 1) * Math.sin(z * .11); return y; };
+{const geo = new THREE.PlaneGeometry(420, 230, 210, 115); geo.rotateX(-PI / 2); geo.translate(0, 0, -125); const p = geo.attributes.position, col = [];
+ for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = hS(x, z); p.setY(i, y); const wet = sm((2.2 - (-z - 32)) / 6); col.push(.97 - wet * .34, .9 - wet * .33, .74 - wet * .28); }
+ geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.computeVertexNormals();
+ const sand = PM('sand', 0xd8bf94, {repeat: [70, 38], vertexColors: true}); sand.vertexColors = true;
+ mk(geo, sand, BEACH, 0, 0, 0, false);}
+// houses: two rows facing the sea
+const HOUSE_IDS = ['b', 'c', 'd', 'f', 'g', 'h', 'i', 'k', 'l', 'e'];
+const HOUSES = [];
+await Promise.all([[-78, 0], [-104, 1]].flatMap(([z, row]) => [-84, -66, -48, -30, -12, 6, 24, 42, 60, 78].map(async (x, i) => {
+  const m = await asset('kenney/city-kit-suburban/building-type-' + HOUSE_IDS[(i * 3 + row * 5) % HOUSE_IDS.length], {width: row ? 12 : 11}); m.rotation.y = PI + (hash(i + row * 9) - .5) * .25;
+  const xx = x + row * 9 + (hash(i * 7 + row) - .5) * 4; m.position.set(xx, hS(xx, z) - .1, z + (hash(i + 30) - .5) * 4); BEACH.add(m); HOUSES.push(m); })));
+// palms, rocks, grass along the dunes
+for (let i = 0; i < 22; i++) { const x = -110 + i * 10.5 + (hash(i + 3) - .5) * 5, z = -52 - hash(i + 8) * 14;
+  const m = await asset(i % 3 ? 'kenney/pirate-kit/palm-detailed-straight' : 'kenney/pirate-kit/palm-detailed-bend', {height: 8 + hash(i) * 4}); m.position.set(x, hS(x, z) - .2, z); m.rotation.y = hash(i + 1) * 6; BEACH.add(m); }
+for (let i = 0; i < 16; i++) { const x = -120 + i * 16 + hash(i + 40) * 6, z = -44 - hash(i + 50) * 22;
+  const m = await asset(i % 2 ? 'kenney/pirate-kit/patch-grass-foliage' : 'kenney/pirate-kit/grass-plant', {width: i % 2 ? 7 : 2.2}); m.position.set(x, hS(x, z) - .05, z); m.rotation.y = hash(i) * 6; BEACH.add(m); }
+for (const [x, z, w, id] of [[-48, -30, 6, 'rocks-sand-a'], [52, -29, 7, 'rocks-sand-b'], [70, -36, 5, 'rocks-sand-c'], [-70, -34, 5, 'rocks-b']]) { const m = await asset('kenney/pirate-kit/' + id, {width: w}); m.position.set(x, hS(x, z) - .8, z); BEACH.add(m); }
+// lantern posts along the waterline + strings of paper lanterns between houses
+const LAMPS = [];
+const lampPost = await asset('kenney/holiday-kit/lantern', {height: 3.1});
+for (let i = 0; i < 12; i++) { const x = -55 + i * 10, z = -38.5; const m = lampPost.clone(); m.position.set(x, hS(x, z), z); BEACH.add(m);
+  const p = V3(x, hS(x, z) + 2.55, z); mk(new THREE.SphereGeometry(.16, 10, 8), glowMat(0xffb050, 8), BEACH, p.x, p.y, p.z, false); halo(BEACH, p.x, p.y, p.z, 3, .7); LAMPS.push(p); }
+{const pap = [0xff5a3a, 0xffc03a, 0xff8a4a, 0xf4e6c0]; for (let r = 0; r < 4; r++) for (let i = 0; i < 18; i++) { const x = -60 + r * 34 + i * 1.6, z = -58 - r * 3, y = hS(x, z) + 4.6 - Math.sin(i / 17 * PI) * 1.1;
+  const m = mk(new THREE.SphereGeometry(.22, 10, 8), glowMat(pap[i % 4], 3.2), BEACH, x, y, z, false); m.scale.y = 1.25; }}
+// the dock (Kenney Pirate Kit) at x = -26 into the water
+const DOCKX = -26;
+{const piece = await asset('kenney/pirate-kit/structure-platform-dock', {width: 3}); for (let i = 0; i < 9; i++) { const m = piece.clone(); m.position.set(DOCKX, -1.25 + .0, -40 + i * 2.95); m.rotation.y = PI / 2; BEACH.add(m); }}
+const DOCKY = (() => { const b = new THREE.Box3(); BEACH.children.filter(c => Math.abs(c.position.x - DOCKX) < .1).forEach(c => b.expandByObject(c)); return b.max.y; })();
+// boats pulled up on the sand (nobody rows after a funeral boat) + waiting funeral canoes
+for (const [x, z, ry] of [[-14, -35, .4], [-9, -36.5, -.2], [14, -35.5, .2], [19, -35, -.5]]) { const m = await asset('kenney/watercraft-kit/boat-row-small', {width: 3}); m.position.set(x, hS(x, z) - .05, z); m.rotation.set(.04, ry + PI / 2, 0); BEACH.add(m); }
+const SANDC = [];
+for (const [x, z, ry] of [[30, -37, .15], [36, -38, -.1]]) { const g = grp(BEACH, x, hS(x, z) + DRAFT - .02, z); g.rotation.y = ry; g.add(canoeModel()); flowerBed(g, 300, {seed: 30 + x}); SANDC.push(g); }
+
+// ---------- the night sea: a field of funeral boats (instanced), each facing +z (toward the glow)
+const FC = V3(0, 0, 400);                   // field centre
+const GLOWP = V3(0, -1.8, 470);             // the glow under the water
+const NF = 110;
+const FIELD = grp(S3); FIELD.visible = false;
+const fCanoe = instancer(canoeModel(), NF, FIELD);
+const fFlower = (() => { const g = grp(); const fb = flowerBed(g, 140, {seed: 99}); const o = {}; for (const k of ['P', 'C', 'Lf']) o[k] = fb[k]; return {src: o, g}; })();
+// field flowers: instance the whole bed per boat (one InstancedMesh per part, n * NF instances)
+const FB = (() => { const src = fFlower.src; const n = src.P.count; const parts = ['P', 'C', 'Lf'].map(k => { const I = new THREE.InstancedMesh(src[k].geometry, src[k].material, n * NF); I.count = 0; I.frustumCulled = false; I.receiveShadow = true; FIELD.add(I); return {I, s: src[k]}; });
+  const col = new THREE.Color(); parts.forEach(p => { if (p.s.instanceColor) for (let b = 0; b < NF; b++) for (let i = 0; i < n; i++) { p.s.getColorAt(i, col); p.I.setColorAt(b * n + i, col); } });
+  fFlower.g.removeFromParent(); const tm = new THREE.Matrix4(), mi = new THREE.Matrix4();
+  return {set(b, m) { for (const p of parts) for (let i = 0; i < n; i++) { p.s.getMatrixAt(i, mi); tm.multiplyMatrices(m, mi); p.I.setMatrixAt(b * n + i, tm); } }, count(nb) { for (const p of parts) { p.I.count = nb * n; p.I.instanceMatrix.needsUpdate = true; } }}; })();
+// field lanterns (instanced pole + glowing core)
+const fLan = (() => { const g = grp(); const L = boatLantern(g, 0, FLOOR, BOATL * .42); L.core.scale.setScalar(2.4); L.h.removeFromParent(); HALOS.splice(HALOS.indexOf(L.h), 1); const ins = instancer(g, NF, FIELD); g.removeFromParent(); return ins; })();
+// seated dead: 9 posed variants, instanced
+const FV = [];
+{const looks = [[SKIN.PALE, 0x4a4a52, 'swept', 0x9a9a9a, 'suit'], [SKIN.YEL, 0x6a4a8a, 'bob', 0x2a1a10, 'cardigan'], [SKIN.BRN, 0x2f5a7a, 'buzz', 0x161616, 'stripe'], [SKIN.TAN, 0x8a3a2a, 'slick', 0x161616, 'suit'],
+  [SKIN.PALE, 0xa8607e, 'bun', 0xd9d9d6, 'cardigan'], [SKIN.YEL, 0x3a9a5a, 'curly', 0xc0501a, 'stripe', .72], [SKIN.TAN, 0xd8a020, 'ponytail', 0x2a1a10, 'floral', .74], [SKIN.BRN, 0x7a6a4a, 'afro', 0x161616, 'plaid'], [SKIN.PALE, 0xf2efe6, 'long_wavy', 0xe0c080, 'lace']];
+ for (const [i, [s, c, h, hc, o, sc0]] of looks.entries()) { const k = E.makeChar({skin: s, hair: 'none', shirt: c, pants: 0x2a2a33, sleeves: true, scale: sc0 || 1}); D.addHair(k, h, hc, {seed: 60 + i});
+   if (['stripe', 'plaid', 'floral', 'lace'].includes(o)) dress(k, o, c); else D.addOutfit(k, o, {suit: c, cardigan: c, shirt: 0xf4f4f0, tie: 0x2a2a2a, pants: 0x2a2a33});
+   put(k, 0, 0, 0); sit(k); stare(k); k.RA.rotation.set(-.15, 0, .12); k.LA.rotation.set(-.15, 0, -.12); D.sync(k);
+   const wrap = new THREE.Group(); wrap.scale.setScalar(M); wrap.position.y = FLOOR + .1 - 2 * k.baseScale * M; const outer = new THREE.Group(); outer.add(wrap); wrap.add(k.g); k.g.scale.setScalar(k.baseScale);
+   FV.push({ins: instancer(outer, NF, FIELD), n: 0}); k.g.removeFromParent(); }}
+// layout: ~NF boats in loose rows, all bows toward +z; every boat gets a passenger except a few empty ones
+const FL = [];
+for (let i = 0; i < NF; i++) { const row = Math.floor(i / 11), col = i % 11; const x = (col - 5) * 7.5 + (hash(i * 3) - .5) * 4.5 + (row % 2) * 3.2, z = FC.z - 60 + row * 9 + (hash(i * 5) - .5) * 4;
+  FL.push({x, z, yaw: (hash(i * 7) - .5) * .18, v: hash(i * 11) < .9 ? (i * 7 + row) % FV.length : -1, ph: hash(i * 13) * 6}); }
+const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler(0, 0, 0, 'YXZ');
+function layoutField(T, swirl = 0, near = null) {   // swirl: radians the field has turned about the glow
+  FV.forEach(f => f.n = 0); let k = 0;
+  for (let i = 0; i < NF; i++) { const f = FL[i]; let x = f.x, z = f.z, yaw = f.yaw;
+    if (swirl) { const dx = x - GLOWP.x, dz = z - GLOWP.z, r = Math.hypot(dx, dz), a = Math.atan2(dz, dx) + swirl * 70 / Math.max(25, r); x = GLOWP.x + Math.cos(a) * r; z = GLOWP.z + Math.sin(a) * r; yaw += -(swirl * 70 / Math.max(25, r)); }
+    if (near && Math.hypot(x - near.x, z - near.z) < near.r) continue;
+    tmpE.set(Math.sin(T * .9 + f.ph) * .02, yaw, Math.sin(T * .7 + f.ph) * .03); tmpQ.setFromEuler(tmpE); tmpM.compose(V3(x, Math.sin(T * 1.1 + f.ph) * .04, z), tmpQ, V3(1, 1, 1));
+    fCanoe.set(k, tmpM); FB.set(k, tmpM); fLan.set(k, tmpM);
+    if (f.v >= 0) { const v = FV[f.v]; const m2 = tmpM.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, -.35)); v.ins.set(v.n++, m2); }
+    k++; }
+  fCanoe.count(k); FB.count(k); fLan.count(k); FV.forEach(f => f.ins.count(f.n)); }
+
+// ---------- the glow under the water + the swirl
+const GLOW = grp(S3, GLOWP.x, 0, GLOWP.z); GLOW.visible = false;
+const glowTexR = cv(512, 512, g => { const c = 256; const gr = g.createRadialGradient(c, c, 0, c, c, c); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.18, '#b8fff0'); gr.addColorStop(.5, '#3fe0c8'); gr.addColorStop(.85, '#0a6a70'); gr.addColorStop(1, '#021a20');
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 512); g.strokeStyle = 'rgba(0,30,30,.55)'; for (let r = 40; r < 250; r += 34) { g.lineWidth = 10 + r * .05; g.beginPath(); g.arc(c, c, r, 0, 7); g.stroke(); } });
+const GDISC = mk(new THREE.CircleGeometry(34, 64), new THREE.MeshBasicMaterial({map: glowTexR, color: new THREE.Color(1, 1, 1).multiplyScalar(4), fog: false}), GLOW, 0, GLOWP.y, 0, false); GDISC.rotation.x = -PI / 2;
+const GHOLE = mk(new THREE.CircleGeometry(9, 48), new THREE.MeshBasicMaterial({color: 0x000000, fog: false}), GLOW, 0, GLOWP.y + .05, 0, false); GHOLE.rotation.x = -PI / 2;
+const surfGlowT = softTex(110, 255, 220);
+const GSURF = mk(new THREE.PlaneGeometry(130, 130), new THREE.MeshBasicMaterial({map: surfGlowT, transparent: true, opacity: .55, blending: THREE.AdditiveBlending, depthWrite: false, fog: false}), GLOW, 0, .25, 0, false); GSURF.rotation.x = -PI / 2;
+const spiralT = cv(512, 512, g => { g.clearRect(0, 0, 512, 512); g.translate(256, 256); for (let arm = 0; arm < 5; arm++) { g.beginPath(); for (let t = 0; t < 1; t += .004) { const a = arm / 5 * PI * 2 + t * 9, r = 20 + t * 236; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+  g.strokeStyle = 'rgba(200,255,240,.55)'; g.lineWidth = 14; g.stroke(); } });
+const GSPIRAL = mk(new THREE.PlaneGeometry(150, 150), new THREE.MeshBasicMaterial({map: spiralT, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false}), GLOW, 0, .3, 0, false); GSPIRAL.rotation.x = -PI / 2;
+
+// ---------- fog bank: camera-facing soft cards
+const fogT = cv(512, 256, g => { g.clearRect(0, 0, 512, 256); for (let i = 0; i < 70; i++) { const x = 60 + hash(i * 3 + 1) * 392, y = 70 + hash(i * 5 + 2) * 116, r = 30 + hash(i * 7 + 3) * 70;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r); const a = .16 + hash(i) * .12; gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); } });
+const FOGG = grp(S3); FOGG.visible = false;
+const FOGCARDS = [];
+for (let i = 0; i < 46; i++) { const s = 26 + hash(i) * 40; const m = mk(new THREE.PlaneGeometry(s, s * .45), new THREE.MeshBasicMaterial({map: fogT, color: 0xaab8d0, transparent: true, opacity: .5, depthWrite: false, fog: false}), FOGG, 0, 0, 0, false);
+  const a = hash(i + 7) * PI * 2, r = 12 + hash(i + 3) * 90; m.userData.base = V3(Math.cos(a) * r, 1.5 + hash(i + 5) * 6, Math.sin(a) * r); m.userData.sp = (hash(i + 9) - .5) * 1.4; FOGCARDS.push(m); }
+function fogBank(c, {op = .5, color = 0xaab8d0, drift = 0, T = 0, rmin = 0, k = null, zmin = -1e9} = {}) { FOGG.visible = true; FOGG.position.copy(c); const kk = k ?? (SH.look === 'night' ? 3.2 : 1.3);
+  for (const m of FOGCARDS) { const b = m.userData.base; m.position.set(b.x + drift + Math.sin(T * .1 + b.z) * 2 + m.userData.sp * T, b.y, b.z); m.material.opacity = Math.hypot(b.x, b.z) < rmin || c.z + b.z < zmin ? 0 : op; m.material.color.setHex(color).multiplyScalar(kk); } }
+
+// ---------- the hand under the water
+const HAND = grp(S3); HAND.visible = false;
+{const pm = new THREE.MeshStandardMaterial({color: 0xb8c8c8, roughness: .5}); mk(new THREE.BoxGeometry(.11, .7, .11), pm, HAND, 0, -.35, 0); mk(new THREE.BoxGeometry(.16, .14, .07), pm, HAND, 0, .05, 0);
+ for (let i = 0; i < 4; i++) { const f = mk(new THREE.BoxGeometry(.03, .14, .03), pm, HAND, -.05 + i * .033, .18, 0); f.rotation.x = -.2; }}
+// rope across the tied girl
+const ROPES = grp(S3); ROPES.visible = false;   // (unused holder)
+const GROPES = [];   // ropes round the tied girl's body (children of her rig, so they follow the pose)
+
+// ---------- per-frame shot state
+let SH;
+const SH0 = () => ({look: 'sunset', fill: .6, fillC: 0xffd8b8, rim: 0, rimC: 0xbfd4ff, focus: V3(0, 1, 0), sunK: 1, hemiK: 1, exp: 0, tint: null, uFog: null, fogD: 0, fogC: 0x8090a8,
+  beach: false, field: false, swirl: 0, glow: 0, shadowR: 5, sat: null, near: null});
+function setCam(pos, tgt, fov = 50) { cam(pos, tgt, fov); SH.focus = tgt.clone(); }
+// a camera that orbits/pushes around a point: yaw (deg from +z toward +x), elevation, distance; f = 0..1 motion
+function orbit(tgt, yawDeg, el, dist, fov = 45, o = {}) { const a = THREE.MathUtils.degToRad(yawDeg); const p = V3(tgt.x + Math.sin(a) * dist * Math.cos(el), tgt.y + Math.sin(el) * dist, tgt.z + Math.cos(a) * dist * Math.cos(el));
+  if (o.dy) p.y += o.dy; setCam(p, tgt, fov); }
+
+// ---------- scene pieces used by several shots
+function crowd(T, {wave: wv = true, x0 = -14, n = 14, z = -37.2, mom = true, skip = []} = {}) {
+  let k = 0;
+  for (let i = 0; i < TOWN.length && k < n; i++) { if (skip.includes(i)) continue; const c = TOWN[i]; const x = x0 + k * 2.1 + (hash(i * 3) - .5) * .8, zz = z - (k % 3) * 1.1 - hash(i) * .6;
+    at(c, S3, x, hS(x, zz), zz, (hash(i + 4) - .5) * .4); idle(c, T, i); if (wv && i % 3 !== 1) wave(c, T + i * .3, i % 2 ? 'RA' : 'LA'); face(c, i % 4 === 0 ? 'sad' : 'tired'); k++; }
+  if (mom) { const x = x0 + 13.2, zz = z + .6; at(MOM, S3, x, hS(x, zz), zz, 0); cryPose(MOM); face(MOM, 'sad'); }
+}
+function beachLights(k = 1) { pls({p: V3(-6, 3, -34), i: 30 * k, c: 0xffa050, d: 16}, {p: V3(8, 3, -34), i: 30 * k, c: 0xffa050, d: 16}); }
+
+// ---------- shots (lt = secs since cut, f = 0..1, T = global)
+// camera in front of a character: along the head's facing (flat = horizontal only), side/up offsets in metres
+function faceCam(c, d, side = 0, up = 0, fov = 44, look = 0, flat = true) { const h = HEAD(c), f = c.headGroup.getWorldDirection(V3(0, 0, 0)); if (flat) { f.y = 0; f.normalize(); }
+  const r = V3(0, 1, 0).cross(f).normalize(); setCam(h.clone().addScaledVector(f, d).addScaledVector(r, side).add(V3(0, up, 0)), h.clone().add(V3(0, look, 0)), fov); }
+const sitK = (b, z = 0, ry = 0) => { at(YOU, b.g, 0, FLOOR + .05 - 2 * KS * M, z, ry); sit(YOU); D.sync(YOU); };
+function tiedGirl(b, scream) { lieIn(GIRL, b.g, 0, FLOOR, -.75, PI, .55); face(GIRL, scream ? 'shout' : 'shock'); GIRL.RA.rotation.set(0, 0, .08); GIRL.LA.rotation.set(0, 0, -.08);
+  if (!GROPES.length) for (const y of [1.1, 2.55, 3.45]) { const r = mk(new THREE.TorusGeometry(1, .09, 8, 28), SMAT(0xc8a060, {roughness: .95}), GIRL.root, 0, y, 0, false); r.rotation.x = PI / 2; r.scale.set(y > 2 ? 1.62 : 1.12, .72, 1); GROPES.push(r); }
+  GROPES.forEach(r => r.visible = true);
+  GIRL.headPivot.rotation.y = Math.sin(E.T * 9) * (scream ? .3 : .08); }
+const shots = {
+  hook(lt, f, T) { hookFrame(lt, T); E.title.style.opacity = lt < 2.6 ? 1 : 0;
+    const t1 = wordT('hook', /^PUSH$/i, 2.2) - .1; if (lt >= t1) { FX.sub(lt - t1); launchWide(lt - t1, T); } },
+  notdead(lt, f, T) { SH.look = 'sunset'; SH.beach = true; const b = boat(KB, 0, -12, 0); lieIn(YOU, b.g, 0, FLOOR, .95, 0, .75); face(YOU, lt < .15 ? 'closed' : 'shock'); YOU.headPivot.rotation.x = -.1;
+    faceCam(YOU, 1.05 - lt * .1, .2, .05, 42, -.03, false); SH.fill = .9; },
+  woke(lt, f, T) { const t1 = wordT('woke', /^WHOLE$/i, 1.8) - .15; const [n, sl] = sub(lt, [t1]); SH.look = 'sunset'; SH.beach = true;
+    if (!n) { const b = boat(KB, 2, -4, .3); sitK(b, .2, PI); YOU.RA.rotation.set(-.6, 0, .3); YOU.LA.rotation.set(-.6, 0, -.3); face(YOU, 'shock'); YOU.headPivot.rotation.y = Math.sin(sl * 3) * .35;
+      faceCam(YOU, 2.3 - sl * .3, .9, .45, 48, -.35); SH.fill = .9; }
+    else { crowd(T); beachLights(); setCam(V3(3 - sl * .4, 2.2, -23 + sl * .6), V3(2, 2.1, -37), 50); } },
+  mom(lt, f, T) { SH.look = 'sunset'; SH.beach = true; crowd(T, {wave: true}); tears(MOM, lt); beachLights(); faceCam(MOM, 2.7 - lt * .4, .5, .05, 40, -.25); SH.fill = .85; },
+  rule(lt, f, T) { SH.look = 'sunset'; SH.beach = true; beachLights();
+    const t1 = wordT('rule', /^NOT$/i, 1.3) - .1; const [n, sl] = sub(lt, [t1]);
+    if (!n) { crowd(T, {wave: false, mom: false}); setCam(V3(-2 + sl * .8, 1.5, -26), V3(1, 1.7, -36), 52); }
+    else { crowd(T, {wave: false, mom: false, skip: [0, 4]}); at(MOM, S3, -1.2, hS(-1.2, -35.4), -35.4, 0); MOM.RA.rotation.set(-1.5, 0, .3); MOM.LA.rotation.set(-1.5, 0, -.3); MOM.root.rotation.x = .25; face(MOM, 'shout');
+      at(TOWN[0], S3, -2.2, hS(-2.2, -36.3), -36.3, .5); TOWN[0].RA.rotation.set(-1.2, 0, -.7); at(TOWN[4], S3, -.2, hS(-.2, -36.4), -36.4, -.5); TOWN[4].LA.rotation.set(-1.2, 0, .7); face(TOWN[0], 'angry'); face(TOWN[4], 'tired');
+      faceCam(MOM, 3.6 - sl * .5, .4, .15, 46, -.55); SH.fill = .85; } },
+  fever(lt, f, T) { SH.look = 'sunset'; SH.beach = true; const t1 = wordT('fever', /^DOCTOR$/i, 1.4) - .12; const [n, sl] = sub(lt, [t1]);
+    if (!n) { const b = boat(KB, 2, 2, .2); sitK(b, .2, PI); YOU.LA.rotation.set(-2.75, 0, .5); face(YOU, 'tired'); YOU.headPivot.rotation.x = .15; faceCam(YOU, 1.8 - sl * .2, .7, .15, 44, -.15); SH.fill = .9; }
+    else { at(DOC, S3, 3.2, hS(3.2, -36.8), -36.8, -.15); DOC.RA.rotation.set(-.4, 0, .9); DOC.LA.rotation.set(-.4, 0, -.9); face(DOC, 'sad'); crowd(T, {wave: false, x0: -10, n: 8, mom: false});
+      at(MOM, S3, 4.7, hS(4.7, -36.3), -36.3, -.5); cryPose(MOM); face(MOM, 'sad'); tears(MOM, sl); beachLights(); faceCam(DOC, 3.3 - sl * .4, -.9, .1, 44, -.4); SH.fill = .85; } },
+  shout(lt, f, T) { SH.look = 'sunset'; SH.beach = true; const b = boat(KB, -1, 10, PI + .15); at(YOU, b.g, 0, FLOOR, -.3, 0); YOU.RA.rotation.set(0, 0, 2.6); YOU.LA.rotation.set(0, 0, -2.6); face(YOU, 'shout'); YOU.headPivot.rotation.x = -.15;
+    crowd(T); beachLights(); E.shake = .02;
+    const t1 = wordT('shout', /^THEY$/i, .8) - .1; const [n, sl] = sub(lt, [t1]);
+    if (!n) { faceCam(YOU, 2.2, -.4, .1, 46, -.15); SH.fill = .9; }
+    else { const h = HEAD(YOU); setCam(V3(h.x + 1.0, h.y + .1, h.z + 3.4), V3(-.6, 1.4, -36), 38); } },
+  grandma(lt, f, T) { dock(lt, T, 0); },
+  saying(lt, f, T) { const t1 = wordT('saying', /^NOT$/i, 2.9) - .1; const [n, sl] = sub(lt, [t1]); dock(sl, T, n ? 2 : 1); },
+  why(lt, f, T) { dock(lt, T, 3); },
+  dark(lt, f, T) { SH.look = 'dusk'; const b = boat(KB, 0, 60, .25); lieIn(YOU, b.g, 0, FLOOR, .95, 0, .7); face(YOU, 'sad'); YOU.headPivot.rotation.y = .4;
+    lanternLight(b, 3); setCam(V3(5.5 - lt * .8, 2.2, 52 + lt * .3), V3(0, .6, 60.5), 40); SH.fill = .45; },
+  cold(lt, f, T) { night(); const b = boat(KB, 0, 300, PI + .1); lieIn(YOU, b.g, 0, FLOOR, .95, 0, .9); face(YOU, 'sad'); YOU.headPivot.rotation.x = .2;
+    lanternLight(b, 5); faceCam(YOU, 2.8 - lt * .2, .9, -.1, 46, -.35); SH.exp = .55; SH.fill = 1.05; },
+  crying(lt, f, T) { night(); const b = boat(KB, 0, 300, PI + .1); sitK(b, 0, 0); face(YOU, 'sad'); tears(YOU, lt); YOU.headPivot.rotation.y = .15;
+    lanternLight(b, 6); faceCam(YOU, 1.9 - lt * .15, .55, .2, 44, -.15); SH.exp = .55; SH.fill = 1.05; },
+  paddle(lt, f, T) { night(); const b = boat(KB, 0, 300, .1); const t1 = wordT('paddle', /^SOMETHING$/i, 1.4) - .1; const [n, sl] = sub(lt, [t1]);
+    at(YOU, b.g, -.1, FLOOR + .05 - 2 * KS * M, -.2, -PI / 2); sit(YOU); YOU.root.rotation.z = -.18; YOU.LA.rotation.set(-1.2 - Math.sin(T * 6) * .5, 0, -.7); YOU.RA.rotation.set(-.4, 0, .2); face(YOU, n ? 'shock' : 'intense'); YOU.headPivot.rotation.x = .08;
+    lanternLight(b, 5);
+    if (!n) { faceCam(YOU, 2.0, .7, .35, 46, -.35); SH.fill = .8; }
+    else { const hand = YOU.LA.localToWorld(V3(0, -2.1, 0)); HAND.visible = true; HAND.position.set(hand.x - .05, -.45 + Math.min(sl, .6) * .45, hand.z + .05); HAND.rotation.set(0, 0, .3);
+      setCam(V3(hand.x - .9, hand.y + .8, hand.z + .9), V3(hand.x, hand.y - .35, hand.z), 46); pls({p: V3(hand.x - .3, .6, hand.z + .3), i: 8, c: 0x9fc8ff, d: 4}, {p: b.g.localToWorld(b.lan.p.clone()), i: 5, c: 0xffa050, d: 5}); } },
+  pulled(lt, f, T) { night(); const b = boat(KB, 0, 300, .1, {roll: Math.sin(lt * 9) * Math.exp(-lt * 2) * .22}); at(YOU, b.g, .05, FLOOR + .05 - 2 * KS * M, 0, -PI / 2); sit(YOU); YOU.root.rotation.z = .2; YOU.LA.rotation.set(-2.2, 0, .4); YOU.RA.rotation.set(-1.4, 0, -.2); face(YOU, 'shock');
+    lanternLight(b, 6); E.shake = .03 * Math.exp(-lt * 2); YOU.LA.rotation.set(-1.0, 0, .9); YOU.RA.rotation.set(-1.0, 0, -.9); faceCam(YOU, 2.3 - lt * .3, -.8, .45, 46, -.25); SH.exp = .4; SH.fill = 1; },
+  fog(lt, f, T) { night(); const b = boat(KB, 0, 300, .1); sitK(b, -.1, 0); face(YOU, 'shock'); YOU.headPivot.rotation.y = .5; lanternLight(b, 5);
+    fogBank(V3(0, 0, 300), {op: .75, T: lt * 6, drift: 14 - lt * 6, rmin: 7}); SH.fogD = .01 + lt * .008; SH.uFog = .004;
+    faceCam(YOU, 3.6 - lt * .3, 1.4, .6, 48, -.3); SH.fill = .8; },
+  boat2(lt, f, T) { night(); fogBank(V3(0, 0, 318), {op: .32, T: lt * 3, rmin: 5}); SH.fogD = .007; SH.uFog = .006;
+    const b = boat(PB, 1.2, 312, PI + .05); sitIn(PELL, b.g, 0, FLOOR, -.35, 0); stare(PELL); lanternLight(b, 8);
+    setCam(V3(.5 + lt * .3, 1.35, 305.8 + lt * 1.2), V3(1.2, 1.0, 312), 40); SH.fill = .9; SH.exp = .3; },
+  pell(lt, f, T) { night(); fogBank(V3(0, 0, 315), {op: .45, T: lt * 3, rmin: 8}); SH.fogD = .016;
+    const b = boat(PB, 1.2, 312, PI + .05); sitIn(PELL, b.g, 0, FLOOR, -.35, 0); stare(PELL); lanternLight(b, 7); faceCam(PELL, 3.0 - lt * .3, .6, .25, 40, -.35); SH.fill = .7;
+    if (lt > .3) sc(540, 330, popS(lt - .3), 1, g => { panel(g, 300, 270, 480, 120, 24, 'rgba(10,12,18,.82)'); txt('MR. PELL', 540, 316, 56, '#fff', {sw: 0}); txt('died in spring', 540, 362, 30, '#ff8a8a', {sw: 0, weight: 700}); }); },
+  alive(lt, f, T) { night(); fogBank(V3(0, 0, 315), {op: .45, T: lt * 3, rmin: 8}); SH.fogD = .016;
+    const b = boat(PB, 1.2, 312, PI + .05); sitIn(PELL, b.g, 0, FLOOR, -.35, 0); stare(PELL); lanternLight(b, 7);
+    const t1 = wordT('alive', /^STARING$/i, 1.1) - .1; const [n, sl] = sub(lt, [t1]); SH.fill = .7;
+    if (!n) faceCam(PELL, 3.0, 1.8, .4, 42, -.4); else faceCam(PELL, 1.35 - sl * .15, .05, .05, 36, 0); },
+  more(lt, f, T) { night(); SH.fogD = .014; SH.fill = .7; const tm = wordT('more', /^THE$/i, .9) - .1, tw = wordT('more', /^WINNIE/i, 1.9) - .1, tk = wordT('more', /^KIDS$/i, 2.9) - .1; const [n, sl] = sub(lt, [tm, tw, tk]);
+    fogBank(V3(0, 0, 330), {op: .4, T: lt * 3, rmin: 8});
+    if (n < 2) { const b = boat(XB, -2, 318, PI - .1); sitIn(MAIL, b.g, 0, FLOOR, -.35, 0); face(MAIL, 'tired'); lanternLight(b, 7);
+      if (!n) { const h = HEAD(MAIL); setCam(V3(h.x + 3.5, h.y + 1.6, h.z - 6), V3(h.x - 1, h.y - .6, h.z + 2), 50); } else faceCam(MAIL, 2.8 - sl * .3, .6, .2, 40, -.35); }
+    else if (n === 2) { const b = boat(YB, 3, 322, PI + .15); sitIn(GPA, b.g, 0, FLOOR, -.35, 0); stare(GPA); lanternLight(b, 7); faceCam(GPA, 2.8 - sl * .3, -.6, .2, 40, -.35); }
+    else { const b = boat(XB, 0, 320, PI); sitIn(KIDS[0], b.g, 0, FLOOR, -.55, 0); sitIn(KIDS[1], b.g, 0, FLOOR, .45, 0); stare(KIDS[0]); stare(KIDS[1]); lanternLight(b, 7); faceCam(KIDS[0], 3.0 - sl * .3, .9, .45, 44, -.25); } },
+  hundreds(lt, f, T) { night(); SH.field = true; SH.glow = .5; fogBank(V3(0, 0, FC.z), {op: .25, T: lt * 2}); SH.fogD = .003;
+    setCam(V3(-9 + lt * 1.5, 6.5 - lt * .5, FC.z - 72 + lt * 2), V3(0, .5, FC.z - 35), 50); SH.fill = .4; },
+  silent(lt, f, T) { night(); SH.field = true; SH.glow = .7; SH.fogD = .01; fogBank(V3(0, 0, FC.z), {op: .2, T: lt * 2});
+    const r = FL[104]; setCam(V3(r.x - 2.5 + lt * .5, 1.15, r.z + 4.2), V3(r.x + 1.5 + lt * .5, .95, r.z - 8), 46); SH.fill = .9; SH.fillC = 0x9fe8ff; SH.near = {x: r.x - 2.5, z: r.z + 4.5, r: 2.5}; },
+  glow(lt, f, T) { night(); SH.field = true; SH.glow = 1 + lt * .15; SH.fogD = .005; fogBank(V3(0, 0, FC.z + 40), {op: .16, T: lt * 2});
+    const b = boat(KB, 4, FC.z + 27, .05); sitK(b, .4, 0); face(YOU, 'shock'); YOU.headPivot.rotation.x = .3; lanternLight(b, 4);
+    faceCam(YOU, 2.6 - lt * .2, 1.5, .9, 48, -.45); const h = HEAD(YOU); PLS[1].position.copy(h.clone().add(V3(0, -1.2, 1.5))); PLS[1].intensity = 14; PLS[1].color.setHex(0x5fffd8); PLS[1].distance = 6; SH.fill = .6; },
+  drift(lt, f, T) { night(); SH.field = true; SH.glow = .9; SH.fogD = .008; const b = boat(KB, 2, FC.z - 64 + lt * .8, .05); SH.near = {x: 2, z: FC.z - 64, r: 5};
+    sitK(b, .4, 0); face(YOU, 'sad'); YOU.headPivot.rotation.x = .1; lanternLight(b, 4); faceCam(YOU, 2.1 - lt * .2, -.7, .35, 46, -.2);
+    const h = HEAD(YOU); pls({p: h.clone().add(V3(0, -.8, 2.5)), i: 10, c: 0x5fffd8, d: 6}, {p: b.g.localToWorld(b.lan.p.clone()), i: 4, c: 0xffa050, d: 4}); },
+  dawn(lt, f, T) { SH.look = 'dawn'; SH.field = true; SH.glow = .35; const b = boat(KB, 2, FC.z - 64, .05); SH.near = {x: 2, z: FC.z - 64, r: 5}; sitK(b, .4, 0); face(YOU, 'tired');
+    YOU.headPivot.rotation.y = -.3 + lt * .2; fogBank(V3(0, 0, FC.z), {op: .25, T: lt * 2, color: 0xf0d8d0}); SH.fogD = .004; SH.fogC = 0xd8c8c8;
+    faceCam(YOU, 3.4 - lt * .4, 1.4, .7, 46, -.4); SH.fill = .6; },
+  lookback(lt, f, T) { SH.look = 'dawn'; SH.beach = true; const b = boat(KB, 0, 30, PI / 2); sitK(b, 0, 0); face(YOU, 'shock');
+    const k = sm(lt * 2.2); YOU.headPivot.rotation.y = -k * 1.0; YOU.root.rotation.y = -k * .35;
+    faceCam(YOU, 1.9, .5, .2, 44, -.15); SH.fill = .75; },
+  pushing(lt, f, T) { SH.look = 'dawn'; SH.beach = true; const z0 = -33.5 + lt * .5; beached(GB, 2, hS(2, z0) - .1, z0, 0, -.04); tiedGirl(GB, true);
+    [0, 2, 4, 6, 9, 11].forEach((ti, k) => { const c = TOWN[ti]; const x = 2 + (k % 2 ? .85 : -.85), z = z0 - 1.9 - Math.floor(k / 2) * .9; at(c, S3, x, hS(x, z), z, 0); pushPose(c, T, k); face(c, k % 2 ? 'tired' : 'smile'); });
+    crowd(T, {wave: true, x0: -16, n: 6, mom: false, skip: [0, 2, 4, 6, 9, 11]}); at(MAYOR, S3, 5.5, hS(5.5, -36.4), -36.4, -.3); face(MAYOR, 'smile'); E.wave(MAYOR, T);
+    setCam(V3(6.5 - lt * .6, 2.0, -25), V3(2, 1.2, -34.5), 46); SH.fill = .7; },
+  tied(lt, f, T) { SH.look = 'dawn'; SH.beach = true; const t1 = wordT('tied', /^AND$/i, 2.2, 1) - .1; const [n, sl] = sub(lt, [t1]);
+    const b = boat(GB, 2, -26, .1); tiedGirl(b, n > 0); E.shake = n ? .015 : 0;
+    if (!n) faceCam(GIRL, 1.9 - lt * .15, .5, .5, 46, -.35, false); else faceCam(GIRL, 1.0 - sl * .1, .15, .1, 40, -.05, false); SH.fill = .85; },
+  knew(lt, f, T) { SH.look = 'dawn'; SH.beach = true; const b = boat(KB, 0, 30, PI / 2); sitK(b, 0, 0); face(YOU, 'sad'); YOU.headPivot.rotation.y = -1.0; YOU.root.rotation.y = -.35;
+    faceCam(YOU, 1.5 - lt * .2, .3, .05, 40, -.05); SH.fill = .75; },
+  truth(lt, f, T) { SH.look = 'dawn'; SH.field = true; SH.glow = .8; fogBank(V3(0, 0, FC.z + 30), {op: .25, T: lt * 2, color: 0xf0d8d0}); SH.fogD = .003; SH.fogC = 0xd8c8c8;
+    const b = boat(PB, -4, FC.z - 50, .1); SH.near = {x: -4, z: FC.z - 50, r: 5}; sitIn(PELL, b.g, 0, FLOOR, -.35, 0); stare(PELL); faceCam(PELL, 2.4 - lt * .3, .7, .25, 40, -.3); SH.fill = .7; },
+  whoever(lt, f, T) { SH.look = 'dawn'; SH.field = true; SH.glow = .5; const b = boat(KB, 2, FC.z - 64, .05); SH.near = {x: 2, z: FC.z - 64, r: 5}; lieIn(YOU, b.g, 0, FLOOR, .95, 0, .5); face(YOU, 'sad');
+    setCam(V3(2.1, 3.0 - lt * .25, FC.z - 62.4), V3(2, .3, FC.z - 64.9), 52); SH.fill = .7; },
+  feed(lt, f, T) { SH.look = 'dawn'; SH.beach = true; crowd(T, {wave: false, mom: false, n: 12}); at(MAYOR, S3, 2, hS(2, -36), -36, 0); face(MAYOR, 'smile'); MAYOR.RA.rotation.set(-1.6, 0, .2);
+    beached(GB, 2.5, hS(2.5, -33.8) - .1, -33.8, PI, .04); setCam(V3(-1 + lt * .8, 2.4, -23), V3(2, 1.8, -37), 48); SH.fill = .7; },
+  checked(lt, f, T) { SH.look = 'dawn'; SH.field = true; SH.glow = .5; const b = boat(KB, 2, FC.z - 64, .05); SH.near = {x: 2, z: FC.z - 64, r: 5}; sitK(b, .4, 0); face(YOU, 'sad'); tears(YOU, lt);
+    faceCam(YOU, 1.45 - lt * .12, .3, .1, 40, -.1); SH.fill = .8; },
+  light(lt, f, T) { SH.look = 'dawn'; SH.field = true; SH.glow = 1.1 + lt * .4; SH.swirl = lt * .12; SH.fogD = .004; fogBank(V3(0, 0, FC.z + 30), {op: .2, T: lt * 2, color: 0xf0d8d0}); E.shake = .01 + lt * .01;
+    const b = boat(KB, 4, FC.z + 27, .05 + lt * .15); sitK(b, .4, 0); face(YOU, 'shock'); YOU.RA.rotation.set(-1.2, 0, .5); YOU.LA.rotation.set(-1.2, 0, -.5); const h = HEAD(YOU);
+    setCam(V3(h.x + 2.0 - lt * .3, h.y + 1.7, h.z + 2.0), V3(h.x, h.y - .4, h.z), 48); SH.fill = .8; },
+  underneath(lt, f, T) { SH.look = 'dawn'; SH.field = true; SH.glow = 1.6 + lt * .3; SH.swirl = .25 + lt * .15; SH.opening = cl01(lt / 1.2); E.shake = .03;
+    setCam(V3(0, 40 - lt * 3, GLOWP.z - 26), V3(0, -4, GLOWP.z), 56); SH.fill = .2; },
+  last(lt, f, T) { SH.look = 'dawn'; SH.field = true; SH.glow = 1.2; SH.swirl = .5; fogBank(V3(-1, 0, FC.z - 40), {op: .5, T: lt * 2, color: 0xf0d8d0, rmin: 4, zmin: FC.z - 54}); SH.fogD = .008; SH.fogC = 0xd8c8c8; SH.near = {x: 0, z: FC.z - 58, r: 12};
+    const b = boat(MB, -1, FC.z - 50 - lt * .8, PI + .25); at(MOM, b.g, 0, -2 * M, -.2, 0); sit(MOM); MOM.RA.rotation.set(-1.4 + Math.sin(T * 3) * .4, 0, .3); MOM.LA.rotation.set(-1.4 + Math.sin(T * 3) * .4, 0, -.3);
+    MOM.headPivot.rotation.x = .6; face(MOM, 'smile'); lanternLight(b, 4); const k = boat(KB, 2, FC.z - 64, .05); sitK(k, .4, 0); face(YOU, 'shock'); YOU.headPivot.rotation.y = -.55;
+    setCam(V3(3.1 - lt * .3, 1.5, FC.z - 67.6 + lt * .5), V3(.4, 1.0, FC.z - 54), 44); SH.fill = .75; },
+  momboat(lt, f, T) { momClose(lt, T, .6); },
+  smile(lt, f, T) { momClose(lt, T, 0); },
+  ask(lt, f, T) { const tL = lineEnd('ask') + 1.55; if (lt >= tL) { FX.sub(lt - tL); hookFrame(0, T); E.title.style.opacity = 1; return; }
+    SH.look = 'dawn'; SH.field = true; SH.glow = 1.3; SH.swirl = .7 + lt * .05; const b = boat(KB, 2, FC.z - 64, .05); SH.near = {x: 2, z: FC.z - 64, r: 7}; sitK(b, .4, 0); face(YOU, 'sad');
+    const m = boat(MB, -.6, FC.z - 63, .9); at(MOM, m.g, 0, -2 * M, -.2, 0); sit(MOM); face(MOM, 'smile'); MOM.RA.rotation.set(-1.3, 0, .2);
+    const a = .4 + lt * .25; setCam(V3(1 + Math.sin(a) * 9, 5.5, FC.z - 64 - Math.cos(a) * 9), V3(1, .5, FC.z - 63.5), 46); SH.fill = .6; ENDC = lt; },
+};
+// hook: the kid lying in flowers, propped up, face to the sunset, the town on the beach behind
+function hookFrame(lt, T) { SH.look = 'sunset'; SH.beach = true; const b = boat(KB, 0, -12, 0); lieIn(YOU, b.g, 0, FLOOR, .95, 0, .75); face(YOU, 'closed'); YOU.headPivot.rotation.x = -.1;
+  crowd(T, {x0: -13}); beachLights(); b.g.updateMatrixWorld(true); const h = HEAD(YOU);
+  setCam(V3(h.x + .45, h.y + .95 - lt * .05, h.z + 2.5 - lt * .2), V3(h.x - .05, h.y + .05, h.z - 1.6), 56); SH.fill = .8; }
+function launchWide(sl, T) { SH.look = 'sunset'; SH.beach = true; const b = boat(KB, 0, -10 + sl * .6, 0); lieIn(YOU, b.g, 0, FLOOR, .95, 0, .75); face(YOU, 'closed'); crowd(T, {x0: -13}); beachLights();
+  setCam(V3(-3.5 + sl * .4, 2.4, -1), V3(.5, .6, -14), 50); }
+function dock(lt, T, mode) { SH.look = 'sunset'; SH.beach = true; SH.sat = .9; SH.tint = [1.06, 1, .92];
+  const dz = -24, y = DOCKY; at(G, S3, DOCKX - .45, y - 2 * .94 * M + .04, dz, PI / 2 + .25); sit(G); G.RL.rotation.x = G.LL.rotation.x = -1.2; D.sync(G);
+  at(YOU, S3, DOCKX + .55, y - 2 * KS * M + .04, dz + .1, PI / 2 + .15); sit(YOU); YOU.RL.rotation.x = YOU.LL.rotation.x = -1.2; D.sync(YOU); face(YOU, 'smile'); gface(mode === 2 ? 'sad' : 'smile');
+  if (mode === 3) { G.LA.rotation.set(-.9, 0, -.6); YOU.RA.rotation.set(-.9, 0, .6); YOU.headPivot.rotation.y = .5; face(YOU, 'sad'); }
+  if (mode === 1 || mode === 2) { G.headPivot.rotation.y = .35; YOU.headPivot.rotation.y = .6; }
+  SH.fill = .8;
+  if (mode === 0) setCam(V3(DOCKX + 5.5 - lt * 1.3, y + 1.2 - lt * .2, dz + 4.4 - lt * .9), V3(DOCKX, y + .5, dz), 42);
+  else if (mode === 1) faceCam(G, 2.2 - lt * .4, -.7 + lt * .25, .1, 36, -.1);
+  else if (mode === 2) faceCam(G, 1.5 - lt * .35, -.3 + lt * .1, .05, 32, 0);
+  else setCam(V3(DOCKX + 3.0 - lt * .6, y + .7, dz + 1.6 - lt * .5), V3(DOCKX + .05, y + .25, dz), 40); }
+function momClose(lt, T, k) { SH.look = 'dawn'; SH.field = true; SH.glow = 1.2; SH.swirl = .55; SH.fogD = .01; SH.fogC = 0xd8c8c8; fogBank(V3(-2, 0, FC.z - 50), {op: .35, T: lt * 2, color: 0xf0d8d0, rmin: 7}); SH.near = {x: -1, z: FC.z - 58, r: 8};
+  const b = boat(MB, -1, FC.z - 56, PI + .25); at(MOM, b.g, 0, -2 * M, -.2, 0); sit(MOM); MOM.RA.rotation.set(-1.3, 0, .2); MOM.LA.rotation.set(-1.3, 0, -.2); face(MOM, 'smile'); lanternLight(b, 5);
+  MOM.headPivot.rotation.x = k ? .3 * (1 - cl01(lt * 2)) : 0; faceCam(MOM, (k ? 3.4 : 2.0) - lt * .3, .7, .25, 40, -.3); SH.fill = .8;
+  const h = HEAD(MOM); PLS[1].position.copy(h.clone().add(V3(.6, -.8, -1))); PLS[1].intensity = 6; PLS[1].color.setHex(0x7fffe0); PLS[1].distance = 5; }
+function night() { SH.look = 'night'; SH.fill = .55; SH.fillC = 0xb8c8ff; SH.rim = .8; }
+function lanternLight(b, i) { b.g.updateMatrixWorld(true); pls({p: b.g.localToWorld(b.lan.p.clone()), i, c: 0xffa050, d: 6}); }
+
+let ENDC = -1;
+function endCard(lt) { const g = ox(); g.fillStyle = `rgba(4,6,14,${Math.min(.5, lt * 3)})`; g.fillRect(0, 0, W, H);
+  sc(540, 640, popS(lt, .3) * (1 + .03 * Math.sin(lt * 5)), 1, () => { txt('WOULD YOU STAY', 540, 520, 92, '#fff', {sw: 15}); txt('IN THE BOAT', 540, 630, 110, '#ff2b3a', {sw: 16}); txt('OR SWIM BACK?', 540, 745, 80, '#fff', {sw: 13}); });
+  if (lt > .45) sc(540, 1180, popS(lt - .45, .25), 1, () => { panel(g, 190, 1100, 700, 160, 80, '#ff2b3a'); txt('BOAT or SHORE? 👇', 540, 1182, 72, '#fff', {sw: 0}); }); }
+
+// ---------- the ocean step: look, lights, boats on the waves, then draw
+E.beforeRender(async T => {
+  const Lk = OC.useLook(SH.look);
+  BEACH.visible = SH.beach; FIELD.visible = SH.field; GLOW.visible = SH.glow > 0; if (!(SH.glow > 0)) GLOWL.intensity = 0;
+  if (SH.field) layoutField(T, SH.swirl, SH.near);
+  if (SH.glow > 0) { GDISC.material.color.setScalar(12 * SH.glow); GSURF.material.opacity = Math.min(1, .7 * SH.glow); GSURF.material.color.setScalar(SH.look === 'night' ? 6 : 1.2); GLOWL.intensity = 900 * SH.glow; GLOWL.position.set(GLOWP.x, 2.5, GLOWP.z - 20); GSPIRAL.material.opacity = Math.min(.8, SH.swirl * 1.2); GSPIRAL.rotation.z = -T * .35 - SH.swirl * 3; GHOLE.scale.setScalar(.2 + (SH.opening || 0) * 1.6); }
+  // lights: the look's sun (scaled), a fill from the camera side, a cool rim from behind
+  const OCs = OC.sun, cp = E.camera.position, fp = SH.focus;
+  OCs.intensity = Lk.sunI * SH.sunK * (SH.look === 'sunset' ? 1.6 : 1); OCs.color.copy(Lk.sunC); OC.hemi.intensity = Lk.hemiI * SH.hemiK; OC.hemi.color.copy(Lk.hemiC);
+  OCs.target.position.copy(fp); OCs.position.copy(fp).addScaledVector(Lk.sunP.clone().normalize(), 80);
+  const sc0 = OCs.shadow.camera; sc0.left = sc0.bottom = -SH.shadowR; sc0.right = sc0.top = SH.shadowR; sc0.updateProjectionMatrix();
+  FILL.color.setHex(SH.fillC); FILL.intensity = SH.fill * 2.2; FILL.target.position.copy(fp); FILL.position.copy(cp).add(V3(0, 1.5, 0)).sub(fp).normalize().multiplyScalar(20).add(fp);
+  RIM.color.setHex(SH.rimC); RIM.intensity = SH.rim * 2; RIM.target.position.copy(fp); RIM.position.copy(fp).sub(cp).setY(0).normalize().multiplyScalar(20).add(fp).add(V3(0, 8, 0));
+  if (SH.glow > 0) { const gp = V3(GLOWP.x, 1.5, GLOWP.z); }
+  FOGC.color.setHex(SH.fogC); FOGC.density = SH.fogD;
+  OC.ocean.uniforms.uFog.value = SH.uFog ?? Lk.P.fog;
+  const pf = OC.postfx.params; pf.compensation = (Lk.P.exposureEV || 0) + SH.exp + (SH.look === 'sunset' && SH.beach ? .4 : 0); pf.tint = SH.tint || Lk.P.lookTint || [1, 1, 1]; if (SH.sat != null) pf.saturation = SH.sat; else if (Lk.pf.saturation != null) pf.saturation = Lk.pf.saturation;
+  // halos face the camera
+  for (const h of HALOS) { if (h.parent && h.parent.visible !== false) h.quaternion.copy(E.camera.quaternion); }
+  for (const m of FOGCARDS) if (FOGG.visible) m.quaternion.copy(E.camera.quaternion);
+  // the boats ride the waves: heave from the mean of 4 hull points, pitch/roll from bow-stern and side-side
+  const pts = [];
+  for (const F of FLOAT) { const {b, x, z, yaw} = F; const ca = Math.cos(yaw), sa = Math.sin(yaw), hl = b.L * .38, hb = b.beam * .4;
+    for (const [lz, lx] of [[hl, 0], [-hl, 0], [0, hb], [0, -hb]]) pts.push([x + lx * ca + lz * sa, z - lx * sa + lz * ca]); }
+  const sea = await OC.prepare(T, E.camera, pts.slice(0, 31));
+  FLOAT.forEach((F, i) => { const s = sea.slice(i * 4, i * 4 + 4); if (s.length < 4) return; const {b, x, z, yaw} = F; const hm = s.reduce((a, p) => a + p.h, 0) / 4;
+    const pitch = Math.atan2(s[0].h - s[1].h, b.L * .76) * .8, roll = Math.atan2(s[2].h - s[3].h, b.beam * .8) * .7 + (F.roll || 0);
+    b.g.position.set(x, hm, z); b.g.rotation.set(-pitch, yaw, roll); });
+  // anything that depends on the boats' final pose (lantern point lights) was set from the shot's pose; fine for small motion
+  OC.render(E.camera, T);
+});
+// compile every pipeline before the first real frame
+for (const lk of ['night', 'dawn', 'dusk', 'sunset']) { OC.useLook(lk); BEACH.visible = FIELD.visible = GLOW.visible = FOGG.visible = true; layoutField(0, 0);
+  for (const b of BOATS) b.g.visible = true; E.cam(V3(0, 3, -10), V3(0, 1, -30), 50); E.camera.updateMatrixWorld(); await OC.prepare(0, E.camera, []); OC.render(E.camera, 0); await OC.gpuFinish(); }
+await E.run(shots, {
+  reset(T) { SH = SH0(); FLOAT = []; ENDC = -1; for (const b of BOATS) b.g.visible = false; HAND.visible = false; ROPES.visible = false; FOGG.visible = false; hideTears(); pls(); GROPES.forEach(r => r.visible = false); },
+  after(lt, T) { E.wordEl.style.opacity = ENDC >= 0 ? 0 : 1; if (ENDC >= 0) endCard(ENDC); },
+});
+window.__ocean = {timings: OC.timings};
+</script>
+</body></html>
