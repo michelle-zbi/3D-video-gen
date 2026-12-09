@@ -7,12 +7,14 @@
 #                                        render (the old crf 17 medium: ~60 s, 0.980); files ~17% bigger (Instagram re-encodes anyway)
 #   PREVIEW_MB=26                        target size of the preview's video stream (VideoToolbox overshoots ~10%; audio ~1.5 MB)
 # Hardware decode (-hwaccel videotoolbox) is what makes it fast: CPU decoding the ~55 Mb/s render was the bottleneck.
+# Off macOS (no VideoToolbox) both files use libx264 and CPU decoding: slower, same output.
 set -euo pipefail
 V="$1"; A="$2"; FINAL="$3"; PREV="$4"
 DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$A")
 KB=$(python3 -c "print(int(${PREVIEW_MB:-26} * 8e6 / $DUR / 1000 / 1.15))")
-IN=(-hide_banner -loglevel error -y -hwaccel videotoolbox -i "$V" -i "$A" -map 0:v:0 -map 1:a:0 -t "$DUR" -c:a copy -movflags +faststart)
-preview() { ffmpeg "${IN[@]}" -c:v h264_videotoolbox -b:v "${1}k" -maxrate "$(( $1 * 11 / 10 ))k" -bufsize "$(( $1 * 2 ))k" -profile:v high -pix_fmt yuv420p "$PREV"; }
+if [ "$(uname)" = Darwin ]; then HW=(-hwaccel videotoolbox); PENC=(-c:v h264_videotoolbox); else HW=(); PENC=(-c:v libx264 -preset veryfast); fi
+IN=(-hide_banner -loglevel error -y "${HW[@]}" -i "$V" -i "$A" -map 0:v:0 -map 1:a:0 -t "$DUR" -c:a copy -movflags +faststart)
+preview() { ffmpeg "${IN[@]}" "${PENC[@]}" -b:v "${1}k" -maxrate "$(( $1 * 11 / 10 ))k" -bufsize "$(( $1 * 2 ))k" -profile:v high -pix_fmt yuv420p "$PREV"; }
 ffmpeg "${IN[@]}" -c:v libx264 -crf "${FINAL_CRF:-16}" -preset "${FINAL_PRESET:-veryfast}" -profile:v high -pix_fmt yuv420p "$FINAL" & F=$!
 preview "$KB"; wait $F
 size() { stat -f%z "$1" 2>/dev/null || stat -c%s "$1"; }

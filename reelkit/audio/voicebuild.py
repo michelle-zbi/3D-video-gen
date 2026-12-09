@@ -19,9 +19,10 @@ A reel's voice.py is only its casting and pacing:
 - previous_text is passed for narrator segments so the narrator's delivery flows from line to line.
 - timing.json keeps the full line text, one entry per shot; cuts and captions re-time automatically from it.
 - No ElevenLabs key (ELEVENLABS_API_KEY + ELEVENLABS_VOICE_ID in .env), or VOICE_TTS=say: every voice falls back to macOS
-  `say` (SAY_VOICE, default Samantha). Good enough for drafts and for trying the pipeline.
+  `say` (SAY_VOICE, default Samantha), or `espeak-ng` on Linux (SAY_VOICE, default en-us). Good enough for drafts and for
+  trying the pipeline.
 """
-import json, os, subprocess, urllib.request, wave
+import json, os, subprocess, sys, urllib.request, wave
 
 SR = 48000
 MODEL = 'eleven_multilingual_v2'
@@ -68,14 +69,27 @@ def _tts(text, vid, stab, speed, prev, raw):
 
 
 def _say(text, speed, raw):
-    """macOS `say` fallback (no ElevenLabs key): same 44.1 kHz mp3 the API returns, so the rest of the chain is unchanged."""
+    """Offline fallback (no ElevenLabs key): macOS `say`, else `espeak-ng`/`espeak`. Writes the same 44.1 kHz mp3 the API
+    returns, so the rest of the chain is unchanged."""
     global _warned
+    import shutil
+    mac = shutil.which('say')
+    esp = None if mac else (shutil.which('espeak-ng') or shutil.which('espeak'))
+    if not (mac or esp):
+        sys.exit('voicebuild: no ElevenLabs key and no offline voice. Add ELEVENLABS_API_KEY + ELEVENLABS_VOICE_ID to .env, '
+                 'or install espeak-ng (Debian/Ubuntu: sudo apt install espeak-ng).')
     if not _warned:
-        print('voicebuild: no ElevenLabs key (or VOICE_TTS=say), using macOS `say`. Add ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID to .env for the real voice.')
+        print(f'voicebuild: no ElevenLabs key (or VOICE_TTS=say), using {os.path.basename(mac or esp)}. '
+              'Add ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID to .env for the real voice.')
         _warned = True
-    subprocess.run(['say', '-v', os.environ.get('SAY_VOICE', 'Samantha'), '-r', str(int(180 * speed)), '-o', raw + '.aiff', text], check=True)
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', raw + '.aiff', '-ar', '44100', '-ac', '1', '-b:a', '128k', raw + '.mp3'], check=True)
-    os.remove(raw + '.aiff')
+    tmp = raw + ('.aiff' if mac else '.wav')
+    if mac:
+        cmd = ['say', '-v', os.environ.get('SAY_VOICE', 'Samantha'), '-r', str(int(180 * speed)), '-o', tmp, text]
+    else:
+        cmd = [esp, '-v', os.environ.get('SAY_VOICE', 'en-us'), '-s', str(int(165 * speed)), '-w', tmp, text]
+    subprocess.run(cmd, check=True)
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', tmp, '-ar', '44100', '-ac', '1', '-b:a', '128k', raw + '.mp3'], check=True)
+    os.remove(tmp)
 
 
 _warned = False
