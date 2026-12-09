@@ -1,1 +1,0 @@
-# Built reels waiting to be posted (one per line: <name> <final mp4> <caption file>). The daily run posts the first READY one instead of building a new reel that day.

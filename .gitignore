@@ -34,3 +34,5 @@ library/refs/
 library/comments/
 library/discover.*
 library/results.*
+library/reels.csv
+library/queue.txt
