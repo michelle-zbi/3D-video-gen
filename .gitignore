@@ -36,3 +36,5 @@ library/discover.*
 library/results.*
 library/reels.csv
 library/queue.txt
+*.aiff
+library/features.csv

@@ -1,6 +1,6 @@
 ---
 name: make-reel
-description: Make a vertical storytime reel (Roblox-style blocky characters, one-word captions, narrator, music bed) with the three.js reel engine in this repo. Use when asked for a new reel, a new "In this town..." story, edits to an existing reel in reels/, or help with the reel pipeline.
+description: Make a vertical storytime reel (Roblox-style blocky characters, one-word captions, narrator, optional music bed) with the three.js reel engine in this repo. Use when asked for a new reel, a new "In this town..." story, edits to an existing reel in reels/, or help with the reel pipeline.
 ---
 
 # Make a reel
@@ -11,7 +11,7 @@ Read first, in this order:
 3. `reelkit/docs/KIT.md`: what already exists (sets, cast, shot helpers, camera moves, props). Import, don't rebuild.
 4. `reelkit/docs/ENGINE.md`: the `createReel` API and the 10-step build.
 
-Good reels to copy from: `reels/foodcoma/` (current layout: `voice.py` + `sounds.py`), `reels/steal/v2.html`
+Good reels to copy from: `reels/foodcoma/` (current layout: `voice.py` + `sounds.py`; older reels' `make_voice.py` need an ElevenLabs key), `reels/steal/v2.html`
 (engine port), `reels/door/` (cut feel), `reels/huss/` (chant comedy).
 
 ## Workflow
@@ -32,7 +32,7 @@ Premise or topic, audience, format, target length, and any reference video. With
   shot helpers from `reelkit/shots.js`, moves from `reelkit/look/camera_moves.js`. Build in the scene only what is
   story-specific.
 - Props: search the local catalog first (`assets/catalog.json`, `findAssets(query)` in `assets/assets.js`), then
-  download CC0 (Kenney, Quaternius, Poly Haven, Polyfork via `reelkit/tools/fetch_polyfork.py`). Hand-model only
+  download CC0 (Kenney, Quaternius, Poly Haven). Polyfork (`reelkit/tools/fetch_polyfork.py`) is not CC0: fine in videos, but never commit or redistribute the files, and credit CC-BY ones. Hand-model only
   story-specific props (custom text, screens, gags). Never use Roblox Toolbox / Creator Store models.
 - After building or editing a set: `reelkit/set_preview.sh <set>` → read the 2×2 sheet.
 - Framing: `reelkit/review.sh <name>` → read `reels/<name>/review.png`. Fix framing, occluders and blank walls
@@ -46,7 +46,7 @@ Premise or topic, audience, format, target length, and any reference video. With
 
 ### 5. Render + QA
 - Draft: `reelkit/make_reel2.sh <name> --draft`. Final: `reelkit/make_reel2.sh <name>` (1080p; no `--4k` unless asked).
-  Output goes to `$OUTDIR` (default `~/Desktop/Reels`). Only the shots that changed re-render (per-shot cache).
+  Output goes to `$OUTDIR` (default `renders/`). Only the shots that changed re-render (per-shot cache).
 - `reelkit/check.sh <video> reels/<name>` → fix every FAIL in `check/report.md`.
 - `python3 reelkit/motion_score.py <video> reels/<name>/timing.json` → fix dead windows.
 - Tile the whole video at 3 fps and look at it (command in CRAFT.md §4) before handing it over.

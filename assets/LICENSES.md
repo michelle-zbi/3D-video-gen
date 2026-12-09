@@ -2,7 +2,7 @@
 
 Every Kenney / Quaternius / KayKit model in this folder is **CC0 1.0 Universal (public domain)**: free for personal and commercial use, no attribution required
 (crediting Kenney / Quaternius / Kay Lousberg is appreciated). **Exception: `polyfork/` models are under the Polyfork licence
-(no redistribution), see the Polyfork section.** Licence confirmed on each pack's page and, where shipped, in the pack's `License.txt` (copied next to the models).
+(no redistribution), see the Polyfork section.** Licence confirmed on each pack's page and, where shipped, in the pack's `License.txt` (kept in the author's local copy, not in the release pack).
 
 CC0 text: https://creativecommons.org/publicdomain/zero/1.0/
 
@@ -63,7 +63,7 @@ Downloaded 2026-11-19. Only GLB/glTF (+ textures) were kept; archives deleted.
 
 | fantasy-props-megakit | 94 | CC0 1.0 (page + OGA licence field + License.txt) | https://quaternius.com/packs/fantasypropsmegakit.html | https://opengameart.org/content/fantasy-props-megakit | glTF (free Standard version), textures copied alongside; License_Standard.txt -> License.txt. Added 2026-11-24 |
 | medieval-village-megakit | 176 | CC0 1.0 (page + OGA licence field + License.txt) | https://quaternius.com/packs/medievalvillagemegakit.html | https://opengameart.org/content/medieval-village-megakit | glTF (free Standard version); License_Standard.txt -> License.txt. Added 2026-11-24 |
-| modular-dungeon | 48 | CC0 1.0 (page + OGA licence field + License.txt) | https://quaternius.com/packs/modulardungeon.html | https://opengameart.org/content/lowpoly-modular-dungeon-pack | FBX converted to GLB with Blender (`reelkit/lib/blender_to_glb.py`). Added 2026-11-24 |
+| modular-dungeon | 48 | CC0 1.0 (page + OGA licence field + License.txt) | https://quaternius.com/packs/modulardungeon.html | https://opengameart.org/content/lowpoly-modular-dungeon-pack | FBX converted to GLB with Blender (`reelkit/tools/blender_to_glb.py`). Added 2026-11-24 |
 | animated-monsters | 4 | CC0 1.0 (page + OGA licence field + License.txt) | https://quaternius.com/packs/animatedmonster.html | https://opengameart.org/content/lowpoly-animated-monsters | FBX -> GLB (Blender), animation clips kept. Added 2026-11-24 |
 | cute-monsters | 21 | CC0 1.0 (page + OGA licence field) | https://quaternius.com/packs/cutemonsters.html | https://opengameart.org/content/textured-cute-monster-pack | pack .blend -> GLB (Blender), texture embedded, clips kept. Added 2026-11-24 |
 | farm-animals | 7 | CC0 1.0 (page + OGA licence field + License.txt) | https://quaternius.com/packs/farmanimal.html | https://opengameart.org/content/lowpoly-animated-farm-animal-pack | FBX -> GLB (Blender), clips kept. Added 2026-11-24 |
@@ -110,7 +110,7 @@ Prototype-Bits (grey-box), Medieval-Hexagon, Space-Base (off-theme); the five pa
 ## OpenGameArt packs — CC0 (`assets/oga/<pack>/`, added 2026-11-25)
 
 Licence checked on each page's License(s) field (all list CC0 only) and, where shipped, the pack's own licence file (copied as
-`License.txt`). Every model went through `reelkit/lib/blender_cleanup.py --bake-ao` (plain clean, no toy style) and is catalogued
+`License.txt`). Every model went through `reelkit/tools/blender_cleanup.py --bake-ao` (plain clean, no toy style) and is catalogued
 with `keepMaterials: true` + a `lowpoly` or `realistic` tag. Archives and sources deleted after conversion.
 Skipped: lowpoly-house-interior-pack and furniture-low-poly (already here as quaternius/house-interior and quaternius/furniture).
 No Kenney mirrors in this batch.
@@ -129,7 +129,7 @@ No Kenney mirrors in this batch.
 | cartoon-vehicles | 9 | "Cartoon Vehicles Pack 1" by Divinux | CC0 1.0 (page + COPYING.txt) | https://opengameart.org/content/cartoon-vehicles-pack-1 | v1.1 Collada → GLB via three.js (FBX 6.1 too old for Blender 5); untextured by design (UV guides only) |
 | vehicles-assets-pt1 | 84 | "Vehicles Assets pt1" by eracoon | CC0 1.0 (page + license.txt) | https://opengameart.org/content/vehicles-assets-pt1 | OBJ+MTL, 14 body types × colours |
 
-Single props from the same batch were fetched with `reelkit/fetch_real.py get oga:<slug> --clean [--bake-ao]` into
+Single props from the same batch were fetched with `reelkit/tools/fetch_real.py get oga:<slug> --clean [--bake-ao]` into
 `assets/real/oga/<slug>/` (CC0, licence string in each catalog entry; 2026-11-25): wrinkly-couch (Djsedj), l-shaped-couch (beng100;
 .tif textures could not be read, flat colours), muffin (yethiel; poor: Re-Volt texture missing, two parts 2.5 m apart — prefer
 oga/tiny-treats-baked-goods/muffin), my-birthday-cake (DREAM_SEARCH_REPEAT), jelly (plaggy), smartphone-2 (nisu), old-phone (Lucian
@@ -137,7 +137,7 @@ Pavel; body material alpha fixed to opaque), street-lamp-0 (yd), gas-wall-lanter
 
 ## Polyfork (polyfork.dev) — NOT CC0, fetched on demand
 
-Fetched one model at a time by `reelkit/fetch_polyfork.py get <id>` into `assets/polyfork/<id>.glb` (thumbnail = the asset's own
+Fetched one model at a time by `reelkit/tools/fetch_polyfork.py get <id>` into `assets/polyfork/<id>.glb` (thumbnail = the asset's own
 hero render in `thumbs/polyfork/`). Only the free low-poly GLB (`/dl/<id>.glb`); HD editions are Pro and never fetched.
 
 - **Licence we use:** Polyfork licence (https://polyfork.dev/licensing): free for commercial use incl. our videos, **no attribution
@@ -151,7 +151,7 @@ hero render in `thumbs/polyfork/`). Only the free low-poly GLB (`/dl/<id>.glb`);
 Fetched so far (2026-11-24): wolf-base (animal, walk IK, clips Idle/Walk/Run), modern-gable-house-ea0247 (building),
 metal-trash-can-f57043 (prop).
 
-## Sound effects (`assets/sfx/`, fetched/built by `reelkit/fetch_sfx.sh`)
+## Sound effects (`assets/sfx/`, fetched/built by `reelkit/tools/fetch_sfx.sh`)
 
 All external sounds are **CC0 1.0** (no attribution required; credits listed anyway). Downloaded 2026-11-23. Only the picked files
 were converted to 48 kHz stereo 16-bit wav (trimmed, peak -1 dBFS); archives deleted. Per-file source/credit: `assets/sfx/catalog.json`.
@@ -230,10 +230,10 @@ Not used: freesound.org (API key/login needed), BBC Sound Effects (non-commercia
 - `assets/polyhaven/<id>/` (glTF, 1k textures), downloaded 2026-11-25 for the style test (archive/experiments/style_test, style D):
   dining_chair_02, brass_candleholders, wicker_basket_01, sweet_potato, food_apple_01, hamburger_buns. Load directly with GLTFLoader.
 
-## Realistic props fetched by `reelkit/fetch_real.py` (assets/real/<source>/<id>/)
+## Realistic props fetched by `reelkit/tools/fetch_real.py` (assets/real/<source>/<id>/)
 On demand, one model per reel need, only for `style: realistic` reels. Each catalog entry (`real/<source>/<id>`) stores the
 exact licence, author and page URL in its `license` field; that field is the record of truth. GLBs are re-encoded by
-`reelkit/lib/real_normalize.py` (1k JPEG textures, joined mesh); originals are not kept.
+`reelkit/tools/real_normalize.py` (1k JPEG textures, joined mesh); originals are not kept.
 
 - **Poly Haven models — CC0 1.0** (https://polyhaven.com/license): no attribution required, any use. Fetched via the public
   API (api.polyhaven.com/assets?type=models, /files/<id>, glTF at 1k) with a descriptive User-Agent. Licence string:

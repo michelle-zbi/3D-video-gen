@@ -3,6 +3,8 @@
 Eight formats distilled from the 18 refs in [REFERENCES.md](REFERENCES.md). Pick one before writing a script, fill in its template, and hit its pace targets.
 The numbers come from `library/refs/*/analysis.json`.
 
+> **Public copy:** the source data behind these numbers (the reference reels `ref1`…`ref23`, `library/refs/`, `library/features.csv`, `discover.csv`, our posting stats) stays in the author's private library; creators are anonymised. The rules stand on their own; the rebuild commands only work with your own data.
+
 ## Universal rules (with the evidence)
 
 1. **Speak on frame 1 and state the whole premise in sentence one.**
@@ -11,7 +13,7 @@ The numbers come from `library/refs/*/analysis.json`.
    - Four of the five most-liked refs (ref3 1.89M, ref1 801k, ref10 767k, ref8 517k) open with "In this town / In my town" plus the rule. The other one (ref14, 1.33M, second overall) opens with the four-word question "What if you could stop time?"
 2. **Narrate at ~260 wpm. Slow down only for emotion or for visual payoffs.**
    - Story refs run 213–290 wpm (median 260). Comedy runs fastest: ref7 290, ref5 280, ref4 268.
-   - The top tearjerker (ref3) is the slowest story at 213 wpm. The cipher_shorts fables (ref17 263, ref18 293) show that 2.5-minute stories can hold 260–290 wpm.
+   - The top tearjerker (ref3) is the slowest story at 213 wpm. The creator B fables (ref17 263, ref18 293) show that 2.5-minute stories can hold 260–290 wpm.
    - Exception: the existential "what if" (ref14, 1.33M likes) runs at 136 wpm with silent beats after each "Pause."
    - Explainers that pause for visuals run 150–205 wpm (ref9, ref12, ref13).
 3. **Cut every ~2 s and never hold a shot longer than ~6 s.**
@@ -25,7 +27,7 @@ The numbers come from `library/refs/*/analysis.json`.
      - the rule sentence repeated word-for-word (ref10)
      - the town changed by the twist (ref1 "the whole town walks upside down", ref6 "the pizza is still on its way")
      - the chant (ref2)
-     - the tag line (ref7 "Fucking genius" ↔ "semi genius")
+     - the tag line (ref7: the sarcastic two-word sign-off that echoes the creator's name)
      - the meta question (ref9 "And this video?… Would you take it?")
      - the hook flipped by one word (ref15 "Whoever it reaches" → "Whoever I reach is gone")
      - a catchphrase that changed meaning (ref16 "still my little man", ref18 "Be well, child")
@@ -181,7 +183,7 @@ LOOP   So, superpower? [callback to the opening object]. And this video? For you
 ```
 **Rules:** every number must be real (WebSearch). End on a yes/no question to pull comments.
 
-**Existential variant (ref14, 1.33M likes; yastor200's other top hit, "What if you could never die?", 895k, works the same way):** no numbers to check. The power is a life story told in second person, and the perks slowly become the cost. ~135 wpm with silent beats.
+**Existential variant (ref14, 1.33M likes; creator E's other top hit, "What if you could never die?", 895k, works the same way):** no numbers to check. The power is a life story told in second person, and the perks slowly become the cost. ~135 wpm with silent beats.
 ```
 HOOK   What if you could [power]? [2-line demo: one save/rescue]. "She thinks it was luck."
 PERKS  [Problem]. [Power word]. [Win]. (x3 everyday triplets: alarm, insult, exam)
@@ -241,14 +243,14 @@ CTA     Comment [WORD] and I'll send you the exact system.
 | Lead-gen for tools | #7 or #8 with "Comment WORD" | ~60 s |
 
 ## Creator outlier signals (Business Discovery, 2026-11-22)
-From `library/discover.csv`: the last ≤50 reels of 9 watched creators (347 reels). "Outlier" = likes ÷ that creator's median likes; semigenius hides likes, so its 43 rows have none.
-- **The top outliers are mostly already refs:** cyro7223 "The Roblox Mentalist" 852× (ref8), rearend_stories "one more visit" 344× (ref3, 1.89M), cipher_shorts "Huss Valley" 322× (ref6), yastor200 "stop time" 161× (ref14, 1.33M), ralphanimations "Don't Look Down" 98× (ref15) and "I STOOD ON MY TIPTOES..." 70× (ref16).
-- **Small medians inflate the ratio.** cipher_shorts' median is 278 likes and cyro7223's is 607, so their 30–46× hits (ref17, ref18) are only ~10–13k likes. stickman.deadzone's "My Crush Thinks I Can't Hear Her" got 1.04M likes but is only 24× its creator's 44k median. Read the ratio together with the absolute likes.
+From `library/discover.csv`: the last ≤50 reels of 9 watched creators (347 reels). "Outlier" = likes ÷ that creator's median likes; creator A hides likes, so its 43 rows have none.
+- **The top outliers are mostly already refs:** creator C "The Roblox Mentalist" 852× (ref8), creator D "one more visit" 344× (ref3, 1.89M), creator B "Huss Valley" 322× (ref6), creator E "stop time" 161× (ref14, 1.33M), creator F "Don't Look Down" 98× (ref15) and "I STOOD ON MY TIPTOES..." 70× (ref16).
+- **Small medians inflate the ratio.** creator B' median is 278 likes and creator C's is 607, so their 30–46× hits (ref17, ref18) are only ~10–13k likes. creator G's "My Crush Thinks I Can't Hear Her" got 1.04M likes but is only 24× its creator's 44k median. Read the ratio together with the absolute likes.
 - **Title patterns among the 43 reels at ≥10×:** 10 open with "In this town / In this world / In my town", 8 are first-person "My… / I…", 6 are "What if…", and 6 have ALL-CAPS or trailing-"..." titles (confessions and cryptic warnings). The rule-world wording dominates.
-- **yastor200 is a "what if" machine:** 7 of its top 10 reels are "What if…". The two biggest are existential (stop time 1.33M, never die 895k, with 8.1k and 12.9k comments), well ahead of the fact-based ones (reaction time 235k, Poland 98k).
+- **creator E is a "what if" machine:** 7 of its top 10 reels are "What if…". The two biggest are existential (stop time 1.33M, never die 895k, with 8.1k and 12.9k comments), well ahead of the fact-based ones (reaction time 235k, Poland 98k).
 - **The cost-of-a-power arc plus a YES/NO caption pulls comments:** 0.6–1.4% of likes. That is on a par with the twist and cliffhanger stories (ref3 0.57%, ref8 0.95%) and well above straight stories (0.1–0.3%).
-- **ralphanimations packages rule-world stories behind cryptic titles:** "Don't Look Down", "Don't Go Home!", "MY MOM CAN'T WINK...", "I UNRAVELED FOR MY GRANDMA...", "First Hand ✋". The voiceover still opens on the rule; the title only teases. This is a packaging choice, not a separate format.
-- **Volume:** cipher_shorts (~12/day) and ralphanimations (~9/day) post at very high rates, and their outliers are 1.3–5.4 days old. A hit shows up fast, and most posts don't land (ralph's median is 2.3k likes).
+- **creator F packages rule-world stories behind cryptic titles:** "Don't Look Down", "Don't Go Home!", "MY MOM CAN'T WINK...", "I UNRAVELED FOR MY GRANDMA...", "First Hand ✋". The voiceover still opens on the rule; the title only teases. This is a packaging choice, not a separate format.
+- **Volume:** creator B (~12/day) and creator F (~9/day) post at very high rates, and their outliers are 1.3–5.4 days old. A hit shows up fast, and most posts don't land (ralph's median is 2.3k likes).
 - **Recurring themes in ≥10× hits:** death or mortality (one more visit, a watch shows your death time, soulmate is death, the dead come home), crushes (stickman 1.04M, ref17), and grandparents (ralph's grandma ×2, craftee's grandpa knocking on the wall).
 - **Sequels follow outliers:** "Mentalist Part 3" (34×), "Red Slide - Part 2" (16×), "MY SOULMATE IS DEATH (Part 1)" (12×). Part-N titles keep pulling at ≥10×, so a hit is worth a sequel.
-- **Next pulls worth adding as refs:** yastor200 "What if you could never die?" (895k), stickman.deadzone "My Crush Thinks I Can't Hear Her" (1.04M), studgang.tv "In This World, You Can Sell Your Memories.." (368k), craftee_films "In This World, Mud Is Worth More Than Gold" (469k).
+- **Next pulls worth adding as refs:** creator E "What if you could never die?" (895k), creator G "My Crush Thinks I Can't Hear Her" (1.04M), studgang.tv "In This World, You Can Sell Your Memories.." (368k), craftee_films "In This World, Mud Is Worth More Than Gold" (469k).

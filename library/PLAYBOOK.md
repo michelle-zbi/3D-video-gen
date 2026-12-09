@@ -1,9 +1,11 @@
 # Playbook: what separates our kind of reel's outliers from its average reels
 
 Built 2026-11-23 from `library/features.csv` (90 reels). Rebuild with `python3 reelkit/insights/build_features.py`;
-compare groups with `.venv/bin/python reelkit/feature_stats.py [--with-refs]`.
-Grade a script mechanically with `python3 reelkit/grade_script.py reels/<name>/lines.txt`, then score it with the rubric in section E.
-The procedure from "make the next reel" to a finished `lines.txt` is in [reelkit/script_lab.md](../reelkit/script_lab.md).
+compare groups with `.venv/bin/python reelkit/insights/feature_stats.py [--with-refs]`.
+Grade a script mechanically with `python3 reelkit/insights/grade_script.py reels/<name>/lines.txt`, then score it with the rubric in section E.
+The procedure from "make the next reel" to a finished `lines.txt` is in [reelkit/script_lab.md](../reelkit/docs/script_lab.md).
+
+> **Public copy:** the source data behind these numbers (the reference reels `ref1`…`ref23`, `library/refs/`, `library/features.csv`, `discover.csv`, our posting stats) stays in the author's private library; creators are anonymised. The rules stand on their own; the rebuild commands only work with your own data.
 
 ## How this was measured (read before trusting any rule)
 - **Sample:** 33 outliers (≥ 3× the creator's median views) and 23 controls (0.7–1.3×), all ≥ 3 days old, 8 creators
@@ -25,7 +27,7 @@ The procedure from "make the next reel" to a finished `lines.txt` is in [reelkit
    - Outliers: winking, a birthday wish, pulling the bath plug, walking with your eyes closed, being drunk with the room spinning,
      being too hot under the blanket and too cold without it, an upstairs neighbour, lying, the steps you take.
    - Controls: a loop-stealing game, an ID card that says what kind of girlfriend you'd be, AI taking over, a jump-rope world, four alien planets.
-   - It holds even inside one creator. semigenius's 4 outliers are drunk spins, cold, an upstairs neighbour and the blanket.
+   - It holds even inside one creator. creator A's 4 outliers are drunk spins, cold, an upstairs neighbour and the blanket.
      Their controls include a smart fridge snitching on an affair.
    - It also fits our own posts. The bottom three are insider tech (IPO lockup 201 views, h-index/total comp 152) and a car-theft chain (151).
      The top two are a door you must not open (2,934) and lying to grandma (1,912).
@@ -84,8 +86,8 @@ The procedure from "make the next reel" to a finished `lines.txt` is in [reelkit
    - "In this world, you can sell your memories." (30.3×)
    - "In this world, on your 30th birthday, you get one wish, and it always comes true." (23.6×)
 3. **A body or feeling the viewer has right now, said crudely.** Escalation format.
-   - "You're drunk as fuck, you lay down, and the whole fucking room is spinning." (14.5×)
-   - "It's so fucking cold out, your nipples could cut glass." (12.1×)
+   - "You're drunk as f***, you lay down, and the whole f***ing room is spinning." (14.5×)
+   - "It's so f***ing cold out, your nipples could cut glass." (12.1×)
 4. **A secret the narrator can't react to.**
    - "Every morning on the way to school, my crush tells me she loves me." (23.6×)
    - "My crush can read minds, and she sits right next to me." (4.9×)
@@ -93,7 +95,7 @@ The procedure from "make the next reel" to a finished `lines.txt` is in [reelkit
    - "What if you could skip the hard parts of your life?" (16.0×)
    - "What if you were always lucky?" (9.8×)
 6. **A news hook, only when the event is the everyday act** (everyone is waiting for it, or taking the day off for it).
-   - "GTA 6 is out Thursday, and you can't wait three fucking days." (ref23, 1.5×)
+   - "GTA 6 is out Thursday, and you can't wait three f***ing days." (ref23, 1.5×)
 
 **Hooks that sit at the median:** they're just as short and clear but describe an exotic system.
 - "In this world, every skill you learn becomes a glowing tool."
@@ -116,9 +118,9 @@ To check a hook, ask: *could a viewer have felt this today?* If not, move the ru
 7. A twist or callback.
 
 **Escalation chains (~9 beats, one every ~3.5 s).** Each fix must cause the next, bigger problem. That's the engine.
-- semigenius: "So you grab the headboard. Now the bed spins like a fucking record and [flings] her out the fucking window."
-- Every beat has three parts: the fix ("So you…"), a physical image, then the backfire ("Now…" / "Wait, fuck.").
-- Stakes go up in scale: room → town → country → planet → time ("You killed the fucking dinosaurs").
+- creator A: "So you grab the headboard. Now the bed spins like a record and [flings] her out the window." (profanity removed)
+- Every beat has three parts: the fix ("So you…"), a physical image, then the backfire ("Now…" / "Wait, f***.").
+- Stakes go up in scale: room → town → country → planet → time ("You killed the f***ing dinosaurs").
 - Use 1–3 "wait" resets (ref23 has three). Put the last one 5–8 s before the end.
 
 **Absurdity jumps** should be one notch further than expected but still literal. Good jumps turn a metaphor or idiom into a real thing:
@@ -142,7 +144,7 @@ To check a hook, ask: *could a viewer have felt this today?* If not, move the ru
 - **A sentence cut that loops** ("…and it's all because") appears in both groups. It's neutral; use it only if the first line completes it.
 - **Choice CTA** ("Comment A or B", "Team X or Team Y?"): put it after the punchline, as a single short line.
   It raises comments (see rule A6) but not reach.
-- **Escalation reels close on the tag line** ("Fucking genius" for semigenius). A recurring tag of our own works the same way. Don't copy theirs.
+- **Escalation reels close on the tag line** (a two-word sarcastic sign-off for creator A). A recurring tag of our own works the same way. Don't copy theirs.
 
 ## E. Rubric: score a lines.txt (0–10 per criterion; weight × score, total out of 100)
 

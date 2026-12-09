@@ -10,7 +10,6 @@ Everything that makes a reel. Start with `docs/ENGINE.md` (how to build one) and
 | `browser.mjs` | the one static server + headless Chrome launcher (`CHROME_PATH`) |
 | **commands** | `new_reel.sh` scaffold · `make_reel2.sh` whole pipeline · `review.sh` framing sheet · `set_preview.sh` one set · `render_fast.mjs` render (+ per-shot cache) · `stills.js` · `mix_ig.sh` / `mix_song.sh` / `encode_final.sh` delivery · `check.sh` / `check.py` / `motion_score.py` QA · `hook_variants.py` hook A/B · `test.sh` regression snapshot · `lock.sh` Chrome lock |
 | `serve.mjs` + `player.html` | live preview player with review notes (`node reelkit/serve.mjs`, port 8002) |
-| `daily_run.sh` `loop.sh` | the maintainer's scheduled autonomous loop (hardcoded to their machine; see `docs/DAILY.md`) |
 | `sets/` | worlds: rooms, streets, school, terrain, trees, splats; `preview.html` + galleries |
 | `props/` | prop modules (`misc_props`, `feast_props`, `home_props`, `real_props`, per-story packs; shared `_kit.js`) |
 | `chars/` | faces (`anime_face`, `chad_face`, `chars_face`), hair/outfits (`chars_detail`), `legwear`, `mocap` |
@@ -18,7 +17,7 @@ Everything that makes a reel. Start with `docs/ENGINE.md` (how to build one) and
 | `audio/` | `sfx.py` (library → shared generated cache → ElevenLabs), `sfxgen.py` (procedural + pyfxr), `voicebuild.py` |
 | `tools/` | asset pipeline: `fetch_*` (assets, Polyfork, real props, SFX, splats), Blender cleanup/normalize, catalog, `sfx_build.py`, `sheet.py`, `det_test.mjs` |
 | `insights/` | reference analysis (`add_ref.sh`, `analyze_ref.py`), script grading, features/stats, Instagram stats + posting |
-| `docs/` | `ENGINE.md`, `KIT.md`, `DAILY.md`, `RENDER_PERF.md`, `THIRD_PARTY.md`, `script_lab.md` |
+| `docs/` | `ENGINE.md`, `KIT.md`, `RENDER_PERF.md`, `THIRD_PARTY.md`, `script_lab.md` |
 | `templates/` | what `new_reel.sh` copies (`reel.html`, `voice.py`, `sounds.py`) |
 | `lib/` | forwarding stubs only (old import paths keep working; map in `lib/README.md`) |
 

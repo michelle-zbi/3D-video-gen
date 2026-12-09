@@ -1,14 +1,13 @@
 {
-  "name": "roblox-reel",
+  "name": "3d-video-gen",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Roblox-style storytime reels rendered with three.js in headless Chrome",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "serve": "node reelkit/serve.mjs"
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "dependencies": {
     "@dgreenheck/ez-tree": "^1.1.0",
     "@sparkjsdev/spark": "^2.4.0",

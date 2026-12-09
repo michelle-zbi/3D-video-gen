@@ -1,7 +1,7 @@
 # Reel kit: what already exists (check this before building anything)
 
 One line per reusable piece: import path, what it is, which reel it came from. The daily loop adds to it after every
-reel (DAILY.md step 7b, "Harvest"). If a scene needs something listed here, import it; don't rebuild it.
+reel ("Harvest", docs/CRAFT.md §6). If a scene needs something listed here, import it; don't rebuild it.
 
 ## Layout (regrouped 2026-11-26; old `reelkit/lib/...` and `sets/*props.js` paths still work through forwarding stubs)
 - `reelkit/` top: engine.js, shots.js, cast.js, camfx.js, overlay.js + the command-line tools (make_reel2.sh, render_fast.mjs, stills.js, review.sh, ...)
@@ -23,8 +23,7 @@ New code imports the new paths.
 - **Search:** `import {findAssets, loadAsset} from '../../assets/assets.js'`; `await findAssets('coffin')`,
   `findAssets('pumpkin', {source: 'kaykit'})`, `{pack: 'halloween-bits'}`. Every word must be a tag (or a 4+ letter substring of the id).
   Then `loadAsset(THREE, GLTFLoader, id, {height: 6})`; animated models expose `g.userData.animations` (tag `animated`, clip names in `license`).
-  Thumbnails: `assets/gallery.html`; new ids still waiting for a thumbnail are in `assets/thumbs_todo.txt`
-  (render later with `node assets/tools/render_thumbs.mjs <filter>`, needs headless Chrome).
+  Gallery: `assets/gallery.html` (thumbnails aren't included in the public pack).
 - **Polyfork on demand** (`reelkit/tools/fetch_polyfork.py`, Polyfork licence: free for our videos, no credit, never redistribute the files):
   - `reelkit/tools/fetch_polyfork.py search "wolf" [--class animal|prop|building|vehicle|ultra] [--ik] [--max-tris N] [-n 10]` → id/title/class/tris/rig/IK/size/clips
   - `reelkit/tools/fetch_polyfork.py get wolf-base [more ids]` → `assets/polyfork/<id>.glb` + catalog id `polyfork/<id>` + thumbnail
@@ -33,7 +32,7 @@ New code imports the new paths.
     the script prints a hint when nothing is titled like the query; try synonyms or the local catalog.
   - Models are metres, origin bottom centre, front +Z. Walkers with `ik-legs` tag (e.g. wolf-base) carry Idle/Walk/Run clips.
 - **TurboSquid free models** (owner OK'd 2026-11-25; turbosquid.com, filter Price: Free). Manual only: no API, login needed,
-  never script it. Owner downloads → drops the file in `~/Downloads` → we convert (`reelkit/tools/blender_to_glb.py` for FBX/OBJ;
+  never script it. Download it manually → convert (`reelkit/tools/blender_to_glb.py` for FBX/OBJ;
   `.max` won't work), clean (`fetch_real.py clean …`), add to the catalog, credit in `assets/LICENSES.md`.
   Licence: Standard Royalty Free is fine for our reels; **skip anything marked "Editorial"** (no commercial use).
   Best for realistic props; quality varies.

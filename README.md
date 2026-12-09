@@ -7,14 +7,14 @@ reelkit/        all code (map: reelkit/README.md)
   engine.js       shared reel engine (createReel); how to build a reel: reelkit/docs/ENGINE.md
   sets/ props/    reusable worlds; prop modules (incl. per-story packs)       chars/ look/   characters; camera/grade/fx
   audio/          sfx + voice builders      tools/  asset pipeline      insights/  refs, script grading, IG stats/posting
-  docs/           ENGINE, KIT, DAILY, RENDER_PERF, THIRD_PARTY      templates/  new_reel.sh scaffolding
+  docs/           ENGINE, KIT, RENDER_PERF, THIRD_PARTY, script_lab      templates/  files new_reel.sh copies
 reels/<name>/   one folder per reel: scene.html + lines.txt, voice, timing, audio/, review/check output
 library/        reference-reel analysis, formats, IG results (REFERENCES.md, FORMATS.md)
 ref/            downloaded reference videos (gitignored)
 assets/         loader code + catalog (tracked); CC0 models/textures/sfx (fetched; see assets/LICENSES.md)
 docs/           CRAFT.md (what makes a reel good), setup notes (Meta / Instagram API)
 renders/        finished exports (gitignored)
-archive/        old scene backups, experiments, and generated frames (archive/generated is gitignored)
+roblox-studio/  the original Roblox Studio prototype (Lua), not used by the three.js pipeline
 ```
 
 ## Setup
@@ -40,7 +40,7 @@ reelkit/new_reel.sh myreel day                 # scaffolds reels/myreel/ (scene.
 # write reels/myreel/lines.txt: one `shot|narration` per line, ~1-2 s each
 # add one function per shot to `shots` in reels/myreel/scene.html
 reelkit/review.sh myreel                       # contact sheet of every shot -> reels/myreel/review.png
-OUTDIR=renders reelkit/make_reel2.sh myreel --draft   # voice -> timings -> sfx -> render -> mix -> renders/myreel.mp4
+reelkit/make_reel2.sh myreel --draft          # voice -> timings -> sfx -> render -> mix -> renders/myreel.mp4
 ```
 
 Then watch it live: `node reelkit/serve.mjs [port]` (default 8002) and open
@@ -49,7 +49,11 @@ Then watch it live: `node reelkit/serve.mjs [port]` (default 8002) and open
 How to make it *good*, not just working: [docs/CRAFT.md](docs/CRAFT.md) (idea, pace, look, sound, QA), then
 [library/PLAYBOOK.md](library/PLAYBOOK.md) and [library/FORMATS.md](library/FORMATS.md) for the script, and
 [reelkit/docs/ENGINE.md](reelkit/docs/ENGINE.md) / [reelkit/docs/KIT.md](reelkit/docs/KIT.md) for the scene.
-Good examples to copy: `reels/foodcoma/`, `reels/door/`, `reels/huss/`.
+Good examples to copy: `reels/foodcoma/` (current layout), `reels/door/` (cut feel), `reels/huss/` (chant comedy).
+Older reels generate voice with `make_voice.py`, which needs an ElevenLabs key; their `timing.json` is committed, so
+`review.sh` and stills work without one. A few reels use non-redistributable props you'd fetch yourself
+(`reels/mogoff` needs Polyfork models via `reelkit/tools/fetch_polyfork.py`; `pilgrim` and `lastslice` render with
+fallbacks). `battery`, `npc` and `lucia` are scripts only.
 
 ## With Claude Code (or another coding agent)
 
@@ -62,7 +66,7 @@ your OK → scene → review sheets → voice + sound → render → QA → capt
 ```sh
 reelkit/new_reel.sh <name> day|night        # scaffold reels/<name>/
 reelkit/review.sh <name>                    # contact sheet -> reels/<name>/review.png
-reelkit/make_reel2.sh <name> [--draft]      # voice -> whisper -> sfx -> review -> render -> IG mix -> $OUTDIR (default ~/Desktop/Reels)
+reelkit/make_reel2.sh <name> [--draft]      # voice -> whisper -> sfx -> review -> render -> IG mix -> $OUTDIR (default renders/)
 reelkit/check.sh <video> reels/<name>       # pre-send QA report
 node reelkit/render_fast.mjs reels/<name>/scene.html <secs> <out.mp4> [--draft|--4k]
 OUTDIR=<dir> node reelkit/stills.js reels/<name>/scene.html <t> [t ...]
