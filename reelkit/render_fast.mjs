@@ -5,8 +5,8 @@
 //   <scene.html> may carry a query string, e.g. reels/steal/hooks.html?hook=b (scenes read it via location.search).
 //   --draft : half resolution, 15 fps (for review passes)
 //   --4k    : 2160x3840 (deviceScaleFactor 2; scenes must call renderer.setPixelRatio(devicePixelRatio)). Encodes with libx264.
-//   --enc   : vt (default) = h264_videotoolbox -q:v 75 (hardware; 3x faster than libx264 medium here, SSIM/PSNR vs the captured
-//             frames >= libx264 crf 14, see reelkit/docs/RENDER_PERF.md). x264 = the old libx264 crf 14 medium path (--x264 = same).
+//   --enc   : vt (default on macOS) = h264_videotoolbox -q:v 75 (hardware; 3x faster than libx264 medium here, SSIM/PSNR vs the captured
+//             frames >= libx264 crf 14, see reelkit/docs/RENDER_PERF.md). x264 = the old libx264 crf 14 medium path (--x264 = same; the default off macOS).
 //   --vq N  : VideoToolbox quality (1-100, default 75 final / 50 draft). Higher keeps more film grain, files grow fast (85 = 2x size).
 //   --cache <story_dir> : per-shot render cache. Splits the frames at the cuts in <story>/timing.json, keeps one segment per shot
 //             in <story>/.render_cache/<scene>-<final|draft|4k>-<enc>/<idx>_<shot>-<hash>.mp4 (stale ones pruned), re-renders only shots whose key changed, then stream-copies the
@@ -47,7 +47,7 @@ const FPS = +opt('--fps', draft ? 15 : 30);
 const W = Math.max(1, +opt('--workers', 4)); // 4 is the sweet spot on M1 Pro (3 was best only while libx264 ate the CPU); 5-6 are slower (GPU contention)
 const K4 = !!opt('--4k', false);
 const DSF = draft ? 0.5 : K4 ? 2 : 1;
-const ENC = opt('--x264', false) ? 'x264' : opt('--enc', K4 ? 'x264' : 'vt');
+const ENC = opt('--x264', false) ? 'x264' : opt('--enc', K4 || process.platform !== 'darwin' ? 'x264' : 'vt'); // VideoToolbox is macOS-only
 const VQ = String(opt('--vq', draft ? 50 : 75));
 const JQ = draft ? 80 : K4 ? 95 : 98;
 const ENC_ARGS =

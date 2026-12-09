@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish a finished reel to Instagram (approve-first: only run after the owner says "post it").
+"""Publish a finished reel to Instagram (approve-first: only run after the account holder says "post it").
 
     python3 reelkit/insights/ig_post.py <video.mp4> --caption-file cap.txt --yes [--trial]
 
@@ -35,14 +35,14 @@ def post(url, fields=None, data=None, headers=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('video'); ap.add_argument('--caption-file', required=True)
-    ap.add_argument('--yes', action='store_true', help='required: the owner approved this exact post')
+    ap.add_argument('--yes', action='store_true', help='required: the account holder approved this exact post')
     ap.add_argument('--trial', action='store_true', help='post as a trial reel (shown to non-followers first)')
     ap.add_argument('--no-feed', action='store_true', help="don't also show it in the profile grid/feed")
     ap.add_argument('--video-url', help='public https URL of the same mp4: Meta fetches it instead of the rupload upload '
                     '(use when rupload stalls; 2026-11-25 rupload stuck IN_PROGRESS on reels > ~40 s)')
     a = ap.parse_args()
     if not a.yes:
-        die('Refusing to post without --yes (approve-first: the owner must say "post it").', 2)
+        die('Refusing to post without --yes (approve-first: the account holder must say "post it").', 2)
     tok = read_env().get('IG_TOKEN', '').strip()
     if not tok.startswith('EAA'):
         die('ig_post.py expects the Unified-login system-user token (EAA…) in .env as IG_TOKEN.', 2)

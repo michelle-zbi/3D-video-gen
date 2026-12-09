@@ -2,4 +2,5 @@
 numpy          # sfx mixing, check.py
 scipy          # procedural sounds (reelkit/audio/sfxgen.py), feature stats
 pyfxr          # retro game sounds
-mlx-whisper    # word timings for captions (Apple Silicon only)
+mlx-whisper    # word timings for captions (Apple Silicon; on Linux it runs on the CPU build of mlx below)
+mlx[cpu]; sys_platform == 'linux'

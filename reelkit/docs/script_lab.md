@@ -1,4 +1,4 @@
-# Script lab: from "make the next reel" to a finished lines.txt with no owner direction
+# Script lab: from "make the next reel" to a finished lines.txt with no human direction
 
 This is the procedure Claude follows. It turns [library/PLAYBOOK.md](../../library/PLAYBOOK.md) into a decision.
 Output: `reels/<name>/lines.txt` plus `reels/<name>/script_notes.md`, which records why this script won.
@@ -79,7 +79,7 @@ The caption is a test variable, not boilerplate. Our creator data can't rank cap
   - **tags:** count (≥ 5 is the house minimum) and whether niche tags (#robloxhorror) or broad ones (#fyp) lead
   - **emoji:** yes / no; **case:** lowercase / sentence case
 - Pick the knob with the fewest trials in `library/captions.csv`; write 2–3 variants that differ only on it; choose one.
-- Log it in `library/captions.csv` (name, line1, cta, tags, emoji, case, knob_tested, text) before posting. Delivery to the owner = the chosen caption + one line naming the knob it tests.
+- Log it in `library/captions.csv` (name, line1, cta, tags, emoji, case, knob_tested, text) before posting. Delivery to the user = the chosen caption + one line naming the knob it tests.
 
 ## 7. Close the loop (after posting)
 - Add the reel to `library/reels.csv` (format, hook_type, tags) and fill its row in `library/captions.csv` if it isn't there.

@@ -3,7 +3,7 @@
 #   reelkit/mix_song.sh <reel.mp4> <song file> <out.mp4> [song_start_s] [target_music_lufs]
 # Target: music stem about 10 dB under the voice, i.e. ~-24 LUFS after ducking when the reel is at -14.
 # The song gain is computed from a measurement, so quiet and loud sources land at the same level.
-# The song loops if the reel is longer than it. Default bed for every reel (owner rule 2026-11-25):
+# The song loops if the reel is longer than it. Default bed for every reel:
 # music/numbers/numbers_intro_loop.wav; mix_ig.sh calls this automatically.
 set -euo pipefail
 IN="$1"; SONG="$2"; OUT="$3"; SS="${4:-0}"; TARGET="${5:--24}"

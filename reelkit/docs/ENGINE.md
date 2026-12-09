@@ -198,7 +198,7 @@ overcast light (baked sun is hard to match). Avoid people and cars moving. Keep 
 - `reelkit/new_reel.sh <name> [day|night]` scaffolds a new story dir and scene.
 - `reelkit/tools/fetch_splats.sh`, `reelkit/tools/splat_prep.py`, `reelkit/tools/splat_sheet.sh <scene> <out.png> t1 t2 ...` (stills -> 3-wide sheet) for splat sets.
 - `reelkit/make_reel2.sh <scene> <story> <name> [--draft] [--review-only] [--reuse-render] [--no-cache] [--shots=a,b] [--x264]` runs the whole pipeline. `OUTDIR=` overrides the default `renders/`.
-- `reelkit/render_fast.mjs` renders with 4 Chromes and encodes the intermediate with `h264_videotoolbox -q:v 75` (`--x264` = old libx264 crf 14, `--vq N` = VT quality). See **Render cache** below and `reelkit/docs/RENDER_PERF.md`.
+- `reelkit/render_fast.mjs` renders with 4 Chromes and encodes the intermediate with `h264_videotoolbox -q:v 75` on macOS and libx264 elsewhere (`--x264` = old libx264 crf 14, `--vq N` = VT quality). See **Render cache** below and `reelkit/docs/RENDER_PERF.md`.
 - `reelkit/stills.js` splits the stills over 2 Chromes (`STILLS_WORKERS=`); `reelkit/review.sh` and `reelkit/mix_ig.sh` (final IG encode, libx264 crf 17) are unchanged.
 - `reelkit/tools/fetch_assets.sh` re-downloads the CC0 animation assets into `assets/anim/`; `reelkit/tools/det_test.mjs` is the determinism check.
 - Upgrade demo: `reels/steal/v3.html` (= v2 + grade, mocap, particles).

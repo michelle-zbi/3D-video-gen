@@ -1,5 +1,5 @@
 // reelkit/sets/real_dining.js — REALISTIC dining room (style: realistic reels only). Metre scale, PBR/scanned props.
-// Harvested from experiments/kitchen_test/real.html (the owner-approved look: checked-cloth dining table, lattice pie, scanned
+// Harvested from experiments/kitchen_test/real.html (the approved look: checked-cloth dining table, lattice pie, scanned
 // pumpkin, brass candleholders, wicker basket, Poly Haven chair/buns/apple; warm window key from the left, cool rim, candle
 // point light, ACES, soft shadows, environment light) and fixed: a real room on all four walls (window glow, wainscot,
 // skirting, wallpaper, sideboard + oil lamp, sconces, picture frames, plant, kitchen through a doorway), props sat on their
