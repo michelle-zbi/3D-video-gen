@@ -8,8 +8,8 @@
 ## Fresh outliers (discover.csv, outlier ≥ 3, age ≤ 7 d at the 2026-11-22 pull) → everyday act
 - ralph "Don't Look Down" 98× → looking down; "I stood on my tiptoes" 70× → tiptoes; "My mom can't wink" 26× → winking; "Your lie becomes true" 15× → lying; "The Crack" 3.9× → stepping on a crack; "My dog went down the drain" 5.2× → the bath drain; "Wrong number" 6× → a phone call
 - cipher "Your cloud tells your feelings" 46× → moods; "the wish frog" 35× → wishing; "When you're happy you float" 6× → being happy
-- yastor200 "woke up at twelve" 27× → waking up; craftee "We only move when it blinks" 7.8× → blinking; stickman "My crush thinks I can't hear her" 24× → headphones
-- semigenius (views only): T-shirt in December 8.0 M → being cold; parallel parking 1.2 M; hangover 0.87 M; sweaty first date 0.66 M
+- creator E "woke up at twelve" 27× → waking up; craftee "We only move when it blinks" 7.8× → blinking; stickman "My crush thinks I can't hear her" 24× → headphones
+- creator A (views only): T-shirt in December 8.0 M → being cold; parallel parking 1.2 M; hangover 0.87 M; sweaty first date 0.66 M
 
 ## This week (verified)
 - Thanksgiving is Thursday 26 Nov 2026 (fourth Thursday); Black Friday 27 Nov. Everyday acts: going round the table saying thanks, family dinner, food coma, travel.

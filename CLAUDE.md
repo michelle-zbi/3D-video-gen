@@ -13,7 +13,9 @@ Key docs:
 Rules:
 - Show the script (lines.txt) and get an OK before generating voice or building the scene.
 - Search the kit and the asset catalog before building anything. New reusable pieces go into `reelkit/`, not the scene.
-- One headless-Chrome job at a time, always through `reelkit/lock.sh` (make_reel2.sh / review.sh already do).
+- One headless-Chrome job at a time, always through `reelkit/lock.sh` (make_reel2.sh does this itself; wrap
+  review.sh, stills.js, set_preview.sh and render_fast.mjs: `reelkit/lock.sh reelkit/review.sh <name>`).
+- Activate the venv (`source .venv/bin/activate`) so python tools find numpy etc.
 - Look at review sheets and QA output (`review.sh`, `check.sh`) yourself before calling a render done.
 - Render at 1080p unless 4K is asked for.
 - Never commit `.env`, keys, generated audio, music or downloaded third-party models. Never use Roblox Toolbox models

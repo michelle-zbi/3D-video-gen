@@ -97,7 +97,7 @@ licences, no scraping), YouTube rips.
 
 | name | used for | licence (verified) | source |
 |---|---|---|---|
-| Open Water (owner's repo, `~/open-water-next` @ 44f4cbc, branch `next`) | FFT ocean, sky uniforms, PostFX; `src/` exported unmodified with `git archive` into `reels/ocean_bench/ow/` (with its LICENSE and NOTICE, which credit Ultra-Water MIT, David Li MIT, Evan Wallace MIT, Poly Haven / ambientCG CC0) | MIT | ~/open-water-next |
+| Open Water (the author's Open Water repo (unpublished) @ 44f4cbc) | FFT ocean, sky uniforms, PostFX; `src/` exported unmodified with `git archive` into `reels/ocean_bench/ow/` (with its LICENSE and NOTICE, which credit Ultra-Water MIT, David Li MIT, Evan Wallace MIT, Poly Haven / ambientCG CC0) | MIT | the author's Open Water repo |
 | Poly Haven — Belfast Sunset (Pure Sky), 2k .hdr (`assets/hdri/belfast_sunset_puresky_2k.hdr`) | background, environment, water reflection; sun direction read from it | **CC0** (polyhaven.com/license). Photography Dimitrios Savva, processing Greg Zaal, sky edits Jarod Guest | https://polyhaven.com/a/belfast_sunset_puresky |
 | Kenney — Watercraft Kit, `boat-row-small.glb` (already in `assets/kenney/watercraft-kit/`) | the rowboat | **CC0 1.0** (`License.txt` in the pack, see `assets/LICENSES.md`) | https://kenney.nl/assets/watercraft-kit |
 
@@ -105,7 +105,7 @@ licences, no scraping), YouTube rips.
 
 | name | used for | licence (verified 2026-11-23) | source |
 |---|---|---|---|
-| Open Water (same read-only copy as `reels/ocean_bench/ow/`) | ocean, sky uniforms, PostFX, via `reels/funeralboat/ocean.js` (four looks in one page) | MIT | ~/open-water-next @ 44f4cbc |
+| Open Water (same read-only copy as `reels/ocean_bench/ow/`) | ocean, sky uniforms, PostFX, via `reels/funeralboat/ocean.js` (four looks in one page) | MIT | the author's Open Water repo @ 44f4cbc |
 | Poly Haven — Qwantani Moonrise (Pure Sky), Qwantani Dusk 2 (Pure Sky), Qwantani Dawn (Pure Sky), Qwantani Sunrise (Pure Sky), 2k .hdr (`assets/hdri/qwantani_*_puresky_2k.hdr`) | night / dusk / dawn skies, reflections; rotated about +y so the sun or moon sits over the sea | **CC0** (polyhaven.com/license), Greg Zaal / Jarod Guest | https://polyhaven.com/a/qwantani_moonrise_puresky (and _dusk_2_, _dawn_, _sunrise_) |
 | Poly Haven — Coast Sand 01, 1k diff/nor/rough (`assets/textures/sand/`) | the beach | **CC0** | https://polyhaven.com/a/coast_sand_01 |
 | Kenney — Nature Kit `canoe`, Watercraft Kit `boat-row-large`/`boat-row-small`, Pirate Kit (dock, palms, rocks, grass patches), Holiday Kit lanterns, City Kit Suburban houses (all already in `assets/kenney/`) | funeral canoes, mom's rowboat, the beach town | **CC0 1.0** | https://kenney.nl/assets |

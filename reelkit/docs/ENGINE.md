@@ -18,7 +18,7 @@ Scenes import with root-absolute paths (`/reelkit/...`, `/node_modules/...`, `/a
 7. Generate the voice with `python3 reels/<name>/voice.py` (ElevenLabs via `reelkit/audio/voicebuild.py`). Cast extra speakers with `VB.voice(...)`, split their quotes out in `split=`, and add dread pauses in `pause=`. This rewrites timing.json, and the cuts re-time automatically. Reference: `reels/foodcoma/voice.py`.
 8. Add story SFX cues in `reels/<name>/sounds.py`: `add(cut('shot') + .4, S('ding_soft'), .5)`. Get every sound through `S()` / `A.get()` (library, then the shared generated cache, then ElevenLabs `gen=`; rules in `.claude/skills/make-reel/sound.md`). The music bed is added by mix_ig.sh, not here. Reference: `reels/foodcoma/sounds.py`.
 9. Set `captions.hi` (keyword regex: colour + zoom kick) and `captions.map` (word fixes, e.g. `{'607':'6:07'}`), then review again.
-10. Run `reelkit/make_reel2.sh <name> [--draft]`. It does voice, whisper, sfx, review, render, IG mix, then writes `~/Desktop/Reels/<name>.mp4` and `<name>-preview.mp4` (reelkit/encode_final.sh, one parallel pass) and runs check.py.
+10. Run `reelkit/make_reel2.sh <name> [--draft]`. It does voice, whisper, sfx, review, render, IG mix, then writes `renders/<name>.mp4` and `<name>-preview.mp4` (or `$OUTDIR`) (reelkit/encode_final.sh, one parallel pass) and runs check.py.
     Variant scenes use the long form: `reelkit/make_reel2.sh reels/steal/hooks.html reels/steal steal_hooks`.
 
 Chrome lock (wrap every stills/review/render call; make_reel2.sh does this for you):
@@ -197,11 +197,11 @@ overcast light (baked sun is hard to match). Avoid people and cars moving. Keep 
 
 - `reelkit/new_reel.sh <name> [day|night]` scaffolds a new story dir and scene.
 - `reelkit/tools/fetch_splats.sh`, `reelkit/tools/splat_prep.py`, `reelkit/tools/splat_sheet.sh <scene> <out.png> t1 t2 ...` (stills -> 3-wide sheet) for splat sets.
-- `reelkit/make_reel2.sh <scene> <story> <name> [--draft] [--review-only] [--reuse-render] [--no-cache] [--shots=a,b] [--x264]` runs the whole pipeline. `OUTDIR=` overrides ~/Desktop/Reels.
+- `reelkit/make_reel2.sh <scene> <story> <name> [--draft] [--review-only] [--reuse-render] [--no-cache] [--shots=a,b] [--x264]` runs the whole pipeline. `OUTDIR=` overrides the default `renders/`.
 - `reelkit/render_fast.mjs` renders with 4 Chromes and encodes the intermediate with `h264_videotoolbox -q:v 75` (`--x264` = old libx264 crf 14, `--vq N` = VT quality). See **Render cache** below and `reelkit/docs/RENDER_PERF.md`.
 - `reelkit/stills.js` splits the stills over 2 Chromes (`STILLS_WORKERS=`); `reelkit/review.sh` and `reelkit/mix_ig.sh` (final IG encode, libx264 crf 17) are unchanged.
 - `reelkit/tools/fetch_assets.sh` re-downloads the CC0 animation assets into `assets/anim/`; `reelkit/tools/det_test.mjs` is the determinism check.
-- Upgrade demo: `reels/steal/v3.html` (= v2 + grade, mocap, particles) and its before/after in `reels/steal/upgrade/`.
+- Upgrade demo: `reels/steal/v3.html` (= v2 + grade, mocap, particles).
 
 ## Render cache (per shot)
 

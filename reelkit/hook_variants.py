@@ -6,8 +6,8 @@ main video (<story>/render.mp4) from N seconds on, then runs the Instagram audio
 
 Usage:
   python3 reelkit/hook_variants.py <scene.html> <story_dir> <name> --variants a,b,c [--seconds 2.5]
-         [--workers 3] [--draft] [--main <story>/render.mp4] [--out-dir ~/Desktop] [--keep]
-  -> ~/Desktop/<name>-hookA.mp4, <name>-hookB.mp4, ...
+         [--workers 3] [--draft] [--main <story>/render.mp4] [--out-dir renders] [--keep]
+  -> renders/<name>-hookA.mp4, <name>-hookB.mp4, ...
 
 How a scene declares variants (see reels/steal/hooks.html):
   1. Declare them:        window.HOOKS = {a:'current opening', b:'POV text + punch-in', c:'cold open ...'};
@@ -95,7 +95,7 @@ def main():
     ap.add_argument('--workers', type=int, default=3)
     ap.add_argument('--draft', action='store_true', help='half-res 15 fps opening (upscaled; for quick looks only)')
     ap.add_argument('--main', help='main render to splice onto (default <story>/render.mp4)')
-    ap.add_argument('--out-dir', default=os.path.expanduser('~/Desktop'))
+    ap.add_argument('--out-dir', default=os.path.join(ROOT, 'renders'))
     ap.add_argument('--keep', action='store_true', help='keep the raw opening renders next to the outputs')
     a = ap.parse_args()
 

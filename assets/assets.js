@@ -118,7 +118,7 @@ function matchColor(colors, name) {
  * @param opts.toy     true (default): swap every material for MeshStandardMaterial(roughness .6, metalness 0),
  *                     keeping base colour / map / vertex colours / emissive / baked AO. false: keep the source materials (cloned).
  *                     Default is false for realistic props: entries tagged `realistic` or with `keepMaterials: true`
- *                     (reelkit/fetch_real.py) keep their PBR maps (normal / roughness / metalness). An explicit toy wins.
+ *                     (reelkit/tools/fetch_real.py) keep their PBR maps (normal / roughness / metalness). An explicit toy wins.
  * @param opts.keepMaterials  true: same as toy:false (keep the source PBR materials).
  * @param opts.colors  {materialName: color} recolour; exact name first, then case-insensitive substring, '*' = all.
  *                     A recoloured material drops its texture map so the colour is exact.

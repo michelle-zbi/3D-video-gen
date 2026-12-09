@@ -1,6 +1,6 @@
 # Script lab: from "make the next reel" to a finished lines.txt with no owner direction
 
-This is the procedure Claude follows. It turns [library/PLAYBOOK.md](../library/PLAYBOOK.md) into a decision.
+This is the procedure Claude follows. It turns [library/PLAYBOOK.md](../../library/PLAYBOOK.md) into a decision.
 Output: `reels/<name>/lines.txt` plus `reels/<name>/script_notes.md`, which records why this script won.
 Budget: ~30–45 min of thinking and writing, before any rendering.
 

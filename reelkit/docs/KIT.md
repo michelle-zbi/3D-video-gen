@@ -1,7 +1,7 @@
 # Reel kit: what already exists (check this before building anything)
 
 One line per reusable piece: import path, what it is, which reel it came from. The daily loop adds to it after every
-reel (DAILY.md step 7b, "Harvest"). If a scene needs something listed here, import it; don't rebuild it.
+reel ("Harvest", docs/CRAFT.md §6). If a scene needs something listed here, import it; don't rebuild it.
 
 ## Layout (regrouped 2026-11-26; old `reelkit/lib/...` and `sets/*props.js` paths still work through forwarding stubs)
 - `reelkit/` top: engine.js, shots.js, cast.js, camfx.js, overlay.js + the command-line tools (make_reel2.sh, render_fast.mjs, stills.js, review.sh, ...)
@@ -23,8 +23,7 @@ New code imports the new paths.
 - **Search:** `import {findAssets, loadAsset} from '../../assets/assets.js'`; `await findAssets('coffin')`,
   `findAssets('pumpkin', {source: 'kaykit'})`, `{pack: 'halloween-bits'}`. Every word must be a tag (or a 4+ letter substring of the id).
   Then `loadAsset(THREE, GLTFLoader, id, {height: 6})`; animated models expose `g.userData.animations` (tag `animated`, clip names in `license`).
-  Thumbnails: `assets/gallery.html`; new ids still waiting for a thumbnail are in `assets/thumbs_todo.txt`
-  (render later with `node assets/tools/render_thumbs.mjs <filter>`, needs headless Chrome).
+  Gallery: `assets/gallery.html` (thumbnails aren't included in the public pack).
 - **Polyfork on demand** (`reelkit/tools/fetch_polyfork.py`, Polyfork licence: free for our videos, no credit, never redistribute the files):
   - `reelkit/tools/fetch_polyfork.py search "wolf" [--class animal|prop|building|vehicle|ultra] [--ik] [--max-tris N] [-n 10]` → id/title/class/tris/rig/IK/size/clips
   - `reelkit/tools/fetch_polyfork.py get wolf-base [more ids]` → `assets/polyfork/<id>.glb` + catalog id `polyfork/<id>` + thumbnail
@@ -33,7 +32,7 @@ New code imports the new paths.
     the script prints a hint when nothing is titled like the query; try synonyms or the local catalog.
   - Models are metres, origin bottom centre, front +Z. Walkers with `ik-legs` tag (e.g. wolf-base) carry Idle/Walk/Run clips.
 - **TurboSquid free models** (owner OK'd 2026-11-25; turbosquid.com, filter Price: Free). Manual only: no API, login needed,
-  never script it. Owner downloads → drops the file in `~/Downloads` → we convert (`reelkit/tools/blender_to_glb.py` for FBX/OBJ;
+  never script it. Download it manually → convert (`reelkit/tools/blender_to_glb.py` for FBX/OBJ;
   `.max` won't work), clean (`fetch_real.py clean …`), add to the catalog, credit in `assets/LICENSES.md`.
   Licence: Standard Royalty Free is fine for our reels; **skip anything marked "Editorial"** (no commercial use).
   Best for realistic props; quality varies.
@@ -67,6 +66,7 @@ New code imports the new paths.
 - `trees.js` → `makeTree(E, {preset: oak|pine|bush|dead|autumn|birch, seed, height, style: 'roblox'|'real'})` (ez-tree based; moved from lib/ 2026-11-26).
 Check any set or prop on its own: `reelkit/set_preview.sh <set> [out.png] [call=night look=night fn=makeX 'opts={...}']` → 2x2 sheet (front, 3/4, top, eye level with a scale character) in ~3 s, written to `reelkit/sets/previews/<set>.png`. Read it after every set edit. Interactive: `node reelkit/serve.mjs` then `localhost:8002/reelkit/player.html?set=<set>&call=night&look=night` (orbit, Copy camera).
 - bedroom.js, classroom.js, coast.js, highway.js, living_room.js, room.js, shops.js, suburb_night.js, terrain.js, splat.js, props.js — the original kit
+  - `suburb_night.js` is also the daytime "In this town" street: `mood('day'); SUB.lampsAll(0); SUB.allPorch(false)`.
 - dining_room.js — `await makeDiningRoom(E, {x, z, perSide, tableLength, food, cards, mood: 'day'|'night', view: 'day'|'night'|'none', sampler, banner})`:
   Thanksgiving dining room (long clothed table, chairs + place settings, turkey/pies/mash/gravy boat, chandelier, damask walls, windows,
   wall sampler with your text); helpers `sitAt(c,i)`, `seatW(i)`, `dw()`, `chand()`, `light({cold})`. Harvested from reels/thankful (2026-11-25), used by reels/foodcoma.

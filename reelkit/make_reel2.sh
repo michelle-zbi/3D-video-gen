@@ -24,7 +24,7 @@ SCENE="${1:?usage: make_reel2.sh <scene.html> <story_dir> <name> [--draft] [--re
 DRAFT=""; REVIEW_ONLY=""; REUSE=""; CACHE=(--cache "$STORY"); RF=()
 for a in "$@"; do case $a in --draft) DRAFT="--draft";; --review-only) REVIEW_ONLY=1;; --reuse-render) REUSE=1;;
   --no-cache) CACHE=();; --shots=*) RF+=(--shots "${a#--shots=}");; --x264) RF+=(--x264);; *) echo "unknown flag $a"; exit 1;; esac; done
-OUT="${OUTDIR:-$HOME/Desktop/Reels}"; mkdir -p "$OUT"
+OUT="${OUTDIR:-$ROOT/renders}"; mkdir -p "$OUT"
 source "$ROOT/reelkit/lock.sh"   # shared pid-aware .chrome_lock (stale locks from killed runs are cleared)
 trap lock_release EXIT; trap 'lock_release; exit 130' INT TERM
 chrome() { lock_acquire; local rc=0; "$@" || rc=$?; lock_release; return $rc; }

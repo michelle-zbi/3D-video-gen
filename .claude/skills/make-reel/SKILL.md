@@ -1,6 +1,6 @@
 ---
 name: make-reel
-description: Make a vertical storytime reel (Roblox-style blocky characters, one-word captions, narrator, music bed) with the three.js reel engine in this repo. Use when asked for a new reel, a new "In this town..." story, edits to an existing reel in reels/, or help with the reel pipeline.
+description: Make a vertical storytime reel (Roblox-style blocky characters, one-word captions, narrator, optional music bed) with the three.js reel engine in this repo. Use when asked for a new reel, a new "In this town..." story, edits to an existing reel in reels/, or help with the reel pipeline.
 ---
 
 # Make a reel
@@ -11,7 +11,7 @@ Read first, in this order:
 3. `reelkit/docs/KIT.md`: what already exists (sets, cast, shot helpers, camera moves, props). Import, don't rebuild.
 4. `reelkit/docs/ENGINE.md`: the `createReel` API and the 10-step build.
 
-Good reels to copy from: `reels/foodcoma/` (current layout: `voice.py` + `sounds.py`), `reels/steal/v2.html`
+Good reels to copy from: `reels/foodcoma/` (current layout: `voice.py` + `sounds.py`; older reels' `make_voice.py` need an ElevenLabs key), `reels/steal/v2.html`
 (engine port), `reels/door/` (cut feel), `reels/huss/` (chant comedy).
 
 ## Workflow
@@ -32,21 +32,22 @@ Premise or topic, audience, format, target length, and any reference video. With
   shot helpers from `reelkit/shots.js`, moves from `reelkit/look/camera_moves.js`. Build in the scene only what is
   story-specific.
 - Props: search the local catalog first (`assets/catalog.json`, `findAssets(query)` in `assets/assets.js`), then
-  download CC0 (Kenney, Quaternius, Poly Haven, Polyfork via `reelkit/tools/fetch_polyfork.py`). Hand-model only
+  download CC0 (Kenney, Quaternius, Poly Haven). Polyfork (`reelkit/tools/fetch_polyfork.py`) is not CC0: fine in videos, but never commit or redistribute the files, and credit CC-BY ones. Hand-model only
   story-specific props (custom text, screens, gags). Never use Roblox Toolbox / Creator Store models.
 - After building or editing a set: `reelkit/set_preview.sh <set>` → read the 2×2 sheet.
-- Framing: `reelkit/review.sh <name>` → read `reels/<name>/review.png`. Fix framing, occluders and blank walls
+- Framing: `reelkit/lock.sh reelkit/review.sh <name>` → read `reels/<name>/review.png`. Fix framing, occluders and blank walls
   BEFORE any full render. Render early + late stills of sub-cuts too:
   `OUTDIR=<dir> node reelkit/stills.js reels/<name>/scene.html <t> [t ...]`.
 
 ### 4. Voice + sound
-- `python3 reels/<name>/voice.py` (rewrites timing.json; cuts and captions re-time automatically).
+- `python3 reels/<name>/voice.py` (rewrites timing.json; cuts and captions re-time automatically). Re-run it after
+  every lines.txt edit, or review sheets and renders keep the old shot list.
 - Cues in `reels/<name>/sounds.py`. Read `sound.md` in this folder before touching sounds.
 - Set `captions.hi` (keyword regex) and `captions.map` (word fixes like `{'607':'6:07'}`), review again.
 
 ### 5. Render + QA
 - Draft: `reelkit/make_reel2.sh <name> --draft`. Final: `reelkit/make_reel2.sh <name>` (1080p; no `--4k` unless asked).
-  Output goes to `$OUTDIR` (default `~/Desktop/Reels`). Only the shots that changed re-render (per-shot cache).
+  Output goes to `$OUTDIR` (default `renders/`). Only the shots that changed re-render (per-shot cache).
 - `reelkit/check.sh <video> reels/<name>` → fix every FAIL in `check/report.md`.
 - `python3 reelkit/motion_score.py <video> reels/<name>/timing.json` → fix dead windows.
 - Tile the whole video at 3 fps and look at it (command in CRAFT.md §4) before handing it over.
@@ -57,7 +58,7 @@ After it ships, harvest reusable pieces into `reelkit/` and add a line to KIT.md
 
 ## Tools and gotchas
 - **Never run two headless-Chrome jobs at once.** Wrap every stills/review/render call in `reelkit/lock.sh <cmd>`
-  (make_reel2.sh and review.sh do this already).
+  (make_reel2.sh does this itself): `reelkit/lock.sh reelkit/review.sh <name>`. Activate `.venv` for python tools.
 - Preview player for humans: `node reelkit/serve.mjs` then
   `http://localhost:8002/reelkit/player.html?scene=/reels/<name>/scene.html` (voice + sfx, shot list, scrub, free
   camera; **Copy camera** gives a `cam(V(..),V(..),fov)` line to paste into a shot). Don't kill a server someone

@@ -1,1 +1,1 @@
-open-water-threejs @ 44f4cbc (branch next, ~/open-water-next), exported with git archive, unmodified. MIT, see LICENSE/NOTICE.
+open-water-threejs @ 44f4cbc (the author's Open Water repo, branch next), exported with git archive, unmodified. MIT, see LICENSE/NOTICE.

@@ -87,7 +87,7 @@ then tile the whole video and look at it:
 
 ## 6. Delivery
 
-- `reelkit/make_reel2.sh <name>` → mp4 in `$OUTDIR` (default `~/Desktop/Reels`) + a preview + a QA report.
+- `reelkit/make_reel2.sh <name>` → mp4 in `$OUTDIR` (default `renders/`) + a preview + a QA report.
 - Write a post caption with ≥ 5 hashtags, in a human voice. Credit CC-BY assets in it
   (`reelkit/tools/fetch_real.py credits reels/<name>`).
 - After posting, log results in `library/LEARNINGS.md` and test one knob at a time.
