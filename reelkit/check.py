@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pre-send QA for a finished reel: catch weak reels before the owner sees them.
+"""Pre-send QA for a finished reel: catch weak reels before anyone sees them.
 
 Usage:
   reelkit/check.py <video.mp4> <story_dir> [--out <dir>] [--quiet]

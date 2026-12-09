@@ -132,7 +132,7 @@ function cutlery(THREE, parts, mat, len, len0) {
   return g;
 }
 
-// ---------- modelled cutlery (TurboSquid "cutlery", owner-downloaded 2026-11-26; subdivided, ~7-13k tris each). Exported so
+// ---------- modelled cutlery (TurboSquid "cutlery", downloaded manually, not in this repo; subdivided, ~7-13k tris each). Exported so
 // the length runs along z with the business end (tines / blade / bowl) toward -z and the thin axis up: same frame as the lofted ones.
 const CUT = {};
 export async function loadCutlery(E) {

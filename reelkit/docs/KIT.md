@@ -31,13 +31,13 @@ New code imports the new paths.
   - Fetch only what a reel uses (their rule; no bulk scraping). Search is weak for everyday props ("turkey" → velociraptor):
     the script prints a hint when nothing is titled like the query; try synonyms or the local catalog.
   - Models are metres, origin bottom centre, front +Z. Walkers with `ik-legs` tag (e.g. wolf-base) carry Idle/Walk/Run clips.
-- **TurboSquid free models** (owner OK'd 2026-11-25; turbosquid.com, filter Price: Free). Manual only: no API, login needed,
+- **TurboSquid free models** (not redistributable, so local use only; turbosquid.com, filter Price: Free). Manual only: no API, login needed,
   never script it. Download it manually → convert (`reelkit/tools/blender_to_glb.py` for FBX/OBJ;
   `.max` won't work), clean (`fetch_real.py clean …`), add to the catalog, credit in `assets/LICENSES.md`.
   Licence: Standard Royalty Free is fine for our reels; **skip anything marked "Editorial"** (no commercial use).
   Best for realistic props; quality varies.
-- **BlenderKit** (owner OK'd 2026-11-26; blenderkit.com, free account). Large library of realistic models (tableware,
-  kitchen, furniture). Free account gives an API key → owner adds `BLENDERKIT_API_KEY` to `.env` (never pasted in chat).
+- **BlenderKit** (not redistributable, so local use only; blenderkit.com, free account). Large library of realistic models (tableware,
+  kitchen, furniture). Free account gives an API key → you add `BLENDERKIT_API_KEY` to `.env` (never pasted in chat).
   Not wired into `fetch_real.py` yet (~30–45 min job: search/download via the API, `.blend` → GLB with headless Blender, then
   the usual clean-up + catalog). Use only "Royalty Free"/CC0 (free-tier) models; "Full plan" models need a subscription.
 - **Poliigon** (noted 2026-11-26): mostly textures + HDRIs, few free models, no automation API → manual, textures only.
@@ -147,7 +147,7 @@ Demo + contact sheet: `reelkit/look/camera_moves_demo.html` (`?move=<name>`, `?f
 
 ## Realistic sets (style: realistic reels only; metres, PBR/scanned props)
 - real_dining.js — `await makeRealDining(E, {mood, seats, food, kitchen, x, z, wallpaper, wainscot, cloth})` (2026-11-25, harvested from
-  experiments/kitchen_test/real.html, the owner-approved look; first used by reels/lastslice). A full dining room (5.6 × 4.6 × 2.7 m, all four
+  experiments/kitchen_test/real.html, the approved look; first used by reels/lastslice). A full dining room (5.6 × 4.6 × 2.7 m, all four
   walls: damask wallpaper over dark panelled wainscot, skirting/chair rail/crown, left window = key-light source + back window with soft
   outdoor glow and drapes, sideboard + oil lamp + wine + jug, picture frames, plant, three brass sconces, door, kitchen nook through the
   right-wall doorway) around the Poly Haven checked-cloth table. `mood`: 'day' (approved values) | 'golden' | 'candle' | 'night' (key/rim/hemi/
