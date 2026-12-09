@@ -19,6 +19,8 @@ if os.path.exists(lt) and (not os.path.exists(tj) or (json.load(open(tj)).get('e
     for shot,text in lines:
         d=max(1.1,len(text.split())/3.6);out.append({'shot':shot,'text':text,'start':round(t,3),'end':round(t+d,3)});t+=d+.12
     json.dump({'total':round(t+1.5,3),'lines':out,'estimated':True},open(tj,'w'),indent=1); print(f'review: re-estimated timing for {len(out)} lines (no voice yet)')
+elif os.path.exists(lt) and os.path.getmtime(lt)>os.path.getmtime(tj):
+    print(f'review: WARNING lines.txt is newer than the voiced timing.json; re-run python3 {st}/voice.py or new/changed shots are missing', file=sys.stderr)
 PY2
 TIMES=$(python3 -c "
 import json;d=json.load(open('$STORY/timing.json'));L=d['lines']

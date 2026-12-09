@@ -23,12 +23,14 @@ Needs **macOS on Apple Silicon** (hardware H.264 encode, `say` voice fallback, m
 
 ```sh
 npm install                                    # three.js + friends
-reelkit/tools/fetch_assets.sh                  # CC0 models, textures, HDRIs, animations into assets/ (~370 MB download)
-reelkit/tools/fetch_sfx.sh                     # CC0 sound library into assets/sfx/ (~3 min)
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt   # numpy, scipy, pyfxr, mlx-whisper
+source .venv/bin/activate                      # every python tool expects these packages (do this in each new shell)
+reelkit/tools/fetch_assets.sh                  # CC0 models, textures, HDRIs, animations into assets/ (~370 MB, ~1 min)
+reelkit/tools/fetch_sfx.sh                     # CC0 sound library into assets/sfx/ (~5 min)
 cp .env.example .env                           # optional: ElevenLabs key for the real voice
 ```
 
+The first `make_reel2.sh` run also downloads the whisper-small.en model (a few hundred MB) for caption timings.
 Without an ElevenLabs key the narrator falls back to macOS `say` (fine for drafts). Music isn't included: pass your
 own track with `MUSIC=<file>` (it gets looped ~10 dB under the voice), or nothing and the reel has voice + SFX only.
 Reference reels (`library/refs/`) and account stats aren't included in this public copy.
@@ -39,7 +41,7 @@ Reference reels (`library/refs/`) and account stats aren't included in this publ
 reelkit/new_reel.sh myreel day                 # scaffolds reels/myreel/ (scene.html, lines.txt, voice.py, sounds.py)
 # write reels/myreel/lines.txt: one `shot|narration` per line, ~1-2 s each
 # add one function per shot to `shots` in reels/myreel/scene.html
-reelkit/review.sh myreel                       # contact sheet of every shot -> reels/myreel/review.png
+reelkit/lock.sh reelkit/review.sh myreel       # contact sheet of every shot -> reels/myreel/review.png
 reelkit/make_reel2.sh myreel --draft          # voice -> timings -> sfx -> render -> mix -> renders/myreel.mp4
 ```
 

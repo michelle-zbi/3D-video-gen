@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """SFX cues for __NAME__ -> audio/sfx.wav (the music bed is added later by mix_ig.sh).
-   Get every sound through A.get() (rule: roblox-reel skill, sound.md): the shared library first (assets/sfx/preview.html,
+   Get every sound through A.get() (rules: .claude/skills/make-reel/sound.md): the shared library first (assets/sfx/preview.html,
    sfx.find('door')), then the shared generated cache, and only then ElevenLabs from a gen= prompt (made once, reused by every reel).
    New synthesized sounds go in reelkit/audio/sfxgen.py LIBRARY (named + tagged), never inline here."""
 import os, sys

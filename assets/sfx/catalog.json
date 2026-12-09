@@ -1,5 +1,5 @@
 {
- "generated_by": "reelkit/sfx_build.py",
+ "generated_by": "reelkit/tools/sfx_build.py",
  "sample_rate": 48000,
  "channels": 2,
  "bits": 16,
@@ -128,7 +128,7 @@
     "horror",
     "procedural"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -237,7 +237,7 @@
     "loop",
     "procedural"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -257,7 +257,7 @@
     "light",
     "procedural"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -468,7 +468,7 @@
     "procedural",
     "tension"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -523,7 +523,7 @@
     "procedural",
     "tension"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -599,7 +599,7 @@
     "light",
     "procedural"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -840,7 +840,7 @@
     "rumble",
     "sub"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -900,7 +900,7 @@
     "static",
     "tv"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -919,7 +919,7 @@
     "sting",
     "stinger"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -939,7 +939,7 @@
     "sting",
     "stinger"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -1410,7 +1410,7 @@
     "procedural",
     "sub"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -1429,7 +1429,7 @@
     "impacts",
     "procedural"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -1557,7 +1557,7 @@
     "mechanism",
     "procedural"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -1784,7 +1784,7 @@
     "procedural",
     "sub"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -1805,7 +1805,7 @@
     "procedural",
     "rattle"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -2165,7 +2165,7 @@
     "nail",
     "procedural"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -2185,7 +2185,7 @@
     "procedural",
     "repeat"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -2278,7 +2278,7 @@
     "procedural",
     "slam"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -2300,7 +2300,7 @@
     "slam",
     "thud"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -2319,7 +2319,7 @@
     "metal",
     "procedural"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -2809,7 +2809,7 @@
     "pry",
     "wood"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -2949,7 +2949,7 @@
     "procedural",
     "retro"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -2969,7 +2969,7 @@
     "procedural",
     "retro"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -3081,7 +3081,7 @@
     "procedural",
     "slam"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -3216,7 +3216,7 @@
     "splash",
     "water"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -3272,7 +3272,7 @@
     "procedural",
     "thud"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -3408,7 +3408,7 @@
     "snap",
     "wood"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -3772,7 +3772,7 @@
     "procedural",
     "switch"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -3853,7 +3853,7 @@
     "procedural",
     "wood"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -3894,7 +3894,7 @@
     "procedural",
     "wood"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -3954,7 +3954,7 @@
     "metal",
     "procedural"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -4549,7 +4549,7 @@
     "procedural",
     "wood"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -4568,7 +4568,7 @@
     "muffled",
     "procedural"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -4587,7 +4587,7 @@
     "procedural",
     "wood"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -4608,7 +4608,7 @@
     "procedural",
     "wall"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -4630,7 +4630,7 @@
     "procedural",
     "wood"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -4823,7 +4823,7 @@
     "slide",
     "wood"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -4993,7 +4993,7 @@
     "procedural",
     "step"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -5400,7 +5400,7 @@
     "soft",
     "step"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -5496,7 +5496,7 @@
     "step",
     "wet"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -5613,7 +5613,7 @@
     "tension",
     "tick"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -5693,7 +5693,7 @@
     "town",
     "voices"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -5848,7 +5848,7 @@
     "procedural",
     "rotor"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -5886,7 +5886,7 @@
     "procedural",
     "whistle"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -5906,7 +5906,7 @@
     "light",
     "procedural"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -5927,7 +5927,7 @@
     "room",
     "tone"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -5964,7 +5964,7 @@
     "procedural",
     "siren"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -5983,7 +5983,7 @@
     "procedural",
     "spray"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -6004,7 +6004,7 @@
     "room",
     "warm"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -6025,7 +6025,7 @@
     "procedural",
     "wind"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -6261,7 +6261,7 @@
     "procedural",
     "toll"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -6282,7 +6282,7 @@
     "procedural",
     "toll"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -6301,7 +6301,7 @@
     "procedural",
     "toll"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -6321,7 +6321,7 @@
     "glass",
     "procedural"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -6341,7 +6341,7 @@
     "procedural",
     "ui"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -6381,7 +6381,7 @@
     "shimmer",
     "sparkle"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -6401,7 +6401,7 @@
     "whooshes",
     "wings"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -6420,7 +6420,7 @@
     "procedural",
     "whooshes"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -6440,7 +6440,7 @@
     "transition",
     "whooshes"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -6592,7 +6592,7 @@
     "whoosh",
     "whooshes"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -6612,7 +6612,7 @@
     "whoosh",
     "whooshes"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -6631,7 +6631,7 @@
     "whoosh",
     "whooshes"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -7373,7 +7373,7 @@
     "ui",
     "ui_pops"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -7393,7 +7393,7 @@
     "spring",
     "ui_pops"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -7413,7 +7413,7 @@
     "ui_pops",
     "wrong"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -7433,7 +7433,7 @@
     "shutter",
     "ui_pops"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -7452,7 +7452,7 @@
     "ui_pops",
     "up"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -7471,7 +7471,7 @@
     "procedural",
     "ui_pops"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -7678,7 +7678,7 @@
     "procedural",
     "ui_pops"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -7698,7 +7698,7 @@
     "ui",
     "ui_pops"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -7800,7 +7800,7 @@
     "ui",
     "ui_pops"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -7822,7 +7822,7 @@
     "ui",
     "ui_pops"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -7844,7 +7844,7 @@
     "ui",
     "ui_pops"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -7866,7 +7866,7 @@
     "ui",
     "ui_pops"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -7888,7 +7888,7 @@
     "ui",
     "ui_pops"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -7910,7 +7910,7 @@
     "ui",
     "ui_pops"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -7932,7 +7932,7 @@
     "retro",
     "ui_pops"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -7954,7 +7954,7 @@
     "retro",
     "ui_pops"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -7974,7 +7974,7 @@
     "retro",
     "ui_pops"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -7994,7 +7994,7 @@
     "retro",
     "ui_pops"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -8014,7 +8014,7 @@
     "retro",
     "ui_pops"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -8036,7 +8036,7 @@
     "upgrade",
     "win"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -8058,7 +8058,7 @@
     "upgrade",
     "win"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -8080,7 +8080,7 @@
     "upgrade",
     "win"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -8137,7 +8137,7 @@
     "toy",
     "ui_pops"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -8194,7 +8194,7 @@
     "ui",
     "ui_pops"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -9270,7 +9270,7 @@
     "ui_pops",
     "zap"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -9530,7 +9530,7 @@
     "shoot",
     "zap"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -9551,7 +9551,7 @@
     "shoot",
     "zap"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",
@@ -9572,7 +9572,7 @@
     "shoot",
     "zap"
    ],
-   "source": "reelkit/lib/sfxgen.py",
+   "source": "reelkit/audio/sfxgen.py",
    "license": "own work (repo code)",
    "credit": "procedural, made in this repo",
    "pack": "procedural",

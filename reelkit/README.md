@@ -10,7 +10,7 @@ Everything that makes a reel. Start with `docs/ENGINE.md` (how to build one) and
 | `browser.mjs` | the one static server + headless Chrome launcher (`CHROME_PATH`) |
 | **commands** | `new_reel.sh` scaffold · `make_reel2.sh` whole pipeline · `review.sh` framing sheet · `set_preview.sh` one set · `render_fast.mjs` render (+ per-shot cache) · `stills.js` · `mix_ig.sh` / `mix_song.sh` / `encode_final.sh` delivery · `check.sh` / `check.py` / `motion_score.py` QA · `hook_variants.py` hook A/B · `test.sh` regression snapshot · `lock.sh` Chrome lock |
 | `serve.mjs` + `player.html` | live preview player with review notes (`node reelkit/serve.mjs`, port 8002) |
-| `sets/` | worlds: rooms, streets, school, terrain, trees, splats; `preview.html` + galleries |
+| `sets/` | worlds: rooms, streets, classroom, terrain, trees, splats; `preview.html` + galleries |
 | `props/` | prop modules (`misc_props`, `feast_props`, `home_props`, `real_props`, per-story packs; shared `_kit.js`) |
 | `chars/` | faces (`anime_face`, `chad_face`, `chars_face`), hair/outfits (`chars_detail`), `legwear`, `mocap` |
 | `look/` | `camera_moves`, `grade`, `particles`, `daycounter`; fx/camera/overlay demo pages |

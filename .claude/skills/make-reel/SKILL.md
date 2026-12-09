@@ -35,12 +35,13 @@ Premise or topic, audience, format, target length, and any reference video. With
   download CC0 (Kenney, Quaternius, Poly Haven). Polyfork (`reelkit/tools/fetch_polyfork.py`) is not CC0: fine in videos, but never commit or redistribute the files, and credit CC-BY ones. Hand-model only
   story-specific props (custom text, screens, gags). Never use Roblox Toolbox / Creator Store models.
 - After building or editing a set: `reelkit/set_preview.sh <set>` → read the 2×2 sheet.
-- Framing: `reelkit/review.sh <name>` → read `reels/<name>/review.png`. Fix framing, occluders and blank walls
+- Framing: `reelkit/lock.sh reelkit/review.sh <name>` → read `reels/<name>/review.png`. Fix framing, occluders and blank walls
   BEFORE any full render. Render early + late stills of sub-cuts too:
   `OUTDIR=<dir> node reelkit/stills.js reels/<name>/scene.html <t> [t ...]`.
 
 ### 4. Voice + sound
-- `python3 reels/<name>/voice.py` (rewrites timing.json; cuts and captions re-time automatically).
+- `python3 reels/<name>/voice.py` (rewrites timing.json; cuts and captions re-time automatically). Re-run it after
+  every lines.txt edit, or review sheets and renders keep the old shot list.
 - Cues in `reels/<name>/sounds.py`. Read `sound.md` in this folder before touching sounds.
 - Set `captions.hi` (keyword regex) and `captions.map` (word fixes like `{'607':'6:07'}`), review again.
 
@@ -57,7 +58,7 @@ After it ships, harvest reusable pieces into `reelkit/` and add a line to KIT.md
 
 ## Tools and gotchas
 - **Never run two headless-Chrome jobs at once.** Wrap every stills/review/render call in `reelkit/lock.sh <cmd>`
-  (make_reel2.sh and review.sh do this already).
+  (make_reel2.sh does this itself): `reelkit/lock.sh reelkit/review.sh <name>`. Activate `.venv` for python tools.
 - Preview player for humans: `node reelkit/serve.mjs` then
   `http://localhost:8002/reelkit/player.html?scene=/reels/<name>/scene.html` (voice + sfx, shot list, scrub, free
   camera; **Copy camera** gives a `cam(V(..),V(..),fov)` line to paste into a shot). Don't kill a server someone
