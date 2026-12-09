@@ -2,11 +2,11 @@
 
     python3 reelkit/tools/pack_assets.py [out.tar.gz]      (default renders/assets-cc0.tar.gz)
 
-Includes every catalog model whose licence starts with CC0 (plus the .bin/texture files a .gltf references),
+Includes every catalog model whose licence starts with CC0 (plus the external .bin/texture files a .gltf/.glb references),
 assets/textures/ and assets/hdri/ (Poly Haven, CC0). Leaves out anything that may not be redistributed or needs
 credit: Polyfork, Poly Pizza (CC-BY), TurboSquid, CC-BY "real" props, splats, thumbnails, sfx (fetch_sfx.sh rebuilds it).
 """
-import json, os, sys, tarfile
+import json, os, struct, sys, tarfile
 from urllib.parse import unquote
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -14,13 +14,25 @@ A = os.environ.get('ASSETS_DIR') or os.path.join(ROOT, 'assets')
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'renders', 'assets-cc0.tar.gz')
 os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
 
+def gltf_json(path):
+    """The glTF JSON of a .gltf, or the JSON chunk of a .glb (Kenney .glb files point at an external Textures/colormap.png)."""
+    if path.endswith('.gltf'):
+        return json.load(open(path))
+    with open(path, 'rb') as fh:
+        head = fh.read(20)
+        if len(head) < 20 or head[:4] != b'glTF':
+            return None
+        n, kind = struct.unpack('<II', head[12:20])
+        return json.loads(fh.read(n)) if kind == 0x4E4F534A else None
+
+
 files = set()
 for e in json.load(open(os.path.join(A, 'catalog.json'))):
     if not e.get('license', '').startswith('CC0'):
         continue
     f = e['file']; files.add(f)
-    if f.endswith('.gltf'):
-        g = json.load(open(os.path.join(A, f)))
+    g = gltf_json(os.path.join(A, f))
+    if g:
         for item in g.get('buffers', []) + g.get('images', []):
             u = item.get('uri', '')
             if u and not u.startswith('data:'):
