@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Instagram audio chain: voice (cleanup + compression + presence) over SFX and a music bed, mastered to -14 LUFS / -1 dBTP.
 # Usage: reelkit/mix_ig.sh <video_in> <story_dir> <video_out>     (uses <story>/voice.wav + <story>/audio/sfx.wav)
-# Music (owner rule 2026-11-25: every reel gets music; default is the "numbers" intro+loop bed, looped, via mix_song.sh):
-#   MUSIC=<file>     bed to use (default music/numbers/numbers_intro_loop.wav; loops if the reel is longer)
+# Music (every reel gets a quiet bed under the voice, looped via mix_song.sh). Bring your own track; it isn't in the repo:
+#   MUSIC=<file>     bed to use (default music/numbers/numbers_intro_loop.wav if you put one there, else no music; loops)
 #   MUSIC=none       voice + sfx only
 #   MUSIC_LUFS=-24   ducked bed loudness (~10 dB under the -14 LUFS voice; the level used for toybox). Higher = louder, e.g. -21
 #   VCOPY=1          copy the video stream instead of re-encoding (remix audio on an already-final mp4)
@@ -11,7 +11,11 @@
 set -euo pipefail
 V="$1"; ST="$2"; OUT="$3"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-MUSIC="${MUSIC:-$ROOT/music/numbers/numbers_intro_loop.wav}"
+DEFAULT_MUSIC="$ROOT/music/numbers/numbers_intro_loop.wav"
+if [ -z "${MUSIC:-}" ]; then
+  if [ -f "$DEFAULT_MUSIC" ]; then MUSIC="$DEFAULT_MUSIC"
+  else MUSIC=none; echo "mix_ig: no music bed (set MUSIC=<file>, or put one at music/numbers/numbers_intro_loop.wav)" >&2; fi
+fi
 if [ "${VCOPY:-0}" = 1 ]; then VENC=(-c:v copy); else VENC=(-c:v libx264 -crf 17 -profile:v high -pix_fmt yuv420p); fi
 VMAP=(-map 0:v:0 "${VENC[@]}" -shortest)
 if [ "${AUDIO_ONLY:-0}" = 1 ]; then VMAP=(-vn -t "$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$V")"); fi

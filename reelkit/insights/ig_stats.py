@@ -7,7 +7,7 @@
   python3 reelkit/insights/ig_stats.py report            # table sorted by views + "what's working" by tag/attribute
   add --mock to any command to run against library/fixtures/ig_mock.json (writes library/fixtures/*_mock.*)
 
-Token: IG_TOKEN=... in ~/roblox-reel/.env (chmod 600). It is read here and nowhere else; it is never printed,
+Token: IG_TOKEN=... in .env (repo root) (chmod 600). It is read here and nowhere else; it is never printed,
 logged or written anywhere except .env, and every error message is passed through mask() first.
 
 Endpoints (developers.facebook.com/docs/instagram-platform, checked 2026-11-22, API v27.0):
@@ -32,8 +32,8 @@ REEL_METRICS = ['views', 'reach', 'saved', 'shares', 'total_interactions', 'like
                 'ig_reels_avg_watch_time', 'ig_reels_video_view_total_time', 'reels_skip_rate', 'reposts']
 OPTIONAL_METRICS = ['crossposted_views', 'facebook_views']  # only meaningful when cross-posted to Facebook
 MEDIA_FIELDS = 'id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count'
-NO_TOKEN = ('Instagram token not set up yet: add a line IG_TOKEN=<long-lived token> to ~/roblox-reel/.env '
-            '(then chmod 600 ~/roblox-reel/.env). Use --mock to try the tool with fake data.')
+NO_TOKEN = ('Instagram token not set up yet: add a line IG_TOKEN=<long-lived token> to .env (repo root) '
+            '(then chmod 600 .env). Use --mock to try the tool with fake data.')
 CSV_COLS = ['media_id', 'local_name', 'fetched_at', 'posted_at', 'hours_since_post', 'views', 'reach',
             'avg_watch_s', 'total_watch_s', 'duration_s', 'completion', 'skip_rate', 'shares', 'saved', 'likes',
             'comments', 'reposts', 'total_interactions', 'crossposted_views', 'facebook_views', 'permalink', 'caption']
@@ -138,7 +138,7 @@ class Live:
             die('Token rejected by graph.facebook.com too:\n  ' + '\n  '.join(errs) +
                 '\nCheck it at developers.facebook.com/tools/debug/accesstoken (app id, type, scopes).', 3)
         die('Token accepted by graph.facebook.com, but no Instagram account was found on it. Add IG_USER_ID=<your IG user id> '
-            'to ~/roblox-reel/.env (shown in the Meta app under Instagram > API setup next to your account).', 3)
+            'to .env (repo root) (shown in the Meta app under Instagram > API setup next to your account).', 3)
 
     def get(self, path, params=None, versioned=True):
         if self.api == API:

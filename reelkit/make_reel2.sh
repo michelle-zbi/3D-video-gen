@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One command from script to phone-ready reel (engine-based scenes). mix_ig.sh adds the "numbers" music bed (rule 2026-11-25; MUSIC=none to skip).
+# One command from script to phone-ready reel (engine-based scenes). mix_ig.sh adds the music bed (MUSIC=<file>; none if no bed is set up).
 # Usage: reelkit/make_reel2.sh <name> [--draft] [--review-only] [--reuse-render] [--no-cache] [--shots=a,b] [--x264]   (reels/<name>/scene.html + reels/<name>)
 #        reelkit/make_reel2.sh <scene.html> <story_dir> <name> [flags]                  (e.g. a variant like reels/steal/hooks.html)
 #   --reuse-render: keep an existing <story>/<name>_render.mp4 (re-mix after SFX/voice-level tweaks without re-rendering)
@@ -17,6 +17,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
+[ -d "$ROOT/.venv/bin" ] && export PATH="$ROOT/.venv/bin:$PATH"   # python deps + mlx_whisper (README: Setup)
 : "${1:?usage: make_reel2.sh <name> | <scene.html> <story_dir> <name> [flags]}"
 if [[ "$1" != *.html* ]]; then N="$1"; shift; set -- "reels/$N/scene.html" "reels/$N" "$N" "$@"; fi
 SCENE="${1:?usage: make_reel2.sh <scene.html> <story_dir> <name> [--draft] [--review-only] [--reuse-render] [--no-cache] [--shots=a,b] [--x264]}"; STORY="${2:?story dir}"; NAME="${3:?name}"; shift 3
@@ -35,7 +36,8 @@ if newer "$STORY/voice.wav" "$STORY/lines.txt" && newer "$STORY/voice.wav" "$VOI
 else step "voice"; python3 "$VOICE"; fi
 if newer "$STORY/voice.json" "$STORY/voice.wav"; then step "word timings: up to date, skipped"
 else step "word timings (whisper)"; WL="$STORY/.whisper.log"
-  .venv/bin/mlx_whisper "$STORY/voice.wav" --model mlx-community/whisper-small.en-mlx -f json -o "$STORY" --word-timestamps True >"$WL" 2>&1 || { echo "whisper failed:"; tail -20 "$WL"; exit 1; }; fi
+  command -v mlx_whisper >/dev/null || { echo "mlx_whisper not found: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt"; exit 1; }
+  mlx_whisper "$STORY/voice.wav" --model mlx-community/whisper-small.en-mlx -f json -o "$STORY" --word-timestamps True >"$WL" 2>&1 || { echo "whisper failed:"; tail -20 "$WL"; exit 1; }; fi
 if [ -f "$STORY/sounds.py" ]; then step "sfx"; python3 "$STORY/sounds.py"
 elif [ -f "$STORY/audio/build_audio.py" ]; then step "sfx"; (cd "$STORY/audio" && python3 build_audio.py); else echo "no $STORY/sounds.py or audio/build_audio.py"; exit 1; fi
 if [ -z "$REUSE" ]; then step "review sheet"; chrome reelkit/review.sh "$SCENE" "$STORY" "$STORY/review.png"; fi

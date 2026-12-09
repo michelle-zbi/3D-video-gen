@@ -38,7 +38,7 @@ The numbers come from `library/refs/*/analysis.json`.
 7. **Master to −14 LUFS with a tight dynamic range, and never let the gaps go silent.**
    - Every ref measures −14.1 to −14.3 LUFS (Instagram's normalisation target), with a loudness range of 0.9–3.8 LU.
    - In story refs the pauses between words sit only 6–15 dB under the voice, so something fills them.
-   - We don't use music (owner rule), so fill those gaps with ambience, room tone and story SFX.
+   - Even with a music bed under the voice, fill those gaps with ambience, room tone and story SFX.
    - Tool explainers (ref12/13) are dry: their gaps sit 30–35 dB under the voice.
 8. **Length follows the payoff.**
    - Comedy chains: 29–71 s (ref7, ref6, ref11).

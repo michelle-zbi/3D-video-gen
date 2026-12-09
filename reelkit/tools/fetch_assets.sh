@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
-# Re-download the third-party animation assets used by reelkit/chars/mocap.js into assets/anim/ (gitignored).
-# Every file here is CC0 1.0; see reelkit/docs/THIRD_PARTY.md. Safe to re-run (skips files that already exist; FORCE=1 re-fetches).
+# Download the third-party assets the scenes need into assets/ (gitignored; the loader code and catalog are tracked):
+#   1-2) animation clips for reelkit/chars/mocap.js -> assets/anim/
+#   3)   the CC0 model + texture + HDRI pack (Kenney, Quaternius, KayKit, OpenGameArt, Poly Haven; ~370 MB download,
+#        ~570 MB unpacked) from this repo's GitHub release, built by reelkit/tools/pack_assets.py
+# Sounds are separate: reelkit/tools/fetch_sfx.sh. Everything here is CC0 1.0; see reelkit/docs/THIRD_PARTY.md and
+# assets/LICENSES.md. Safe to re-run (skips files that already exist; FORCE=1 re-fetches).
 #   reelkit/tools/fetch_assets.sh
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -40,6 +44,15 @@ if ! have "$OUT/robot/RobotExpressive.glb"; then
   curl -fsSL "$R/RobotExpressive.glb" -o "$OUT/robot/RobotExpressive.glb"
   curl -fsSL "$R/README.md" -o "$OUT/robot/README.md"
   echo "RobotExpressive -> $OUT/robot"
+fi
+# 3) CC0 model/texture pack (release asset; kenney.nl blocks scripted downloads, so we mirror the CC0 packs)
+PACK_URL="${PACK_URL:-https://github.com/michelle-zbi/3D-video-gen/releases/download/assets-v1/assets-cc0.tar.gz}"
+if [[ -d assets/kenney && -d assets/textures/brick && -z "${FORCE:-}" ]]; then echo "model pack: already there"
+else
+  echo "model pack: downloading ~370 MB from $PACK_URL"
+  curl -fL --progress-bar "$PACK_URL" -o "$TMP/pack.tgz"
+  tar -xzf "$TMP/pack.tgz"   # unpacks into assets/
+  echo "model pack -> assets/ ($(du -sh assets | cut -f1))"
 fi
 rm -r "$TMP"
 ls -la "$OUT"/*/

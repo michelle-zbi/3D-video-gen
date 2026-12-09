@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prop Library</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1d2330;--muted:#6b7385;--line:#e1e4ea;--accent:#2f6fec;--chip:#eaeef6}
+@media (prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1d212a;--ink:#e8ebf1;--muted:#98a0b0;--line:#2b303b;--accent:#6c9cff;--chip:#262b36}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:17px;margin:0 8px 0 0}
+input[type=search]{flex:1;min-width:220px;max-width:520px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:14px}
+#count{color:var(--muted);font-variant-numeric:tabular-nums}
+nav{display:flex;gap:6px;flex-wrap:nowrap;margin-top:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+nav a{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--chip);color:var(--ink);text-decoration:none;white-space:nowrap}
+nav a:hover{background:var(--accent);color:#fff}
+main{padding:8px 16px 48px}
+section{margin-top:22px}
+section h2{font-size:15px;margin:0 0 4px;display:flex;gap:10px;align-items:baseline}
+section h2 small{font-weight:400;color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin-top:8px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;content-visibility:auto;contain-intrinsic-size:132px 190px}
+.c:hover{border-color:var(--accent)}
+.c img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#e9edf2}
+.c .t{padding:6px 8px 8px}
+.c .n{font-size:12px;font-weight:600;word-break:break-all}
+.c .s{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.c.copied{border-color:#2fb36b;box-shadow:0 0 0 2px #2fb36b55}
+.hide{display:none!important}
+.builtin .makers{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.builtin code{font-size:12px;background:var(--chip);padding:2px 7px;border-radius:6px}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.shots a img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
+.note{color:var(--muted);font-size:12px;margin:4px 0 0}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:7px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+</style></head>
+<body>
+<header>
+  <div class="bar"><h1>Prop Library</h1>
+    <input type="search" id="q" placeholder="Search: sofa, car, tree pine, kenney food, building…" autofocus>
+    <span id="count"></span></div>
+  <nav id="nav"></nav>
+</header>
+<main id="main"></main>
+<div id="toast"></div>
+<script>
+// Static gallery: thumbs/<id>.png rendered once by tools/render_thumbs.mjs. Click a card to copy its id.
+// Serve the repo root (or assets/) over http and open assets/gallery.html.
+const main = document.getElementById('main'), nav = document.getElementById('nav'), q = document.getElementById('q'), count = document.getElementById('count');
+const fmt = v => v >= 10 ? v.toFixed(1) : v >= 1 ? v.toFixed(2) : v.toFixed(3);
+let cards = [], sections = [];
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1400);}
+Promise.all([fetch('catalog.json').then(r => r.json()), fetch('builtin.json').then(r => r.ok ? r.json() : []).catch(() => [])]).then(([cat, builtin]) => {
+  const packs = new Map();
+  for (const e of cat) { const k = e.id.split('/').slice(0, 2).join('/'); if (!packs.has(k)) packs.set(k, []); packs.get(k).push(e); }
+  const frag = document.createDocumentFragment();
+  for (const [k, list] of packs) {
+    const sec = document.createElement('section'); sec.id = k.replace('/', '--');
+    sec.innerHTML = `<h2>${k} <small>${list.length} models · ${list[0].license}</small></h2>`;
+    const grid = document.createElement('div'); grid.className = 'grid';
+    for (const e of list) {
+      const c = document.createElement('div'); c.className = 'c'; c.title = e.id + '\nclick to copy id';
+      const name = e.id.split('/')[2];
+      c.innerHTML = `<img loading="lazy" src="thumbs/${e.id}.png" alt=""><div class="t"><div class="n">${name}</div><div class="s">${e.bbox.map(fmt).join(' × ')}</div></div>`;
+      c.onclick = () => { navigator.clipboard?.writeText(e.id); c.classList.add('copied'); setTimeout(() => c.classList.remove('copied'), 900); toast('Copied ' + e.id); };
+      c._hay = (e.id + ' ' + e.tags.join(' ')).toLowerCase(); c._tags = e.tags; c._idl = e.id.toLowerCase();
+      grid.appendChild(c); cards.push(c);
+    }
+    sec.appendChild(grid); sec._cards = [...grid.children]; sections.push(sec); frag.appendChild(sec);
+    const a = document.createElement('a'); a.href = '#' + sec.id; a.textContent = `${k.split('/')[1]} ${list.length}`; nav.appendChild(a);
+  }
+  // built-in procedural props
+  if (builtin.length) {
+    const sec = document.createElement('section'); sec.id = 'built-in'; sec.className = 'builtin';
+    let h = `<h2>built-in <small>our own procedural makers (*_props.js) · existing prop-test screenshots</small></h2>`;
+    for (const b of builtin) {
+      h += `<h3 style="font-size:13px;margin:16px 0 0">${b.file} <small style="font-weight:400;color:var(--muted)">const P = ${b.factory}(THREE, {RoundedBoxGeometry})</small></h3>`;
+      h += `<div class="makers">${b.makers.map(m => `<code>${m}</code>`).join('')}</div>`;
+      if (b.shots.length) h += `<div class="shots">${b.shots.map(s => `<a href="../${s}" target="_blank" title="${s}"><img loading="lazy" src="../${s}" alt=""></a>`).join('')}</div>`;
+    }
+    sec.innerHTML = h; sec._builtin = true; sections.push(sec); frag.appendChild(sec);
+    const a = document.createElement('a'); a.href = '#built-in'; a.textContent = 'built-in'; nav.appendChild(a);
+  }
+  main.appendChild(frag);
+  count.textContent = `${cat.length} models`;
+  const h = decodeURIComponent(location.hash.slice(1)); if (h.startsWith('q=')) { q.value = h.slice(2); filter(); }
+});
+function filter() {
+  const words = q.value.toLowerCase().split(/[^a-z0-9\-]+/).filter(Boolean); let n = 0;
+  for (const c of cards) { const ok = words.every(w => c._tags.includes(w) || (w.length >= 4 && c._idl.includes(w))); c.classList.toggle('hide', !ok); n += ok; }
+  for (const s of sections) {
+    if (s._builtin) { const t = s.textContent.toLowerCase(); s.classList.toggle('hide', words.length > 0 && !words.every(w => t.includes(w))); continue; }
+    s.classList.toggle('hide', !s._cards.some(c => !c.classList.contains('hide')));
+  }
+  count.textContent = words.length ? `${n} of ${cards.length} models` : `${cards.length} models`;
+}
+let tm; q.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(filter, 80); });
+</script>
+</body></html>

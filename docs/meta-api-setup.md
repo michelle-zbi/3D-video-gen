@@ -57,7 +57,7 @@ Meta changes this flow often. These are the exact steps that worked for us, incl
      screenshots.
 9. **Store the token on your machine only** (never in chat, git or screenshots). In a normal terminal:
    ```
-   cd ~/roblox-reel && read -rs "?Paste token, then Enter: " T && echo "IG_TOKEN=$T" >> .env && chmod 600 .env
+   cd <this repo> && read -rs "?Paste token, then Enter: " T && echo "IG_TOKEN=$T" >> .env && chmod 600 .env
    ```
    - Trap: Claude Code's `!` prompt can't read hidden input. `pbpaste` works there, but it's easy to save
      the command text instead of the token if the clipboard changed. Check that the length is about

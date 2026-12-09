@@ -1,7 +1,7 @@
 # Third-party libraries and assets used by reelkit
 
 Rule: only things whose licence allows use in monetized social videos without anyone logging in. Downloaded assets live
-in `assets/` (gitignored); `reelkit/tools/fetch_assets.sh` re-downloads the ones listed under "animation assets".
+in `assets/` (gitignored); `reelkit/tools/fetch_assets.sh` downloads the animation assets below plus the CC0 model pack (a GitHub release built by `reelkit/tools/pack_assets.py`).
 The older model packs (Kenney, Quaternius) are listed in `assets/LICENSES.md`.
 
 ## Libraries (npm, `node_modules/`)

@@ -1,0 +1,21 @@
+# 3d-video-gen: notes for coding agents
+
+This repo makes vertical storytime reels (blocky Roblox-style characters, narrator, one-word captions) with three.js
+rendered in headless Chrome. To make or edit a reel, follow `.claude/skills/make-reel/SKILL.md` (Claude Code loads it
+as the `make-reel` skill; other agents can just read it).
+
+Key docs:
+- `docs/CRAFT.md`: what makes a reel good. Read before building.
+- `library/PLAYBOOK.md`, `library/FORMATS.md`, `reelkit/docs/script_lab.md`: how to write the script.
+- `reelkit/docs/ENGINE.md`, `reelkit/docs/KIT.md`: how to build the scene, and what already exists.
+- `reelkit/README.md`: map of the code.
+
+Rules:
+- Show the script (lines.txt) and get an OK before generating voice or building the scene.
+- Search the kit and the asset catalog before building anything. New reusable pieces go into `reelkit/`, not the scene.
+- One headless-Chrome job at a time, always through `reelkit/lock.sh` (make_reel2.sh / review.sh already do).
+- Look at review sheets and QA output (`review.sh`, `check.sh`) yourself before calling a render done.
+- Render at 1080p unless 4K is asked for.
+- Never commit `.env`, keys, generated audio, music or downloaded third-party models. Never use Roblox Toolbox models
+  or copyrighted music.
+- New files go in `reels/<name>/` or the matching `reelkit/` folder, not the repo root.

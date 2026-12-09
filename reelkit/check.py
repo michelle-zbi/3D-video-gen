@@ -173,8 +173,9 @@ def main():
     size_mb = os.path.getsize(video) / 1e6
     fs = faststart(video)
     probs = []
-    if (W, H) != (1080, 1920): probs.append(f'{W}x{H} not 1080x1920')
-    if abs(fps - 30) > 0.5 and fps < 24: probs.append(f'{fps:.2f} fps')
+    draft = (W, H) == (540, 960)   # render_fast --draft (half-res, 15 fps): not a delivery problem
+    if (W, H) != (1080, 1920) and not draft: probs.append(f'{W}x{H} not 1080x1920')
+    if abs(fps - 30) > 0.5 and fps < 24 and not draft: probs.append(f'{fps:.2f} fps')
     if vs.get('codec_name') != 'h264': probs.append(f"codec {vs.get('codec_name')}")
     if vs.get('pix_fmt') != 'yuv420p': probs.append(f"pix_fmt {vs.get('pix_fmt')}")
     if fs is False: probs.append('moov after mdat (no faststart)')

@@ -20,7 +20,7 @@ How a scene declares variants (see reels/steal/hooks.html):
 
 The main render must come from the same scene logic at 1080x1920 (render_fast final); the splice is done by
 decoding both and re-encoding the joined video, so there is no GOP/timestamp glitch at the boundary.
-Every headless-Chrome render holds ~/roblox-reel/.chrome_lock (shared with other agents) and always releases it.
+Every headless-Chrome render holds the repo's .chrome_lock (shared with other agents) and always releases it.
 """
 import argparse, json, os, re, shutil, subprocess, sys, tempfile, time
 
@@ -104,7 +104,7 @@ def main():
         sys.exit(f'scene not found: {a.scene}')
     scene_rel = os.path.relpath(scene_abs, ROOT)
     if scene_rel.startswith('..'):
-        sys.exit('scene must live inside ~/roblox-reel (the renderer serves files from there)')
+        sys.exit('scene must live inside this repo (the renderer serves files from there)')
     story = os.path.abspath(a.story)
     main_mp4 = os.path.abspath(a.main or os.path.join(story, 'render.mp4'))
     for f in (main_mp4, os.path.join(story, 'voice.wav'), os.path.join(story, 'audio', 'sfx.wav')):

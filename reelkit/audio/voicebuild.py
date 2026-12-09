@@ -3,7 +3,7 @@
 A reel's voice.py is only its casting and pacing:
 
     import os, sys
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'reelkit', 'lib')); import voicebuild as VB
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'reelkit', 'audio')); import voicebuild as VB
     GMA = 'wGcFBfKz5yUQqhqr0mVy'                                  # ElevenLabs voice id
     NARR = VB.narrator(fx='atempo=1.15')                         # Liam (ELEVENLABS_VOICE_ID), speed EL_SPEED (default 1.2)
     CRUNCH = VB.voice(GMA, fx='atempo=1.05', stability=.25, speed=1.1)
@@ -18,6 +18,8 @@ A reel's voice.py is only its casting and pacing:
   for lines whose text or voice changed. VOICE_OFFLINE=1 refuses to call the API (fails on a cache miss).
 - previous_text is passed for narrator segments so the narrator's delivery flows from line to line.
 - timing.json keeps the full line text, one entry per shot; cuts and captions re-time automatically from it.
+- No ElevenLabs key (ELEVENLABS_API_KEY + ELEVENLABS_VOICE_ID in .env), or VOICE_TTS=say: every voice falls back to macOS
+  `say` (SAY_VOICE, default Samantha). Good enough for drafts and for trying the pipeline.
 """
 import json, os, subprocess, urllib.request, wave
 
@@ -45,7 +47,7 @@ def voice(vid, pitch=1.0, fx='', stability=.45, speed=1.0):
 def narrator(fx='', stability=.45, speed=None, pitch=1.0):
     """The default narrator: ELEVENLABS_VOICE_ID (Liam) at EL_SPEED (default 1.2)."""
     _env()
-    return (os.environ['ELEVENLABS_VOICE_ID'], pitch, fx, stability, speed if speed is not None else float(os.environ.get('EL_SPEED', '1.2')))
+    return (os.environ.get('ELEVENLABS_VOICE_ID') or 'say', pitch, fx, stability, speed if speed is not None else float(os.environ.get('EL_SPEED', '1.2')))
 
 
 def _tts(text, vid, stab, speed, prev, raw):
@@ -55,12 +57,28 @@ def _tts(text, vid, stab, speed, prev, raw):
     if os.environ.get('VOICE_OFFLINE'):
         raise RuntimeError(f'VOICE_OFFLINE set but {raw}.mp3 is missing or stale for: {text!r}')
     _env()
+    if os.environ.get('VOICE_TTS') == 'say' or not os.environ.get('ELEVENLABS_API_KEY') or vid == 'say':
+        _say(text, speed, raw); open(tf, 'w').write(sig); return
     body = {'text': text, 'model_id': MODEL, 'voice_settings': {'stability': stab, 'similarity_boost': 0.8, 'style': 0.35, 'use_speaker_boost': True, 'speed': speed}}
     if prev:
         body['previous_text'] = prev
     req = urllib.request.Request(f'https://api.elevenlabs.io/v1/text-to-speech/{vid}?output_format=mp3_44100_128', data=json.dumps(body).encode(),
                                  headers={'xi-api-key': os.environ['ELEVENLABS_API_KEY'], 'Content-Type': 'application/json', 'Accept': 'audio/mpeg'})
     open(raw + '.mp3', 'wb').write(urllib.request.urlopen(req).read()); open(tf, 'w').write(sig)
+
+
+def _say(text, speed, raw):
+    """macOS `say` fallback (no ElevenLabs key): same 44.1 kHz mp3 the API returns, so the rest of the chain is unchanged."""
+    global _warned
+    if not _warned:
+        print('voicebuild: no ElevenLabs key (or VOICE_TTS=say), using macOS `say`. Add ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID to .env for the real voice.')
+        _warned = True
+    subprocess.run(['say', '-v', os.environ.get('SAY_VOICE', 'Samantha'), '-r', str(int(180 * speed)), '-o', raw + '.aiff', text], check=True)
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', raw + '.aiff', '-ar', '44100', '-ac', '1', '-b:a', '128k', raw + '.mp3'], check=True)
+    os.remove(raw + '.aiff')
+
+
+_warned = False
 
 
 def _render(text, conf, prev, raw, out):
