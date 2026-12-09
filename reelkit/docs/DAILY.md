@@ -1,6 +1,6 @@
 # Daily reel routine (autonomous)
 
-The owner authorized posting with no human in the loop (2026-11-23). Run this top to bottom in ~/roblox-reel.
+The owner authorized posting with no human in the loop (2026-11-23). Run this top to bottom in the repo root. (The maintainer's own scheduled loop; `daily_run.sh` assumes their paths.)
 If `~/roblox-reel/.autopost_off` exists: do steps 1–2 only, don't post.
 
 0. **Queue first.** If library/queue.txt lists a reel marked READY, today's job is to gate (step 6) and post (step 7)
@@ -14,7 +14,7 @@ If `~/roblox-reel/.autopost_off` exists: do steps 1–2 only, don't post.
    cut rate, music, CTA, title style). Default to horror. If the last reel was a "you decide" episode, the
    winning vote decides the next episode's story. Also check library/REFERENCES.md + FORMATS.md for
    a fresh angle; don't repeat a premise we've posted.
-4. **Write.** Storyboard + lines.txt yourself (roblox-reel skill rules: character on frame 1, rule-world or
+4. **Write.** Storyboard + lines.txt yourself (make-reel skill + docs/CRAFT.md rules: character on frame 1, rule-world or
    cryptic hook, specific creepy details, callback ending, YES/NO or vote CTA). Real-world facts verified.
 5. **Build.** Read reelkit/docs/KIT.md first and tell the build subagent which kit pieces to import (sets, cast options,
    shot helpers, faces/poses, grades). Only story-specific things (a creature, a gag prop) get built inside the scene.

@@ -9,6 +9,17 @@ if [[ "$1" != *.html* ]]; then N="$1"; shift; set -- "reels/$N/scene.html" "reel
 SCENE="$1"; STORY="$2"; OUT="${3:-$STORY/review.png}"
 # fresh folder every run: stills from an earlier timing must never end up on the sheet
 DIR="$STORY/review_frames"; NEW=$(mktemp -d "$STORY/.review_frames.XXXXXX"); trap 'rm -rf "$NEW"' EXIT
+# no voice yet (timing.json still the new_reel.sh estimate): re-estimate from lines.txt so new shots show up
+python3 - "$STORY" <<'PY2'
+import json,os,sys
+st=sys.argv[1]; tj=f'{st}/timing.json'; lt=f'{st}/lines.txt'
+if os.path.exists(lt) and (not os.path.exists(tj) or (json.load(open(tj)).get('estimated') and os.path.getmtime(lt)>os.path.getmtime(tj))):
+    lines=[l.rstrip('\n').split('|',1) for l in open(lt) if l.strip() and not l.startswith('#')]
+    t=.25;out=[]
+    for shot,text in lines:
+        d=max(1.1,len(text.split())/3.6);out.append({'shot':shot,'text':text,'start':round(t,3),'end':round(t+d,3)});t+=d+.12
+    json.dump({'total':round(t+1.5,3),'lines':out,'estimated':True},open(tj,'w'),indent=1); print(f'review: re-estimated timing for {len(out)} lines (no voice yet)')
+PY2
 TIMES=$(python3 -c "
 import json;d=json.load(open('$STORY/timing.json'));L=d['lines']
 print(' '.join(str(round((L[i]['start']+(L[i+1]['start'] if i+1<len(L) else d['total']))/2,2)) for i in range(len(L))))")

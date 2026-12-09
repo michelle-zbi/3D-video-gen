@@ -59,7 +59,7 @@ New code imports the new paths.
 - **Clean-up for downloaded static props** (`reelkit/tools/blender_cleanup.py`, headless Blender, GLB in → new GLB out, ~0.1–4 s each): applies transforms, joins into one object, welds, deletes loose/zero-area geometry, makes normals outward, decimates to `--max-tris`, smooths by angle with weighted normals (fully flat-shaded low-poly sources stay faceted), fixes cm/mm units (`--height M` forces), puts the origin at bottom centre, and packs textures at ≤1k. `--bake-ao` adds an AO map on UV1 (assets.js keeps it in toy mode). `--style toy` gives matte soft colours. Rigged models are skipped.
   `blender -b --factory-startup -P reelkit/tools/blender_cleanup.py -- IN.glb [more] [--bake-ao] [--style toy]` → `IN.clean.glb` (original kept), or `python3 reelkit/tools/fetch_real.py clean <path|catalog id> …`.
 
-## Audio (`reelkit/audio/sfx.py`, `reelkit/audio/voicebuild.py`; rules: roblox-reel skill sound.md)
+## Audio (`reelkit/audio/sfx.py`, `reelkit/audio/voicebuild.py`; rules: `.claude/skills/make-reel/sound.md`)
 - `sfx.get(name, gen=, dur=)`: library (assets/sfx, 502 sounds incl. `retro_*` pyfxr game sounds) → shared ElevenLabs cache (assets/sfx/generated, 76 imported from earlier reels) → generate once. `sfx.Track(__file__)` = a reel's SFX bus with cut/wt/add/bed/whooshes/write.
 - `voicebuild.build(__file__, NARR, split=, pause=)`: the narration builder (cached clips, offline check with VOICE_OFFLINE=1). Templates: reelkit/templates/voice.py + sounds.py; reference reel: reels/foodcoma.
 

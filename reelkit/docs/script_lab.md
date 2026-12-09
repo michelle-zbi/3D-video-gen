@@ -69,7 +69,7 @@ That's out of 60; drop anything under 40. Break ties toward:
   - the facts verified, with sources
   - `style: roblox|clay|lowpoly|realistic` on its own line (decides the prop source: only `realistic` reels may use
     `reelkit/tools/fetch_real.py` scanned/PBR props; everything else keeps the low-poly packs)
-- Then continue with the normal pipeline (the roblox-reel skill: voice → scene → render → review). Write the caption with step 6b.
+- Then continue with the normal pipeline (the make-reel skill, `.claude/skills/make-reel/SKILL.md`: voice → scene → render → review). Write the caption with step 6b.
 
 ## 6b. Caption (an experiment on every post)
 The caption is a test variable, not boilerplate. Our creator data can't rank captions (discover.csv keeps only the first ~90 characters, and nothing there separates outliers), so we learn it from our own posts.

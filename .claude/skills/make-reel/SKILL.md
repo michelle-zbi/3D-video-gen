@@ -1,0 +1,73 @@
+---
+name: make-reel
+description: Make a vertical storytime reel (Roblox-style blocky characters, one-word captions, narrator, music bed) with the three.js reel engine in this repo. Use when asked for a new reel, a new "In this town..." story, edits to an existing reel in reels/, or help with the reel pipeline.
+---
+
+# Make a reel
+
+Read first, in this order:
+1. `docs/CRAFT.md`: what makes a reel good (idea, pace, look, sound, QA).
+2. `library/PLAYBOOK.md` and `library/FORMATS.md`: the evidence-backed writing rules and format templates.
+3. `reelkit/docs/KIT.md`: what already exists (sets, cast, shot helpers, camera moves, props). Import, don't rebuild.
+4. `reelkit/docs/ENGINE.md`: the `createReel` API and the 10-step build.
+
+Good reels to copy from: `reels/foodcoma/` (current layout: `voice.py` + `sounds.py`), `reels/steal/v2.html`
+(engine port), `reels/door/` (cut feel), `reels/huss/` (chant comedy).
+
+## Workflow
+
+### 1. Brief (ask once, then go)
+Premise or topic, audience, format, target length, and any reference video. With a reference URL, download it
+(`reelkit/insights/add_ref.sh <url>`, needs `yt-dlp`), tile frames and transcribe it; match its framing and pace.
+
+### 2. Script
+- `reelkit/new_reel.sh <name> day|night` scaffolds `reels/<name>/`.
+- Write `reels/<name>/lines.txt`: one `shot|narration` per line, one shot per clause, 1–2 s each.
+  Follow `reelkit/docs/script_lab.md`. Verify real-world facts with a web search.
+- `python3 reelkit/insights/grade_script.py reels/<name>/lines.txt`, then score against PLAYBOOK E.
+- **Show the full script and planned length to the user and wait for an OK** before voice or scene work.
+
+### 3. Scene
+- One function per shot name in `reels/<name>/scene.html`. Use sets from `reelkit/sets/`, cast from `reelkit/cast.js`,
+  shot helpers from `reelkit/shots.js`, moves from `reelkit/look/camera_moves.js`. Build in the scene only what is
+  story-specific.
+- Props: search the local catalog first (`assets/catalog.json`, `findAssets(query)` in `assets/assets.js`), then
+  download CC0 (Kenney, Quaternius, Poly Haven, Polyfork via `reelkit/tools/fetch_polyfork.py`). Hand-model only
+  story-specific props (custom text, screens, gags). Never use Roblox Toolbox / Creator Store models.
+- After building or editing a set: `reelkit/set_preview.sh <set>` → read the 2×2 sheet.
+- Framing: `reelkit/review.sh <name>` → read `reels/<name>/review.png`. Fix framing, occluders and blank walls
+  BEFORE any full render. Render early + late stills of sub-cuts too:
+  `OUTDIR=<dir> node reelkit/stills.js reels/<name>/scene.html <t> [t ...]`.
+
+### 4. Voice + sound
+- `python3 reels/<name>/voice.py` (rewrites timing.json; cuts and captions re-time automatically).
+- Cues in `reels/<name>/sounds.py`. Read `sound.md` in this folder before touching sounds.
+- Set `captions.hi` (keyword regex) and `captions.map` (word fixes like `{'607':'6:07'}`), review again.
+
+### 5. Render + QA
+- Draft: `reelkit/make_reel2.sh <name> --draft`. Final: `reelkit/make_reel2.sh <name>` (1080p; no `--4k` unless asked).
+  Output goes to `$OUTDIR` (default `~/Desktop/Reels`). Only the shots that changed re-render (per-shot cache).
+- `reelkit/check.sh <video> reels/<name>` → fix every FAIL in `check/report.md`.
+- `python3 reelkit/motion_score.py <video> reels/<name>/timing.json` → fix dead windows.
+- Tile the whole video at 3 fps and look at it (command in CRAFT.md §4) before handing it over.
+
+### 6. Deliver
+Give the video plus a ready-to-post caption with ≥ 5 hashtags and any CC-BY credits. Report the render time.
+After it ships, harvest reusable pieces into `reelkit/` and add a line to KIT.md.
+
+## Tools and gotchas
+- **Never run two headless-Chrome jobs at once.** Wrap every stills/review/render call in `reelkit/lock.sh <cmd>`
+  (make_reel2.sh and review.sh do this already).
+- Preview player for humans: `node reelkit/serve.mjs` then
+  `http://localhost:8002/reelkit/player.html?scene=/reels/<name>/scene.html` (voice + sfx, shot list, scrub, free
+  camera; **Copy camera** gives a `cam(V(..),V(..),fov)` line to paste into a shot). Don't kill a server someone
+  already has running; use another port.
+- Review notes: viewers press N in the player to leave notes → `reels/<name>/notes.md` + `notes/<id>.jpg`. When asked
+  to "fix the notes", read both, fix each, re-review, then set `"done": true` for that id in `notes.json`. Don't delete
+  notes.
+- Scenes import root-absolute (`/reelkit/...`, `/node_modules/...`, `/assets/...`), so always serve the repo root.
+- Keep sets within ~radius−80 of the origin and at different x offsets; a camera inside a building renders solid grey.
+- Characters use rotation order YXZ. Seed randomness (`seed:` in createReel) so renders are repeatable.
+- Render cache doesn't track asset (.glb/texture) changes: pass `--shots=a,b` or `--no-cache`. Delete
+  `reels/<name>/.render_cache/` (~500 MB) after a reel ships.
+- Never commit `.env`, generated voice/sfx files, music, or downloaded third-party models (`assets/` is gitignored).

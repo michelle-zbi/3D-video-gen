@@ -1,0 +1,5 @@
+# python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+numpy          # sfx mixing, check.py
+scipy          # procedural sounds (reelkit/audio/sfxgen.py), feature stats
+pyfxr          # retro game sounds
+mlx-whisper    # word timings for captions (Apple Silicon only)

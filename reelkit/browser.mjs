@@ -103,14 +103,25 @@ export async function openScene(browser, url, {dsf = 1, timeout = 120000, onPage
   await page.setViewport({width: 1080, height: 1920, deviceScaleFactor: dsf});
   let ready = false;
   page.on('pageerror', e => (onPageError ? onPageError(e, ready) : console.error('PAGE ERROR', e.message)));
+  const loadMissing = new Set(); // 404s before ready (a missing module or asset is the usual cause of a hang)
+  const on404 = r => {
+    if (r.status() === 404 && !/favicon\.ico$/.test(r.url())) loadMissing.add(r.url().replace(/^http:\/\/localhost:\d+/, ''));
+  };
+  page.on('response', on404);
   await page.goto(url);
   try {
     await page.waitForFunction('window.ready===true', {timeout});
   } catch {
+    const miss = [...loadMissing];
     throw new Error(
-      `${url.replace(/^http:\/\/localhost:\d+\//, '')} never set window.ready within ${timeout / 1000} s (open it in reelkit/player.html to see the error)`
+      `${url.replace(/^http:\/\/localhost:\d+\//, '')} never set window.ready within ${timeout / 1000} s` +
+        (miss.length
+          ? `; missing files (404): ${miss.slice(0, 8).join(', ')}${miss.length > 8 ? ' …' : ''}` +
+            (miss.some(m => m.startsWith('/assets/')) ? ' (run reelkit/tools/fetch_assets.sh)' : '')
+          : ' (open it in reelkit/player.html to see the error)')
     );
   }
+  page.off('response', on404);
   ready = true;
   page.ready = true;
   return page;

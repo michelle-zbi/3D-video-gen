@@ -16,7 +16,7 @@ Scenes import with root-absolute paths (`/reelkit/...`, `/node_modules/...`, `/a
 5. Build the cast with `E.makeChar({...})` plus `D.addHair/addOutfit/addShoes/addGlasses`.
 6. Review framing before any voice exists: `reelkit/review.sh <name>` under the Chrome lock. Read `reels/<name>/review.png`.
 7. Generate the voice with `python3 reels/<name>/voice.py` (ElevenLabs via `reelkit/audio/voicebuild.py`). Cast extra speakers with `VB.voice(...)`, split their quotes out in `split=`, and add dread pauses in `pause=`. This rewrites timing.json, and the cuts re-time automatically. Reference: `reels/foodcoma/voice.py`.
-8. Add story SFX cues in `reels/<name>/sounds.py`: `add(cut('shot') + .4, S('ding_soft'), .5)`. Get every sound through `S()` / `A.get()` (library, then the shared generated cache, then ElevenLabs `gen=`; rules in the roblox-reel skill's sound.md). The music bed is added by mix_ig.sh, not here. Reference: `reels/foodcoma/sounds.py`.
+8. Add story SFX cues in `reels/<name>/sounds.py`: `add(cut('shot') + .4, S('ding_soft'), .5)`. Get every sound through `S()` / `A.get()` (library, then the shared generated cache, then ElevenLabs `gen=`; rules in `.claude/skills/make-reel/sound.md`). The music bed is added by mix_ig.sh, not here. Reference: `reels/foodcoma/sounds.py`.
 9. Set `captions.hi` (keyword regex: colour + zoom kick) and `captions.map` (word fixes, e.g. `{'607':'6:07'}`), then review again.
 10. Run `reelkit/make_reel2.sh <name> [--draft]`. It does voice, whisper, sfx, review, render, IG mix, then writes `~/Desktop/Reels/<name>.mp4` and `<name>-preview.mp4` (reelkit/encode_final.sh, one parallel pass) and runs check.py.
     Variant scenes use the long form: `reelkit/make_reel2.sh reels/steal/hooks.html reels/steal steal_hooks`.

@@ -23,7 +23,7 @@ zero-area geometry, outward normals, weighted normals + smooth by angle, unit fi
 --style toy makes it matte and soft). A failed clean-up keeps the normalised GLB and says so.
 
 Sources (search order for --source all): Poly Haven (CC0, api.polyhaven.com), OpenGameArt (CC0 only, 3D art),
-Sketchfab (needs SKETCHFAB_TOKEN in ~/roblox-reel/.env; CC0, plus CC-BY 4.0 with --allow-ccby).
+Sketchfab (needs SKETCHFAB_TOKEN in .env (repo root); CC0, plus CC-BY 4.0 with --allow-ccby).
 Rules: one model when a reel needs it, never bulk catalogue downloads; descriptive User-Agent; back off on HTTP 429;
 temp files are deleted (pass --keep-tmp to inspect them). Disk is tight: 1k textures unless a shot really needs 2k.
 """
@@ -359,7 +359,7 @@ def pick_model(tmp):
 # ---------------------------------------------------------------- Sketchfab
 SF_API = 'https://api.sketchfab.com/v3'
 SF_HINT = ('sketchfab: skipped (no SKETCHFAB_TOKEN). Add SKETCHFAB_TOKEN=<API token from sketchfab.com/settings/password> '
-           'to ~/roblox-reel/.env to enable it.')
+           'to .env (repo root) to enable it.')
 
 
 def sf_license_ok(slug, allow_ccby):
@@ -659,7 +659,7 @@ def cmd_credits(a):
 
 def cmd_smithsonian(a):
     print('Smithsonian Open Access 3D (CC0) is not implemented yet. It needs a free api.data.gov key: add SI_API_KEY=<key> '
-          'to ~/roblox-reel/.env (sign up at https://api.data.gov/signup/), then implement search via '
+          'to .env (repo root) (sign up at https://api.data.gov/signup/), then implement search via '
           'https://api.si.edu/openaccess/api/v1.0/search?q=<q>&api_key=<key> filtered to 3D media with usage CC0.')
     return 0
 
