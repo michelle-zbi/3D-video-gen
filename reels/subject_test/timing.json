@@ -1,0 +1,54 @@
+{
+ "total": 12.75,
+ "lines": [
+  {
+   "shot": "good",
+   "text": "A kid stands in a field.",
+   "start": 0.25,
+   "end": 1.65
+  },
+  {
+   "shot": "tiny",
+   "text": "There is a button on the ground far away.",
+   "start": 1.75,
+   "end": 3.15
+  },
+  {
+   "shot": "blocked",
+   "text": "The kid hides behind a crate.",
+   "start": 3.25,
+   "end": 4.65
+  },
+  {
+   "shot": "blend",
+   "text": "A grey box sits on a grey wall.",
+   "start": 4.75,
+   "end": 6.15
+  },
+  {
+   "shot": "outlined",
+   "text": "The same box, with an outline.",
+   "start": 6.25,
+   "end": 7.65
+  },
+  {
+   "shot": "reveal",
+   "text": "We push in on the button.",
+   "start": 7.75,
+   "end": 9.15
+  },
+  {
+   "shot": "offscreen",
+   "text": "The kid is mostly out of frame.",
+   "start": 9.25,
+   "end": 10.65
+  },
+  {
+   "shot": "nosubject",
+   "text": "Nothing in particular here.",
+   "start": 10.75,
+   "end": 12.15
+  }
+ ],
+ "estimated": true
+}

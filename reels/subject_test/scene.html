@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      // subject_test — fixture for reelkit/subject_check.mjs (no downloaded assets). One shot per verdict; see expect.json.
+      //   reelkit/lock.sh node reelkit/subject_check.mjs subject_test --expect
+      import {createReel} from '/reelkit/engine.js';
+      import {makeGround} from '/reelkit/sets/terrain.js';
+
+      const E = await createReel({story: 'subject_test', look: 'day', seed: 7});
+      const {THREE, V, cam, fr, put, box, M, mesh, SKIN} = E;
+      makeGround(E, {style: 'day'});
+      const KID = E.makeChar({skin: SKIN.YEL, hair: 'none', shirt: 0xe8433a, pants: 0x2b3550, sleeves: true});
+      const CRATE = box(7, 9, 1, 0x8a5a2a, null, 0, 4.5, 3);
+      CRATE.name = 'crate';
+      const BUTTON = mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.07, 16), M(0xc8b070), null, 0, 0.04, 0);
+      const WALL = box(30, 20, 1, 0x8c8c8c, null, 60, 10, -2);
+      const GREY = box(2, 2, 2, 0x8c8c8c, null, 56, 6, 0),
+        GREY2 = box(2, 2, 2, 0x8c8c8c, null, 64, 6, 0);
+      E.outline(GREY2);
+      E.transient(CRATE, BUTTON);
+
+      const shots = {
+        good() { put(KID, 0, 0); fr(KID, 'full'); E.subject(KID, 'kid'); },
+        tiny() { put(KID, 40, 0); BUTTON.visible = true; BUTTON.position.set(0, 0.04, 0); cam(V(0, 5, 14), V(0, 1, 0)); E.subject(BUTTON, 'button'); },
+        blocked() { put(KID, 0, 0); CRATE.visible = true; fr(KID, 'full'); E.subject(KID, 'kid'); },
+        blend() { put(KID, 0, 0); cam(V(56, 6, 14), V(56, 6, 0), 40); E.subject(GREY, 'grey box'); },
+        outlined() { put(KID, 0, 0); cam(V(64, 6, 14), V(64, 6, 0), 40); E.subject(GREY2, 'outlined box'); },
+        reveal(lt, f) { put(KID, 40, 0); BUTTON.visible = true; BUTTON.position.set(0, 0.04, 0); cam(V(0, 0.6 + 4 * (1 - f), 0.9 + 12 * (1 - f)), V(0, 0.04, 0), 40); E.subject(BUTTON, 'button'); },
+        offscreen() { put(KID, 0, 0); cam(V(9, 3, 9), V(14, 3, 0)); E.subject(KID, 'kid'); },
+        nosubject() { put(KID, 0, 0); fr(KID, 'wide'); }
+      };
+      await E.run(shots);
+    </script>
+  </body>
+</html>

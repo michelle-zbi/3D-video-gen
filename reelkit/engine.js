@@ -28,6 +28,7 @@ import {makeOverlay} from './overlay.js';
 import {makeCamFX} from './camfx.js';
 import {makeGradePass, GRADE_PRESETS} from './look/grade.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {makeSubject} from './look/subject.js';
 
 const W = 1080,
   H = 1920;
@@ -1261,6 +1262,8 @@ export async function createReel(opts = {}) {
     return fn;
   };
   const HP = makeHuss(THREE, {RoundedBoxGeometry}, {pbr: pbr.bind(null, THREE)});
+  // E.subject(obj, 'label') in a shot = what the narration is about; E.outline(obj) = toon outline (look/subject.js)
+  const SUBJ = makeSubject({THREE, renderer, scene, camera, composer, W, H, wordEl});
 
   let warned = false;
   const warnGR = () => {
@@ -1337,6 +1340,8 @@ export async function createReel(opts = {}) {
     camLook,
     transient,
     beforeRender,
+    subject: SUBJ.subject,
+    outline: SUBJ.outline,
     ox,
     ease,
     popS,
@@ -1386,6 +1391,7 @@ export async function createReel(opts = {}) {
         };
       window.renderAt = function (T) {
         S.TT = T;
+        SUBJ.frame();
         FX.sub(null);
         PHONE.scale.setScalar(1);
         S.shake = 0;
@@ -1439,6 +1445,7 @@ export async function createReel(opts = {}) {
         return PRE.length ? Promise.all(PRE.map(fn => fn(T))).then(finish) : finish();
       };
       window.__E = E; // reelkit/player.html reads timing/camera through this
+      window.subjectStats = SUBJ.measure; // reelkit/subject_check.mjs
       await texturesReady();
       window.ready = true;
     }

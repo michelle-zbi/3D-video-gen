@@ -138,6 +138,9 @@ put the same push-in on every shot. Spend the heavy moves (dollyZoom, crashZoom,
 Demo + contact sheet: `reelkit/look/camera_moves_demo.html` (`?move=<name>`, `?fx=0` for the base camera; move i plays at t = 3i..3i+3).
 
 ## Faces, poses, looks (`reelkit/chars/`, `reelkit/look/`)
+
+- `E.subject(obj, 'label')` / `E.outline(obj)` (`look/subject.js`): declare what a shot is about (checked by
+  `subject_check.mjs`), and a black toon outline for small or low-contrast hero props.
 - chars_detail.js (hair/outfits), chars_face.js (toy faces, opt-in), grade.js (grades), particles.js, mocap.js, daycounter.js
 - legwear.js — `addLegwear(E,c,{jeans,sweats})` → `set('jeans'|'sweats'|'off')`, `button` (pops off), `front(z)`, `stretch(k)` (waistband gag);
   `addBelly(E,c)` → `set(size, rideUp)` (shirt rides up, belly button), `frontZ(y)`; `glaze(E,c,on)` roast-glaze a character. reels/foodcoma.

@@ -56,6 +56,9 @@ Read this before building a scene. Read PLAYBOOK + FORMATS before writing a scri
 - **Not hazy:** bloom (.1, .35, threshold .98), exposure .98, fog 220–600, light grain. Washed-out whites read as
   low quality.
 - **Sharp:** MSAA composer target, high JPEG quality, crf ~14–17. `engine.js` sets this up.
+- **The thing the line names must read at a glance.** End every shot with `E.subject(obj, 'label')`; the subject check
+  (run by `review.sh`) fails a subject that is tiny, hidden or out of frame and names what is in front of it. Small hero
+  props (a button, a key, a coin) get `E.outline(obj)` and their own insert shot; cartoon scale beats true scale.
 - **Busy, cheap detail** beats expensive realism: instanced pebbles, posters, crates, cables, dust motes, a cool rim
   light behind the subject.
 - **Render at 1080×1920.** 4K roughly quadruples render time for little gain on a phone. Aim for a final render of
@@ -70,6 +73,7 @@ Read this before building a scene. Read PLAYBOOK + FORMATS before writing a scri
 - The same shot grammar for the whole reel.
 - A shot that holds on nothing while the narrator talks about something specific.
 - Silent pauses.
+- A subject-check FAIL (`reels/<name>/subject_check.md`).
 
 QA before sending: `reelkit/check.sh <video> reels/<name>` writes `check/report.md` (score /100 + fix list), and
 then tile the whole video and look at it:

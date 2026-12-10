@@ -62,6 +62,9 @@ Shots with internal sub-cuts call `E.FX.sub(lt - t0)` so the sub-cut also settle
 - Overlay: `OV` (overlay.js: nameTag, statPop, sfxWord, glitch, type, news…), `ox()` (2D ctx), `txt sc panel clockOV stamp stampPass bigCard phoneUI peephole sweat endCard sirenTint notes zzz whiteIn`, `S.PHT/S.AMPM` (phone and clock texts)
 - Timing: `timing, SH[shot], shotAt(T), idxOf(name), WORDS, LEAD`
 - DOM: `title, gl, flashEl, black, wordEl`; `transient(...objs)` (hidden at the start of every frame)
+- Subject: `subject(obj, 'label', {share, occl, off, contrast, caption})` inside a shot says what the line is about
+  (a character, an Object3D or an array); `outline(obj, {px: 5, color: 0x000000})` once at build time puts a toon
+  outline on a hero prop or character (not on skinned or instanced meshes). See "Subject check" under Scripts.
 
 **Grade per shot**: `E.grade('dusk', .8)` (preset or object, mixed over neutral), `E.vignette(.7)`. Both reset to the createReel values every frame.
 
@@ -202,6 +205,26 @@ overcast light (baked sun is hard to match). Avoid people and cars moving. Keep 
 - `reelkit/stills.js` splits the stills over 2 Chromes (`STILLS_WORKERS=`); `reelkit/review.sh` and `reelkit/mix_ig.sh` (final IG encode, libx264 crf 17) are unchanged.
 - `reelkit/tools/fetch_assets.sh` re-downloads the CC0 animation assets into `assets/anim/`; `reelkit/tools/det_test.mjs` is the determinism check.
 - Upgrade demo: `reels/steal/v3.html` (= v2 + grade, mocap, particles).
+
+### Subject check (`reelkit/subject_check.mjs`, measures in `reelkit/look/subject.js`)
+
+`reelkit/lock.sh node reelkit/subject_check.mjs <name> [--shots=a,b] [--strict] [--json]` (review.sh runs it too).
+For every shot that calls `E.subject`, at 20%, 50% and 85% of the shot, it renders a flat-colour ID pass of the real
+scene and reports, per subject: share of the frame, how much is hidden and by which object, how much of its box is out of
+frame, edge contrast against what is behind it in the final image, and whether the caption covers it. Output:
+`reels/<name>/subject_check.md` (fix list first) and `subject_check.png` (worst frame of each unclean shot, subject boxed).
+
+| measure | FAIL | WARN | override per call |
+|---|---|---|---|
+| frame share | < 0.15% | < 0.6% | `{share: [fail, warn]}` |
+| hidden | > 45% | > 20% | `{occl: [fail, warn]}` or `{occl: .6}` (someone sitting behind a table) |
+| out of frame (only when share < 8%) | > 60% | > 30% | `{off: [fail, warn]}` |
+| edge contrast (CIELAB dE) | | < 10 | `{contrast: 6}` |
+| under the caption | | > 50% | `{caption: .8}` |
+
+A subject fails a shot only if it fails in every sample (a reveal may start small); a problem in some samples is a WARN.
+Glows, sprites, particles and see-through materials never count as blockers. `--strict` fails shots with no subject.
+Thresholds live in `reelkit/look/subject_rules.mjs`. Regression fixture: `subject_check.mjs subject_test --expect`.
 
 ## Render cache (per shot)
 

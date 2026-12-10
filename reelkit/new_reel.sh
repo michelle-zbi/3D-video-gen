@@ -36,10 +36,10 @@ if look=='day':
     shots=("  hook(lt, f, T) {   // wide establishing: highway, car with you at the wheel, chase cam pushing in\n"
            "    HW.road(T); HW.traffic(T); CAR.carAt(HW.LANES[2], 0); CAR.inCar(T, {driver: YOU}); face(YOU, 'grin');\n"
            "    const p = CAR.MYCAR.position; cam(vl(V(p.x + 4, 14, p.z - 30), V(p.x + 3.2, 12.6, p.z - 25.5), f), V(p.x, 2, p.z + 10), 70);\n"
-           "    OV.sfxWord({text: 'POV', x: 540, y: 420, lt, color: '#ffd23a', size: 140, dur: 9}); },\n"
+           "    OV.sfxWord({text: 'POV', x: 540, y: 420, lt, color: '#ffd23a', size: 140, dur: 9}); E.subject(CAR.MYCAR, 'car'); },\n"
            "  beat(lt, f, T) {   // close-up on the beach: friend reacts, punch-in + stat pop\n"
            "    mood('day'); HW.HWY.visible = false; put(YOU, CO.CX + 10, 34, -2.6); put(PAL, CO.CX + 14, 31, -2.2); face(PAL, 'shock'); E.point(YOU); idle(PAL, T);\n"
-           "    fr(PAL, 'med', -.4, {push: .2, f}); OV.statPop({text: '−$40', x: 700, y: 560, lt: lt - .4, color: '#ff2b3a', size: 170, dur: 9, rise: 30}); },")
+           "    fr(PAL, 'med', -.4, {push: .2, f}); OV.statPop({text: '−$40', x: 700, y: 560, lt: lt - .4, color: '#ff2b3a', size: 170, dur: 9, rise: 30}); E.subject(PAL, 'friend'); },")
     hills=", hills: true"; cap='lower'
 else:
     imports="import {makeSuburb} from '/reelkit/sets/suburb_night.js';\nimport {makeLivingRoom} from '/reelkit/sets/living_room.js';"
@@ -48,10 +48,10 @@ else:
           "const HIM = E.makeShadow();                      // dark figure with a glowing face")
     shots=("  hook(lt, f, T) {   // dusk street, lamps on, you walking toward camera; the clock tower behind\n"
            "    mood('dusk'); SUB.lampsAll(1); SUB.allPorch(true); put(YOU, -1, 6 - f * 4, Math.PI * .05); walk(YOU, T); face(YOU, 'smile');\n"
-           "    cam(vl(V(-4, 6.5, 26), V(-3, 6.2, 20), f), V(0, 5, -20), 70); E.clockOV('6:06', lt - .3, {y: 470}); },\n"
+           "    cam(vl(V(-4, 6.5, 26), V(-3, 6.2, 20), f), V(0, 5, -20), 70); E.clockOV('6:06', lt - .3, {y: 470}); E.subject(YOU, 'you'); },\n"
            "  beat(lt, f, T) {   // inside, lamp light, the figure in the doorway behind you\n"
            "    LR.lamp(); seat(YOU, LR.sofaSeat(), -Math.PI / 2); face(YOU, 'shock'); put(HIM, LR.X - 6, -10.5, 0); face(HIM, 'creepy'); LR.FDOOR.rotation.y = -1.2;\n"
-           "    cam(vl(V(LR.X - 16.5, 6.4, 7), V(LR.X - 15, 6.2, 5.5), f), V(LR.X - 7, 4.8, -5), 66); },")
+           "    cam(vl(V(LR.X - 16.5, 6.4, 7), V(LR.X - 15, 6.2, 5.5), f), V(LR.X - 7, 4.8, -5), 66); E.subject(HIM, 'figure', {occl: .6}); },")
     hills=""; cap='caps'
 h=open('reelkit/templates/reel.html').read()
 for k,v in {'__IMPORTS__':imports,'__SETS__':sets,'__SHOTS__':shots,'__HILLS__':hills,'__CAPSTYLE__':cap,'__LOOK__':look,'__NAME__':name}.items(): h=h.replace(k,v)
