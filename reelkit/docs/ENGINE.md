@@ -206,6 +206,16 @@ overcast light (baked sun is hard to match). Avoid people and cars moving. Keep 
 - `reelkit/tools/fetch_assets.sh` re-downloads the CC0 animation assets into `assets/anim/`; `reelkit/tools/det_test.mjs` is the determinism check.
 - Upgrade demo: `reels/steal/v3.html` (= v2 + grade, mocap, particles).
 
+### Find, asset check, prop preview
+
+- `node reelkit/find.mjs <words | "a|b"> [--sheet [out.png]] [-n 12]`: catalog ids + sizes + kit factories for a thing;
+  `--sheet` (under `lock.sh`) renders the first n as one numbered picture with a character for scale.
+- `node reelkit/asset_check.mjs <name> [--strict]` (text only, run by review.sh): for each thing the narration names,
+  `BUILT` = the scene has its own code for it, the catalog has models, none is used. Kit factories and
+  `E.handmade(obj, '<word>')` props are not reported.
+- `E.handmade(obj, 'label')` at build time registers a hand-built prop; `reelkit/lock.sh node reelkit/prop_preview.mjs
+  <name>` writes `reels/<name>/handmade.png`: each one alone on grey, three-quarter | front | top, with its size.
+
 ### Subject check (`reelkit/subject_check.mjs`, measures in `reelkit/look/subject.js`)
 
 `reelkit/lock.sh node reelkit/subject_check.mjs <name> [--shots=a,b] [--strict] [--json]` (review.sh runs it too).

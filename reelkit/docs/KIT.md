@@ -20,7 +20,8 @@ New code imports the new paths.
 ## Asset sources (local library `assets/`, gitignored; licences in `assets/LICENSES.md`)
 - **Local catalog** `assets/catalog.json`: 3840 entries before 2026-11-24 (Kenney + Quaternius), **4961 after**
   (+614 Quaternius, +504 KayKit, +3 Polyfork). Search it before downloading or modelling anything.
-- **Search:** `import {findAssets, loadAsset} from '../../assets/assets.js'`; `await findAssets('coffin')`,
+- **Search from the shell first:** `node reelkit/find.mjs coffin` (ids, sizes, kit factories; `--sheet` for a picture).
+- **Search in code:** `import {findAssets, loadAsset} from '../../assets/assets.js'`; `await findAssets('coffin')`,
   `findAssets('pumpkin', {source: 'kaykit'})`, `{pack: 'halloween-bits'}`. Every word must be a tag (or a 4+ letter substring of the id).
   Then `loadAsset(THREE, GLTFLoader, id, {height: 6})`; animated models expose `g.userData.animations` (tag `animated`, clip names in `license`).
   Gallery: `assets/gallery.html` (thumbnails aren't included in the public pack).

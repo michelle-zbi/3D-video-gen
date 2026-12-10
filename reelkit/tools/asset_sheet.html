@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      // Catalog models, one per 1 s "shot", for reelkit/find.mjs --sheet:  ?ids=kenney/food-kit/pizza,quaternius/food/Pizza
+      // Each is shown at its catalog size, 3/4 view, next to a character for scale (small props: the character is cropped).
+      import {createReel} from '/reelkit/engine.js';
+      import {makeGround} from '/reelkit/sets/terrain.js';
+
+      const ids = (new URLSearchParams(location.search).get('ids') || '').split(','); // '' keeps a slot (its number) for a model that is not downloaded
+      const timing = {total: ids.length, lines: ids.map((id, i) => ({shot: 's' + i, text: '', start: i, end: i + 1}))};
+      const E = await createReel({look: 'day', timing, captions: {enabled: false}, camfx: {whip: 0, kicks: false}, grain: false});
+      const {THREE, V, cam, put, SKIN} = E;
+      makeGround(E, {style: 'day'});
+      const REF = E.makeChar({skin: SKIN.YEL, hair: 'none', shirt: 0x2f6fe0, pants: 0x2b3550, sleeves: true});
+      const label = Object.assign(document.createElement('div'), {
+        style:
+          'position:fixed;left:0;top:0;right:0;z-index:9999;background:#111;color:#fff;font:700 54px sans-serif;padding:16px 24px;word-break:break-all'
+      });
+      document.body.appendChild(label);
+      const models = await Promise.all(ids.map(id => id && E.A(id).catch(e => (console.warn(id, e.message), null))));
+      const shots = {};
+      models.forEach((m, i) => {
+        if (m) {
+          E.scene.add(m);
+          E.transient(m);
+        }
+        shots['s' + i] = () => {
+          label.textContent = `${i + 1}  ${ids[i].split('/').slice(1).join('/')}`;
+          if (!m) return cam(V(0, 5, 14), V(0, 3, 0));
+          m.visible = true;
+          const b = new THREE.Box3().setFromObject(m),
+            s = b.getSize(new THREE.Vector3()),
+            c = b.getCenter(new THREE.Vector3()),
+            r = Math.max(s.x, s.y * 0.62, s.z, 0.4);
+          put(REF, b.min.x - 1.6 - r * 0.15, c.z, 0.3);
+          cam(V(c.x + r * 1.5, c.y + r * 1.1, c.z + r * 2.2), V(c.x - r * 0.12, c.y, c.z), 42);
+        };
+      });
+      await E.run(shots);
+    </script>
+  </body>
+</html>

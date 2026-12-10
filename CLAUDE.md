@@ -12,9 +12,10 @@ Key docs:
 
 Rules:
 - Show the script (lines.txt) and get an OK before generating voice or building the scene.
-- Search the kit and the asset catalog before building anything. New reusable pieces go into `reelkit/`, not the scene.
+- Search the kit and the asset catalog before building anything: `node reelkit/find.mjs <thing>`. A hand-built prop is
+  wrapped in `E.handmade(obj, 'label')` and looked at (`reelkit/prop_preview.mjs <name>`) before it is used. New reusable pieces go into `reelkit/`, not the scene.
 - One headless-Chrome job at a time, always through `reelkit/lock.sh` (make_reel2.sh does this itself; wrap
-  review.sh, stills.js, subject_check.mjs, set_preview.sh and render_fast.mjs: `reelkit/lock.sh reelkit/review.sh <name>`).
+  review.sh, stills.js, subject_check.mjs, prop_preview.mjs, find.mjs --sheet, set_preview.sh and render_fast.mjs: `reelkit/lock.sh reelkit/review.sh <name>`).
 - Activate the venv (`source .venv/bin/activate`) so python tools find numpy etc.
 - Look at review sheets and QA output (`review.sh`, `check.sh`) yourself before calling a render done.
 - Render at 1080p unless 4K is asked for.

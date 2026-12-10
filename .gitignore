@@ -43,3 +43,5 @@ library/features.csv
 **/subject_check/
 **/subject_check.md
 **/subject_check.json
+.find_*/
+.props_*/

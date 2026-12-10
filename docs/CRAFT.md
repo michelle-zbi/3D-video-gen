@@ -56,6 +56,10 @@ Read this before building a scene. Read PLAYBOOK + FORMATS before writing a scri
 - **Not hazy:** bloom (.1, .35, threshold .98), exposure .98, fog 220–600, light grain. Washed-out whites read as
   low quality.
 - **Sharp:** MSAA composer target, high JPEG quality, crf ~14–17. `engine.js` sets this up.
+- **Find a model before you build one.** `node reelkit/find.mjs pizza --sheet` shows what the catalog has. A pizza made
+  of cylinders in the scene, when the catalog has six, is the most common way a reel looks cheap. Hand-built props are
+  for things that can't be downloaded (custom text, gags); they are registered with `E.handmade` and previewed alone
+  (`prop_preview.mjs`) before any shot uses them.
 - **The thing the line names must read at a glance.** End every shot with `E.subject(obj, 'label')`; the subject check
   (run by `review.sh`) fails a subject that is tiny, hidden or out of frame and names what is in front of it. Small hero
   props (a button, a key, a coin) get `E.outline(obj)` and their own insert shot; cartoon scale beats true scale.
@@ -74,6 +78,7 @@ Read this before building a scene. Read PLAYBOOK + FORMATS before writing a scri
 - A shot that holds on nothing while the narrator talks about something specific.
 - Silent pauses.
 - A subject-check FAIL (`reels/<name>/subject_check.md`).
+- A `BUILT` line from the asset check that nobody looked at.
 
 QA before sending: `reelkit/check.sh <video> reels/<name>` writes `check/report.md` (score /100 + fix list), and
 then tile the whole video and look at it:
