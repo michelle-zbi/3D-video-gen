@@ -94,7 +94,9 @@ export async function serveRoot({port = 0, root = ROOT} = {}) {
 export async function launch({args = []} = {}) {
   const puppeteer = (await import('puppeteer-core')).default;
   const gpu = process.platform === 'darwin' ? ['--use-angle=metal'] : [];
-  return puppeteer.launch({executablePath: CHROME, headless: 'new', args: [...gpu, '--hide-scrollbars', ...args]});
+  // CHROME_ARGS: extra flags, space-separated (e.g. CHROME_ARGS=--no-sandbox when running as root in a container)
+  const extra = (process.env.CHROME_ARGS || '').split(/\s+/).filter(Boolean);
+  return puppeteer.launch({executablePath: CHROME, headless: 'new', args: [...gpu, '--hide-scrollbars', ...extra, ...args]});
 }
 
 /** New 1080x1920 page on `url`, resolved once the scene sets window.ready. onPageError(err, ready) sees every page error. */

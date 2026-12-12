@@ -11,6 +11,8 @@ def sheet(out, files, width=216, cols=8):
     if cols == 'auto':
         cols = 10 if n > 24 else 8
     cols = int(cols); height = width * 16 // 9
+    if n == 1:  # xstack needs two inputs
+        return subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', files[0], '-vf', f'scale={width}:-1', out], check=True)
     args = [a for f in files for a in ('-i', f)]
     filt = ''.join(f'[{i}]scale={width}:-1[s{i}];' for i in range(n)) + ''.join(f'[s{i}]' for i in range(n))
     filt += f'xstack=inputs={n}:fill=black:layout=' + '|'.join(f'{(i % cols) * width}_{(i // cols) * height}' for i in range(n))

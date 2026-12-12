@@ -38,3 +38,10 @@ library/reels.csv
 library/queue.txt
 *.aiff
 library/features.csv
+
+# generated: subject check reports and frames
+**/subject_check/
+**/subject_check.md
+**/subject_check.json
+.find_*/
+.props_*/

@@ -31,12 +31,21 @@ Premise or topic, audience, format, target length, and any reference video. With
 - One function per shot name in `reels/<name>/scene.html`. Use sets from `reelkit/sets/`, cast from `reelkit/cast.js`,
   shot helpers from `reelkit/shots.js`, moves from `reelkit/look/camera_moves.js`. Build in the scene only what is
   story-specific.
-- Props: search the local catalog first (`assets/catalog.json`, `findAssets(query)` in `assets/assets.js`), then
+- Props: **run `node reelkit/find.mjs <thing>` for every prop before building it** (add `--sheet` under `lock.sh` to
+  see the hits in one numbered picture; `"pizza|pie"` for alternatives). It searches the 5,000-model catalog and the
+  kit's `make*` factories. A catalog model almost always looks better than one built from boxes and cylinders. Then
   download CC0 (Kenney, Quaternius, Poly Haven). Polyfork (`reelkit/tools/fetch_polyfork.py`) is not CC0: fine in videos, but never commit or redistribute the files, and credit CC-BY ones. Hand-model only
-  story-specific props (custom text, screens, gags). Never use Roblox Toolbox / Creator Store models.
+  story-specific props (custom text, screens, gags), wrap each in `E.handmade(obj, 'label')`, then run
+  `reelkit/lock.sh node reelkit/prop_preview.mjs <name>` and read `reels/<name>/handmade.png`: if it doesn't read as the
+  label at a glance, replace or rebuild it. `review.sh` prints `BUILT <word>` for anything hand-built that the catalog
+  already has (`reelkit/asset_check.mjs`); fix each or register it as hand-made. Never use Roblox Toolbox / Creator Store models.
 - After building or editing a set: `reelkit/set_preview.sh <set>` → read the 2×2 sheet.
-- Framing: `reelkit/lock.sh reelkit/review.sh <name>` → read `reels/<name>/review.png`. Fix framing, occluders and blank walls
-  BEFORE any full render. Render early + late stills of sub-cuts too:
+- End every shot with `E.subject(obj, 'label')`: the character or prop the line is about (two calls for two things).
+  Small hero props get `E.outline(obj)` once at build time.
+- Framing: `reelkit/lock.sh reelkit/review.sh <name>` → read `reels/<name>/review.png`, then the subject-check fix list it
+  prints (`subject_check.md`; look at `subject_check.png` only when a line is unclear). Fix every FAIL, framing,
+  occluders and blank walls BEFORE any full render. After a fix, recheck just those shots:
+  `reelkit/lock.sh node reelkit/subject_check.mjs <name> --shots=a,b`. Render early + late stills of sub-cuts too:
   `OUTDIR=<dir> node reelkit/stills.js reels/<name>/scene.html <t> [t ...]`.
 
 ### 4. Voice + sound
@@ -65,7 +74,8 @@ After it ships, harvest reusable pieces into `reelkit/` and add a line to KIT.md
   already has running; use another port.
 - Review notes: viewers press N in the player to leave notes → `reels/<name>/notes.md` + `notes/<id>.jpg`. When asked
   to "fix the notes", read both, fix each, re-review, then set `"done": true` for that id in `notes.json`. Don't delete
-  notes.
+  notes. If a note says something was too small, hidden or hard to see, also add `E.subject(...)` to that shot so the
+  check guards it from now on.
 - Scenes import root-absolute (`/reelkit/...`, `/node_modules/...`, `/assets/...`), so always serve the repo root.
 - Keep sets within ~radius−80 of the origin and at different x offsets; a camera inside a building renders solid grey.
 - Characters use rotation order YXZ. Seed randomness (`seed:` in createReel) so renders are repeatable.

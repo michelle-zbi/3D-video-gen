@@ -20,7 +20,8 @@ New code imports the new paths.
 ## Asset sources (local library `assets/`, gitignored; licences in `assets/LICENSES.md`)
 - **Local catalog** `assets/catalog.json`: 3840 entries before 2026-11-24 (Kenney + Quaternius), **4961 after**
   (+614 Quaternius, +504 KayKit, +3 Polyfork). Search it before downloading or modelling anything.
-- **Search:** `import {findAssets, loadAsset} from '../../assets/assets.js'`; `await findAssets('coffin')`,
+- **Search from the shell first:** `node reelkit/find.mjs coffin` (ids, sizes, kit factories; `--sheet` for a picture).
+- **Search in code:** `import {findAssets, loadAsset} from '../../assets/assets.js'`; `await findAssets('coffin')`,
   `findAssets('pumpkin', {source: 'kaykit'})`, `{pack: 'halloween-bits'}`. Every word must be a tag (or a 4+ letter substring of the id).
   Then `loadAsset(THREE, GLTFLoader, id, {height: 6})`; animated models expose `g.userData.animations` (tag `animated`, clip names in `license`).
   Gallery: `assets/gallery.html` (thumbnails aren't included in the public pack).
@@ -138,6 +139,9 @@ put the same push-in on every shot. Spend the heavy moves (dollyZoom, crashZoom,
 Demo + contact sheet: `reelkit/look/camera_moves_demo.html` (`?move=<name>`, `?fx=0` for the base camera; move i plays at t = 3i..3i+3).
 
 ## Faces, poses, looks (`reelkit/chars/`, `reelkit/look/`)
+
+- `E.subject(obj, 'label')` / `E.outline(obj)` (`look/subject.js`): declare what a shot is about (checked by
+  `subject_check.mjs`), and a black toon outline for small or low-contrast hero props.
 - chars_detail.js (hair/outfits), chars_face.js (toy faces, opt-in), grade.js (grades), particles.js, mocap.js, daycounter.js
 - legwear.js — `addLegwear(E,c,{jeans,sweats})` → `set('jeans'|'sweats'|'off')`, `button` (pops off), `front(z)`, `stretch(k)` (waistband gag);
   `addBelly(E,c)` → `set(size, rideUp)` (shirt rides up, belly button), `frontZ(y)`; `glaze(E,c,on)` roast-glaze a character. reels/foodcoma.

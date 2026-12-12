@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# One still from the middle of every shot, tiled into a contact sheet for framing review.
+# One still from the middle of every shot, tiled into a contact sheet for framing review, then the subject check
+# (reelkit/subject_check.mjs: is what each line talks about visible, big enough, unblocked?).
 # Usage: reelkit/review.sh <name> [out.png]                        (reels/<name>/scene.html + reels/<name>)
 #        reelkit/review.sh <scene.html> <story_dir> [out.png]
 set -euo pipefail
@@ -29,3 +30,8 @@ OUTDIR="$NEW" node reelkit/stills.js "$SCENE" $TIMES
 rm -rf "$DIR"; mv "$NEW" "$DIR"
 FILES=$(python3 -c "import glob,sys;print(' '.join(sorted(glob.glob(sys.argv[1]+'/t*.png'),key=lambda f:float(f.split('/t')[-1][:-4]))))" "$DIR")
 python3 reelkit/tools/sheet.py "$OUT" --width 216 --cols auto $FILES && echo "wrote $OUT $(echo $FILES | wc -w | tr -d ' ') shots"
+# asset check (text only, < 1 s): hand-built props the catalog already has. ASSETS=0 skips it.
+if [ "${ASSETS:-1}" != 0 ] && [ -f "$STORY/lines.txt" ]; then node reelkit/asset_check.mjs "$SCENE" "$STORY" || true; fi
+# subject check (E.subject declarations): prints the fix list; SUBJECT=0 skips it. A FAIL here does not fail the review.
+if [ "${SUBJECT:-1}" != 0 ] && grep -q "E\.subject(" "$SCENE"; then node reelkit/subject_check.mjs "$SCENE" "$STORY" || true
+elif [ "${SUBJECT:-1}" != 0 ]; then echo "subject check: skipped (no E.subject() in $SCENE; declare what each shot is about)"; fi
