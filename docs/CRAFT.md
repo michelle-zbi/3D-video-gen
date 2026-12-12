@@ -10,11 +10,11 @@ Read this before building a scene. Read PLAYBOOK + FORMATS before writing a scri
 
 - **Build the premise on an everyday act everyone has done** (sneezing, homework, a birthday wish, siblings, being too
   cold under the blanket). It is the one feature that clearly separates outlier reels from average ones (PLAYBOOK A1).
-  Insider topics (tech, finance, work) did worst for us.
-- **Know your audience and write for it.** Our channel's audience turned out to be mostly young kids, so premises are
-  kid-world (school, homework, siblings, parents, pets, snow days, Christmas lists, video games), memes are ones kids
-  really say, and horror stays mild/spooky-fun. Test: "would a 9-year-old relate to this and send it to a friend?"
-  Swap in your own audience, but pick one.
+  Insider topics (tech, finance, work) did worst for us on the `kids` audience.
+- **Pick one audience profile and write for it** ([AUDIENCES.md](AUDIENCES.md)): `kids` (our measured profile:
+  school, homework, siblings, pets; mild spooky-fun horror; "would a 9-year-old send it to a friend?") or `general`
+  (16–35, unmeasured: work, rent, dating, group chats; drier and darker). Each profile has its own world, tone and
+  test. Never mix two in one reel.
 - **The first word lands at 0.00 s and the first sentence states the whole premise** (≤ 13 words, done by ~3 s).
   "In this town, every time you sneeze, someone disappears."
 - **Pick a format before writing** (FORMATS.md): rule world, town chant comedy, second-person escalation chain,

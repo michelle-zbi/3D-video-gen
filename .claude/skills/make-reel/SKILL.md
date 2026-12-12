@@ -17,7 +17,7 @@ Good reels to copy from: `reels/foodcoma/` (current layout: `voice.py` + `sounds
 ## Workflow
 
 ### 1. Brief (ask once, then go)
-Premise or topic, audience, format, target length, and any reference video. With a reference URL, download it
+Premise or topic, audience profile (`docs/AUDIENCES.md`: `kids` or `general`; ask if it wasn't given), format, target length, and any reference video. With a reference URL, download it
 (`reelkit/insights/add_ref.sh <url>`, needs `yt-dlp`), tile frames and transcribe it; match its framing and pace.
 
 ### 2. Script

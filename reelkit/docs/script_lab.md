@@ -5,6 +5,7 @@ Output: `reels/<name>/lines.txt` plus `reels/<name>/script_notes.md`, which reco
 Budget: ~30–45 min of thinking and writing, before any rendering.
 
 ## 0. Load context (5 min)
+- Read `docs/AUDIENCES.md` and fix the audience profile first: it decides the premise world, the tone and the relatability test used in every step below.
 - Read `library/PLAYBOOK.md` (rules, rubric), `library/LEARNINGS.md` (our own results, open experiments), and `library/FORMATS.md` (templates for the chosen format).
 - Look at our latest numbers: `python3 reelkit/insights/ig_stats.py report`.
   - Run `ig_stats.py pull` first only if the API isn't rate-limited (HTTP 403 code 4 means skip it and use the existing results).
@@ -21,6 +22,22 @@ Budget: ~30–45 min of thinking and writing, before any rendering.
    - Keep only events a broad audience is *living* (a holiday, a big release, a weather event, a school-calendar moment), and say what everyday act it creates (calling in sick, family dinners, waiting in line).
    - Verify every fact you will say out loud (names, dates, counts). Unverified numbers become vague ("millions"), or get cut.
 3. **The everyday-act bank:** sleep, alarm, shower and bath, sneeze, hiccups, lying, winking, blinking, birthdays, homework, a crush, siblings, grandparents, neighbours, a phone battery, group chats, being cold or hot, hunger, holidays.
+
+## 1b. Specifics sheet (`general` audience; before any premise)
+How to search is in the `find-specifics` skill (`.claude/skills/find-specifics/SKILL.md`): meme pages through the Meta
+API, Reddit threads, then news for facts.
+General premises read as vague unless the script is full of things only someone living it would name. Before writing,
+collect 20–30 concrete details for the topic into `script_notes.md`, each tagged with where it came from:
+- **Kinds:** neighbourhoods and streets, the exact drink, the exact outfit and shop, the train line and station, the
+  name everyone there has, prices, times of day, the song, the food, what residents complain about.
+- **Where they come from, best first:**
+  1. Posts and jokes the owner pastes in (take the details, never the wording).
+  2. People posting about it: Reddit threads, TikTok/Instagram comments, X. Open the posts; article summaries lose
+     this layer.
+  3. Local news for the checkable facts (dates, routes, bans, crowd numbers).
+  4. Own memory, marked "unverified" until checked or approved by the owner.
+- News-style web searches return only kind 3. If kinds 1–2 are empty, ask the owner for examples before writing.
+- **Use at least 8 named specifics in a 40 s script, at least one in the first sentence.**
 
 ## 2. Generate 10 premises (5 min)
 Write each as a single hook sentence (≤ 13 words), plus format, plus the loved one, plus the cost or twist. Spread them:
@@ -67,6 +84,7 @@ That's out of 60; drop anything under 40. Break ties toward:
   - the winner and the one-sentence reason
   - which experiment knob it tests
   - the facts verified, with sources
+  - `audience: kids|general` on its own line (the profile from `docs/AUDIENCES.md` the script was written and judged for)
   - `style: roblox|clay|lowpoly|realistic` on its own line (decides the prop source: only `realistic` reels may use
     `reelkit/tools/fetch_real.py` scanned/PBR props; everything else keeps the low-poly packs)
 - Then continue with the normal pipeline (the make-reel skill, `.claude/skills/make-reel/SKILL.md`: voice → scene → render → review). Write the caption with step 6b.

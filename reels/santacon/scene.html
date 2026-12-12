@@ -1,0 +1,742 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      // santacon: "It's SantaCon, and you live on Third Avenue in fucking Murray Hill." (audience: general; 2nd-person escalation chain)
+      // Street shots = background plates of the real Third Avenue at 34th St (reelkit/plate.mjs, Slop New York) + our cast on top (sets/plate.js).
+      // Interiors (Penn Station platform, Ronkonkoma, basement, the fake-wall room) are ours, dressed with catalog + Polyfork models.
+      import {createReel} from '/reelkit/engine.js';
+      import {makeShotKit} from '/reelkit/shots.js';
+      import {castOption} from '/reelkit/cast.js';
+      import {makePlates} from '/reelkit/sets/plate.js';
+      import {makeStation, textPanel} from '/reelkit/sets/station.js';
+      import {room, windowOn, dayWinTex} from '/reelkit/sets/room.js';
+      import {makeSanta, makeMrsClaus, makeSantaCrowd, addSantaHat} from '/reelkit/chars/santa.js';
+      import {makeParticles} from '/reelkit/look/particles.js';
+
+      const HI = /^(SANTACON|MURRAY|SANTAS|BAGEL|KYLE|KYLES|NOONS|PLEATHER|COAT|BRIGHTSIDE|PIPER|THOUSAND|PENN|RONKONKOMA|FLAWLESS|ALCOHOL|JERSEY|CRYING|ZITI|ZERO|HUNDRED|FUCKING|FUCK)$/i;
+      const E = await createReel({story: 'santacon', look: 'day', seed: 1212, camfx: {whip: 0.2}, captions: {style: 'caps', hi: HI}});
+      const {THREE, scene, V, cam, fr, put, face, box, rbox, mesh, M, mood, hp, OV, P: _P} = E;
+      const {walk, idle, cheer, sit, point, crossArms} = E;
+      const SK = makeShotKit(E), {sub, wordT} = SK;
+      SK.scriptCaptions(HI, {map: {}});
+      const PX = makeParticles(E);
+      const K = 3.4, PI = Math.PI, sm = x => ((x = Math.min(1, Math.max(0, x))), x * x * (3 - 2 * x));
+      const hide = (...o) => (o.forEach(x => x.parent || scene.add(x)), E.transient(...o));
+
+      // ---------- Third Avenue (plates). Plate frame: metres, x east, z south. Avenue centre x = 621.9, 34th St z = 640.5.
+      const PL = await makePlates(E, {story: 'santacon', origin: [621.9, 600]});
+      const W = PL.W;
+      const at = (c, mx, mz, ry = 0, y = 0) => {
+        put(c, ...W(mx, mz), ry, y * K);
+        if (!y) PL.contact(c);
+        return c;
+      };
+
+      // ---------- cast
+      const YOU = castOption(E, 'boyfriend', {col: {shirt: 0x9aa7b4, pants: 0x35507e}, name: 'you'});
+      const YOUS = makeSanta(E, {skin: E.SKIN.YEL, beard: false}); // you, one year later
+      const SKINS = [E.SKIN.PALE, E.SKIN.TAN, E.SKIN.PALE, E.SKIN.YEL, E.SKIN.BRN];
+      const KYLES = SKINS.map((skin, i) => makeSanta(E, {skin, beard: i % 2 ? false : undefined}));
+      const MRS = [0x4a3020, 0xd9b36a, 0x1c1410].map((hairColor, i) => makeMrsClaus(E, {hairColor, skin: [E.SKIN.PALE, E.SKIN.TAN, E.SKIN.PALE][i]}));
+      const COPS = [0, 1, 2].map(i => E.makeChar({skin: SKINS[(i + 1) % 5], hair: 'cap', capColor: 0x1b2a4a, shirt: 0x1b2a4a, pants: 0x141d33, sleeves: true, shoes: 0x111111}));
+      for (const c of COPS) box(0.36, 0.42, 0.08, M(0xe2b33c, {metalness: 0.7, roughness: 0.3}), c.torso, -0.55, 0.45, 0.55); // badge
+      const MOM = castOption(E, 'mom', {name: "Kyle's mom"});
+      const JERSEY = castOption(E, 'neighbor_man', {col: {hoodie: 0x2f6b3a}, name: 'jersey guy'});
+      for (const k of KYLES) {
+        // "HELLO my name is KYLE" sticker
+        const t = textPanel(E, k.torso, ['HELLO', 'KYLE'], {w: 0.95, h: 0.62, bg: '#d4202c', fg: '#fff', font: 'bold 210px Arial', px: 512, x: 0.52, y: 0.42, z: 0.58});
+        t.material.color.setScalar(0.95);
+      }
+      // High Noon stand-in: a plain white can with a yellow band (no logo), one per hand that needs it
+      const CAN0 = await E.A('kenney/food-kit/can', {height: 0.78});
+      CAN0.traverse(o => o.isMesh && (o.material = M(0xf7f5ee, {roughness: 0.35, metalness: 0.5})));
+      mesh(new THREE.CylinderGeometry(0.265, 0.265, 0.3, 14), M(0xf2c318, {roughness: 0.4}), CAN0, 0, 0.5, 0).scale.setScalar(0.82);
+      scene.remove(CAN0);
+      const canIn = c => {
+        const k = CAN0.clone();
+        k.position.set(0, -2.05, 0.35);
+        c.RA.add(k);
+        return k;
+      };
+      for (const c of [...KYLES, ...MRS, YOUS]) c.can = canIn(c);
+      const drink = (c, T, ph = 0) => {
+        const k = sm(Math.sin(T * 5 + ph) * 0.5 + 0.5);
+        c.RA.rotation.x = -1.0 - 1.35 * k;
+        c.RA.rotation.z = -0.25 * k;
+        c.headPivot.rotation.x = -0.45 * k;
+      };
+      // crowds: the avenue (5,000) and the platform (700)
+      const CROWD = makeSantaCrowd(E, {count: 5000, mrs: 0.3, seed: 9});
+      CROWD.layout((i, r) => {
+        const col = i % 24, row = Math.floor(i / 24);
+        const [x, z] = W(609.6 + col * 1.02 + (r() - 0.5) * 0.6, 603.2 - row * 1.06 - r() * 0.5);
+        return {x, z, ry: (r() - 0.5) * 0.9, s: 0.93 + r() * 0.12};
+      });
+      // mid-ground Polyfork Santas (rigged, Idle clip): between the heroes and the instanced crowd
+      const MID = [];
+      {
+        let s = 77;
+        const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+        for (let i = 0; i < 22; i++) {
+          const g = await E.A('polyfork/santa-base', {height: 5.9 * (0.96 + r() * 0.1), keepMaterials: true});
+          const clip = (g.userData.animations || []).find(a => a.name === 'Idle'), mx = clip ? new THREE.AnimationMixer(g.userData.model) : null;
+          if (clip) mx.clipAction(clip).play();
+          scene.add(g);
+          MID.push({g, mx, ph: r() * 3, mxm: 610.2 + r() * 23.4, mzm: 604.6 - r() * 1.6 - (i % 3) * 1.3, ry: (r() - 0.5) * 0.8, dur: clip ? clip.duration : 1});
+          hide(g);
+        }
+      }
+      const mid = (T, {turn = null, dz = 0, n = MID.length} = {}) =>
+        MID.slice(0, n).forEach(m => {
+          const [x, z] = W(m.mxm, m.mzm + dz);
+          m.g.position.set(x, 0, z);
+          m.g.rotation.y = turn ?? m.ry;
+          m.g.visible = true;
+          if (m.mx) m.mx.setTime((T + m.ph) % m.dur);
+        });
+      const street = (T, o = {}) => {
+        CROWD.show(T, o);
+        if (o.mid !== false) mid(T, o);
+      };
+      // props
+      const SPK = await E.A('polyfork/portable-party-speaker-92cdc1', {height: 4.0, keepMaterials: true});
+      const BAGEL = await E.A('polyfork/bagel-d8a6bb', {width: 2.6, keepMaterials: true});
+      const BAGEL2 = BAGEL.clone();
+      scene.add(BAGEL2);
+      const PIGEON = await E.A('polyfork/pigeon-base', {height: 1.3, keepMaterials: true});
+      const pgClip = (PIGEON.userData.animations || []).find(a => a.name === 'Walk'), pgMx = pgClip ? new THREE.AnimationMixer(PIGEON.userData.model) : null;
+      if (pgClip) pgMx.clipAction(pgClip).play();
+      hide(SPK, BAGEL, BAGEL2, PIGEON);
+      // bagel shop sign on the far side of the avenue + your window on the near side (both sit on the plate's facades)
+      const SHOP = new THREE.Group();
+      scene.add(SHOP);
+      SHOP.position.set(...[W(637.6, 597.4)[0], 4.25 * K, W(637.6, 597.4)[1]]);
+      SHOP.rotation.y = -PI / 2;
+      box(15.4, 3.5, 0.4, M(0x16321f), SHOP, 0, 0, -0.25);
+      textPanel(E, SHOP, 'BAGELS', {w: 15, h: 3.1, bg: '#16321f', fg: '#ffd95a', font: 'bold 200px Georgia', glow: 1.15});
+      const WIN = new THREE.Group();
+      scene.add(WIN);
+      WIN.position.set(W(607.3, 601.5)[0], 8.3 * K, W(607.3, 601.5)[1]);
+      WIN.rotation.y = PI / 2;
+      {
+        const fm = M(0xf2efe6), dk = new THREE.MeshBasicMaterial({color: 0x2a2620});
+        mesh(new THREE.PlaneGeometry(7.2, 8.4), dk, WIN, 0, 4.2, -0.6);
+        box(8, 0.5, 1.2, fm, WIN, 0, -0.1, 0);
+        box(8, 0.5, 0.8, fm, WIN, 0, 8.6, 0);
+        for (const sx of [-1, 1]) box(0.5, 8.9, 0.8, fm, WIN, sx * 3.9, 4.25, 0);
+      }
+      hide(SHOP, WIN);
+      // the can mountain (New Jersey view): a white cone studded with cans
+      const PILE = new THREE.Group();
+      scene.add(PILE);
+      {
+        const R = 34 * K, H = 62 * K;
+        mesh(new THREE.ConeGeometry(R, H, 40, 1), M(0xe9e6dc, {roughness: 0.5, metalness: 0.3}), PILE, 0, H / 2, 0, false);
+        const n = 2600, im = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 3.4, 10), M(0xf7f5ee, {roughness: 0.3, metalness: 0.55}), n);
+        const im2 = new THREE.InstancedMesh(new THREE.CylinderGeometry(1.03, 1.03, 1.1, 10), M(0xf2c318, {roughness: 0.4}), n);
+        const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
+        let s = 31;
+        const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+        for (let i = 0; i < n; i++) {
+          const h = r() ** 1.6, a = r() * 6.283, rad = R * (1 - h) * 1.01 + 1, sc = 3.2 + r() * 2.2;
+          e.set(r() * 3, r() * 3, r() * 3);
+          q.setFromEuler(e);
+          m4.compose(V(Math.cos(a) * rad, h * H, Math.sin(a) * rad), q, V(sc, sc, sc));
+          im.setMatrixAt(i, m4);
+          im2.setMatrixAt(i, m4);
+        }
+        PILE.add(im, im2);
+        E.handmade(PILE, 'pile');
+      }
+      const NJSIGN = new THREE.Group();
+      scene.add(NJSIGN);
+      for (const sx of [-1, 1]) box(0.35, 7, 0.35, M(0x6b6f76), NJSIGN, sx * 4.2, 3.5, 0);
+      textPanel(E, NJSIGN, ['WELCOME TO', 'NEW JERSEY'], {w: 10, h: 3.6, y: 6.6, z: 0.2, bg: '#1e6b3a', fg: '#fff', font: 'bold 150px Arial', border: '#fff'});
+      hide(PILE, NJSIGN);
+
+      // ---------- interiors
+      const ST = await makeStation(E, {x: 2000, track: 'TRACK 19', board: [['10:42'], ['RONKONKOMA'], ['TRACK 19', 'ON TIME']], notice: ['NO', 'ALCOHOL']});
+      const RK = await makeStation(E, {x: 2700, outdoor: true, name: 'RONKONKOMA', cars: 1, L: 110});
+      hide(...ST.notices);
+      const DOOR = ST.X + 24; // the lane between two columns where you go in
+      const CROWD2 = makeSantaCrowd(E, {count: 760, mrs: 0.3, seed: 21});
+      CROWD2.layout((i, r) => ({x: ST.X - 52 + (i % 76) * 1.38 + (r() - 0.5) * 0.9, z: -4.2 + Math.floor(i / 76) * 1.25 + r() * 0.5, ry: PI + (r() - 0.5) * 0.8, s: 0.93 + r() * 0.12}));
+      // Ronkonkoma: grass, parking lot, a row of houses behind the track and behind the lot
+      {
+        const g = RK.G;
+        const lawn = mesh(new THREE.PlaneGeometry(500, 400), M(0x6aa84f, {roughness: 1}), g, 0, -4.25, 0, false);
+        lawn.rotation.x = -PI / 2;
+        const lot = mesh(new THREE.PlaneGeometry(120, 44), M(0x45474b, {roughness: 0.95}), g, 0, -3.95, 40, false);
+        lot.rotation.x = -PI / 2;
+        for (let i = -5; i <= 5; i++) box(0.35, 0.06, 12, 0xf2f2ee, g, i * 9, -3.9, 46);
+        const ids = ['a', 'b', 'c', 'd', 'e', 'f'];
+        for (let i = 0; i < 9; i++) {
+          for (const [z, ry] of [[-52, 0], [84, PI]]) {
+            const h = await E.A(`kenney/city-kit-suburban/building-type-${ids[(i + (z > 0 ? 2 : 0)) % 6]}`, {height: 13});
+            h.position.set(-104 + i * 26, -4.2, z);
+            h.rotation.y = ry;
+            g.add(h);
+          }
+        }
+      }
+      const VAN = await E.A('polyfork/family-minivan-924de0', {height: 6.4, keepMaterials: true});
+      RK.G.add(VAN);
+      VAN.position.set(6, -3.95, 34);
+      VAN.rotation.y = -PI / 2 - 0.25;
+      // baked ziti (hand-built: nothing in the catalog): a foil tray of orange tubes under browned cheese
+      const ZITI = new THREE.Group();
+      scene.add(ZITI);
+      {
+        rbox(4.2, 0.7, 2.9, M(0xc9ccd1, {metalness: 0.8, roughness: 0.35}), ZITI, 0, 0.35, 0, 0.12);
+        rbox(3.9, 0.35, 2.6, M(0xc8452a), ZITI, 0, 0.66, 0, 0.1);
+        let s = 5;
+        const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+        for (let i = 0; i < 46; i++) {
+          const t = mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.8, 8), M(0xd99a3c, {roughness: 0.8}), ZITI, (r() - 0.5) * 3.5, 0.86 + r() * 0.1, (r() - 0.5) * 2.2);
+          t.rotation.set(PI / 2, 0, r() * 3);
+        }
+        for (let i = 0; i < 9; i++) rbox(0.9 + r() * 0.7, 0.12, 0.7 + r() * 0.5, M(i % 3 ? 0xe3c070 : 0xb9792a, {roughness: 0.8}), ZITI, (r() - 0.5) * 3, 0.98, (r() - 0.5) * 1.9, 0.05);
+        E.handmade(ZITI, 'ziti');
+      }
+      hide(ZITI);
+      // Kyle's mom's finished basement: wood panelling, carpet, a bar, a sofa, a TV
+      const BX = 3300, BASE = room(E, BX, {w: 34, d: 24, h: 11.5, wall: 0x7b5434, floorC: 0x5d6e58});
+      {
+        box(34, 0.5, 24, M(0xe9e4d8), BASE, 0, 11.6, 0); // dropped ceiling
+        for (let i = -15; i <= 15; i += 2.5) box(0.12, 11, 0.1, M(0x5f3f26), BASE, i, 5.6, -11.7);
+        for (let i = 0; i < 3; i++) await E.at(BASE, 'kenney/furniture-kit/kitchenBar', {height: 4.2}, -11 + i * 3.6, 0.1, -8.4);
+        for (let i = 0; i < 3; i++) await E.at(BASE, 'kenney/furniture-kit/stoolBar', {height: 3.1}, -11 + i * 3.6, 0.1, -5.4);
+        await E.at(BASE, 'kenney/furniture-kit/loungeSofaLong', {width: 11}, 7.5, 0.1, -6.8);
+        await E.at(BASE, 'kenney/furniture-kit/televisionModern', {width: 8}, -7.6, 5.4, -11.4);
+        textPanel(E, BASE, ["KYLE'S BAR"], {w: 9, h: 2.3, x: -7.4, y: 9.4, z: -11.45, bg: '#1a0f14', fg: '#ff4fa0', font: 'bold 150px Arial', glow: 1.5});
+        for (let i = 0; i < 14; i++) {
+          const b = mesh(new THREE.SphereGeometry(0.22, 8, 6), new THREE.MeshStandardMaterial({color: 0xffffff, emissive: [0xff5a5a, 0xffd23a, 0x5ad0ff, 0x7dff8a][i % 4], emissiveIntensity: 3}), BASE, -15 + i * 2.3, 10.6 - Math.abs(Math.sin(i * 1.1)) * 0.7, -11.3);
+          b.castShadow = false;
+        }
+      }
+      // your Murray Hill room: a single bed and a "flex wall" that stops short of the ceiling
+      const RX = 3600, ROOM = room(E, RX, {w: 11, d: 12, h: 12, wall: 0xdcd6cc, floorC: 0xa98158});
+      await E.at(ROOM, 'kenney/furniture-kit/bedSingle', {width: 5.2}, -2.4, 0.1, -2.5);
+      windowOn(E, ROOM, -5.3, 6.5, -1, PI / 2, 4.5, 5, dayWinTex(E));
+      const FLEX = new THREE.Group();
+      FLEX.position.set(3.4, 0, 0);
+      ROOM.add(FLEX);
+      rbox(0.35, 9.2, 12, M(0xf3efe7, {roughness: 0.95}), FLEX, 0, 4.6, 0, 0.05);
+      for (let i = -5; i <= 5; i += 2.5) box(0.42, 9.2, 0.12, M(0xd8d2c6), FLEX, 0, 4.6, i);
+      // apartment close-ups (hook, logic): a wall, a window, daylight
+      const AX = 3900, APT = room(E, AX, {w: 22, d: 16, h: 12, wall: 0xdcd6cc, floorC: 0xa98158});
+      windowOn(E, APT, 0, 6.4, -7.7, 0, 8, 7, dayWinTex(E));
+      const MUG = new THREE.Group();
+      scene.add(MUG);
+      mesh(new THREE.CylinderGeometry(0.34, 0.3, 0.72, 14), M(0xf4f1ea), MUG, 0, 0, 0);
+      hide(MUG);
+
+      // ---------- shot helpers
+      const inside = (i = 1) => {
+        mood('inside');
+        E.hemi.intensity = 0.9 * i;
+        E.sun.intensity = 0.7 * i;
+      };
+      const yawTo = (c, target) => {
+        const h = hp(c), d = target.clone().sub(h), y = Math.atan2(d.x, d.z) - c.g.rotation.y;
+        c.headPivot.rotation.y = Math.max(-1.1, Math.min(1.1, Math.atan2(Math.sin(y), Math.cos(y))));
+      };
+      const holdUp = (c, obj, T, lift = 2.2) => {
+        c.RA.rotation.x = c.LA.rotation.x = -PI * 0.93;
+        c.RA.rotation.z = -0.22;
+        c.LA.rotation.z = 0.22;
+        const h = hp(c);
+        obj.position.set(h.x, h.y + lift + Math.sin(T * 9) * 0.08, h.z);
+        obj.rotation.y = c.g.rotation.y;
+        obj.visible = true;
+      };
+      const kylesFront = (T, {turn = null, faces = 'grin', dz = 0} = {}) =>
+        [[619.3, 607.9], [622.2, 607.2], [625.0, 608.2], [617.0, 606.3], [627.4, 606.6]].forEach(([x, z], i) => {
+          const c = at(KYLES[i], x, z + dz, turn ?? [0.2, 0, -0.2, 0.35, -0.3][i]);
+          idle(c, T, i);
+          face(c, Array.isArray(faces) ? faces[i] : faces);
+        });
+      const platform = (T, {n = 760, surge = 0, bob = 0.2, clear = null} = {}) =>
+        CROWD2.show(T, {n, bob, turn: null, fn: (i, p) => ((p.z -= surge * (0.6 + (i % 7) * 0.1)), clear && Math.abs(p.x - clear[0]) < clear[1] && p.z > clear[2] ? (p.y = -99) : 0, p)});
+      const noAlcohol = () => ST.notices.forEach(n => (n.visible = true));
+
+      const shots = {
+        // 1. the avenue from your window; then your face
+        hook(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('hook', /^LIVE$/i, 1.15) - 0.06]);
+          if (!n) {
+            PL.use('window', {fov: 66 - 6 * sm(lt / 1.1), yaw: 3, pitch: -3, focus: [622, 585]});
+            street(T, {bob: 0.3});
+            E.subject(CROWD_ANCHOR, 'santas');
+          } else {
+            inside(1.1);
+            put(YOU, AX - 1, -2.2, 0.15);
+            face(YOU, 'tired');
+            YOU.RA.rotation.x = -1.25;
+            const h = hp(YOU);
+            MUG.position.set(h.x + 1.5, h.y - 2.35, h.z + 1.75);
+            MUG.visible = true;
+            fr(YOU, 'close', -0.18, {push: 0.25, f: sl / 1.2});
+            E.subject(YOU, 'you');
+          }
+        },
+        // 2. the bagel shop across the avenue, four thousand Santas in the way; then the bagel
+        bagel(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('bagel', /^BETWEEN$/i, 1.75) - 0.1]);
+          if (!n) {
+            PL.use('across', {fov: 62 - 5 * sm(lt / 1.6), yaw: 0, pitch: 5, focus: [620, 599]});
+            SHOP.visible = true;
+            CROWD.show(T, {bob: 0.32, fn: (i, p) => ((p.x < W(618.5, 0)[0]) ? (p.y = -99) : 0)});
+            E.subject(SHOP, 'bagel shop', {occl: 0.7});
+          } else {
+            PL.use('across', {fov: 30 - 3 * sm(sl / 1), yaw: 0, pitch: 0.6, focus: [620, 599]});
+            SHOP.visible = true;
+            const p = PL.V3(626, 3.05 + Math.sin(T * 3) * 0.06, 598.45);
+            BAGEL.position.copy(p);
+            BAGEL.rotation.set(0, Math.sin(T * 2.2) * 0.35, PI / 2);
+            BAGEL.scale.setScalar((BAGEL.userData.s0 ?? (BAGEL.userData.s0 = BAGEL.scale.x)) * 2.4);
+            BAGEL.visible = true;
+            E.lights({p: p.clone().add(V(-9, 3, 0)), i: 45, c: 0xffe2a0, d: 60});
+            CROWD.show(T, {bob: 0.32, fn: (i, pp) => ((pp.x < W(621, 0)[0]) ? (pp.y = -99) : 0)});
+            E.subject(BAGEL, 'bagel');
+          }
+        },
+        // 3. Kyles
+        kyle(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('kyle', /^NAMED$/i, 1.0) - 0.08, wordT('kyle', /^THREE$/i, 2.3) - 0.08]);
+          street(T, {bob: 0.3});
+          kylesFront(T, {faces: ['grin', 'smile', 'grin', 'shout', 'grin']});
+          if (n === 0) PL.use('ave_n', {fov: 58 - 4 * sm(lt / 1), yaw: 0, pitch: -1, focus: [622, 606]});
+          else if (n === 1) {
+            PL.use('ave_n', {fov: 27 - 2 * sm(sl / 1.2), yaw: 0.3, pitch: 1.2, focus: [622, 606]});
+            face(KYLES[1], 'grin');
+          } else {
+            PL.use('ave_n', {fov: 44, yaw: 14 - 20 * sm(sl / 0.9), pitch: 0, focus: [622, 606]});
+            KYLES.forEach((c, i) => drink(c, T, i * 1.3));
+          }
+          E.subject(KYLES[1], 'Kyle');
+        },
+        // 4. Zara pleather, no coats
+        pleather(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('pleather', /^NOT$/i, 1.75) - 0.08]);
+          street(T, {bob: 0.28});
+          [[619.9, 608.3], [622.4, 607.6], [624.9, 608.4]].forEach(([x, z], i) => {
+            const c = at(MRS[i], x, z, [0.25, 0, -0.25][i]);
+            idle(c, T, i * 2);
+            face(c, n ? 'sad' : 'smile');
+            c.can.visible = !n;
+            if (n) {
+              crossArms(c);
+              c.g.position.x += Math.sin(T * 46 + i * 2) * 0.06; // shivering
+              c.root.rotation.z = Math.sin(T * 40 + i) * 0.02;
+            } else c.RA.rotation.x = -0.9 - 0.3 * Math.sin(T * 4 + i);
+          });
+          if (!n) PL.use('ave_n', {fov: 40, yaw: 0.6, pitch: -9 + 9 * sm(lt / 1.5), focus: [622, 607]});
+          else PL.use('ave_n', {fov: 36 - 3 * sm(sl / 1), yaw: 0.6, pitch: 0.5, focus: [622, 607]});
+          E.subject(MRS[1], 'Mrs. Claus in pleather');
+        },
+        // 5. the idea
+        logic(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('logic', /^NOBODY$/i, 0.6) - 0.08, wordT('logic', /^MR\.?$|^MISTER$/i, 1.7) - 0.1]);
+          inside(1.1);
+          put(YOU, AX - 1, -2.2, 0.1);
+          if (n < 2) {
+            face(YOU, n ? 'intense' : 'shock');
+            YOU.headPivot.rotation.y = n ? 0 : -0.5 + 0.5 * sm(lt / 0.4);
+            fr(YOU, 'close', n ? 0.12 : -0.15, {push: n ? 0.45 : 0.2, f: sl / 1.1});
+            E.subject(YOU, 'you');
+          } else {
+            face(YOU, 'grin');
+            SPK.position.set(AX + 1.9, 0.1, -1.6);
+            SPK.rotation.y = -0.4;
+            SPK.visible = true;
+            const k = E.popS(sl, 0.25);
+            SPK.scale.setScalar((SPK.userData.s0 ?? (SPK.userData.s0 = SPK.scale.x)) * k);
+            put(YOU, AX - 1.9, -2.2, 0.35);
+            yawTo(YOU, V(AX + 1.9, 3, -1.6));
+            cam(V(AX + 0.1, 4.2, 10.5 - 1.2 * sm(sl / 0.8)), V(AX + 0.1, 3.3, -2), 58);
+            E.subject(SPK, 'speaker');
+          }
+        },
+        // 6. speaker out of the window, hit play
+        speaker(lt, f, T) {
+          const tp = wordT('speaker', /^HIT$/i, 2.2) - 0.1, [n, sl] = sub(lt, [tp]);
+          PL.use('up', {fov: n ? 30 : 52 - 6 * sm(lt / 1.6), yaw: n ? 0.4 : 0, pitch: n ? 9.2 : 2, focus: [612, 601.5]});
+          WIN.visible = true;
+          put(YOU, ...W(607.75, 601.5), PI / 2, 8.38 * K);
+          face(YOU, n ? 'grin' : 'intense');
+          YOU.root.rotation.x = 0.28;
+          SPK.scale.setScalar(SPK.userData.s0 ?? (SPK.userData.s0 = SPK.scale.x));
+          holdUp(YOU, SPK, T, 1.6);
+          SPK.position.x += 3.2;
+          SPK.position.y -= 3.2;
+          SPK.rotation.y = PI / 2;
+          YOU.RA.rotation.x = YOU.LA.rotation.x = -1.35;
+          CROWD.show(T, {bob: 0.3, fn: (i, p) => ((p.x < W(619, 0)[0] && p.z > W(0, 596)[1]) ? (p.y = -99) : 0)});
+          if (n) {
+            E.notes(sl, 420, 760);
+            E.shake = 0.12 * Math.max(0, 1 - sl / 0.5);
+          }
+          E.subject(SPK, 'speaker');
+        },
+        // 7. four thousand Santas turn around at the same time
+        turn(lt, f, T) {
+          const tt = wordT('turn', /^TURN$/i, 0.75) - 0.05, k = sm((lt - tt) / 0.22), a = PI * (1 - k);
+          PL.use('ave_n', {fov: 62 - 8 * k - 3 * sm((lt - tt - 0.3) / 1.5), yaw: 0, pitch: -1, focus: [622, 606]});
+          street(T, {bob: k ? 0.05 : 0.3, turn: a, sway: 0.02});
+          kylesFront(T, {turn: a, faces: k > 0.5 ? 'shock' : 'grin'});
+          if (k > 0.5) for (const c of KYLES) c.headPivot.rotation.x = -0.2;
+          E.shake = 0.25 * Math.max(0, 1 - Math.abs(lt - tt - 0.2) / 0.25);
+          E.subject(KYLES[1], 'Santas turning');
+        },
+        // 8. Pied Piper down Third Avenue
+        piper(lt, f, T) {
+          PL.use('ave_n', {fov: 54 - 4 * f, yaw: 0, pitch: 0.5, focus: [622, 604]});
+          const dz = lt * 2.4;
+          at(YOU, 622.2, 605.4 + dz * 0.55, 0);
+          walk(YOU, T, 0.9, 9);
+          face(YOU, 'grin');
+          SPK.scale.setScalar((SPK.userData.s0 ?? (SPK.userData.s0 = SPK.scale.x)) * 0.8);
+          holdUp(YOU, SPK, T, 1.2);
+          CROWD.show(T, {bob: 0.4, dz: dz * 0.55 * K - 6 * K, turn: 0});
+          mid(T, {dz: dz * 0.55 - 5.5, turn: 0});
+          KYLES.forEach((c, i) => {
+            at(c, 617.2 + i * 2.5, 602.2 - (i % 2) * 1.1 + dz * 0.55, 0);
+            walk(c, T + i, 0.9, 9);
+            face(c, 'shout');
+            cheer(c, T, i);
+          });
+          E.notes(lt, 540, 520);
+          E.subject(YOU, 'you with the speaker');
+        },
+        // 9. all twenty-five thousand
+        grow(lt, f, T) {
+          PL.use('high', {fov: 58 - 8 * sm(lt / 1.8), yaw: 0, pitch: 1, focus: [622, 640], range: 60});
+          CROWD.show(T, {bob: 0.4, dz: (44 + lt * 2) * K, turn: 0, sway: 0.1});
+          at(YOU, 622, 651 + lt * 2, 0);
+          walk(YOU, T, 0.9, 9);
+          SPK.scale.setScalar(SPK.userData.s0 ?? (SPK.userData.s0 = SPK.scale.x));
+          holdUp(YOU, SPK, T, 1.2);
+          OV.statPop({text: '25,000', x: 540, y: 470, lt: lt - 0.9, color: '#ffd23a', size: 170, dur: 9, rise: 30});
+          E.subject(YOU, 'you leading the crowd', {share: [0.0002, 0.001]});
+        },
+        // 10. Penn Station, Track 19, the 10:42 to Ronkonkoma
+        penn(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('penn', /^TRACK$/i, 1.35) - 0.08, wordT('penn', /^THE$/i, 1.95) - 0.06]);
+          inside(1.15);
+          platform(T, {bob: 0.3});
+          put(YOU, ST.X + 10, 11.6, PI);
+          walk(YOU, T, 0.9, 9);
+          SPK.scale.setScalar((SPK.userData.s0 ?? (SPK.userData.s0 = SPK.scale.x)) * 0.8);
+          holdUp(YOU, SPK, T, 1.2);
+          E.lights({p: V(ST.X, 14, 2), i: 45, c: 0xfff0d8, d: 120}, {p: V(ST.X - 40, 14, 2), i: 35, c: 0xfff0d8, d: 120}, {p: V(ST.X + 40, 14, 2), i: 35, c: 0xfff0d8, d: 120});
+          if (n === 0) cam(V(ST.X + 10, 12.5, 23 - 2.5 * sm(lt / 1.3)), V(ST.X + 10, 6, -6), 58);
+          else if (n === 1) cam(V(ST.X - 4, 7.4, 18 - 2 * sm(sl / 0.6)), V(ST.X, 11.6, -3), 50);
+          else cam(V(ST.X + 9.4, 7.6, 21.5 - 2 * sm(sl / 1)), V(ST.X + 10, 11.2, 1.2), 48);
+          E.subject(n === 0 ? YOU : n === 1 ? ST.SIGN : ST.BOARD, n === 0 ? 'you' : n === 1 ? 'Track 19 sign' : 'departure board', {occl: 0.7});
+        },
+        // 11. Murray Hill is empty. One pigeon. Flawless.
+        empty(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('empty', /^FLAWLESS$/i, 1.55) - 0.1]);
+          if (!n) {
+            PL.use('ave_n', {fov: 60 - 30 * sm((lt - 0.45) / 0.9), yaw: -1.6 * sm((lt - 0.45) / 0.9), pitch: -1 - 5.5 * sm((lt - 0.45) / 0.9), focus: [622, 606]});
+            const [x, z] = W(621.6 + lt * 0.35, 606.2);
+            PIGEON.position.set(x, 0, z);
+            PIGEON.rotation.y = PI / 2 - 0.4;
+            PIGEON.visible = true;
+            if (pgMx) pgMx.setTime(T % pgClip.duration);
+            PL.contact(PIGEON, {r: 1.3, opacity: 0.5});
+            E.subject(PIGEON, 'pigeon', {share: [0.0005, 0.002]});
+          } else {
+            PL.use('ave_n', {fov: 34 - 3 * sm(sl / 0.6), yaw: 0, pitch: 0.6, focus: [622, 608]});
+            at(YOU, 622.3, 608.1, 0);
+            face(YOU, 'bliss');
+            YOU.RA.rotation.x = -1.7;
+            YOU.RA.rotation.z = -0.3;
+            const h = hp(YOU);
+            BAGEL2.position.set(h.x + 1.05, h.y - 0.7, h.z + 1.75);
+            BAGEL2.rotation.set(1.2, 0, 0.2);
+            BAGEL2.scale.setScalar((BAGEL.userData.s0 ?? BAGEL.scale.x) * 0.55);
+            BAGEL2.visible = true;
+            E.subject(YOU, 'you with the bagel');
+          }
+        },
+        // 12. the alcohol ban
+        ban(lt, f, T) {
+          noAlcohol();
+          const [n, sl] = sub(lt, [wordT('ban', /^BANNED$/i, 1.2) - 0.1]);
+          inside(1.15);
+          platform(T, {bob: 0.12, clear: [ST.X + 17, 6, 3.5]});
+          E.lights({p: V(ST.X, 14, 2), i: 45, c: 0xfff0d8, d: 120}, {p: V(ST.X + 20, 10, 9), i: 25, c: 0xfff0d8, d: 80});
+          if (!n) {
+            put(YOU, ST.X + 8, 11.2, 0.1);
+            face(YOU, 'shock');
+            fr(YOU, 'close', 0.2, {push: 0.25, f: sl / 0.9});
+            E.subject(YOU, 'you');
+          } else {
+            const cx = ST.X - 53 + 14 * 5; // a column with the notice
+            put(COPS[0], cx + 2.6, 11.6, 0.25);
+            COPS[0].LA.rotation.x = -PI * 0.62;
+            COPS[0].LA.rotation.z = -0.75;
+            face(COPS[0], 'angry');
+            cam(V(cx + 1.0, 6.0, 21 - 1.5 * sm(sl / 1.2)), V(cx + 1.0, 6.3, 5.9), 44);
+            E.subject(COPS[0], 'cop at the NO ALCOHOL sign');
+          }
+        },
+        // 13. the cops take twenty-five thousand High Noons
+        cops(lt, f, T) {
+          noAlcohol();
+          inside(1.15);
+          platform(T, {bob: 0.1});
+          E.lights({p: V(ST.X - 20, 13, 6), i: 45, c: 0xfff0d8, d: 120}, {p: V(ST.X - 30, 8, 12), i: 25, c: 0xfff0d8, d: 80});
+          const x0 = ST.X - 22;
+          KYLES.slice(0, 4).forEach((c, i) => {
+            put(c, x0 + i * 3.1, 10.2 + (i % 2) * 0.5, PI * 0.5 + 0.35);
+            face(c, 'sad');
+            c.RA.rotation.x = -1.3;
+            c.can.visible = lt < 0.35 + i * 0.3;
+          });
+          COPS.forEach((c, i) => {
+            put(c, x0 + 1.6 + i * 3.1, 12.6, PI - 0.5);
+            face(c, 'angry');
+            c.LA.rotation.x = -1.2 + 0.5 * Math.sin(T * 12 + i);
+          });
+          // cans arc into the cop's sack
+          for (let i = 0; i < 5; i++) {
+            const t = (lt * 1.5 + i * 0.2) % 1, k = FLY[i];
+            k.position.set(x0 + 2 + i * 2.1 + t * 6, 4 + Math.sin(t * PI) * 4.5, 10.8 + t * 2);
+            k.rotation.set(t * 9, t * 5, 0);
+            k.visible = true;
+          }
+          cam(V(x0 + 16 - 3 * f, 6.4, 20), V(x0 + 5, 4.6, 10.5), 46);
+          E.subject(COPS[0], 'cops taking cans');
+        },
+        // 14. the pile, seen from New Jersey
+        pile(lt, f, T) {
+          PL.use('nj', {fov: 44, yaw: 0, pitch: -5 + 9 * sm(lt / 1.2), focus: [-3392, 700], range: 20});
+          const p = PL.V3(-3400 + 215, 0, 700);
+          PILE.position.copy(p);
+          PILE.scale.setScalar(1);
+          PILE.visible = true;
+          at(JERSEY, -3393.2, 699.25, PI / 2 + 0.25, 5.1);
+          point(JERSEY, 'RA');
+          face(JERSEY, 'shock');
+          NJSIGN.position.set(W(-3389.5, 701.6)[0], 4.2 * K, W(-3389.5, 701.6)[1]);
+          NJSIGN.rotation.y = -PI / 2;
+          NJSIGN.visible = true;
+          E.subject(PILE, 'pile of cans');
+        },
+        // 15. one Kyle starts crying, then all the Kyles
+        cry(lt, f, T) {
+          noAlcohol();
+          const [n, sl] = sub(lt, [wordT('cry', /^THEN$/i, 1.1) - 0.08]);
+          inside(1.15);
+          platform(T, {bob: 0.05});
+          E.lights({p: V(ST.X + 20, 13, 6), i: 45, c: 0xfff0d8, d: 120}, {p: V(ST.X + 22, 7, 14), i: 30, c: 0xfff0d8, d: 80});
+          const x0 = ST.X + 16;
+          KYLES.forEach((c, i) => {
+            put(c, x0 + (i - 2) * 3.1, 10.6 + Math.abs(i - 2) * 0.7, (2 - i) * 0.16);
+            c.can.visible = false;
+            const crying = n || i === 2;
+            face(c, crying ? 'sad' : 'shock');
+            if (crying) {
+              c.headPivot.rotation.x = 0.28 + 0.06 * Math.sin(T * 16 + i);
+              c.RA.rotation.x = c.LA.rotation.x = -2.1;
+              c.RA.rotation.z = 0.55;
+              c.LA.rotation.z = -0.55;
+              TEARS[i].update(n ? sl + 0.3 : lt);
+            } else yawTo(c, hp(KYLES[2]));
+          });
+          if (!n) fr(KYLES[2], 'close', 0.1, {push: 0.3, f: sl / 1.1});
+          else cam(V(x0 + 1.5, 6.2, 22 - 1.5 * sm(sl / 1)), V(x0, 4.6, 10.5), 52);
+          E.subject(KYLES[2], 'crying Kyle');
+        },
+        // 16. the surge
+        wave(lt, f, T) {
+          noAlcohol();
+          const [n, sl] = sub(lt, [wordT('wave', /^YOU$/i, 0.95) - 0.08]);
+          inside(1.15);
+          E.lights({p: V(ST.X - 8, 13, 4), i: 45, c: 0xfff0d8, d: 120}, {p: V(ST.X - 8, 8, 12), i: 30, c: 0xfff0d8, d: 80});
+          const k = sm(lt / 2.4);
+          platform(T, {bob: 0.45, surge: 2.2 * k});
+          // you, flat on a wave of pleather, going into the train face first
+          const y = 6.9 + Math.sin(T * 9) * 0.3, z = 7 - 12 * k;
+          put(YOU, DOOR + 0.5, z, PI, y);
+          YOU.root.rotation.x = PI / 2 - 0.12;
+          YOU.RA.rotation.x = YOU.LA.rotation.x = -PI * 0.9;
+          face(YOU, 'shout');
+          MRS.forEach((c, i) => {
+            put(c, DOOR + (i - 1) * 2.6, z + 1.2 + i * 0.4, PI);
+            c.RA.rotation.x = c.LA.rotation.x = -PI * 0.95;
+            walk(c, T + i, 0.6, 12);
+            c.RA.rotation.x = c.LA.rotation.x = -PI * 0.95;
+            face(c, 'shout');
+          });
+          if (!n) cam(V(DOOR + 9, 10, z + 3), V(DOOR + 0.5, 7.2, z - 1.5), 52);
+          else cam(V(DOOR + 0.5, 13.2, z + 5.5), V(DOOR + 0.5, 6, z - 3), 54);
+          E.shake = 0.1;
+          E.subject(YOU, 'you on the crowd');
+        },
+        // 17. the doors close
+        doors(lt, f, T) {
+          inside(1.0);
+          E.lights({p: V(DOOR, 9, 6), i: 35, c: 0xfff0d8, d: 80});
+          platform(T, {n: 0});
+          put(YOU, DOOR + 0.5, -6.6, 0, 0.9);
+          face(YOU, 'shock');
+          YOU.RA.rotation.x = YOU.LA.rotation.x = -PI * 0.55;
+          YOU.RA.rotation.z = -0.5;
+          YOU.LA.rotation.z = 0.5;
+          ST.TRAIN.position.x = -(Math.max(0, lt - 0.5) ** 2) * 40;
+          YOU.g.position.x += ST.TRAIN.position.x;
+          cam(V(DOOR + 0.5 + ST.TRAIN.position.x * 0.5, 6.2, 5.5), V(DOOR + 0.5 + ST.TRAIN.position.x * 0.8, 5.6, -7), 46);
+          E.subject(YOU, 'you in the train door', {occl: 0.8});
+        },
+        // 18. Ronkonkoma
+        wake(lt, f, T) {
+          mood('day');
+          const k = sm((lt - 0.25) / 0.3);
+          put(YOU, RK.X - 14, 4.6, PI - 0.2);
+          if (k < 0.5) {
+            YOU.root.rotation.x = -PI / 2;
+            YOU.g.position.y = 0.6;
+            face(YOU, 'sleep');
+          } else {
+            sit(YOU);
+            YOU.g.position.y = -1.9;
+            face(YOU, 'shock');
+            YOU.headPivot.rotation.y = Math.sin((lt - 0.5) * 9) * 0.5 * Math.max(0, 1 - (lt - 0.5) / 0.8);
+          }
+          cam(V(RK.X - 14.5 + 2 * sm(lt / 1.3), 3.6, -4.5), V(RK.X - 15.5, 4.6, 9), 56 - 6 * sm(lt / 1.3));
+          E.subject(YOU, 'you');
+        },
+        // 19. Kyle's mom, the minivan, the baked ziti
+        mom(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('mom', /^SHE$/i, 1.3) - 0.08]);
+          mood('day');
+          put(MOM, RK.X + 12.5, 27.5, PI + 0.5, -3.95);
+          put(KYLES[0], RK.X + 16.5, 29.5, PI + 0.3, -3.95);
+          KYLES[0].can.visible = false;
+          face(KYLES[0], 'grin');
+          face(MOM, 'smile');
+          ZITI.visible = true;
+          if (!n) {
+            E.wave(MOM, T, 'RA');
+            ZITI.position.set(RK.X + 4, -99, 0);
+            cam(V(RK.X + 21 - 3 * sm(lt / 1.2), -0.4, 13), V(RK.X + 13, -0.9, 31), 52);
+            E.subject(MOM, "Kyle's mom");
+          } else {
+            MOM.RA.rotation.x = MOM.LA.rotation.x = -1.2;
+            const h = hp(MOM);
+            ZITI.position.set(h.x - 0.75, h.y - 3.2, h.z - 2.0);
+            ZITI.rotation.y = 0.5;
+            STEAM.update(sl + 0.6, {at: ZITI.position.clone().add(V(0, 1.2, 0))});
+            cam(V(h.x - 5.4 + 0.8 * sm(sl / 0.8), h.y + 0.6, h.z - 9.5 + 1.2 * sm(sl / 0.8)), ZITI.position.clone().add(V(0, 1.2, 0)), 40);
+            E.subject(ZITI, 'baked ziti');
+          }
+        },
+        // 20. the finished basement
+        basement(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('basement', /^RENT$/i, 1.45) - 0.08]);
+          inside(1.25);
+          E.lights({p: V(BX - 7, 9, -6), i: 25, c: 0xff6ab0, d: 60}, {p: V(BX + 6, 9, 0), i: 35, c: 0xffe2b0, d: 70});
+          put(YOU, BX + 1, 1.5, 0.05);
+          face(YOU, n ? 'bliss' : 'shock');
+          YOU.headPivot.rotation.y = n ? 0 : -0.9 + 1.8 * sm(lt / 1.2);
+          if (!n) cam(V(BX + 3 - 3 * sm(lt / 1.4), 6.2, 16.5), V(BX - 2, 4.6, -6), 60);
+          else {
+            fr(YOU, 'close', 0.15, {push: 0.2, f: sl / 0.6});
+            OV.statPop({text: 'RENT: $0', x: 540, y: 520, lt: sl - 0.05, color: '#5dff7a', size: 150, dur: 9, rise: 30});
+          }
+          E.subject(YOU, 'you in the basement');
+        },
+        // 21. forty-three hundred for a room with a fake wall
+        rent(lt, f, T) {
+          inside(1.0);
+          E.lights({p: V(RX - 1, 9, 3), i: 24, c: 0xfff0e0, d: 50});
+          put(YOU, RX - 0.6, 0.6, -0.25);
+          face(YOU, 'tired');
+          FLEX.rotation.z = Math.sin(T * 7) * 0.035 + 0.05 * Math.sin(T * 23) * Math.max(0, 1 - lt / 0.6);
+          yawTo(YOU, V(RX + 3.4, 6, 0.5));
+          cam(V(RX - 0.4, 6.4, 15 - 2 * sm(lt / 1.5)), V(RX + 0.6, 5, 0), 50);
+          OV.statPop({text: '$4,300', x: 560, y: 470, lt: lt - 0.35, color: '#ff3b4a', size: 170, dur: 9, rise: 30});
+          E.subject(FLEX, 'the fake wall', {occl: 0.7});
+        },
+        // 22. so you never go back
+        stay(lt, f, T) {
+          inside(1.25);
+          E.lights({p: V(BX - 7, 9, -6), i: 25, c: 0xff6ab0, d: 60}, {p: V(BX + 6, 9, 0), i: 35, c: 0xffe2b0, d: 70});
+          E.seat(YOU, V(BX + 7.5, 2.1, -5.6), 0);
+          face(YOU, 'bliss');
+          YOU.RA.rotation.x = YOU.LA.rotation.x = -1.15;
+          ZITI.visible = true;
+          const h = hp(YOU);
+          ZITI.position.set(h.x, h.y - 3.4, h.z + 1.9);
+          ZITI.rotation.y = 0;
+          STEAM.update(lt + 0.6, {at: ZITI.position.clone().add(V(0, 1.2, 0))});
+          cam(V(BX + 9.5 - 1.2 * f, 5.4, 4.5 - 1.2 * f), V(BX + 7.4, 4.3, -5.6), 46);
+          E.subject(YOU, 'you with the ziti');
+        },
+        // 23. next SantaCon
+        end(lt, f, T) {
+          const t1 = wordT('end', /^THREE$/i, 1.05) - 0.08, t2 = wordT('end', /^HEADED$/i, 2.55) - 0.08, t3 = wordT('end', /^MURRAY$/i, 3.75) - 0.12;
+          const [n, sl] = sub(lt, [t1, t2, t3]);
+          if (n < 2) {
+            mood('day');
+            put(YOUS, RK.X + 12, 5.2, PI - 0.15);
+            idle(YOUS, T);
+            face(YOUS, 'grin');
+            if (n === 0) cam(V(RK.X + 13.5 - 1.5 * sm(lt / 1), 4.6, -5), V(RK.X + 12.5, 5.2, 8.5), 56);
+            else {
+              drink(YOUS, T * 1.3);
+              fr(YOUS, 'close', 0.25, {push: 0.25, f: sl / 1.3});
+            }
+            E.subject(YOUS, 'you as a Santa');
+          } else if (n === 2) {
+            PL.use('ave_n', {fov: 40 - 4 * sm(sl / 1.1), yaw: 0, pitch: 0.4, focus: [622, 607]});
+            street(T, {bob: 0.32});
+            at(YOUS, 622.2, 608.0, 0);
+            cheer(YOUS, T);
+            face(YOUS, 'shout');
+            [[619.2, 607.2], [625.3, 607.4]].forEach(([x, z], i) => {
+              const c = at(KYLES[i], x, z, i ? -0.25 : 0.25);
+              cheer(c, T, i + 1);
+              face(c, 'shout');
+            });
+            E.subject(YOUS, 'you among the Santas');
+          } else {
+            // back at the hook frame: the avenue from the window, with the next tenant
+            PL.use('window', {fov: 66 - 6 * sm(sl / 1.1), yaw: 3, pitch: -3, focus: [622, 585]});
+            street(T, {bob: 0.3});
+            E.subject(CROWD_ANCHOR, 'santas');
+          }
+        }
+      };
+      // things the shots refer to, built after the shot table so the table reads top to bottom
+      const CROWD_ANCHOR = new THREE.Mesh(new THREE.BoxGeometry(18 * K, 5.9, 24 * K), new THREE.MeshBasicMaterial({visible: false}));
+      CROWD_ANCHOR.position.set(...[W(622, 585)[0], 3, W(622, 585)[1]]);
+      scene.add(CROWD_ANCHOR);
+      const FLY = [0, 1, 2, 3, 4].map(() => {
+        const k = CAN0.clone();
+        scene.add(k);
+        hide(k);
+        return k;
+      });
+      const TEARS = KYLES.map(c => PX.tears(c));
+      const STEAM = PX.add('smoke', {at: V(0, 0, 0), rate: 14, life: [0.7, 1.2], size: [0.5, 1.6], vel: [0, 1.6, 0], color: [[0, 1, 1, 1, 0], [0.2, 1, 1, 1, 0.35], [1, 1, 1, 1, 0]]});
+      await E.run(shots, {
+        reset() {
+          ST.TRAIN.position.x = 0;
+          for (const c of [...KYLES, ...MRS, YOUS]) c.can.visible = true;
+        }
+      });
+    </script>
+  </body>
+</html>
