@@ -9,7 +9,7 @@
 #   2 timings  mlx_whisper word timestamps -> voice.json — skipped when voice.json is newer than voice.wav
 #   3 sfx      <story>/sounds.py (reelkit/audio/sfx.py Track; older reels: audio/build_audio.py) -> audio/sfx.wav
 #   4 review   reelkit/review.sh -> <story>/review.png (one still per shot; Read it before trusting the render)
-#   5 render   reelkit/render_fast.mjs --workers 4 --cache <story> [--draft]  (only shots whose code/timing/captions changed re-render)
+#   5 render   reelkit/render_fast.mjs --cache <story> [--draft]  (only shots whose code/timing/captions changed re-render)
 #   6 mix      reelkit/mix_ig.sh AUDIO_ONLY=1 (voice + sfx + music bed, -14 LUFS) -> <story>/.mix.m4a
 #   7 encode   reelkit/encode_final.sh render + mix -> $OUTDIR/<name>.mp4 (x264 crf 16 veryfast) + <name>-preview.mp4 (VideoToolbox, <30 MB)
 #   8 check    python3 reelkit/check.py <video> <story>  (if that file exists)
@@ -45,7 +45,7 @@ if [ -z "$REUSE" ]; then step "review sheet"; chrome reelkit/review.sh "$SCENE" 
 SECS=$(python3 -c "import json,math;print(math.ceil(json.load(open('$STORY/timing.json'))['total']*10)/10)")
 RAW="$STORY/${NAME}_render.mp4"
 if [ -n "$REUSE" ] && [ -f "$RAW" ]; then step "render: reusing $RAW"
-else step "render ${SECS}s ${DRAFT:-final}"; chrome node reelkit/render_fast.mjs "$SCENE" "$SECS" "$RAW" --workers 4 $DRAFT ${CACHE[@]+"${CACHE[@]}"} ${RF[@]+"${RF[@]}"}; fi
+else step "render ${SECS}s ${DRAFT:-final}"; chrome node reelkit/render_fast.mjs "$SCENE" "$SECS" "$RAW" $DRAFT ${CACHE[@]+"${CACHE[@]}"} ${RF[@]+"${RF[@]}"}; fi
 MIX="$STORY/.mix.m4a"
 step "mix (instagram chain + music bed, audio only)"; AUDIO_ONLY=1 reelkit/mix_ig.sh "$RAW" "$STORY" "$MIX"
 step "encode final + preview (parallel, hardware decode)"; reelkit/encode_final.sh "$RAW" "$MIX" "$OUT/$NAME.mp4" "$OUT/$NAME-preview.mp4"; rm -f "$MIX"

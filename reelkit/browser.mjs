@@ -128,3 +128,30 @@ export async function openScene(browser, url, {dsf = 1, timeout = 120000, onPage
   page.ready = true;
   return page;
 }
+
+/** What WebGL runs on in headless Chrome here: {renderer, software}. software = no usable GPU (SwiftShader/llvmpipe). */
+export async function gpuInfo() {
+  const browser = await launch({args: ['--no-sandbox']});
+  try {
+    const page = await browser.newPage();
+    const renderer = await page.evaluate(() => {
+      const gl = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl');
+      if (!gl) return '';
+      const x = gl.getExtension('WEBGL_debug_renderer_info');
+      return String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+    });
+    return {renderer, software: !renderer || /swiftshader|llvmpipe|software|basic render/i.test(renderer)};
+  } finally {
+    await browser.close();
+  }
+}
+
+/** How many Chrome render workers this machine can take. 4 on a 16 GB Apple Silicon Mac (the measured sweet spot),
+ *  fewer with less RAM or fewer cores, 1 when Chrome renders in software (it already uses every core). */
+export async function pickWorkers(max = 4) {
+  const os = await import('os');
+  const gb = os.totalmem() / 2 ** 30;
+  const info = await gpuInfo().catch(() => ({renderer: 'unknown', software: false}));
+  const n = info.software ? 1 : Math.max(1, Math.min(max, Math.floor(gb / 4), Math.floor(os.cpus().length / 2)));
+  return {n, gb, ...info};
+}
