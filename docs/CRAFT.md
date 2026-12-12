@@ -84,6 +84,11 @@ QA before sending: `reelkit/check.sh <video> reels/<name>` writes `check/report.
 then tile the whole video and look at it:
 `ffmpeg -i X.mp4 -vf "fps=3,scale=96:-1,tile=18x10" -frames:v 1 scan.png`.
 
+Then get a first-time viewer's account: `reelkit/critic.sh <name>` writes `reels/<name>/critic/critic.md`. The rubric
+grades the script and `check.sh` measures the file; neither asks whether the picture shows what the narrator is saying.
+The critic does, blind (it never sees the script), and its checklist is the owner's own recurring complaints
+(`reelkit/critic/watch.md`). It sees stills, so it can't judge motion, voice or music quality.
+
 ## 5. Sound
 
 - Voice: ElevenLabs (`ELEVENLABS_API_KEY` in `.env`) through `reelkit/audio/voicebuild.py`; one narrator, extra

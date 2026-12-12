@@ -43,6 +43,8 @@ library/features.csv
 **/subject_check/
 **/subject_check.md
 **/subject_check.json
+# generated: cold-watch critic packs and reports (reelkit/critic.sh)
+reels/*/critic/
 .find_*/
 .props_*/
 
