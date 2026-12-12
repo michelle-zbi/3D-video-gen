@@ -25,8 +25,9 @@ Checks (each gets a number and pass/warn/fail; the score /100 is the weighted su
   black/freeze  ffmpeg blackdetect + held frames (zero motion >= 0.5 s)
   captions    samples mid-word frames, looks for white text with a dark outline in y 900-1450
   file        1080x1920, 30 fps, h264 yuv420p, faststart, size; <name>-preview.mp4 < 30 MB if present
-  occlusion   5 fps scan: FAIL when >= 72% of the frame is flat (no gradient), or >= 90% is one colour after a blur (textured
-              wall/carpet over the lens), for >= 0.4 s = camera inside/against geometry; WARN >= 65% flat / 85% one colour
+  occlusion   10 fps scan: FAIL when >= 72% of the frame is flat (no gradient), or >= 90% is one colour after a blur (textured
+              wall/carpet over the lens), for >= 0.4 s = camera inside/against geometry; WARN >= 65% flat / 85% one colour,
+              or fully blocked for only 0.1-0.4 s (something sweeps across the lens)
 After reading the report, an LLM reviewer should Read check/sheet.png, the hook_*.png frames and loop.png.
 Pure ffmpeg + numpy + stdlib; one decode pass of the video (~10-20 s for a 2-min reel)."""
 import sys, os, json, re, struct, subprocess, tempfile, argparse, time
@@ -393,9 +394,9 @@ def main():
     for a0, b0 in bad_black: R.fix(7 if a0 < 0.1 else 3, f"black {a0:.1f}-{b0:.1f}s -> remove unless it is a deliberate beat")
 
     # ---------- camera inside / against geometry ----------
-    # 5 fps, 108x192 RGB. A frame is "blocked" when most of it (caption band excluded) has almost no gradient: the camera sits
+    # 10 fps (5 fps missed a 0.2 s pillar wipe in santacon at 38 s), 108x192 RGB. A frame is "blocked" when most of it (caption band excluded) has almost no gradient: the camera sits
     # inside a mesh, against a wall/curtain/body, or a big object fills the lens. Pure black (planned beats, handled above) is skipped.
-    OW, OH, OF = 108, 192, 5
+    OW, OH, OF = 108, 192, 10
     raw = run(['ffmpeg', '-v', 'error', '-i', video, '-vf', f'fps={OF},scale={OW}:{OH}', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']).stdout
     ofr = np.frombuffer(raw, np.uint8)[:len(raw) // (OW * OH * 3) * OW * OH * 3].reshape(-1, OH, OW, 3).astype(np.float32)
     omask = np.ones((OH - 1, OW - 1), bool); omask[int(OH * .66):int(OH * .80)] = False
@@ -414,21 +415,25 @@ def main():
     # FAIL: >= 72% of the frame flat for >= 0.4 s (camera in a mesh / against a body or curtain / prop over the lens; tuned on
     # reels/thankful, where every such span was >= 72%). WARN: >= 65% (busy-but-dim inserts such as a sign on wallpaper sit ~60-65%).
     BLOCK, SOFT = 0.72, 0.65
-    def spans(th):
+    def spans(th, lo=.4, hi=1e9):
         out, i = [], 0
         while i < len(flat_f):
             if flat_f[i] >= th and lum_f[i] >= 2:
                 j = i
                 while j < len(flat_f) and flat_f[j] >= th and lum_f[j] >= 2: j += 1
-                if j - i >= 2: out.append((i / OF, j / OF, max(flat_f[i:j])))
+                if lo - 1e-6 <= (j - i) / OF < hi: out.append((i / OF, j / OF, max(flat_f[i:j])))
                 i = j
             else: i += 1
         return out
     blocked = spans(BLOCK); soft = [x for x in spans(SOFT) if not any(a0 <= x[0] < b0 or x[0] <= a0 < x[1] for a0, b0, _ in blocked)]
-    v = FAIL if blocked else WARN if soft else PASS
-    R.add('occlusion', 'Camera inside/against geometry', v, f'{len(blocked)} spans >= {BLOCK:.0%} flat, {len(soft)} spans >= {SOFT:.0%} (each >= 0.4 s)',
+    # brief: fully blocked for 0.1-0.4 s (something sweeps across the lens mid-move). Visible as a flash of nothing: WARN, look at it.
+    brief = spans(BLOCK, .1, .4)
+    v = FAIL if blocked else WARN if soft or brief else PASS
+    R.add('occlusion', 'Camera inside/against geometry', v, f'{len(blocked)} spans >= {BLOCK:.0%} flat, {len(soft)} spans >= {SOFT:.0%} (each >= 0.4 s), {len(brief)} brief (0.1-0.4 s)',
           '; '.join([f"camera inside/against geometry at t={a0:.1f}-{b0:.1f}s ({shot_span(a0, b0)}, {m:.0%} flat)" for a0, b0, m in blocked] +
-                    [f"mostly flat frame at t={a0:.1f}-{b0:.1f}s ({shot_span(a0, b0)}, {m:.0%} flat; look at it)" for a0, b0, m in soft]) or 'none', 10)
+                    [f"mostly flat frame at t={a0:.1f}-{b0:.1f}s ({shot_span(a0, b0)}, {m:.0%} flat; look at it)" for a0, b0, m in soft] +
+                    [f"lens blocked briefly at t={a0:.1f}-{b0:.1f}s ({shot_span(a0, b0)}, {m:.0%} flat)" for a0, b0, m in brief]) or 'none', 10)
+    for a0, b0, m in brief: R.fix(5, f"lens blocked for {b0 - a0:.1f}s at t={a0:.1f}s in '{shot_span(a0, b0)}' -> something sweeps across the camera (pillar, wall, body); move the camera path or the object")
     for a0, b0, m in blocked: R.fix(9, f"camera inside/against geometry at t={a0:.1f}-{b0:.1f}s in '{shot_span(a0, b0)}' -> move the camera off the mesh / hide the occluder; extract frames at 15 fps and look")
     for a0, b0, m in soft: R.fix(3, f"mostly flat frame at t={a0:.1f}-{b0:.1f}s in '{shot_span(a0, b0)}' -> check for a prop/body over the lens")
 

@@ -93,6 +93,49 @@ Open the repo and ask for a reel, e.g. *"make a 60 s reel: in this town, every t
 it reads the same docs listed above. The agent shows you the script before it builds anything, and reads its own
 review sheets and QA reports before calling a render done.
 
+## What costs tokens (and how to skip it)
+
+Rendering, voice, timing, sound and the QA scripts run locally and use no model tokens. Tokens are spent in two places:
+by the coding agent, if you have one write the script and build the scene, and by the cold-watch critic, the only
+script here that calls a model itself. Every one of these is optional.
+
+| Step | Tokens | Time | To spend less |
+|---|---|---|---|
+| Script, research, scene build, reading review sheets (a coding agent following `make-reel`) | the large one, and not measured per step. One session that built `reels/santacon` end to end used about 170,000 output tokens and 400,000 fresh input tokens over 1 h 45 min in its main session, plus cached re-reads of its own context | hours | Write `lines.txt` and the scene yourself ("Make your own reel" above), or have the agent do only the script |
+| `grade_script.py`, `find.mjs`, `review.sh`, `subject_check.mjs`, `asset_check.mjs` | 0 | seconds each | |
+| Voice | 0 model tokens; ElevenLabs credits if you set a key | | No key, or `VOICE_TTS=say`: free system voice |
+| `make_reel2.sh` render, mix, encode | 0 | a 60 s reel: about 45 s final or 20 s `--draft` on an M1 Pro with 16 GB; far slower without a GPU | `--draft` |
+| `check.sh`, `motion_score.py` | 0 | 10–20 s | |
+| `critic.sh` cold watch | see below | see below | see below |
+
+### The cold-watch critic
+
+`reelkit/critic.sh <name>` shows a rendered reel to a model that has never seen the script (stills at 2 per second
+plus the narration) and writes `reels/<name>/critic/critic.md`: for every line, what is on screen and whether it shows
+what the narrator names. It needs the `claude` CLI. Each run appends its token count, time and result to
+`reels/<name>/critic/runs.jsonl`.
+
+Measured on `reels/santacon` (55 s, 23 lines) on 2026-12-12. Tokens are input plus output; cost is the list price the
+CLI reported, and on a subscription it counts against your usage instead. Building the frame pack adds about 7 s.
+
+| Command | Tokens | Time | Cost | Notes |
+|---|---|---|---|---|
+| `critic.sh <name>` (Fable 5.2) | 44,000 | 55 s | $0.73 | the default: one viewer, whole reel |
+| `--model sonnet` (Sonnet 5.5) | 43,000 | 34 s | $0.17 | found the same main problems; our pick when cost matters |
+| `--model haiku` (Haiku 5.5) | 61,000 | 95 s | $0.02 | marked 20 of 23 lines as a problem, so it does not separate good shots from bad |
+| `--fps 1` | 31,000 | 91 s | $0.67 | half the frames; can miss a fault that lasts under a second |
+| `--shots a,b` (two shots) | 16,000 | 23 s | $0.17 | re-check after a fix; merged into the last full watch |
+| `--to 5` | 18,000 | 18 s | $0.20 | the opening only |
+| `--runs 3` | 132,000 | 57 s | $2.07 | three viewers at once; what all three report is listed first |
+| `--runs 3 --model sonnet` | 128,000 | 30 s | $0.48 | |
+| `--no-agent` | 0 | 7 s | $0 | frame pack and music-bed check only; hand `critic/pack` to any model yourself |
+
+How far to trust it: six separate one-viewer watches of the same file put the picture match anywhere from 8 to 15 of 23, because
+the line between "shown" and "partly shown" is a judgement. The same handful of problems came back in almost every run
+(here: the pleather pants, the blank cans, the crowd-surf into the train, the minivan). So read it as a list of things to look at,
+not as a score, and use `--runs 3` when you want to know which items are solid. It sees stills, so it can't judge
+motion, voice or music.
+
 ## Examples
 
 | Reel | What it shows |
@@ -115,6 +158,7 @@ reelkit/new_reel.sh <name> day|night        # scaffold reels/<name>/
 reelkit/review.sh <name>                    # contact sheet -> reels/<name>/review.png
 reelkit/make_reel2.sh <name> [--draft]      # voice -> whisper -> sfx -> review -> render -> mix -> $OUTDIR (default renders/)
 reelkit/check.sh <video> reels/<name>       # pre-send QA report
+reelkit/critic.sh <name>                    # cold watch: a blind first-time viewer -> reels/<name>/critic/critic.md (uses tokens)
 node reelkit/render_fast.mjs reels/<name>/scene.html <secs> <out.mp4> [--draft|--4k] [--start s --end s]
 OUTDIR=<dir> node reelkit/stills.js reels/<name>/scene.html <t> [t ...]
 ```

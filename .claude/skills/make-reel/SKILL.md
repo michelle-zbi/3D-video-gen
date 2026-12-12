@@ -60,6 +60,15 @@ Premise or topic, audience profile (`docs/AUDIENCES.md`: `kids` or `general`; as
 - `reelkit/check.sh <video> reels/<name>` → fix every FAIL in `check/report.md`.
 - `python3 reelkit/motion_score.py <video> reels/<name>/timing.json` → fix dead windows.
 - Tile the whole video at 3 fps and look at it (command in CRAFT.md §4) before handing it over.
+- Cold watch: `reelkit/critic.sh <name>` (about 2 min, no Chrome). A fresh agent that has never seen the script watches
+  the render as stills plus the narration and says, line by line, what is on screen and whether it shows what the
+  narrator names. Read `reels/<name>/critic/critic.md`, look at the frames it points to (`critic/pack/sheet_*.jpg`),
+  fix what is real, re-render those shots and re-check just them (`--shots a,b`). It is a list of things to look at, not
+  a score: the match count moves by several lines between runs on the same file. `--runs 3` asks three viewers and puts
+  what all of them reported first; those items repeat run to run. Token cost and cheaper settings: README, "What costs
+  tokens". Don't run
+  the watch yourself: you know the script, so you see what you meant. Without the `claude` CLI, use `--no-agent` and
+  give `critic/pack` to a fresh subagent (steps in `reelkit/critic/critic.py`).
 
 ### 6. Deliver
 Give the video plus a ready-to-post caption with ≥ 5 hashtags and any CC-BY credits. Report the render time.
@@ -72,6 +81,9 @@ After it ships, harvest reusable pieces into `reelkit/` and add a line to KIT.md
   `http://localhost:8002/reelkit/player.html?scene=/reels/<name>/scene.html` (voice + sfx, shot list, scrub, free
   camera; **Copy camera** gives a `cam(V(..),V(..),fov)` line to paste into a shot). Don't kill a server someone
   already has running; use another port.
+- Feedback given in chat: when the owner comments on a reel in conversation ("the pizza doesn't look like pizza", "frame
+  23 is a brown wall"), append it to `reels/<name>/notes.md` under a `## From chat` heading with the date, the time in
+  the video or shot if known, and their words unchanged. Do this before fixing it, so feedback is kept in one place.
 - Review notes: viewers press N in the player to leave notes → `reels/<name>/notes.md` + `notes/<id>.jpg`. When asked
   to "fix the notes", read both, fix each, re-review, then set `"done": true` for that id in `notes.json`. Don't delete
   notes. If a note says something was too small, hidden or hard to see, also add `E.subject(...)` to that shot so the
