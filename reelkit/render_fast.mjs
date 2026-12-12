@@ -53,7 +53,8 @@ if (AUTO?.software)
     `render_fast: no GPU for Chrome on this machine (WebGL renderer: ${AUTO.renderer || 'none'}), rendering in software with 1 worker.\n` +
       `  This is slow (about 2 min per 7 s of final 1080p on 4 cores). Use --draft, or render on a machine with a GPU.`
   );
-else if (AUTO && AUTO.n < 4) console.error(`render_fast: ${AUTO.n} worker(s) for ${AUTO.gb.toFixed(0)} GB RAM / ${os.cpus().length} cores (override: WORKERS=N)`);
+else if (AUTO && AUTO.n < 4)
+  console.error(`render_fast: ${AUTO.n} worker(s) for ${AUTO.gb.toFixed(0)} GB RAM / ${os.cpus().length} cores (override: WORKERS=N)`);
 const K4 = !!opt('--4k', false);
 const DSF = draft ? 0.5 : K4 ? 2 : 1;
 const ENC = opt('--x264', false) ? 'x264' : opt('--enc', K4 || process.platform !== 'darwin' ? 'x264' : 'vt'); // VideoToolbox is macOS-only
@@ -477,7 +478,12 @@ async function worker(w) {
         pr,
         new Promise((_, rej) =>
           setTimeout(
-            () => rej(new Error(`worker ${w}: ${what} timed out at frame ${i} (Chrome is too slow here: close other headless Chrome renders, or try WORKERS=1 and --draft)`)),
+            () =>
+              rej(
+                new Error(
+                  `worker ${w}: ${what} timed out at frame ${i} (Chrome is too slow here: close other headless Chrome renders, or try WORKERS=1 and --draft)`
+                )
+              ),
             90000
           )
         )
