@@ -21,7 +21,7 @@
 // ffmpeg and removes the temp dir; the cache keeps only complete segments.
 // Parallel: N headless Chrome instances pull frame chunks from a shared queue; each chunk streams JPEG frames straight into its own
 // ffmpeg (no PNGs on disk); segments are concatenated losslessly (-c copy) at the end.
-import {serveRoot, launch, openScene} from './browser.mjs';
+import {serveRoot, launch, openScene, pickWorkers} from './browser.mjs';
 import {cutTimes} from './timing.mjs';
 import fs from 'fs';
 import path from 'path';
@@ -44,7 +44,17 @@ if (!scene || !secs || !out) {
 }
 const draft = !!opt('--draft', false);
 const FPS = +opt('--fps', draft ? 15 : 30);
-const W = Math.max(1, +opt('--workers', 4)); // 4 is the sweet spot on M1 Pro (3 was best only while libx264 ate the CPU); 5-6 are slower (GPU contention)
+// workers: --workers N or WORKERS=N, else picked for this machine (4 is the sweet spot on a 16 GB M1 Pro; 5-6 are slower, GPU contention)
+const WANT = +opt('--workers', process.env.WORKERS || 0);
+const AUTO = WANT >= 1 ? null : await pickWorkers(4);
+const W = AUTO ? AUTO.n : Math.max(1, WANT);
+if (AUTO?.software)
+  console.error(
+    `render_fast: no GPU for Chrome on this machine (WebGL renderer: ${AUTO.renderer || 'none'}), rendering in software with 1 worker.\n` +
+      `  This is slow (about 2 min per 7 s of final 1080p on 4 cores). Use --draft, or render on a machine with a GPU.`
+  );
+else if (AUTO && AUTO.n < 4)
+  console.error(`render_fast: ${AUTO.n} worker(s) for ${AUTO.gb.toFixed(0)} GB RAM / ${os.cpus().length} cores (override: WORKERS=N)`);
 const K4 = !!opt('--4k', false);
 const DSF = draft ? 0.5 : K4 ? 2 : 1;
 const ENC = opt('--x264', false) ? 'x264' : opt('--enc', K4 || process.platform !== 'darwin' ? 'x264' : 'vt'); // VideoToolbox is macOS-only
@@ -468,7 +478,12 @@ async function worker(w) {
         pr,
         new Promise((_, rej) =>
           setTimeout(
-            () => rej(new Error(`worker ${w}: ${what} timed out at frame ${i} (GPU contention? close other headless Chrome renders)`)),
+            () =>
+              rej(
+                new Error(
+                  `worker ${w}: ${what} timed out at frame ${i} (Chrome is too slow here: close other headless Chrome renders, or try WORKERS=1 and --draft)`
+                )
+              ),
             90000
           )
         )
