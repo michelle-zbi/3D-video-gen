@@ -1,0 +1,25 @@
+# audience: general | format: 2nd-person escalation chain (FORMATS #3), current-event hook (SantaCon NYC, Sat Dec 12 2026), ~45 s, cut every ~1.7 s
+# POV: a Murray Hill resident | fake logic: "nobody from Long Island can resist Mr. Brightside" | ending lands on line 1's last words ("Third Avenue in fucking Murray Hill") | profanity as rhythm
+hook|It's SantaCon, and you live on Third Avenue in fucking Murray Hill.
+bagel|It's 9 a.m. There are four thousand Santas between you and your bagel.
+kyle|Every one is a 22-year-old named Kyle from Long Island, three High Noons deep.
+pleather|Every Mrs. Claus is in Zara pleather pants. Not one fucking coat.
+logic|Wait. Nobody from Long Island can resist Mr. Brightside.
+speaker|So you, a certified problem solver, hang a speaker out your window and hit play.
+turn|Four thousand Santas turn around at the exact same fucking time.
+piper|You walk it down Third Avenue like the Pied fucking Piper.
+grow|By 34th Street, you've got all twenty-five thousand.
+penn|Straight into Penn Station. Track 19. The 10:42 to Ronkonkoma.
+empty|Murray Hill is empty. You can hear one pigeon. Flawless.
+ban|Wait. Fuck. The MTA banned alcohol on the Long Island Rail Road.
+cops|The cops take twenty-five thousand High Noons at once.
+pile|The pile is so big you can see it from New Jersey.
+cry|One Kyle starts crying. Then all the Kyles are crying.
+wave|The crowd surges. You go into the train face first on a wave of pleather.
+doors|The doors close.
+wake|You wake up in fucking Ronkonkoma.
+mom|Kyle's mom picks you up in the minivan. She made baked ziti.
+basement|There's a finished basement. It has a bar. Rent is zero.
+rent|You pay forty-three hundred for a room with a fake wall.
+stay|So you never go back.
+end|Next SantaCon, you're three High Noons deep on the 8:12 to Penn, headed for Third Avenue in fucking Murray Hill.

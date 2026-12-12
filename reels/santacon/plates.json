@@ -1,0 +1,92 @@
+{
+ "ave_n": {
+  "pos": [
+   622.5,
+   1.75,
+   612
+  ],
+  "look": [
+   621.5,
+   6.5,
+   480
+  ],
+  "fov": 78,
+  "time": "midday",
+  "traffic": false
+ },
+ "window": {
+  "pos": [
+   607.8,
+   10.5,
+   604
+  ],
+  "look": [
+   628,
+   1.0,
+   578
+  ],
+  "fov": 80,
+  "time": "midday",
+  "traffic": false
+ },
+ "across": {
+  "pos": [
+   612.2,
+   1.75,
+   600
+  ],
+  "look": [
+   640,
+   4.2,
+   597
+  ],
+  "fov": 78,
+  "time": "midday",
+  "traffic": false
+ },
+ "high": {
+  "pos": [
+   622,
+   42,
+   690
+  ],
+  "look": [
+   622,
+   0,
+   590
+  ],
+  "fov": 70,
+  "time": "midday",
+  "traffic": false
+ },
+ "nj": {
+  "pos": [
+   -3400,
+   8,
+   700
+  ],
+  "look": [
+   -1200,
+   160,
+   700
+  ],
+  "fov": 50,
+  "time": "midday",
+  "traffic": false
+ },
+ "up": {
+  "pos": [
+   615.5,
+   1.6,
+   603.2
+  ],
+  "look": [
+   606.5,
+   10.6,
+   601.3
+  ],
+  "fov": 70,
+  "time": "midday",
+  "traffic": false
+ }
+}

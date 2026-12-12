@@ -64,6 +64,8 @@ New code imports the new paths.
 - `voicebuild.build(__file__, NARR, split=, pause=)`: the narration builder (cached clips, offline check with VOICE_OFFLINE=1). Templates: reelkit/templates/voice.py + sounds.py; reference reel: reels/foodcoma.
 
 ## Sets (`reelkit/sets/`, gallery: sets/gallery.html)
+
+- Playground: `swings(E, parent)` in `reelkit/props/swings.js` returns a double swing frame with a ground-centre pivot.
 - `trees.js` → `makeTree(E, {preset: oak|pine|bush|dead|autumn|birch, seed, height, style: 'roblox'|'real'})` (ez-tree based; moved from lib/ 2026-11-26).
 Check any set or prop on its own: `reelkit/set_preview.sh <set> [out.png] [call=night look=night fn=makeX 'opts={...}']` → 2x2 sheet (front, 3/4, top, eye level with a scale character) in ~3 s, written to `reelkit/sets/previews/<set>.png`. Read it after every set edit. Interactive: `node reelkit/serve.mjs` then `localhost:8002/reelkit/player.html?set=<set>&call=night&look=night` (orbit, Copy camera).
 - bedroom.js, classroom.js, coast.js, highway.js, living_room.js, room.js, shops.js, suburb_night.js, terrain.js, splat.js, props.js — the original kit
@@ -81,6 +83,18 @@ Check any set or prop on its own: `reelkit/set_preview.sh <set> [out.png] [call=
   `makeSnowDrift`, `makeSandPatch`. Indoor beach/igloo "split room" dressing is built from these in reels/thermo (SPLIT group).
 - living_room.js with `furniture:false, stairs:false` + your own sofa against the back wall facing +z (reels/thermo) gives a front-on sofa set;
   add a ceiling plane (`castShadow` off) when the camera sits high so the sky doesn't show over the walls.
+
+- **Real-city background plates** (`sets/plate.js` + `reelkit/plate.mjs`, reels/santacon 2026-12-12): a still of real Manhattan from
+  Slop New York (MIT, WebGPU; vendored by `reelkit/tools/fetch_slop_newyork.sh` into gitignored `assets/vendor/`) sits behind our cast.
+  `reels/<name>/plates.json` lists cameras in the city frame (metres, x east, z south, origin 5th Ave x 42nd St; e.g. Third Ave x = 621.9,
+  34th St z = 640.5); `reelkit/lock.sh node reelkit/plate.mjs <name> [--only=a,b] [--force]` shoots them to `plates/<key>.jpg`.
+  In the scene: `const PL = await makePlates(E, {story, origin: [mx, mz]})`, then per shot `PL.use(key, {fov, yaw, pitch, focus})` (the camera
+  may only turn and zoom, never move), `put(c, ...PL.W(mx, mz))`, `PL.contact(c)` for a ground shadow. Our meshes always draw in front.
+- `sets/station.js`: `makeStation(E, {x, track, board, notice, outdoor, name, cars})` commuter-rail platform with a Polyfork train car:
+  underground (ceiling strips, columns, hanging track sign, departure board, notice panels) or outdoor (name signs, lamp posts).
+  `textPanel(E, parent, lines, {w, h, bg, fg, font})` = any flat sign with canvas text.
+- `chars/santa.js`: `makeSanta`, `makeMrsClaus` (glossy black trousers), `addSantaHat`, and `makeSantaCrowd(E, {count})` (instanced box
+  Santas, thousands; `layout(fn)` once, `show(T, {n, bob, turn, sway, dx, dz, fn})` per frame).
 
 ## Cast options (`reelkit/cast.js`)
 Characters are options, not a fixed family: a reel picks the ones it needs, renames them and restyles them

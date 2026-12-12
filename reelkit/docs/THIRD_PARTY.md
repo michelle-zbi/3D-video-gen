@@ -110,3 +110,8 @@ licences, no scraping), YouTube rips.
 | Poly Haven — Coast Sand 01, 1k diff/nor/rough (`assets/textures/sand/`) | the beach | **CC0** | https://polyhaven.com/a/coast_sand_01 |
 | Kenney — Nature Kit `canoe`, Watercraft Kit `boat-row-large`/`boat-row-small`, Pirate Kit (dock, palms, rocks, grass patches), Holiday Kit lanterns, City Kit Suburban houses (all already in `assets/kenney/`) | funeral canoes, mom's rowboat, the beach town | **CC0 1.0** | https://kenney.nl/assets |
 | ElevenLabs sound generation (`reels/funeralboat/audio/el/*.mp3`: sea on a hull, surf, distant sobbing, oars, distant scream, hull creak) | ambience beds the CC0 library lacks | generated with an ElevenLabs account; not in this repo (regenerate with your own key, or the reel plays without them) | api.elevenlabs.io/v1/sound-generation |
+
+## Slop New York (`assets/vendor/slop-newyork`, fetched by `reelkit/tools/fetch_slop_newyork.sh`)
+- mrdoob/slop-newyork, MIT, pinned to commit c6426ce. Used only to shoot background stills (`reelkit/plate.mjs`); the project is not
+  redistributed (the clone lives in gitignored `assets/vendor/`). Its city data: NYC Open Data, MTA, and © OpenStreetMap contributors (ODbL).
+  Reels that use plates credit "City backdrop: Slop New York by mrdoob (MIT); map data © OpenStreetMap contributors" in the caption notes.

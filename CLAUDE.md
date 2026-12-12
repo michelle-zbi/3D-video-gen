@@ -6,19 +6,25 @@ as the `make-reel` skill; other agents can just read it).
 
 Key docs:
 - `docs/CRAFT.md`: what makes a reel good. Read before building.
+- `docs/AUDIENCES.md`: audience profiles (`kids`, `general`). Every reel is written for exactly one.
 - `library/PLAYBOOK.md`, `library/FORMATS.md`, `reelkit/docs/script_lab.md`: how to write the script.
 - `reelkit/docs/ENGINE.md`, `reelkit/docs/KIT.md`: how to build the scene, and what already exists.
 - `reelkit/README.md`: map of the code.
 
 Rules:
 - Show the script (lines.txt) and get an OK before generating voice or building the scene.
-- Search the kit and the asset catalog before building anything: `node reelkit/find.mjs <thing>`. A hand-built prop is
-  wrapped in `E.handmade(obj, 'label')` and looked at (`reelkit/prop_preview.mjs <name>`) before it is used. New reusable pieces go into `reelkit/`, not the scene.
+- Find before you build. Hand-building a set, prop or costume is the last resort. Look in this order and stop at the
+  first good hit: (1) the kit and local catalog, `node reelkit/find.mjs <thing>`; (2) Polyfork,
+  `reelkit/tools/fetch_polyfork.py search "<thing>"`; (3) the wider web: open-source three.js projects on GitHub, CC0
+  packs, Sketchfab, BlenderKit (check the licence; non-redistributable files stay in gitignored `assets/`).
+  A build plan shown to the owner lists, per piece, where it was searched and what was found. "Hand-build" is only
+  allowed on a row whose searches came back empty. A hand-built prop is wrapped in `E.handmade(obj, 'label')` and
+  looked at (`reelkit/prop_preview.mjs <name>`) before it is used. New reusable pieces go into `reelkit/`, not the scene.
 - One headless-Chrome job at a time, always through `reelkit/lock.sh` (make_reel2.sh does this itself; wrap
   review.sh, stills.js, subject_check.mjs, prop_preview.mjs, find.mjs --sheet, set_preview.sh and render_fast.mjs: `reelkit/lock.sh reelkit/review.sh <name>`).
 - Activate the venv (`source .venv/bin/activate`) so python tools find numpy etc.
 - Look at review sheets and QA output (`review.sh`, `check.sh`) yourself before calling a render done.
 - Render at 1080p unless 4K is asked for.
-- Never commit `.env`, keys, generated audio, music or downloaded third-party models. Never use Roblox Toolbox models
-  or copyrighted music.
+- Never commit `.env`, keys, generated audio, music or downloaded third-party models. Never use Roblox Toolbox models.
+  Commercial songs are allowed when the owner asks for one (owner, 2026-12-12); the file stays in gitignored `music/`.
 - New files go in `reels/<name>/` or the matching `reelkit/` folder, not the repo root.

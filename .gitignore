@@ -45,3 +45,9 @@ library/features.csv
 **/subject_check.json
 .find_*/
 .props_*/
+
+# private: tracked-creator list for ig_stats.py discover
+library/creators.txt
+
+# private: meme-page list for the find-specifics skill
+library/meme_pages.txt

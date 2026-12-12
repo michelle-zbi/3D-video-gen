@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      // excuses — story module on reelkit/engine.js (docs: reelkit/docs/ENGINE.md). Story dir: excuses/ (lines.txt -> one shot per line).
+      // Review: reelkit/lock.sh reelkit/review.sh excuses
+      // Full pipeline: reelkit/make_reel2.sh excuses [--draft]
+      import {createReel} from '/reelkit/engine.js';
+      import {lesson} from './lesson.js';
+
+      const E = await createReel({story: 'excuses', look: 'day',
+        seed: 317, captions: {style: 'lower', hi: /^(excuse|true|dog|homework|waffles|tutor|fractions|forty|quiz|student|kid|braces)$/i, map: {wuffles:'Waffles',Wuffles:'Waffles'}},
+        camfx: {whip: .28},                                                    // whip pans on hard cuts; kicks on keywords are automatic
+        flash: []});
+      const {THREE, V, L, vl, cam, fr, mood, face, put, seat, walk, idle, hp, OV, D, camera, popS, ease, txt, sc, SKIN} = E;
+
+      // ---------- cast (makeChar + chars_detail hair/outfits)
+      const YOU = E.makeChar({skin: SKIN.YEL, hair: 'none', shirt: 0x2f6fe0, pants: 0x2b3550, sleeves: true});
+      D.addHair(YOU, 'messy', 0x2a1a10); D.addOutfit(YOU, 'hoodie', {hoodie: 0x2f6fe0, pants: 0x2b3550, strings: 0xf2f2f2}); D.addShoes(YOU, 0xf2f2f2, {style: 'sneaker'});
+      const PAL = E.makeChar({skin: SKIN.TAN, hair: 'none', shirt: 0xe8433a, pants: 0x2b2b33, sleeves: true});
+      D.addHair(PAL, 'curly', 0x161616, {seed: 3}); D.addOutfit(PAL, 'hoodie', {hoodie: 0xe8433a, pants: 0x2b2b33, strings: 0xffffff}); D.addShoes(PAL, 0x111111, {style: 'sneaker'});
+
+      await E.run(lesson(E, YOU, PAL), {});
+    </script>
+  </body>
+</html>

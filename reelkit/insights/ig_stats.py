@@ -563,6 +563,53 @@ def cmd_discover(a):
             subprocess.run([os.path.join(ROOT, 'reelkit', 'add_ref.sh'), r['permalink']], check=False)
 
 
+def cmd_hashtag(a):
+    """Top (and optionally recent) public posts for hashtags -> library/hashtags.json + hashtags.csv.
+    Meta allows 30 different hashtags per rolling 7 days per account; ids are cached so a repeat costs nothing new."""
+    c = client(a)
+    if a.mock:
+        die('hashtag has no mock fixture yet', 2)
+    if c.api != FB_API:
+        die('Hashtag search needs a Facebook-graph (EAA…, Unified login) token.', 2)
+    if not a.tags:
+        die('give hashtags: ig_stats.py hashtag --tags santacon murrayhill', 2)
+    igid = c.igid or c._fb_ig_user(); c.igid = igid
+    dbp = os.path.join(LIB, 'hashtags.json'); db = json.load(open(dbp)) if os.path.exists(dbp) else {}
+    now = now_utc(); rows = []
+    fields = 'id,caption,media_type,media_product_type,like_count,comments_count,permalink,timestamp'
+    for tag in [t.lstrip('#').lower() for t in a.tags]:
+        e = db.setdefault(tag, {})
+        try:
+            if not e.get('id'):
+                r = c._raw(FB_API, '/ig_hashtag_search', {'user_id': igid, 'q': tag}).get('data', [])
+                if not r:
+                    print(f'  #{tag:22s} not found'); continue
+                e['id'] = r[0]['id']; e['first_queried'] = now.isoformat()
+            media = []
+            for edge in (['top_media', 'recent_media'] if a.recent else ['top_media']):
+                got = c._raw(FB_API, f"/{e['id']}/{edge}", {'user_id': igid, 'fields': fields, 'limit': min(50, a.limit)}).get('data', [])
+                for m in got: m['edge'] = edge
+                media += got
+        except APIError as err:
+            print(f'  #{tag:22s} skipped: {mask(str(err))[:140]}'); continue
+        e['fetched_at'] = now.isoformat(); e['media'] = media
+        print(f'  #{tag:22s} {len(media):3d} posts')
+        for m in media:
+            rows.append({'tag': tag, 'edge': m['edge'], 'likes': m.get('like_count') or 0, 'comments': m.get('comments_count') or 0,
+                         'type': m.get('media_product_type') or m.get('media_type'), 'date': (m.get('timestamp') or '')[:10],
+                         'permalink': m.get('permalink'), 'caption': (m.get('caption') or '').replace('\n', ' ')[:400]})
+    json.dump(db, open(dbp, 'w'), indent=1)
+    rows.sort(key=lambda r: (r['comments'], r['likes']), reverse=True)
+    cp = os.path.join(LIB, 'hashtags.csv')
+    with open(cp, 'w', newline='') as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()) if rows else ['tag']); w.writeheader(); w.writerows(rows)
+    week = [t for t, e in db.items() if e.get('first_queried') and (now - parse_ts(e['first_queried'])).days < 7]
+    print(f'\n{len(rows)} posts; {len(week)}/30 hashtags used this week ({", ".join(sorted(week))})')
+    for r in rows[:a.top]:
+        print(f"{r['likes']:8,} {r['comments']:6,} {r['date']} #{r['tag']:16s} {r['permalink']}  {r['caption'][:70]}")
+    print(f'wrote {os.path.relpath(dbp, ROOT)} and {os.path.relpath(cp, ROOT)}')
+
+
 def cmd_comments(a):
     """Fetch comments on our reels -> library/comments/<media_id>.json; tally --vote words (e.g. OPEN,RUN)."""
     c = client(a); media = [m for m in list_media(c) if is_reel(m)]
@@ -590,18 +637,20 @@ def cmd_comments(a):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('cmd', choices=['whoami', 'pull', 'refresh', 'report', 'discover', 'comments'])
+    ap.add_argument('cmd', choices=['whoami', 'pull', 'refresh', 'report', 'discover', 'hashtag', 'comments'])
     ap.add_argument('--users', nargs='*', help='discover: handles (default: library/creators.txt)')
     ap.add_argument('--limit', type=int, default=50, help='discover: recent media per creator')
     ap.add_argument('--top', type=int, default=25, help='discover: rows to print')
     ap.add_argument('--add', type=int, default=0, help='discover: add the top N new outliers to the reference library')
+    ap.add_argument('--tags', nargs='*', help='hashtag: hashtags to search (30 different ones per week)')
+    ap.add_argument('--recent', action='store_true', help='hashtag: also fetch recent_media (last 24 h)')
     ap.add_argument('--vote', help='comments: comma-separated vote words to tally, e.g. OPEN,RUN')
     ap.add_argument('--mock', action='store_true', help='use library/fixtures/ig_mock.json instead of the API')
     a = ap.parse_args()
     if not a.mock and a.cmd != 'report' and not read_env().get('IG_TOKEN', '').strip():
         die(NO_TOKEN, 2)
     try:
-        {'whoami': cmd_whoami, 'pull': cmd_pull, 'refresh': cmd_refresh, 'report': cmd_report, 'discover': cmd_discover, 'comments': cmd_comments}[a.cmd](a)
+        {'whoami': cmd_whoami, 'pull': cmd_pull, 'refresh': cmd_refresh, 'report': cmd_report, 'discover': cmd_discover, 'hashtag': cmd_hashtag, 'comments': cmd_comments}[a.cmd](a)
     except APIError as e:
         die(f'Instagram API error: {e}')
     except Exception as e:  # never let a traceback leak a URL with the token

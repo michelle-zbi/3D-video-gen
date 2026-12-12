@@ -1,0 +1,245 @@
+{
+ "total": 60.0,
+ "lines": [
+  {
+   "shot": "hook",
+   "text": "At my school, every excuse you give a teacher comes true.",
+   "start": 0,
+   "end": 2.36
+  },
+  {
+   "shot": "blank",
+   "text": "Monday, I handed Miss Bell a blank worksheet.",
+   "start": 2.415,
+   "end": 4.283
+  },
+  {
+   "shot": "excuse",
+   "text": "\"My dog ate my homework.\"",
+   "start": 4.338,
+   "end": 5.307
+  },
+  {
+   "shot": "problem",
+   "text": "One tiny problem. I don't have a dog.",
+   "start": 5.362,
+   "end": 7.148
+  },
+  {
+   "shot": "zip",
+   "text": "Then my backpack started barking.",
+   "start": 7.203,
+   "end": 8.52
+  },
+  {
+   "shot": "pup",
+   "text": "Out popped a puppy with half a worksheet",
+   "start": 8.575,
+   "end": 10.054
+  },
+  {
+   "shot": "chew",
+   "text": "hanging out of his mouth.",
+   "start": 10.109,
+   "end": 10.945
+  },
+  {
+   "shot": "name",
+   "text": "I named him Waffles.",
+   "start": 11.0,
+   "end": 11.845
+  },
+  {
+   "shot": "office",
+   "text": "Miss Bell pointed at the door.",
+   "start": 11.9,
+   "end": 12.92
+  },
+  {
+   "shot": "rule",
+   "text": "\"Pets aren't allowed in class.\"",
+   "start": 12.975,
+   "end": 13.982
+  },
+  {
+   "shot": "stay",
+   "text": "Waffles wrapped both paws around my ankle.",
+   "start": 14.037,
+   "end": 15.759
+  },
+  {
+   "shot": "panic",
+   "text": "I panicked. \"He's not a pet!",
+   "start": 15.814,
+   "end": 17.09
+  },
+  {
+   "shot": "tutor",
+   "text": "He's my math tutor.\"",
+   "start": 17.145,
+   "end": 17.896
+  },
+  {
+   "shot": "specs",
+   "text": "Little glasses popped onto his nose.",
+   "start": 17.951,
+   "end": 19.414
+  },
+  {
+   "shot": "board",
+   "text": "He trotted up to the board",
+   "start": 19.469,
+   "end": 20.399
+  },
+  {
+   "shot": "chalk",
+   "text": "and picked up the chalk in his teeth.",
+   "start": 20.454,
+   "end": 21.66
+  },
+  {
+   "shot": "draw",
+   "text": "He drew a pizza and shaded three slices.",
+   "start": 21.715,
+   "end": 23.383
+  },
+  {
+   "shot": "fractions",
+   "text": "Guys, I finally understood fractions.",
+   "start": 23.438,
+   "end": 25.192
+  },
+  {
+   "shot": "bell",
+   "text": "At recess, everybody wanted a turn.",
+   "start": 25.247,
+   "end": 26.972
+  },
+  {
+   "shot": "line",
+   "text": "Kids lined up all the way to the swings.",
+   "start": 27.027,
+   "end": 28.466
+  },
+  {
+   "shot": "price",
+   "text": "He charged one chicken nugget per question.",
+   "start": 28.521,
+   "end": 30.164
+  },
+  {
+   "shot": "tray",
+   "text": "By lunch, he had forty nuggets.",
+   "start": 30.219,
+   "end": 31.681
+  },
+  {
+   "shot": "nap",
+   "text": "By math class, he was asleep in my hoodie.",
+   "start": 31.736,
+   "end": 33.634
+  },
+  {
+   "shot": "test",
+   "text": "Then Miss Bell handed out a pop quiz.",
+   "start": 33.689,
+   "end": 35.078
+  },
+  {
+   "shot": "snore",
+   "text": "I could hear my tutor snoring.",
+   "start": 35.133,
+   "end": 36.324
+  },
+  {
+   "shot": "save",
+   "text": "\"Miss Bell, I can't take this quiz.",
+   "start": 36.379,
+   "end": 37.89
+  },
+  {
+   "shot": "swap",
+   "text": "I'm the tutor today.",
+   "start": 37.945,
+   "end": 38.763
+  },
+  {
+   "shot": "student",
+   "text": "Waffles is the student.\"",
+   "start": 38.818,
+   "end": 39.664
+  },
+  {
+   "shot": "shrink",
+   "text": "His glasses slid onto my face.",
+   "start": 39.719,
+   "end": 41.062
+  },
+  {
+   "shot": "seat",
+   "text": "Waffles got his very own desk.",
+   "start": 41.117,
+   "end": 42.353
+  },
+  {
+   "shot": "score",
+   "text": "Waffles got a hundred percent.",
+   "start": 42.408,
+   "end": 43.66
+  },
+  {
+   "shot": "back",
+   "text": "He signed the bottom with a muddy paw print.",
+   "start": 43.715,
+   "end": 45.218
+  },
+  {
+   "shot": "folder",
+   "text": "Then Miss Bell slipped a worksheet into his backpack.",
+   "start": 45.273,
+   "end": 47.09
+  },
+  {
+   "shot": "warning",
+   "text": "\"That's due tomorrow, Waffles.\"",
+   "start": 47.145,
+   "end": 48.432
+  },
+  {
+   "shot": "next",
+   "text": "Tuesday morning, Miss Bell asked Waffles,",
+   "start": 48.487,
+   "end": 50.27
+  },
+  {
+   "shot": "ask",
+   "text": "\"Where's your homework?\"",
+   "start": 50.325,
+   "end": 51.002
+  },
+  {
+   "shot": "look",
+   "text": "Waffles pointed one paw straight at me.",
+   "start": 51.057,
+   "end": 52.606
+  },
+  {
+   "shot": "voice",
+   "text": "Then, in the deepest voice I've ever heard,",
+   "start": 52.661,
+   "end": 54.353
+  },
+  {
+   "shot": "reverse",
+   "text": "my dog said, \"My kid ate my homework.\"",
+   "start": 54.788,
+   "end": 56.308
+  },
+  {
+   "shot": "end",
+   "text": "I've still got graph paper stuck in my braces.",
+   "start": 56.883,
+   "end": 58.84
+  }
+ ]
+}

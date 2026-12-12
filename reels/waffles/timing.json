@@ -1,0 +1,245 @@
+{
+  "total": 60,
+  "lines": [
+    {
+      "shot": "hook",
+      "text": "At my school, every excuse you give a teacher comes true.",
+      "start": 0.0,
+      "end": 2.1214583333333334
+    },
+    {
+      "shot": "blank",
+      "text": "Monday, I handed Miss Bell a blank worksheet.",
+      "start": 2.21475,
+      "end": 3.857125
+    },
+    {
+      "shot": "excuse",
+      "text": "\"My dog ate my homework.\"",
+      "start": 3.9504166666666665,
+      "end": 4.9344166666666665
+    },
+    {
+      "shot": "problem",
+      "text": "One tiny problem. I don't have a dog.",
+      "start": 5.132708333333333,
+      "end": 6.800375
+    },
+    {
+      "shot": "zip",
+      "text": "Then my backpack started barking.",
+      "start": 6.998666666666667,
+      "end": 8.2275
+    },
+    {
+      "shot": "pup",
+      "text": "Out popped a puppy with half a worksheet",
+      "start": 8.320791666666667,
+      "end": 9.720407051282052
+    },
+    {
+      "shot": "chew",
+      "text": "hanging out of his mouth.",
+      "start": 9.720407051282052,
+      "end": 10.595166666666668
+    },
+    {
+      "shot": "name",
+      "text": "I named him Waffles.",
+      "start": 10.688458333333333,
+      "end": 11.601375
+    },
+    {
+      "shot": "office",
+      "text": "Miss Bell pointed at the door.",
+      "start": 11.799666666666667,
+      "end": 12.849541666666667
+    },
+    {
+      "shot": "rule",
+      "text": "\"Pets aren't allowed in class.\"",
+      "start": 12.942833333333333,
+      "end": 13.975083333333334
+    },
+    {
+      "shot": "stay",
+      "text": "Waffles wrapped both paws around my ankle.",
+      "start": 14.068375,
+      "end": 16.217208333333332
+    },
+    {
+      "shot": "panic",
+      "text": "I panicked. \"He's not a pet!",
+      "start": 16.3105,
+      "end": 17.493275
+    },
+    {
+      "shot": "tutor",
+      "text": "He's my math tutor.\"",
+      "start": 17.493275,
+      "end": 18.281791666666667
+    },
+    {
+      "shot": "specs",
+      "text": "Little glasses popped onto his nose.",
+      "start": 18.480083333333333,
+      "end": 19.917708333333334
+    },
+    {
+      "shot": "board",
+      "text": "He trotted up to the board",
+      "start": 20.011,
+      "end": 20.980982142857144
+    },
+    {
+      "shot": "chalk",
+      "text": "and picked up the chalk in his teeth.",
+      "start": 20.980982142857144,
+      "end": 22.274291666666667
+    },
+    {
+      "shot": "draw",
+      "text": "He drew a pizza and shaded three slices.",
+      "start": 22.367583333333332,
+      "end": 24.080916666666667
+    },
+    {
+      "shot": "fractions",
+      "text": "Guys, I finally understood fractions.",
+      "start": 24.174208333333333,
+      "end": 25.702125
+    },
+    {
+      "shot": "bell",
+      "text": "At recess, everybody wanted a turn.",
+      "start": 25.795416666666668,
+      "end": 27.338041666666665
+    },
+    {
+      "shot": "line",
+      "text": "Kids lined up all the way to the swings.",
+      "start": 27.431333333333335,
+      "end": 28.928291666666667
+    },
+    {
+      "shot": "price",
+      "text": "He charged one chicken nugget per question.",
+      "start": 29.021583333333332,
+      "end": 30.564708333333332
+    },
+    {
+      "shot": "tray",
+      "text": "By lunch, he had forty nuggets.",
+      "start": 30.658,
+      "end": 32.35454166666667
+    },
+    {
+      "shot": "nap",
+      "text": "By math class, he was asleep in my hoodie.",
+      "start": 32.447833333333335,
+      "end": 34.06395833333333
+    },
+    {
+      "shot": "test",
+      "text": "Then Miss Bell handed out a pop quiz.",
+      "start": 34.26225,
+      "end": 35.675375
+    },
+    {
+      "shot": "snore",
+      "text": "I could hear my tutor snoring.",
+      "start": 35.76866666666667,
+      "end": 36.83583333333333
+    },
+    {
+      "shot": "save",
+      "text": "\"Miss Bell, I can't take this quiz.",
+      "start": 36.929125,
+      "end": 38.356775
+    },
+    {
+      "shot": "swap",
+      "text": "I'm the tutor today.",
+      "start": 38.356775,
+      "end": 39.172575
+    },
+    {
+      "shot": "student",
+      "text": "Waffles is the student.\"",
+      "start": 39.172575,
+      "end": 39.988375
+    },
+    {
+      "shot": "shrink",
+      "text": "His glasses slid onto my face.",
+      "start": 40.18666666666667,
+      "end": 41.84945833333333
+    },
+    {
+      "shot": "seat",
+      "text": "Waffles got his very own desk.",
+      "start": 41.94275,
+      "end": 43.115916666666664
+    },
+    {
+      "shot": "score",
+      "text": "Waffles got a hundred percent.",
+      "start": 43.209208333333336,
+      "end": 44.389375
+    },
+    {
+      "shot": "back",
+      "text": "He signed the bottom with a muddy paw print.",
+      "start": 44.48266666666667,
+      "end": 46.10420833333333
+    },
+    {
+      "shot": "folder",
+      "text": "Then Miss Bell slipped a worksheet into his backpack.",
+      "start": 46.1975,
+      "end": 48.00545833333333
+    },
+    {
+      "shot": "warning",
+      "text": "\"That's due tomorrow, Waffles.\"",
+      "start": 48.09875,
+      "end": 49.599875
+    },
+    {
+      "shot": "next",
+      "text": "Tuesday morning, Miss Bell asked Waffles,",
+      "start": 49.69316666666667,
+      "end": 51.26833333333333
+    },
+    {
+      "shot": "ask",
+      "text": "\"Where's your homework?\"",
+      "start": 51.361625,
+      "end": 52.04275
+    },
+    {
+      "shot": "look",
+      "text": "Waffles pointed one paw straight at me.",
+      "start": 52.136041666666664,
+      "end": 53.511208333333336
+    },
+    {
+      "shot": "voice",
+      "text": "Then, in the deepest voice I've ever heard,",
+      "start": 53.7095,
+      "end": 55.16601515151515
+    },
+    {
+      "shot": "reverse",
+      "text": "my dog said, \"My kid ate my homework.\"",
+      "start": 55.16601515151515,
+      "end": 57.373333333333335
+    },
+    {
+      "shot": "end",
+      "text": "I've still got graph paper stuck in my braces.",
+      "start": 57.711625,
+      "end": 59.34729166666666
+    }
+  ]
+}
