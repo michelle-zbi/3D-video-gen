@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SFX cues for figuring -> audio/sfx.wav (no song yet; mix_ig.sh adds a music bed only if MUSIC= is given).
+"""SFX cues for figuring -> audio/sfx.wav (bar-scene music is mixed in here; render with MUSIC=none).
    Rules: .claude/skills/make-reel/sound.md. Every sound comes from the shared library through track.get().
    Beds follow the location: bar chatter (bar shots), office room tone (office / slide / studio shots),
    street (rent, rent2, the aerial in owns). Hits are one or two per shot, on the word the scene cuts or pops on."""
@@ -116,6 +116,23 @@ add(wt('pays', r'\$4,200', .4), g('retro_coin_02'), .32)
 # end: the 14:00 timer again, same pop + clock as the hook
 add(wt('end', r'FOURTEEN', .45), g('pop_cartoon'), .35)
 add(wt('end', r'FOURTEEN', .45) + .05, tick, .2)
+
+# ---------------------------------------------------------------- music: only in the bar (owner, 2026-12-13: a bed, but
+# not under the whole video). "Backbay Lounge", Kevin MacLeod, CC BY 4.0, gitignored music/beds/. It plays as the bar's
+# own music: in for the date, out when the story leaves the bar (rent, dad), back for "enough" until the slide comes
+# up, silent through the deal and the layoffs, and back for the bar-stool ending. The song position keeps running
+# while it is out, so it comes back further along, as if it never stopped. Render with MUSIC=none.
+from pathlib import Path
+SONG = Path(__file__).resolve().parents[2]/'music/beds/backbay_lounge.mp3'
+def song(t_in, t_out, gain=.6, fin=.25, fout=.5):
+    x = sfx._decode(str(SONG), sr)[int((20 + t_in)*sr):int((20 + t_out)*sr)]
+    add(t_in, sfx.fade(x, fin, fout, sr), gain)
+if SONG.exists():
+    song(0, cut('rent') + .3, fin=.05)
+    song(cut('enough'), t_deck_email + .3)
+    song(cut('stool') - .1, track.total, fout=.8)
+else:
+    print('sounds: no', SONG, '- no music in the bar scenes')
 
 track.whooshes(g=.05)
 track.write()
