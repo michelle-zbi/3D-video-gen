@@ -42,10 +42,13 @@ source .venv/bin/activate
 python3 reelkit/insights/ig_stats.py pull          # HTTP 403 code 4 = rate limited: skip, use the existing results
 python3 reelkit/insights/ig_stats.py comments
 python3 reelkit/insights/ig_stats.py report
+python3 reelkit/insights/yt_stats.py pull          # YouTube Shorts; skip if no .youtube/request.token
 ```
 
 For every posted reel that has passed 24 h or 72 h since its last postmortem (or has none):
 `python3 reelkit/insights/ig_stats.py postmortem --reel <name>`. It writes `reels/<name>/postmortem.md`.
+If the reel is also on YouTube, then `python3 reelkit/insights/yt_stats.py postmortem --reel <name>` adds a YouTube section
+(YouTube views, likes, shares and watch time next to the Instagram numbers).
 
 ## 2. `learn`
 

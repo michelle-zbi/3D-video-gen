@@ -15,15 +15,18 @@ quota is its own bucket: 100 `videos.insert` calls a day.
 2. APIs & Services → Library → **YouTube Data API v3** → Enable.
 3. APIs & Services → OAuth consent screen (Google Auth Platform): External, app name anything, your own email.
    Under Audience, add the Google account that owns the YouTube channel as a **test user**.
+   Branding needs a home page and privacy link on an authorized domain before publishing; we use
+   `william-really-here.github.io` (the GitHub account must be claimed so nobody else can serve those pages).
    Then press **Publish app** (to "In production"). You don't need verification for your own use: you will see an
    "unverified app" warning once, and click through it. Apps left in "Testing" get refresh tokens that expire after
    7 days, which would make you sign in again every week.
 4. Credentials → Create credentials → OAuth client ID → **Web application**.
    Authorized redirect URI: `http://localhost:8091/oauth2callback` (8091, so it doesn't collide with other servers).
 5. Download the JSON and save it as `.youtube/client_secrets.json` in the repo root (gitignored).
-6. First sign-in, from a terminal (a browser opens; pick the channel's account):
-   `source .venv/bin/activate && python3 reelkit/insights/yt_post.py <video.mp4> --caption-file reels/<name>/caption.txt --privacy private --yes`
-   That uploads a private test video and saves `.youtube/request.token`. Delete the test video in YouTube Studio.
+6. Sign in once, from a terminal (a browser opens; pick the channel's account, then Advanced -> Go to reel uploader):
+   `source .venv/bin/activate && python3 reelkit/insights/yt_login.py`
+   That saves `.youtube/request.token`, allowing upload and reading YouTube Analytics. With the app in production
+   it does not expire; run it again only if posting says the login is gone or was revoked.
 
 ## Posting
 
@@ -32,7 +35,12 @@ quota is its own bucket: 100 `videos.insert` calls a day.
 
 Once `.youtube/request.token` exists, `reelkit/loop.sh approve post <name>` posts to Instagram and then to YouTube.
 
-**Made for kids.** The wrapper reads `audience:` from `reels/<name>/script_notes.md`: `kids` means the Short is declared
-made for kids, which is what US law (COPPA) asks of content aimed at children. Made-for-kids videos get no comments,
-no notification bell and no personalized ads, so "comment X or Y" calls to action do nothing there. Override with
-`--kids` / `--not-kids` only when the audience line is wrong.
+**Made for kids.** Always posted as not made for kids (owner, 2026-12-13). `--kids` only if the owner asks on that post.
+
+## Stats
+
+    python3 reelkit/insights/yt_stats.py pull                      # every upload -> library/yt_results.json
+    python3 reelkit/insights/yt_stats.py postmortem --reel <name>  # YouTube section in reels/<name>/postmortem.md
+
+`yt_post.py` records each post in `library/yt_posts.json`, which is how a video is tied to its reel. Watch time,
+shares and engaged views come from YouTube Analytics and appear a day or two after posting.

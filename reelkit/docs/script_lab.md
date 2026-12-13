@@ -103,7 +103,8 @@ The caption is a test variable, not boilerplate. Our creator data can't rank cap
 - Add the reel to `library/reels.csv` (format, hook_type, tags) and fill its row in `library/captions.csv` if it isn't there.
 - At 72 h, compare reach, shares and comments per caption knob in `library/captions.csv` (with this few posts it's a hint; only call a knob after ≥ 3 posts per arm).
 - After 24 h and 72 h, the postmortem (no model tokens, about 1 min):
-  `ig_stats.py pull && ig_stats.py comments && ig_stats.py postmortem --reel <name>`. It compares the reel with the
+  `ig_stats.py pull && ig_stats.py comments && ig_stats.py postmortem --reel <name>`, and for a reel also on YouTube
+  `yt_stats.py pull && yt_stats.py postmortem --reel <name>`. It compares the reel with the
   account's other reels and writes `reels/<name>/postmortem.md` (local only). The reel needs a row in
   `library/reels.csv` with `story_dir`, `length_s` and tags naming what was different about it.
   - Optional model step (a few thousand tokens): read `postmortem.md` next to `script_notes.md`, fill in its

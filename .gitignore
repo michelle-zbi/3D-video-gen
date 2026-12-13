@@ -34,6 +34,8 @@ library/refs/
 library/comments/
 library/discover.*
 library/results.*
+library/yt_results.json
+library/yt_posts.json
 library/reels.csv
 library/queue.txt
 *.aiff
