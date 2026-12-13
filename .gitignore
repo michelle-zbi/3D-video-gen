@@ -53,3 +53,6 @@ library/creators.txt
 
 # private: meme-page list for the find-specifics skill
 library/meme_pages.txt
+
+# YouTube OAuth client + token (reelkit/insights/yt_post.py)
+.youtube/

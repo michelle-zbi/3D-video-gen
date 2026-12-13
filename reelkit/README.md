@@ -16,7 +16,7 @@ Everything that makes a reel. Start with `docs/ENGINE.md` (how to build one) and
 | `look/` | `camera_moves`, `grade`, `particles`, `daycounter`, `subject` (+ `subject_rules.mjs`), `handmade`; fx/camera/overlay demo pages |
 | `audio/` | `sfx.py` (library → shared generated cache → ElevenLabs), `sfxgen.py` (procedural + pyfxr), `voicebuild.py` |
 | `tools/` | asset pipeline: `fetch_*` (assets, Polyfork, real props, SFX, splats), Blender cleanup/normalize, catalog, `sfx_build.py`, `sheet.py`, `det_test.mjs` |
-| `insights/` | reference analysis (`add_ref.sh`, `analyze_ref.py`), script grading, features/stats, Instagram stats + posting |
+| `insights/` | reference analysis (`add_ref.sh`, `analyze_ref.py`), script grading, features/stats, Instagram stats + posting, YouTube Shorts posting (`yt_post.py`, docs/youtube-setup.md) |
 | `docs/` | `ENGINE.md`, `KIT.md`, `RENDER_PERF.md`, `THIRD_PARTY.md`, `script_lab.md` |
 | `templates/` | what `new_reel.sh` copies (`reel.html`, `voice.py`, `sounds.py`) |
 | `lib/` | forwarding stubs only (old import paths keep working; map in `lib/README.md`) |
