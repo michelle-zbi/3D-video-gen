@@ -62,6 +62,17 @@ transcribed into the private `library/refs/semi/`. What the strong ones share:
 - Swearing as rhythm is part of the engine and fine to use. Their catchphrase, premises and gags are theirs: never
   borrow those.
 
+### Measured so far (one reel; a hint, not a rule)
+
+`santacon` (2026-12-12) is the only `general` reel posted. It reached about 70x the account's median views in a day,
+almost entirely through shares, and it was not written for "ages 16–35": it was written for people who live in or
+near Murray Hill and know a Long Island Kyle. So within `general`, **name the group** in the brief: the people who
+would recognise themselves or their neighbours, small enough that you can list their drink, their train line and their
+rent. `general` sets the tone and the limits; the named group sets the content.
+A reel with no nameable group is written for nobody.
+
+Groups used so far: NYC twenty- and thirty-somethings (`reels/santacon/script_notes.md`).
+
 ## Adding a profile
 
 Add a section with the same seven lines (world, memes, tone, off the table, what did badly, test, reference reels)

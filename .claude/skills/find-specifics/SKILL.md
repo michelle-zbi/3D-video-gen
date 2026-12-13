@@ -6,8 +6,15 @@ description: Find hyperspecific, stereotype-level details for a topic (the exact
 # Find specifics
 
 Goal: 20–30 details about the topic that only someone living it would name, each with a source, plus the chains that link
-them (Kyle → Long Island → LIRR → Ronkonkoma → mom's finished basement → baked ziti). Nothing is stored between
-reels: search fresh each time and write the result to `reels/<name>/script_notes.md` under "Specifics".
+them (Kyle → Long Island → LIRR → Ronkonkoma → mom's finished basement → baked ziti). Nothing is kept in a shared library. Generate and search fresh for every reel, and write the result to
+`reels/<name>/script_notes.md` under "Specifics". The model can list a group's stereotypes from memory each time, so a
+saved sheet of them adds nothing and makes reels repeat each other.
+
+Three things cannot be regenerated, and they live in earlier reels' notes. Read them first
+(`grep -ril <group> reels/*/script_notes.md`):
+- what the owner pasted or said about this group;
+- which details the owner struck as untrue;
+- which details and chains were already used, so this reel finds different ones.
 
 Split the topic into its stereotypes first (SantaCon → the Long Island 22-year-old, the Mrs. Claus going-out outfit,
 the Murray Hill resident). Search each one separately; a detail belongs to a stereotype, not to the event.
@@ -31,7 +38,10 @@ the Murray Hill resident). Search each one separately; a detail belongs to a ste
      `"<place>" stereotypes reddit`, `"<event>" "every year" annoying`, `"<type of person>" uniform OR outfit`.
    - Subreddits for the place (r/nyc, r/longisland, r/AskNYC) and r/starterpacks.
 4. **News** only for checkable facts: dates, routes, bans, crowd numbers, prices.
-5. **Own memory**, marked "unverified".
+5. **Own memory**, marked "unverified". Do this for every topic, not only when the other sources run dry: write
+   10–15 details and the chains between them from what you know of the group (names, towns, train lines, food, rent,
+   songs, parents' houses). On `santacon` this supplied eight of the details in the approved script, and web search
+   supplied none. The owner strikes the ones that are off before the script is written.
 
 ## Output (in `reels/<name>/script_notes.md`)
 

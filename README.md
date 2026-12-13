@@ -107,6 +107,8 @@ script here that calls a model itself. Every one of these is optional.
 | `make_reel2.sh` render, mix, encode | 0 | a 60 s reel: about 45 s final or 20 s `--draft` on an M1 Pro with 16 GB; far slower without a GPU | `--draft` |
 | `check.sh`, `motion_score.py` | 0 | 10–20 s | |
 | `critic.sh` cold watch | see below | see below | see below |
+| `ig_stats.py postmortem` (after posting) | 0 | about 1 min with `pull` and `comments` | |
+| `daily_run.sh` (the daily loop, `reelkit/docs/DAILY.md`) | each run logs its tokens, cost and seconds to `logs/loop_runs.jsonl`. Not yet measured for a full run; a start-and-exit test run cost $0.63 (2026-12-13), nearly all of it loading the session's context | | `STEPS=measure,learn reelkit/daily_run.sh` runs only those steps; `reelkit/loop.sh pause` stops it |
 
 ### The cold-watch critic
 
@@ -159,6 +161,8 @@ reelkit/review.sh <name>                    # contact sheet -> reels/<name>/revi
 reelkit/make_reel2.sh <name> [--draft]      # voice -> whisper -> sfx -> review -> render -> mix -> $OUTDIR (default renders/)
 reelkit/check.sh <video> reels/<name>       # pre-send QA report
 reelkit/critic.sh <name>                    # cold watch: a blind first-time viewer -> reels/<name>/critic/critic.md (uses tokens)
+python3 reelkit/insights/ig_stats.py postmortem --reel <name>   # after posting: this reel against your others -> reels/<name>/postmortem.md (no tokens)
+reelkit/loop.sh status                      # daily loop: measure, learn, script, build; stops for your OK on the script and before posting (reelkit/docs/DAILY.md)
 node reelkit/render_fast.mjs reels/<name>/scene.html <secs> <out.mp4> [--draft|--4k] [--start s --end s]
 OUTDIR=<dir> node reelkit/stills.js reels/<name>/scene.html <t> [t ...]
 ```

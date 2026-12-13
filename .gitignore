@@ -54,5 +54,13 @@ library/creators.txt
 # private: meme-page list for the find-specifics skill
 library/meme_pages.txt
 
+# own account numbers per reel (keep local)
+**/postmortem.md
+
+# daily loop state (local)
+.loop_off
+.loop_running/
+reels/*/feedback.txt
+
 # YouTube OAuth client + token (reelkit/insights/yt_post.py)
 .youtube/

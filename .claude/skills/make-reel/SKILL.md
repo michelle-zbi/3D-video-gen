@@ -74,6 +74,11 @@ Premise or topic, audience profile (`docs/AUDIENCES.md`: `kids` or `general`; as
 Give the video plus a ready-to-post caption with ≥ 5 hashtags and any CC-BY credits. Report the render time.
 After it ships, harvest reusable pieces into `reelkit/` and add a line to KIT.md.
 
+### 7. After it is posted
+Add the reel to `library/reels.csv` (local; `story_dir`, `length_s`, and tags for what was different about it). At 24 h
+and 72 h run the postmortem and write the reading into `library/LEARNINGS.md`: `reelkit/docs/script_lab.md` step 7.
+The next script starts by reading LEARNINGS, so this is what makes the next reel better than the last.
+
 ## Tools and gotchas
 - **Never run two headless-Chrome jobs at once.** Wrap every stills/review/render call in `reelkit/lock.sh <cmd>`
   (make_reel2.sh does this itself): `reelkit/lock.sh reelkit/review.sh <name>`. Activate `.venv` for python tools.
