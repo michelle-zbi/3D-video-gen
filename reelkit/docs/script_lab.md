@@ -102,6 +102,13 @@ The caption is a test variable, not boilerplate. Our creator data can't rank cap
 ## 7. Close the loop (after posting)
 - Add the reel to `library/reels.csv` (format, hook_type, tags) and fill its row in `library/captions.csv` if it isn't there.
 - At 72 h, compare reach, shares and comments per caption knob in `library/captions.csv` (with this few posts it's a hint; only call a knob after ≥ 3 posts per arm).
+- After 24 h and 72 h, the postmortem (no model tokens, about 1 min):
+  `ig_stats.py pull && ig_stats.py comments && ig_stats.py postmortem --reel <name>`. It compares the reel with the
+  account's other reels and writes `reels/<name>/postmortem.md` (local only). The reel needs a row in
+  `library/reels.csv` with `story_dir`, `length_s` and tags naming what was different about it.
+  - Optional model step (a few thousand tokens): read `postmortem.md` next to `script_notes.md`, fill in its
+    "Reading" section (which choices the outlier metrics point to, and what else changed at the same time), and update
+    "Current beliefs" in `library/LEARNINGS.md`. A belief backed by one reel is marked as a hint.
 - After 24 h and 72 h: `ig_stats.py report`. Then:
   - Add its hand labels (hook_type, premise, codes, beats, ending, cta) to `library/features_labels.csv`.
   - Run `python3 reelkit/insights/build_features.py`.

@@ -5,6 +5,7 @@
   python3 reelkit/insights/ig_stats.py pull              # all reels + insights -> library/results.csv + results.json
   python3 reelkit/insights/ig_stats.py refresh           # refresh the long-lived token, rewrite IG_TOKEN in .env in place
   python3 reelkit/insights/ig_stats.py report            # table sorted by views + "what's working" by tag/attribute
+  python3 reelkit/insights/ig_stats.py postmortem --reel <name>   # one reel against the others -> reels/<name>/postmortem.md
   add --mock to any command to run against library/fixtures/ig_mock.json (writes library/fixtures/*_mock.*)
 
 Token: IG_TOKEN=... in .env (repo root) (chmod 600). It is read here and nowhere else; it is never printed,
@@ -635,9 +636,108 @@ def cmd_comments(a):
             print('    ·', (r.get('text') or '').replace('\n', ' ')[:100])
 
 
+# ---------------- postmortem: one reel against the account's other reels (no model tokens)
+PM_METRICS = [  # key, label, unit, higher is better
+    ('views', 'views', '', True), ('reach', 'reach', '', True),
+    ('share_k', 'shares per 1,000 views', '', True), ('save_k', 'saves per 1,000 views', '', True),
+    ('like_k', 'likes per 1,000 views', '', True), ('comment_k', 'comments per 1,000 views', '', True),
+    ('skip', 'skipped in first 3 s', '%', False), ('avg_watch_s', 'average watch', ' s', True),
+    ('completion', 'watched (avg watch / length)', '%', True)]
+
+
+def pm_row(e, r):
+    s = e['latest']; v = s.get('views') or 0
+    d = derived(s, float(r['length_s']) if r.get('length_s') else None)
+    def per_k(k):
+        return round((s.get(k) or 0) * 1000 / v, 2) if v else None
+    return {'name': r.get('local_name') or (e.get('caption') or '').splitlines()[0][:40], 'age': s['hours_since_post'],
+            'views': s.get('views'), 'reach': s.get('reach'), 'shares': s.get('shares'), 'saved': s.get('saved'),
+            'likes': s.get('likes'), 'comments': s.get('comments'), 'share_k': per_k('shares'), 'save_k': per_k('saved'),
+            'like_k': per_k('likes'), 'comment_k': per_k('comments'),
+            'skip': d['skip_rate'], 'avg_watch_s': d['avg_watch_s'],
+            'completion': round(d['completion'] * 100, 1) if d['completion'] is not None else None}
+
+
+def cmd_postmortem(a):
+    """Compare one reel (--reel name, permalink or media id; default: the newest) with the account's other reels.
+    Prints the comparison and writes reels/<story_dir>/postmortem.md. Run `pull` first for fresh numbers."""
+    rj, _, reels_csv = paths(a)
+    if not os.path.isfile(rj):
+        die(f'no results yet ({os.path.relpath(rj, ROOT)}); run pull first', 2)
+    db = json.load(open(rj)); reels, _ = load_reels(reels_csv)
+    loc = {r['ig_media_id']: r for r in reels if r.get('ig_media_id')}
+    want = (a.reel or '').strip().rstrip('/')
+    if want:
+        hit = [m for m, e in db.items() if want in (m, loc.get(m, {}).get('local_name'), loc.get(m, {}).get('story_dir'))
+               or (want.startswith('http') and want in (e.get('permalink') or ''))]
+        if not hit:
+            die(f'no reel matches "{want}". Add it to library/reels.csv (local_name, ig_media_id) or pass a permalink.', 2)
+        mid = hit[0]
+    else:
+        mid = max(db, key=lambda m: db[m].get('posted_at', ''))
+    e, r = db[mid], loc.get(mid, {})
+    me = pm_row(e, r); others = [pm_row(x, loc.get(m, {})) for m, x in db.items() if m != mid]
+    if len(others) < 3:
+        die('need at least 3 other reels with results to compare against', 2)
+    L = [f"# Postmortem: {me['name']}", '',
+         f"- Reel: {e.get('permalink')}", f"- Posted: {e.get('posted_at')}; numbers fetched {e['latest']['fetched_at']} ({me['age']} h after posting)",
+         f"- Compared with the account's {len(others)} other reels at their latest numbers. They are older, so they have had more time to collect views.",
+         f"- Totals: {me['views']} views, {me['reach']} reach, {me['shares']} shares, {me['saved']} saves, {me['likes']} likes, {me['comments']} comments.", '',
+         '| metric | this reel | median of the others | ratio | rank |', '|---|---|---|---|---|']
+    far, ordinary, low = [], [], []
+    for k, label, unit, hib in PM_METRICS:
+        v = me[k]; pool = sorted(x[k] for x in others if isinstance(x[k], (int, float)))
+        if v is None or len(pool) < 3:
+            L.append(f'| {label} | {fmt(v)}{unit if v is not None else ""} | - | - | - |'); continue
+        med = pool[len(pool) // 2] if len(pool) % 2 else (pool[len(pool) // 2 - 1] + pool[len(pool) // 2]) / 2
+        rank = 1 + sum(1 for p in pool if (p > v if hib else p < v))
+        ratio = v / med if med else None
+        L.append(f"| {label} | {fmt(v)}{unit} | {fmt(float(med)) if isinstance(med, float) else med}{unit} | {f'{ratio:.1f}x' if ratio else '-'} | {rank} of {len(pool) + 1} |")
+        good = ratio if hib else (1 / ratio if ratio else None)
+        if rank == 1 and (good is None or good >= 2):
+            far.append(label)
+        elif good is not None and good < 0.67:
+            low.append(label)
+        elif good is None or good < 1.5:
+            ordinary.append(label)
+    L += ['', '## What the numbers show', '']
+    if far: L.append('- Best on the account by at least 2x the median: ' + ', '.join(far) + '.')
+    if ordinary: L.append('- Ordinary for the account (within 0.67x to 1.5x of the median): ' + ', '.join(ordinary) + '.')
+    if low: L.append('- Worse than usual (under 0.67x of the median): ' + ', '.join(low) + '.')
+    if (me['shares'] or 0) > (me['likes'] or 0): L.append(f"- More shares than likes ({me['shares']} against {me['likes']}): people sent it to someone.")
+    if me['age'] < 60: L.append(f"- Only {me['age']} h old. Run this again after 72 h before changing any rule.")
+    if r.get('tags'): L.append(f"- What was different about this reel (tags in reels.csv): {r['tags']}.")
+    cf = os.path.join(LIB, 'comments', f'{mid}.json')
+    if os.path.isfile(cf):
+        cs = sorted(json.load(open(cf)).get('comments', []), key=lambda c: -(c.get('like_count') or 0))
+        L += ['', f'## Comments ({len(cs)}; top {min(len(cs), 15)} by likes)', ''] + [f"- {(c.get('text') or '').replace(chr(10), ' ')[:200]}" for c in cs[:15]]
+    else:
+        L += ['', '## Comments', '', '- Not fetched. Run `ig_stats.py comments` first.']
+    L += ['', '## Reading (the agent or the owner fills this in)', '',
+          '- Which choices in `script_notes.md` do the outlier metrics point to, and which changed at the same time?',
+          '- One line for `library/LEARNINGS.md`: belief, evidence, how many reels back it.', '']
+    out = '\n'.join(L); print(out)
+    d = os.path.join(ROOT, 'reels', r.get('story_dir') or r.get('local_name') or '')
+    if (r.get('story_dir') or r.get('local_name')) and os.path.isdir(d) and not a.mock:
+        p = os.path.join(d, 'postmortem.md')
+        keep = ''
+        if os.path.isfile(p):  # keep a Reading that was already written
+            old = open(p, encoding='utf-8').read().split('## Reading', 1)
+            if len(old) == 2 and 'fills this in' not in old[1].splitlines()[0]:
+                keep = '## Reading' + old[1]
+        if keep:
+            out = out.split('## Reading', 1)[0] + keep
+        with open(p, 'w', encoding='utf-8') as f:
+            f.write(out)
+        print(f'\nwrote {os.path.relpath(p, ROOT)}')
+    else:
+        print('\nnot written to a file: this reel has no row with story_dir in library/reels.csv')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('cmd', choices=['whoami', 'pull', 'refresh', 'report', 'discover', 'hashtag', 'comments'])
+    ap.add_argument('cmd', choices=['whoami', 'pull', 'refresh', 'report', 'postmortem', 'discover', 'hashtag', 'comments'])
+    ap.add_argument('--reel', help='postmortem: local_name, story_dir, permalink or media id (default: the newest reel)')
     ap.add_argument('--users', nargs='*', help='discover: handles (default: library/creators.txt)')
     ap.add_argument('--limit', type=int, default=50, help='discover: recent media per creator')
     ap.add_argument('--top', type=int, default=25, help='discover: rows to print')
@@ -647,10 +747,10 @@ def main():
     ap.add_argument('--vote', help='comments: comma-separated vote words to tally, e.g. OPEN,RUN')
     ap.add_argument('--mock', action='store_true', help='use library/fixtures/ig_mock.json instead of the API')
     a = ap.parse_args()
-    if not a.mock and a.cmd != 'report' and not read_env().get('IG_TOKEN', '').strip():
+    if not a.mock and a.cmd not in ('report', 'postmortem') and not read_env().get('IG_TOKEN', '').strip():
         die(NO_TOKEN, 2)
     try:
-        {'whoami': cmd_whoami, 'pull': cmd_pull, 'refresh': cmd_refresh, 'report': cmd_report, 'discover': cmd_discover, 'hashtag': cmd_hashtag, 'comments': cmd_comments}[a.cmd](a)
+        {'whoami': cmd_whoami, 'pull': cmd_pull, 'refresh': cmd_refresh, 'report': cmd_report, 'postmortem': cmd_postmortem, 'discover': cmd_discover, 'hashtag': cmd_hashtag, 'comments': cmd_comments}[a.cmd](a)
     except APIError as e:
         die(f'Instagram API error: {e}')
     except Exception as e:  # never let a traceback leak a URL with the token
