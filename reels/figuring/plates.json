@@ -1,0 +1,7 @@
+{
+ "wv_sw": {"pos": [-697, 1.75, 2665.5], "look": [-815, 6.5, 2753], "fov": 78, "time": "golden", "traffic": false},
+ "wv_ne": {"pos": [-685, 1.75, 2656.5], "look": [-567, 6.5, 2569], "fov": 78, "time": "golden", "traffic": false},
+ "wv_nw": {"pos": [-691, 1.75, 2661], "look": [-737, 6.5, 2599], "fov": 78, "time": "golden", "traffic": false},
+ "wv_high": {"pos": [-660, 38, 2638], "look": [-760, 0, 2712], "fov": 70, "time": "golden", "traffic": false},
+ "mh": {"pos": [622.5, 1.75, 612], "look": [621.5, 6.5, 480], "fov": 78, "time": "twilight", "traffic": false}
+}

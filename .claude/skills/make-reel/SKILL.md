@@ -73,6 +73,7 @@ Premise or topic, audience profile (`docs/AUDIENCES.md`: `kids` or `general`; as
 ### 6. Deliver
 Give the video plus a ready-to-post caption with ≥ 5 hashtags and any CC-BY credits. Report the render time.
 After it ships, harvest reusable pieces into `reelkit/` and add a line to KIT.md.
+Then log what it cost: `python3 reelkit/insights/session_cost.py --reel <name>` (tokens and working time, from the session transcripts; no model tokens) and put the total line in `script_notes.md`.
 
 ### 7. After it is posted
 Add the reel to `library/reels.csv` (local; `story_dir`, `length_s`, and tags for what was different about it). At 24 h
