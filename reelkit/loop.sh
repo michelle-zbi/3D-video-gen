@@ -9,11 +9,14 @@
 #   loop.sh approve script <name>       owner only: the script is good, build it on the next run
 #   loop.sh reject  script <name> "why" owner only: rewrite it on the next run using this feedback
 #   loop.sh approve post <name>         owner only: post this exact video and caption to Instagram (and YouTube, if set up) now
+#                                       ig_post.py refuses inside 6 h of the last post, after 2 today, or a file it posted before: FORCE=1 to override
+#   loop.sh retry yt <name>             owner only: post a reel that is on Instagram but not yet on YouTube
 #   loop.sh reject  post <name> "why"   owner only: fix the video on the next run using this feedback
 #   loop.sh drop <name>                 take a reel out of the loop
 #   loop.sh set <name> <stage> [video]  used by the run itself: script-waiting | built-waiting
 #   loop.sh install | uninstall         add / remove the daily launchd job (macOS; on Linux call daily_run.sh from cron)
 # State is one line per reel in library/queue.txt (local, gitignored): name<TAB>stage<TAB>date<TAB>video<TAB>note
+# A posted reel's note is "<instagram permalink> yt=ok|failed|off" (off: no YouTube sign-in at the time).
 SELF="reelkit/loop.sh"; R="${0:A:h:h}"; L="com.reelkit.reel-loop"; P="$HOME/Library/LaunchAgents/$L.plist"; D="gui/$(id -u)"
 Q="$R/library/queue.txt"; mkdir -p "$R/logs" "$R/library"; touch "$Q"
 HOUR="${LOOP_HOUR:-10}"; MIN="${LOOP_MINUTE:-43}"
@@ -39,7 +42,14 @@ waiting(){
     $2=="built-waiting"{print "WAITING FOR YOU: video \"" $1 "\"\n  watch:   " $4 "\n  caption: reels/" $1 "/caption.txt   critic: reels/" $1 "/critic/critic.md\n  then:    reelkit/loop.sh approve post " $1 "    or    reelkit/loop.sh reject post " $1 " \"why\""}
     $2=="script-approved"{print "next run builds: " $1}
     $2=="script-rejected"{print "next run rewrites the script: " $1}
-    $2=="post-rejected"{print "next run fixes the video: " $1}' "$Q"
+    $2=="post-rejected"{print "next run fixes the video: " $1}
+    $2=="posted" && $5 ~ /yt=(failed|off|pending)/{print "NOT ON YOUTUBE YET: \"" $1 "\" (" ($5 ~ /yt=off/ ? "no YouTube sign-in when it was posted" : $5 ~ /yt=pending/ ? "the YouTube step never finished" : "the YouTube upload failed") ")\n  then:    reelkit/loop.sh retry yt " $1}' "$Q"
+}
+yt_post(){ # name video caption -> ok | failed | off ; prints the upload's output and appends it to logs/post-<name>.log
+  [[ -f "$R/.youtube/request.token" ]] || { echo off; return; }
+  echo "posting to YouTube Shorts ..." >&2
+  "$R/.venv/bin/python3" "$R/reelkit/insights/yt_post.py" "$2" --caption-file "$3" --reel "$1" --yes < /dev/null 2>&1 | tee -a "$R/logs/post-$1.log" >&2
+  (( ${pipestatus[1]} == 0 )) && echo ok || echo failed
 }
 
 case "${1:-status}" in
@@ -80,20 +90,38 @@ case "${1:-status}" in
     elif [[ "$what" == script ]]; then
       put "$n" script-approved; echo "$n: script approved; the next run builds it (reelkit/loop.sh run to start now)"
     else
-      v=$(field "$n" 4); cap="$R/reels/$n/caption.txt"
+      v=$(field "$n" 4); cap="$R/reels/$n/caption.txt"; plog="$R/logs/post-$n.log"
       echo "posting $v with reels/$n/caption.txt ..."
-      if "$R/.venv/bin/python3" "$R/reelkit/insights/ig_post.py" "$v" --caption-file "$cap" --yes | tee -a "$R/logs/post-$n.log"; then
-        put "$n" posted "$v" "$(grep -o 'https://www.instagram.com/[^ ]*' "$R/logs/post-$n.log" | tail -1)"
-        echo "$n: posted. The next runs record it and write its postmortem at 24 h and 72 h."
-        if [[ -f "$R/.youtube/request.token" ]]; then  # YouTube Shorts too, once the owner has signed in (docs/youtube-setup.md)
-          echo "posting the same video to YouTube Shorts ..."
-          "$R/.venv/bin/python3" "$R/reelkit/insights/yt_post.py" "$v" --caption-file "$cap" --reel "$n" --yes < /dev/null | tee -a "$R/logs/post-$n.log" \
-            || echo "$n: the YouTube upload failed (Instagram is posted). Check YouTube Studio before retrying by hand." >&2
-        fi
-      else
-        echo "$n: the upload reported a failure. Check the account before retrying: a failed upload can still publish." >&2; exit 1
+      "$R/.venv/bin/python3" "$R/reelkit/insights/ig_post.py" "$v" --caption-file "$cap" --yes ${FORCE:+--force} 2>&1 | tee -a "$plog"
+      rc=${pipestatus[1]}   # the uploader's status, not tee's (issue #9)
+      if (( rc == 4 )); then
+        echo "$n: not posted (spacing rule, see above). Nothing was uploaded; the stage stays built-waiting." >&2; exit 4
+      elif (( rc == 5 )); then
+        echo "$n: not posted: this video file is already on Instagram (see above). Nothing was uploaded; the stage stays built-waiting." >&2; exit 5
+      elif (( rc != 0 )); then
+        echo "$n: the Instagram upload failed; the stage stays built-waiting. Running the same command again checks the earlier upload first and will not post twice." >&2; exit 1
       fi
+      link=$(grep -o 'https://www.instagram.com/[^ ]*' "$plog" | tail -1)
+      put "$n" posted "$v" "$link yt=pending"   # recorded before YouTube starts, so a crash there still leaves it posted
+      echo "$n: on Instagram: $link"
+      yt=$(yt_post "$n" "$v" "$cap")
+      put "$n" posted "$v" "$link yt=$yt"
+      case $yt in
+        ok) echo "$n: posted to Instagram and YouTube. The next runs record it and write its postmortem at 24 h and 72 h.";;
+        off) echo "$n: posted to Instagram (YouTube is not signed in: docs/youtube-setup.md, then reelkit/loop.sh retry yt $n).";;
+        *) echo "$n: posted to Instagram; the YouTube upload failed. Check YouTube Studio, then reelkit/loop.sh retry yt $n" >&2;;
+      esac
     fi;;
+  retry)
+    [[ "$2" == yt ]] || { echo "retry takes: yt <name>" >&2; exit 2; }
+    need "$3"; n="$3"
+    [[ "$(stage_of "$n")" == posted ]] || { echo "$n is not posted (stage: $(stage_of "$n"))" >&2; exit 2; }
+    note=$(field "$n" 5); [[ "$note" == *yt=ok* ]] && { echo "$n is already on YouTube"; exit 0; }
+    owner_only "$@"
+    [[ -f "$R/.youtube/request.token" ]] || { echo "not signed in to YouTube: docs/youtube-setup.md" >&2; exit 2; }
+    yt=$(yt_post "$n" "$(field "$n" 4)" "$R/reels/$n/caption.txt")
+    put "$n" posted "$(field "$n" 4)" "${note%% yt=*} yt=$yt"
+    [[ $yt == ok ]] && echo "$n: posted to YouTube" || { echo "$n: the YouTube upload failed again (see above)" >&2; exit 1; };;
   drop) need "$2"; put "$2" dropped; echo "$2 dropped";;
   install)
     mkdir -p "$HOME/Library/LaunchAgents"
@@ -111,5 +139,5 @@ case "${1:-status}" in
 PL
     launchctl bootout "$D/$L" 2>/dev/null; launchctl bootstrap "$D" "$P" && echo "installed: daily at $(printf '%02d:%02d' $HOUR $MIN)";;
   uninstall) launchctl bootout "$D/$L" 2>/dev/null; rm -f "$P"; echo "removed";;
-  *) sed -n 2,16p "$0";;
+  *) sed -n 2,19p "$0";;
 esac
