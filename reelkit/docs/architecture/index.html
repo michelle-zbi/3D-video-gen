@@ -289,7 +289,7 @@ footer{padding:0 24px 30px;color:var(--ink3);font-size:12px}
 
 <!-- ============ 6. GAPS ============ -->
 <section class="view" id="v-gaps">
-  <p class="lede">Places where the code and the rules disagree, where state could go wrong, or where one failure blocks everything. Each one comes from reading the files listed under it. Status as of 2026-12-13: seven fixed on two stacked branches (<code>claude/post-guards</code>, then <code>claude/loop-hardening</code>), <b>not merged yet</b>; one done; one accepted as is by the owner.</p>
+  <p class="lede">Places where the code and the rules disagree, where state could go wrong, or where one failure blocks everything. Each one comes from reading the files listed under it. Status as of 2026-12-13: seven fixed and merged into main (PRs #15 and #16, 2026-12-14); one done; one accepted as is by the owner.</p>
   <div class="filters" id="gf"></div>
   <div class="gaps" id="gapList"></div>
 </section>
@@ -736,27 +736,27 @@ $('#tl').innerHTML = '<div class="axis"></div>' + [['posted','0 h','done',0],['r
    6. GAPS
    ========================================================= */
 const GAPS = [
-  {sev:'high', area:'posting', st:'fixed', note:'ig_post.py reads the account\'s recent posts and refuses inside 6 h of the last one or after 2 today, saying when it is allowed (exit 4). FORCE=1 overrides. Branch claude/post-guards, issue #8.', t:'The two-posts-a-day rule is written down but not enforced',
+  {sev:'high', area:'posting', st:'fixed', note:'ig_post.py reads the account\'s recent posts and refuses inside 6 h of the last one or after 2 today, saying when it is allowed (exit 4). FORCE=1 overrides. PR #15, issue #8.', t:'The two-posts-a-day rule is written down but not enforced',
    p:'DAILY.md says "at most two posts a day, at least six hours apart". <code>loop.sh approve post</code> uploads straight away and never checks when the last post went out. A chat agent with OWNER_SAID can post a second and third reel back to back.',
    ev:'reelkit/docs/DAILY.md §5 · reelkit/loop.sh approve|reject branch · no match for the rule in ig_post.py',
    fix:'In approve post, read the last <code>posted</code> date in queue.txt (or the post logs) and refuse inside 6 h unless FORCE=1.'},
-  {sev:'high', area:'posting', st:'fixed', note:'The container id is saved in logs/ig_pending.json and checked on retry (published → report it; finished → publish without uploading again). A post with the same caption in the last 48 h is reported, not reposted. A video file posted before (by content hash, library/ig_posts.json) is refused even with an edited caption, exit 5. Branch claude/post-guards, issue #9.', t:'A failed upload can still publish, and nothing prevents a retry from posting twice',
+  {sev:'high', area:'posting', st:'fixed', note:'The container id is saved in logs/ig_pending.json and checked on retry (published → report it; finished → publish without uploading again). A post with the same caption in the last 48 h is reported, not reposted. A video file posted before (by content hash, library/ig_posts.json) is refused even with an edited caption, exit 5. PR #15, issue #9.', t:'A failed upload can still publish, and nothing prevents a retry from posting twice',
    p:'When ig_post.py reports failure, loop.sh leaves the stage at built-waiting and says "a failed upload can still publish". The container id is printed into <code>logs/post-&lt;name&gt;.log</code>, but nothing reads it back: the next <code>approve post</code> creates a new container and uploads again, with no check for whether the first one already published.',
    ev:'reelkit/loop.sh: "Check the account before retrying" · reelkit/insights/ig_post.py steps 1–4',
    fix:'On retry, read the last container id from the post log and check its status (or recent media for a caption match) before uploading again. ig_post.py already says a stuck container "can be published later with media_publish".'},
-  {sev:'med', area:'posting', st:'fixed', note:'The queue note records yt=ok|failed|off|pending; loop.sh status lists reels not on YouTube yet; <code>loop.sh retry yt &lt;name&gt;</code> finishes them; yt_post.py will not make a second Short for a reel already in yt_posts.json. Branch claude/post-guards, issue #10.', t:'YouTube failure leaves the state half-done',
+  {sev:'med', area:'posting', st:'fixed', note:'The queue note records yt=ok|failed|off|pending; loop.sh status lists reels not on YouTube yet; <code>loop.sh retry yt &lt;name&gt;</code> finishes them; yt_post.py will not make a second Short for a reel already in yt_posts.json. PR #15, issue #10.', t:'YouTube failure leaves the state half-done',
    p:'Instagram succeeds → stage becomes <code>posted</code> → YouTube fails with only a stderr line. Nothing records that YouTube is still owed, so the next run will not retry it, and the postmortem\'s YouTube section stays empty.',
    ev:'reelkit/loop.sh approve post · yt_post.py runs with || echo',
    fix:'Record per-platform status in the queue note (ig=ok yt=failed) and let <code>loop.sh retry yt &lt;name&gt;</code> finish it.'},
-  {sev:'med', area:'render', st:'fixed', note:'Every file served during a render is recorded (size, mtime) in &lt;cache dir&gt;/assets.json. A changed one re-renders the shots whose code names it, or every shot if none does. Tested on subject_test: one changed file named by one shot re-rendered 1 of 8. Branch claude/loop-hardening, issue #11.', t:'The render cache cannot see asset files',
+  {sev:'med', area:'render', st:'fixed', note:'Every file served during a render is recorded (size, mtime) in &lt;cache dir&gt;/assets.json. A changed one re-renders the shots whose code names it, or every shot if none does. Tested on subject_test: one changed file named by one shot re-rendered 1 of 8. PR #16, issue #11.', t:'The render cache cannot see asset files',
    p:'The cache key hashes JS (shared code, the shot function, imported local modules), timing and caption words. A swapped .glb, .png or fetched data file keeps the old key, so those shots come out of the cache unchanged and look fine on every check.',
    ev:'reelkit/render_fast.mjs header: "Not tracked: non-JS assets"',
    fix:'Add the mtime or hash of every URL the page fetched during a shot (the page already loads them) to that shot\'s key.'},
-  {sev:'med', area:'state', st:'fixed', note:'put() takes a lock (6 writers at once, no line lost in the test). After every change the queue is copied into one GitHub issue body, with no local paths and no feedback text (the repo is public); <code>loop.sh mirror</code> syncs by hand. The issue is created on first use. Branch claude/loop-hardening, issue #13.', t:'All loop state is one local, gitignored file',
+  {sev:'med', area:'state', st:'fixed', note:'put() takes a lock (6 writers at once, no line lost in the test). After every change the queue is copied into one GitHub issue body, with no local paths and no feedback text (the repo is public); <code>loop.sh mirror</code> syncs by hand. The issue is created on first use. PR #16, issue #13.', t:'All loop state is one local, gitignored file',
    p:'<code>library/queue.txt</code> is the only record of what is waiting. Phone and cloud sessions (where the owner often starts work) cannot see it, and losing the laptop loses the state. Writes go to a temp file and then mv, but nothing locks it, so a run and an owner command at the same moment can drop a line.',
    ev:'reelkit/loop.sh put() · CLAUDE.md (phone sessions)',
    fix:'Keep it as is but mirror each transition to a GitHub issue comment (already the task ledger), or commit queue.txt on a state branch.'},
-  {sev:'med', area:'scheduling', st:'fixed', note:'The lock stays single (parallel GPU work hangs renders), but a job can no longer hold it forever: LOCK_MAX_MIN (60 in the daily run) kills it, releases the lock and logs to status.txt; the lock records its command, so waiters see what they wait for. The daily run waits at most 2 h for background tasks and stops itself after 4 h. Branch claude/loop-hardening, issue #12.', t:'One Chrome lock serializes the whole machine',
+  {sev:'med', area:'scheduling', st:'fixed', note:'The lock stays single (parallel GPU work hangs renders), but a job can no longer hold it forever: LOCK_MAX_MIN (60 in the daily run) kills it, releases the lock and logs to status.txt; the lock records its command, so waiters see what they wait for. The daily run waits at most 2 h for background tasks and stops itself after 4 h. PR #16, issue #12.', t:'One Chrome lock serializes the whole machine',
    p:'review, stills, subject check, find --sheet, prop preview and render all queue behind <code>.chrome_lock</code>. A chat session previewing a prop blocks the daily build, and the other way round. The headless run also waits for background renders without limit (<code>CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0</code>), so a hung render holds the lock and the day.',
    ev:'reelkit/lock.sh · reelkit/daily_run.sh',
    fix:'Make the lock a counting semaphore sized by pickWorkers(), or give the render a wall-clock cap that releases the lock and records the failure in status.txt.'},
@@ -768,13 +768,13 @@ const GAPS = [
    p:'<code>logs/loop_runs.jsonl</code> has one row, the 5-second --test run ($0.63), and queue.txt is empty. Recent reels (santacon, figuring) were made in chat sessions, so per-step token numbers for the daily loop are not known yet.',
    ev:'logs/loop_runs.jsonl · logs/status.txt',
    fix:'Do one STEPS=measure,learn run to get a baseline cost before turning on the full schedule.'},
-  {sev:'low', area:'quality', st:'fixed', note:'DAILY.md: the loop\'s critic step runs <code>critic.sh &lt;name&gt; --runs 3</code> and acts only on what most viewers report. Branch claude/loop-hardening, issue #14.', t:'Critic results vary between runs',
+  {sev:'low', area:'quality', st:'fixed', note:'DAILY.md: the loop\'s critic step runs <code>critic.sh &lt;name&gt; --runs 3</code> and acts only on what most viewers report. PR #16, issue #14.', t:'Critic results vary between runs',
    p:'One viewer\'s match count moved from 8 to 15 of 23 on the same santacon file. A single watch is a list of things to look at, not a gate. The loop\'s critic step runs one viewer unless told otherwise.',
    ev:'reelkit/critic/critic.py docstring · SKILL.md §5',
    fix:'Use --runs 3 in the loop (about 3× the critic cost, ~$1 for figuring) and act only on majority items.'},
 ];
 const SEV = {high:['bad','high'], med:['warn','medium'], low:['store','low']};
-const GST = {fixed:['script','fixed, not merged'], done:['script','done'], accepted:['store','accepted']};
+const GST = {fixed:['script','fixed'], done:['script','done'], accepted:['store','accepted']};
 let gfil = 'all';
 function gapsRender(){
   const areas = ['all', ...new Set(GAPS.map(g => g.area))];
