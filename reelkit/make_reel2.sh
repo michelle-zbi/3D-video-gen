@@ -27,7 +27,7 @@ for a in "$@"; do case $a in --draft) DRAFT="--draft";; --review-only) REVIEW_ON
 OUT="${OUTDIR:-$ROOT/renders}"; mkdir -p "$OUT"
 source "$ROOT/reelkit/lock.sh"   # shared pid-aware .chrome_lock (stale locks from killed runs are cleared)
 trap lock_release EXIT; trap 'lock_release; exit 130' INT TERM
-chrome() { lock_acquire; local rc=0; "$@" || rc=$?; lock_release; return $rc; }
+chrome() { lock_run "$@"; }   # LOCK_MAX_MIN caps each Chrome job (reelkit/lock.sh)
 T0=$(date +%s); step() { echo "== $1  (+$(( $(date +%s) - T0 ))s)"; }
 newer() { [ -f "$1" ] && [ -f "$2" ] && [ "$1" -nt "$2" ]; }
 
