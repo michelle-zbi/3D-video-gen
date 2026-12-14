@@ -62,7 +62,17 @@ def main():
     ap.add_argument('--privacy', default='public', choices=['public', 'unlisted', 'private'])
     ap.add_argument('--yes', action='store_true', help='required: the account holder approved this exact post')
     ap.add_argument('--dry-run', action='store_true', help='print the metadata and checks, upload nothing')
+    ap.add_argument('--force', action='store_true', help='post even if this reel already has a Short in yt_posts.json')
     a = ap.parse_args()
+    reel = a.reel or os.path.basename(os.path.dirname(os.path.abspath(a.caption_file)))
+    log = os.path.join(ROOT, 'library', 'yt_posts.json')  # yt_stats.py reads this to name each video's reel
+    posts = json.load(open(log)) if os.path.isfile(log) else []
+    done = [p for p in posts if p.get('reel') == reel]
+    if done and not a.force:  # issue #10: a retry must never make a second Short
+        vid = done[-1].get('video_id', '')
+        print(f'PUBLISHED youtube {vid}  https://www.youtube.com/shorts/{vid}  (already posted {done[-1].get("posted_at", "")}; '
+              f'not posting again. --force to post anyway)')
+        return
 
     if not os.path.isfile(a.video): die(f'no such video: {a.video}', 2)
     w, h, dur = probe(a.video)
@@ -94,8 +104,6 @@ def main():
             die('upload failed (see above). Check YouTube Studio before retrying: a failed upload can still publish.')
         vid = json.load(open(out)).get('id', '')
     print(f'PUBLISHED youtube {vid}  https://www.youtube.com/shorts/{vid}')
-    reel = a.reel or os.path.basename(os.path.dirname(os.path.abspath(a.caption_file)))
-    log = os.path.join(ROOT, 'library', 'yt_posts.json')  # yt_stats.py reads this to name each video's reel
     posts = json.load(open(log)) if os.path.isfile(log) else []
     posts.append({'reel': reel, 'video_id': vid, 'posted_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())})
     json.dump(posts, open(log, 'w'), indent=1)

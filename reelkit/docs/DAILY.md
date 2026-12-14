@@ -89,7 +89,11 @@ Write `reels/<name>/caption.txt` (script_lab step 6b; clean language, at least f
 
 `reelkit/loop.sh approve post <name>` uploads that video with that caption to Instagram (and to YouTube Shorts once `.youtube/request.token` exists, docs/youtube-setup.md) and marks the reel `posted`. An agent
 acting for the owner in a chat session passes the owner's words:
-`OWNER_SAID='post it' reelkit/loop.sh approve post <name>`. At most two posts a day, at least six hours apart.
+`OWNER_SAID='post it' reelkit/loop.sh approve post <name>`. At most two posts a day, at least six hours apart:
+`ig_post.py` checks the account's recent posts and refuses otherwise, saying when it is allowed (`FORCE=1` overrides, only
+when the owner says so). It also refuses a video file it has posted before (by content, recorded in
+`library/ig_posts.json`), even with an edited caption; `FORCE=1` again is the only override. A failed upload is safe to retry: the same command checks the earlier upload first and never
+posts twice. If YouTube fails or is not signed in, `loop.sh status` says so and `reelkit/loop.sh retry yt <name>` finishes it.
 
 ## 6. Record (first run after a reel is posted)
 
