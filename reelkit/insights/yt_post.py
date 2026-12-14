@@ -12,11 +12,11 @@ How the caption maps:
   title        first line of caption.txt, cut to fit, plus " #Shorts" (YouTube caps titles at 100 characters)
   description  the whole caption
   tags         the caption's hashtags, without the #
-  made for kids  from `audience:` in reels/<name>/script_notes.md (kids -> yes), or --kids / --not-kids.
-               This is a legal (COPPA) declaration; made-for-kids Shorts get no comments and no personalized ads.
+  made for kids  always no (owner, 2026-12-13: made-for-kids loses comments and personalized ads).
+               --kids exists but is used only if the owner asks for it on that post.
 A Short is a vertical or square video of at most 3 minutes; YouTube decides that from the file, not from a flag.
 """
-import argparse, json, os, re, shutil, subprocess, sys, tempfile
+import argparse, json, os, re, shutil, subprocess, sys, tempfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 YTDIR = os.path.join(ROOT, '.youtube')
@@ -34,14 +34,6 @@ def probe(path):
                          capture_output=True, text=True, check=True).stdout
     j = json.loads(out); s = j['streams'][0]
     return int(s['width']), int(s['height']), float(j['format']['duration'])
-
-
-def audience_of(reel):
-    p = os.path.join(ROOT, 'reels', reel, 'script_notes.md')
-    if os.path.isfile(p):
-        m = re.search(r'^\W*audience:\s*`?(\w+)', open(p, encoding='utf-8').read(), re.M | re.I)
-        if m: return m.group(1).lower()
-    return None
 
 
 def meta_from_caption(text, kids, privacy):
@@ -63,27 +55,31 @@ def meta_from_caption(text, kids, privacy):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('video'); ap.add_argument('--caption-file', required=True)
-    ap.add_argument('--reel', help='reel name, to read its audience (default: the caption file\'s folder)')
+    ap.add_argument('--reel', help='reel name for library/yt_posts.json (default: the caption file\'s folder)')
     k = ap.add_mutually_exclusive_group()
     k.add_argument('--kids', dest='kids', action='store_true', default=None, help='declare made for kids')
     k.add_argument('--not-kids', dest='kids', action='store_false', help='declare not made for kids')
     ap.add_argument('--privacy', default='public', choices=['public', 'unlisted', 'private'])
     ap.add_argument('--yes', action='store_true', help='required: the account holder approved this exact post')
     ap.add_argument('--dry-run', action='store_true', help='print the metadata and checks, upload nothing')
+    ap.add_argument('--force', action='store_true', help='post even if this reel already has a Short in yt_posts.json')
     a = ap.parse_args()
+    reel = a.reel or os.path.basename(os.path.dirname(os.path.abspath(a.caption_file)))
+    log = os.path.join(ROOT, 'library', 'yt_posts.json')  # yt_stats.py reads this to name each video's reel
+    posts = json.load(open(log)) if os.path.isfile(log) else []
+    done = [p for p in posts if p.get('reel') == reel]
+    if done and not a.force:  # issue #10: a retry must never make a second Short
+        vid = done[-1].get('video_id', '')
+        print(f'PUBLISHED youtube {vid}  https://www.youtube.com/shorts/{vid}  (already posted {done[-1].get("posted_at", "")}; '
+              f'not posting again. --force to post anyway)')
+        return
 
     if not os.path.isfile(a.video): die(f'no such video: {a.video}', 2)
     w, h, dur = probe(a.video)
     if w > h: die(f'{w}x{h} is landscape; a Short must be vertical or square', 2)
     if dur > 180: die(f'{dur:.0f} s is over the 3-minute Shorts limit', 2)
 
-    kids = a.kids
-    if kids is None:
-        reel = a.reel or os.path.basename(os.path.dirname(os.path.abspath(a.caption_file)))
-        aud = audience_of(reel)
-        if aud is None:
-            die(f'no `audience:` line in reels/{reel}/script_notes.md; pass --kids or --not-kids', 2)
-        kids = aud == 'kids'
+    kids = bool(a.kids)  # default: not made for kids (owner's standing choice)
 
     meta = meta_from_caption(open(a.caption_file, encoding='utf-8').read(), kids, a.privacy)
     print(f'{w}x{h}, {dur:.1f} s; made for kids: {"yes" if kids else "no"}; privacy: {a.privacy}')
@@ -108,6 +104,9 @@ def main():
             die('upload failed (see above). Check YouTube Studio before retrying: a failed upload can still publish.')
         vid = json.load(open(out)).get('id', '')
     print(f'PUBLISHED youtube {vid}  https://www.youtube.com/shorts/{vid}')
+    posts = json.load(open(log)) if os.path.isfile(log) else []
+    posts.append({'reel': reel, 'video_id': vid, 'posted_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())})
+    json.dump(posts, open(log, 'w'), indent=1)
 
 
 if __name__ == '__main__':

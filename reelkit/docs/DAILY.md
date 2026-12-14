@@ -42,10 +42,13 @@ source .venv/bin/activate
 python3 reelkit/insights/ig_stats.py pull          # HTTP 403 code 4 = rate limited: skip, use the existing results
 python3 reelkit/insights/ig_stats.py comments
 python3 reelkit/insights/ig_stats.py report
+python3 reelkit/insights/yt_stats.py pull          # YouTube Shorts; skip if no .youtube/request.token
 ```
 
 For every posted reel that has passed 24 h or 72 h since its last postmortem (or has none):
 `python3 reelkit/insights/ig_stats.py postmortem --reel <name>`. It writes `reels/<name>/postmortem.md`.
+If the reel is also on YouTube, then `python3 reelkit/insights/yt_stats.py postmortem --reel <name>` adds a YouTube section
+(YouTube views, likes, shares and watch time next to the Instagram numbers).
 
 ## 2. `learn`
 
@@ -73,8 +76,9 @@ Then `reelkit/loop.sh set <name> script-waiting` and stop. Do not generate voice
 
 Follow the `make-reel` skill (`.claude/skills/make-reel/SKILL.md`) from its build step: find before you build, voice,
 scene, review sheet, subject check, `reelkit/make_reel2.sh <name>`, `reelkit/check.sh`. One headless-Chrome job at a
-time, through `reelkit/lock.sh`. Render at 1080p. If the `critic` step is enabled, run `reelkit/critic.sh <name>` and
-fix what all its watches agree on.
+time, through `reelkit/lock.sh`. Render at 1080p. If the `critic` step is enabled, run `reelkit/critic.sh <name> --runs 3`
+(three separate viewers; one viewer's account varies too much between runs to act on) and fix only what most of them
+report.
 
 Look at the finished video yourself across its whole length before calling it ready. If it is not good and cannot be
 fixed in this run, say so in the summary and leave the stage as it is. Never hand the owner junk.
@@ -86,7 +90,11 @@ Write `reels/<name>/caption.txt` (script_lab step 6b; clean language, at least f
 
 `reelkit/loop.sh approve post <name>` uploads that video with that caption to Instagram (and to YouTube Shorts once `.youtube/request.token` exists, docs/youtube-setup.md) and marks the reel `posted`. An agent
 acting for the owner in a chat session passes the owner's words:
-`OWNER_SAID='post it' reelkit/loop.sh approve post <name>`. At most two posts a day, at least six hours apart.
+`OWNER_SAID='post it' reelkit/loop.sh approve post <name>`. At most two posts a day, at least six hours apart:
+`ig_post.py` checks the account's recent posts and refuses otherwise, saying when it is allowed (`FORCE=1` overrides, only
+when the owner says so). It also refuses a video file it has posted before (by content, recorded in
+`library/ig_posts.json`), even with an edited caption; `FORCE=1` again is the only override. A failed upload is safe to retry: the same command checks the earlier upload first and never
+posts twice. If YouTube fails or is not signed in, `loop.sh status` says so and `reelkit/loop.sh retry yt <name>` finishes it.
 
 ## 6. Record (first run after a reel is posted)
 

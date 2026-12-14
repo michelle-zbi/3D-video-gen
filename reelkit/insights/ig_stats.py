@@ -725,6 +725,11 @@ def cmd_postmortem(a):
             old = open(p, encoding='utf-8').read().split('## Reading', 1)
             if len(old) == 2 and 'fills this in' not in old[1].splitlines()[0]:
                 keep = '## Reading' + old[1]
+        if os.path.isfile(p):  # keep the YouTube section yt_stats.py wrote
+            yt = re.search(r'\n## YouTube\n.*?(?=\n## |\Z)', open(p, encoding='utf-8').read(), re.S)
+            if yt:
+                head, sep, tail = out.partition('## Reading')
+                out = head.rstrip() + '\n' + yt.group(0).rstrip() + '\n\n' + sep + tail
         if keep:
             out = out.split('## Reading', 1)[0] + keep
         with open(p, 'w', encoding='utf-8') as f:
