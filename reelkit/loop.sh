@@ -14,6 +14,7 @@
 #   loop.sh reject  post <name> "why"   owner only: fix the video on the next run using this feedback
 #   loop.sh drop <name>                 take a reel out of the loop
 #   loop.sh set <name> <stage> [video]  used by the run itself: script-waiting | built-waiting
+#   loop.sh mirror                      copy the queue to its GitHub issue now (it also happens after every change)
 #   loop.sh install | uninstall         add / remove the daily launchd job (macOS; on Linux call daily_run.sh from cron)
 # State is one line per reel in library/queue.txt (local, gitignored): name<TAB>stage<TAB>date<TAB>video<TAB>note
 # A posted reel's note is "<instagram permalink> yt=ok|failed|off" (off: no YouTube sign-in at the time).
@@ -23,10 +24,40 @@ HOUR="${LOOP_HOUR:-10}"; MIN="${LOOP_MINUTE:-43}"
 
 stage_of(){ awk -F'\t' -v n="$1" '$1==n{print $2}' "$Q"; }
 field(){ awk -F'\t' -v n="$1" -v k="$2" '$1==n{print $k}' "$Q"; }
+qlock(){ # one writer at a time: a run and an owner command at the same moment would otherwise drop a line
+  local i=0; until mkdir "$Q.lock" 2>/dev/null; do
+    (( ++i > 150 )) && { echo "queue.txt is locked ($Q.lock); remove it if no loop.sh is running" >&2; exit 1; }; sleep 0.2; done
+}
 put(){ # name stage [video] [note]: replace or add the reel's line
-  local v="${3:-$(field "$1" 4)}" tmp="$Q.tmp"
+  qlock
+  local v="${3:-$(field "$1" 4)}" tmp="$Q.tmp.$$"
   awk -F'\t' -v n="$1" '$1!=n' "$Q" > "$tmp"
   printf '%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "$(date +%F)" "$v" "${4:-}" >> "$tmp"; mv "$tmp" "$Q"
+  rmdir "$Q.lock"
+  mirror
+}
+# The queue, minus local paths and feedback text, is copied into one GitHub issue's body after every change so phone and
+# cloud sessions can read it (the repo is public: reel names, stages, dates and public post links only). The issue number
+# lives in library/queue_issue (made on first use). In the background; failures go to logs/queue_mirror.log.
+# LOOP_MIRROR=0 turns it off.
+mirror(){ [[ "${LOOP_MIRROR:-1}" == 0 ]] || ( sync_issue >> "$R/logs/queue_mirror.log" 2>&1 ) &! }
+sync_issue(){
+  local gh=$(command -v gh || echo /opt/homebrew/bin/gh) f="$R/library/queue_issue" body num i=0
+  until mkdir "$R/library/.mirror.lock" 2>/dev/null; do (( ++i > 300 )) && return 1; sleep 0.2; done
+  trap 'rmdir "$R/library/.mirror.lock" 2>/dev/null' EXIT
+  cd "$R" || return 1
+  body=$(awk -F'\t' -v now="$(date '+%F %H:%M')" 'BEGIN{print "Mirror of `library/queue.txt`, rewritten by `reelkit/loop.sh` after every stage change. Read-only here: the laptop is the source.\n\nUpdated " now ".\n\n| reel | stage | since | posted |\n|---|---|---|---|"}
+    {ig=""; yt=""; if (match($5, /https:\/\/www\.instagram\.com\/[^ ]*/)) ig=substr($5, RSTART, RLENGTH); if (match($5, /yt=[a-z]+/)) yt=substr($5, RSTART+3, RLENGTH-3)
+     post=(ig != "" ? "[Instagram](" ig ")" : ""); if (yt != "") post=post " · YouTube: " yt
+     print "| " $1 " | " $2 " | " $3 " | " post " |"; n++}
+    END{if (!n) print "| (empty) | | | |"}' "$Q")
+  num=$(cat "$f" 2>/dev/null)
+  if [[ -z "$num" ]]; then
+    num=$("$gh" issue create --title "Reel loop queue (mirror of library/queue.txt)" --body "$body" | grep -o '[0-9]*$') || return 1
+    echo "$num" > "$f"; echo "$(date '+%F %T') created issue #$num"
+  else
+    "$gh" issue edit "$num" --body "$body" >/dev/null && echo "$(date '+%F %T') synced #$num"
+  fi
 }
 owner_only(){ # approvals come from a person at a terminal, or from an agent quoting the owner's own words
   if [[ -n "$REEL_LOOP_HEADLESS" ]]; then echo "refused: the unattended run cannot approve or reject. This is the owner's step." >&2; exit 3; fi
@@ -61,6 +92,7 @@ case "${1:-status}" in
     echo "--- reels in the loop"; [[ -s "$Q" ]] && cut -f1-3 "$Q" | tail -8 || echo "(none)"
     echo "--- last runs"; tail -6 "$R/logs/status.txt" 2>/dev/null || echo "(none yet)";;
   waiting) waiting;;
+  mirror) sync_issue && echo "queue copied to issue #$(cat "$R/library/queue_issue")";;
   log)  f=$(ls -t "$R"/logs/daily-*.log 2>/dev/null | head -1); [[ -n "$f" ]] && tail -n 40 -f "$f" || echo "no logs yet";;
   run)
     if launchctl print "$D/$L" >/dev/null 2>&1 && [[ -z "$2" ]]; then launchctl kickstart "$D/$L" && echo "started; reelkit/loop.sh log to watch"
@@ -139,5 +171,5 @@ case "${1:-status}" in
 PL
     launchctl bootout "$D/$L" 2>/dev/null; launchctl bootstrap "$D" "$P" && echo "installed: daily at $(printf '%02d:%02d' $HOUR $MIN)";;
   uninstall) launchctl bootout "$D/$L" 2>/dev/null; rm -f "$P"; echo "removed";;
-  *) sed -n 2,19p "$0";;
+  *) sed -n 2,20p "$0";;
 esac

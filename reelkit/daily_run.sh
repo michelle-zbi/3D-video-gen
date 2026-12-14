@@ -8,7 +8,9 @@
 R="${0:A:h:h}"; cd "$R" || exit 1
 export PATH="$R/.venv/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 export REEL_LOOP_HEADLESS=1                      # loop.sh refuses approve/reject while this is set
-export CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0    # wait for background renders instead of ending the run after 10 min
+export CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=7200000  # wait up to 2 h for background renders (default ends the run after 10 min)
+export LOCK_MAX_MIN="${LOCK_MAX_MIN:-60}"         # reelkit/lock.sh kills a Chrome job still holding the lock after 60 min
+RUN_MAX_MIN="${RUN_MAX_MIN:-240}"                 # the whole run is stopped after 4 h (logged to status.txt)
 STEPS="${STEPS:-measure,learn,script,build,critic}"
 mkdir -p "$R/logs"; stamp=$(date +%F-%H%M); day=$(date +%F)
 log="$R/logs/daily-$stamp.log"; raw="$R/logs/daily-$stamp.json"; statf="$R/logs/status.txt"
@@ -29,8 +31,14 @@ else
 fi
 echo "$(date '+%F %T') started ($name; steps: $STEPS) pid $$" >> "$statf"; note "Started: $name"
 t0=$(date +%s)
-caffeinate -i claude -p "$prompt" --permission-mode auto --name "$name" --output-format json > "$raw" 2>> "$log"
-rc=$?
+caffeinate -i claude -p "$prompt" --permission-mode auto --name "$name" --output-format json < /dev/null > "$raw" 2>> "$log" &
+job=$!
+( sleep $(( RUN_MAX_MIN * 60 )); kill -0 $job 2>/dev/null || exit 0
+  echo "$(date '+%F %T') stopped: run went past RUN_MAX_MIN=$RUN_MAX_MIN min" >> "$statf"
+  pkill -TERM -P $job; kill -TERM $job ) &
+dog=$!
+wait $job; rc=$?
+kill $dog 2>/dev/null; pkill -P $dog 2>/dev/null
 # the reply goes to the readable log; tokens, cost and time go to logs/loop_runs.jsonl
 python3 - "$raw" "$log" "$R/logs/loop_runs.jsonl" "$STEPS" "$(( $(date +%s) - t0 ))" "$rc" <<'PY'
 import json, sys, datetime

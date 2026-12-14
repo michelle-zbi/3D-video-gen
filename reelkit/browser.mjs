@@ -52,7 +52,7 @@ const CHROME_CANDIDATES = [
 export const CHROME = process.env.CHROME_PATH || CHROME_CANDIDATES.find(p => fs.existsSync(p)) || CHROME_CANDIDATES[0];
 
 /** Static file handler for the repo root: Range requests (audio seeking), no-store caching, refuses paths outside ROOT. */
-export function staticHandler(req, res, root = ROOT) {
+export function staticHandler(req, res, root = ROOT, onServe = null) {
   const url = decodeURIComponent(req.url.split('?')[0]);
   const p = path.join(root, url.endsWith('/') ? url + 'index.html' : url);
   if (!p.startsWith(root + path.sep) && p !== root) {
@@ -64,6 +64,7 @@ export function staticHandler(req, res, root = ROOT) {
       res.writeHead(404);
       return res.end('not found: ' + url);
     }
+    if (onServe) onServe(p);
     const head = {
       'Content-Type': TYPES[path.extname(p).toLowerCase()] || 'application/octet-stream',
       'Accept-Ranges': 'bytes',
@@ -82,9 +83,9 @@ export function staticHandler(req, res, root = ROOT) {
   });
 }
 
-/** Serve the repo root on a free port (or `port`). */
-export async function serveRoot({port = 0, root = ROOT} = {}) {
-  const server = http.createServer((q, r) => staticHandler(q, r, root));
+/** Serve the repo root on a free port (or `port`). onServe(absPath) sees every file served (render_fast's asset manifest). */
+export async function serveRoot({port = 0, root = ROOT, onServe = null} = {}) {
+  const server = http.createServer((q, r) => staticHandler(q, r, root, onServe));
   await new Promise(res => server.listen(port, res));
   const P = server.address().port;
   return {server, port: P, url: p => `http://localhost:${P}/${String(p).replace(/^\//, '')}`, close: () => server.close()};

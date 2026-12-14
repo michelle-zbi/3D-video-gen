@@ -252,8 +252,10 @@ Thresholds live in `reelkit/look/subject_rules.mjs`. Regression fixture: `subjec
   re-renders the shots whose timing or nearby words moved (usually every shot after the changed line).
 - Shots are found in `const shots = {...}` and `Object.assign(shots, {...})`. Shots added another way (`shots.x = f`)
   are keyed on the whole scene.html, so they re-render on any edit.
-- Not tracked: non-JS assets (.glb, textures, fetched JSON other than timing/voice). After changing one, use
-  `--shots=a,b` (force those shots) or `--no-cache`.
+- Asset files (.glb, textures, fetched JSON other than timing/voice) are tracked outside the key: every file served
+  during a render is recorded with size and mtime in `<cache dir>/assets.json`. When one changes, the shots whose code
+  names it (file name without extension) re-render, or every shot if none does. A cache made before this has no
+  `assets.json` and starts tracking at its next render; until then use `--shots=a,b` or `--no-cache` after a swap.
 - Segments live in `reels/<name>/.render_cache/<scene>-<final|draft|4k>-<enc>/<idx>_<shot>-<hash>.mp4` (gitignored).
   Stale ones are pruned on every cached render. A full set is about as big as `<name>_render.mp4` (~500 MB for 60 s);
   delete the folder when the reel ships.

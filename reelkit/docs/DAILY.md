@@ -76,8 +76,9 @@ Then `reelkit/loop.sh set <name> script-waiting` and stop. Do not generate voice
 
 Follow the `make-reel` skill (`.claude/skills/make-reel/SKILL.md`) from its build step: find before you build, voice,
 scene, review sheet, subject check, `reelkit/make_reel2.sh <name>`, `reelkit/check.sh`. One headless-Chrome job at a
-time, through `reelkit/lock.sh`. Render at 1080p. If the `critic` step is enabled, run `reelkit/critic.sh <name>` and
-fix what all its watches agree on.
+time, through `reelkit/lock.sh`. Render at 1080p. If the `critic` step is enabled, run `reelkit/critic.sh <name> --runs 3`
+(three separate viewers; one viewer's account varies too much between runs to act on) and fix only what most of them
+report.
 
 Look at the finished video yourself across its whole length before calling it ready. If it is not good and cannot be
 fixed in this run, say so in the summary and leave the stage as it is. Never hand the owner junk.

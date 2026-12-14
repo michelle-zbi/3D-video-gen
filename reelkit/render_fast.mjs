@@ -13,7 +13,10 @@
 //             segments into <out>. Key = shared code (scene.html minus the shot functions + every local module it imports)
 //             + the shot's own function source (+ shots it calls via shots.x) + its timing/frame range + caption words near it
 //             + render options. A change outside the shots object re-renders everything; a change inside one shot only that shot.
-//             Not tracked: non-JS assets (.glb/.png/fetch()ed data other than timing/voice) -> use --shots or drop --cache.
+//             Asset files (.glb/.png/fetched data; not JS, HTML, audio, timing.json or voice.json) are tracked apart from the key:
+//             every file the server hands out is recorded with its size and mtime in <cache dir>/assets.json after a render.
+//             When one has changed, the shots whose code names it (its file name without extension) re-render, or every
+//             shot if none does. A cache with no assets.json yet starts tracking at its next render.
 //   --shots a,b : force these shots to re-render (with --cache).   --dry : print the cache plan and exit (no Chrome).
 //   --hashes f.json : write md5 of every captured frame ({frame: md5}) for determinism checks.
 // Failure handling: an uncaught page error after the scene is ready (or renderAt throwing, a 90 s frame timeout, ffmpeg dying)
@@ -350,7 +353,7 @@ function cachePlan(story) {
       words.filter(w => w[2] >= T0 && w[1] <= T1),
       timing.lines.filter(x => x.end >= T0 && x.start <= T1).map(x => [x.start, x.end, x.text])
     ).slice(0, 12);
-    return {...r, key, file: `${String(r.i).padStart(2, '0')}_${r.shot.replace(/[^\w.-]/g, '_')}-${key}.mp4`};
+    return {...r, key, src, file: `${String(r.i).padStart(2, '0')}_${r.shot.replace(/[^\w.-]/g, '_')}-${key}.mp4`};
   });
 }
 
@@ -378,10 +381,41 @@ else if (story) {
   );
 }
 const force = new Set(String(opt('--shots', '')).split(',').filter(Boolean));
+// asset files the cached shots were rendered with (see the header): which have changed since, and which shots that hits
+const SERVED = new Set();
+const MANIFEST = plan ? path.join(cdir, 'assets.json') : null;
+const assetRel = p => path.relative(ROOT, p);
+const isAsset = rel =>
+  !/\.(m?js|html?|wav|mp3|m4a|aac|ogg)$/i.test(rel) &&
+  !(story && path.dirname(rel) === path.normalize(story) && /^(timing|voice)\.json$/.test(path.basename(rel)));
+const stamp = rel => {
+  try {
+    const st = fs.statSync(path.join(ROOT, rel));
+    return `${st.size}-${Math.round(st.mtimeMs)}`;
+  } catch {
+    return 'missing';
+  }
+};
+let assetsOld = null;
+try {
+  assetsOld = JSON.parse(fs.readFileSync(MANIFEST, 'utf8')).files;
+} catch {}
+const assetsChanged = assetsOld ? Object.keys(assetsOld).filter(f => stamp(f) !== assetsOld[f]) : [];
+const assetHit = new Set();
+if (plan && assetsChanged.length) {
+  for (const f of assetsChanged) {
+    const base = path.basename(f).replace(/\.[^.]+$/, '');
+    const hit = plan.filter(s => s.src.includes(base));
+    for (const s of hit.length ? hit : plan) assetHit.add(s.shot);
+  }
+  console.log(
+    `cache: ${assetsChanged.length} asset file(s) changed since the cached shots were rendered (${assetsChanged.slice(0, 4).join(', ')}${assetsChanged.length > 4 ? ', …' : ''}); re-rendering ${assetHit.size === new Set(plan.map(s => s.shot)).size ? 'every shot' : [...assetHit].join(' ')}`
+  );
+} else if (plan && !assetsOld) console.log('cache: asset files not tracked yet for this cache; tracking starts at its next render');
 let units = [],
   finals = []; // units: {a,b,seg} frame chunks to render; finals: ordered files to concat into OUT
 if (plan) {
-  const todo = plan.filter(s => force.has(s.shot) || !fs.existsSync(path.join(cdir, s.file)));
+  const todo = plan.filter(s => force.has(s.shot) || assetHit.has(s.shot) || !fs.existsSync(path.join(cdir, s.file)));
   const nT = todo.reduce((x, s) => x + s.b - s.a, 0),
     CH = Math.max(15, Math.ceil(nT / (W * 3)));
   for (const s of todo) {
@@ -422,7 +456,7 @@ if (plan) {
 }
 
 // ---------- render
-const SRV = await serveRoot(); // reelkit/browser.mjs: the shared repo-root server
+const SRV = await serveRoot({onServe: p => SERVED.add(assetRel(p))}); // reelkit/browser.mjs: the shared repo-root server
 const total = units.reduce((x, u) => x + u.b - u.a, 0);
 let done = 0;
 const hashes = {};
@@ -567,6 +601,16 @@ try {
         fs.rmSync(path.join(cdir, f));
       }
     if (freed) console.log(`cache: pruned ${(freed / 1e6).toFixed(0)} MB of stale segments`);
+    if (todoShots.length) {
+      // every shot that used a changed asset was just re-rendered, so the manifest now holds the current stamps
+      const files = {...(assetsOld || {})};
+      for (const f of [...assetsChanged, ...SERVED].filter(isAsset)) {
+        const st = stamp(f);
+        if (st === 'missing') delete files[f];
+        else files[f] = st;
+      }
+      fs.writeFileSync(MANIFEST, JSON.stringify({note: 'asset files served during renders: size-mtime (render_fast.mjs)', files}, null, 1));
+    }
   }
   concat(finals, OUT, true);
 } catch (e) {
