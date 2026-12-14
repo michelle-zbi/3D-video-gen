@@ -162,6 +162,8 @@ reelkit/make_reel2.sh <name> [--draft]      # voice -> whisper -> sfx -> review 
 reelkit/check.sh <video> reels/<name>       # pre-send QA report
 reelkit/critic.sh <name>                    # cold watch: a blind first-time viewer -> reels/<name>/critic/critic.md (uses tokens)
 python3 reelkit/insights/ig_stats.py postmortem --reel <name>   # after posting: this reel against your others -> reels/<name>/postmortem.md (no tokens)
+python3 reelkit/insights/session_cost.py --reel <name>          # what the reel cost: tokens and working time from the Claude Code session transcripts -> reels/<name>/cost.json (no tokens; --list shows every session)
+python3 reelkit/insights/session_cost.py --harness [--since YYYY-MM-DD]   # what building the harness cost: sessions that mostly edited reelkit/, docs/, library/, skills -> logs/harness_cost.json (no tokens)
 reelkit/loop.sh status                      # daily loop: measure, learn, script, build; stops for your OK on the script and before posting (reelkit/docs/DAILY.md)
 node reelkit/render_fast.mjs reels/<name>/scene.html <secs> <out.mp4> [--draft|--4k] [--start s --end s]
 OUTDIR=<dir> node reelkit/stills.js reels/<name>/scene.html <t> [t ...]

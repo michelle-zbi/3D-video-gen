@@ -1207,6 +1207,29 @@ export function makeDetail(THREE, {RoundedBoxGeometry, hires = false}) {
         pants(c, col.pants ?? 0x2b2b33);
         break;
       }
+      case 'fleecevest': {
+        // grey fleece zip vest over a button-down (the midtown finance uniform). col: vest, shirt, pants, zip
+        setTorso(c, white);
+        const vc = col.vest ?? 0x8d9299;
+        const W = cloth(vc, {roughness: 1}),
+          Wd = cloth(new THREE.Color(vc).multiplyScalar(0.62).getHex()),
+          Wm = cloth(new THREE.Color(vc).multiplyScalar(0.86).getHex(), {roughness: 1});
+        torsoShell(c, g, W, {h: 2.06, y: 3});
+        vee(g, white, {top: 4.0, bot: 3.5, w: 0.36});
+        shirtCollar(g, white);
+        for (const sx of [-1, 1]) M(new THREE.BoxGeometry(0.42, 0.2, 0.05), Wm, g, sx * 0.34, 3.86, TZ + 0.05).rotation.z = sx * 0.5; // stand collar, open
+        M(new THREE.BoxGeometry(0.07, 1.5, 0.03), Wd, g, 0, 2.75, TZ + 0.05); // zip
+        M(new THREE.BoxGeometry(0.09, 0.16, 0.04), metal(col.zip ?? 0xc9ced6), g, 0, 3.46, TZ + 0.07); // zip pull
+        M(new THREE.BoxGeometry(0.56, 0.5, 0.025), Wm, g, 0.55, 3.2, TZ + 0.045); // chest pocket panel (wearer's left)
+        M(new THREE.BoxGeometry(0.5, 0.045, 0.03), Wd, g, 0.55, 3.42, TZ + 0.055); // its zip
+        M(new THREE.BoxGeometry(0.22, 0.11, 0.03), plastic(0x1d2026, {roughness: 0.5}), g, 0.55, 3.6, TZ + 0.05); // small label patch, no text
+        for (const sx of [-1, 1]) M(new THREE.BoxGeometry(0.045, 0.5, 0.03), Wd, g, sx * 0.62, 2.42, TZ + 0.055).rotation.z = sx * -0.3; // hand pockets
+        M(rb(2.09, 0.12, 1.09, 0.05), Wd, g, 0, 2.03, 0); // hem binding
+        for (const sx of [-1, 1]) M(new THREE.BoxGeometry(0.05, 1.0, 1.09), Wd, g, sx * 1.025, 3.5, 0); // armhole binding
+        sleeves(c, white, {len: 1.7, cuff: white, cuffLen: 0.12});
+        pants(c, col.pants ?? 0x8a7a5c);
+        break;
+      }
       case 'police': {
         const sc = col.shirt ?? 0x2c3e66;
         const Sm = cloth(sc),
@@ -1875,7 +1898,7 @@ export function makeDetail(THREE, {RoundedBoxGeometry, hires = false}) {
     addHeadset,
     sync,
     HAIR_STYLES: ['wavy', 'swept', 'curly', 'slick', 'messy', 'bob', 'ponytail', 'bun', 'buzz', 'long_wavy', 'afro'],
-    OUTFITS: ['suit', 'waistcoat', 'police', 'hoodie', 'tshirt_print', 'tank', 'cardigan', 'apron', 'dress'],
+    OUTFITS: ['suit', 'waistcoat', 'fleecevest', 'police', 'hoodie', 'tshirt_print', 'tank', 'cardigan', 'apron', 'dress'],
     _util: {rng, cloth, plastic, hairMats, S, lockGeo, weaveNormal, fuzzMap}
   };
 }

@@ -183,6 +183,9 @@ Demo + contact sheet: `reelkit/look/camera_moves_demo.html` (`?move=<name>`, `?f
     E.cam(E.V(.05, RD.top + .22 - f * .04, .55), RD.at(-.12, .1), 40); RD.lens(1.3); }};   // food insert with a blurred room behind
   RD.food.slice.visible = false;   // named food objects can be hidden, moved, scaled per shot
   ```
+- props/bar_props.js — `makeSpritz(E, {drink, height})`: balloon wine glass with an orange drink, ice, orange half-wheel and straw; `userData.liq.visible = false` for an empty glass (reels/figuring).
+- Outfit `fleecevest` (chars_detail.js): grey fleece zip vest over a button-down, for finance / Murray Hill guys. `col: {vest, shirt, pants, zip}`.
+- props/gym_props.js — `makeReformer(E, {glow, transient})`: hand-built Megaformer-style Pilates reformer (rails, platforms, sliding carriage via `userData.slide(k)`, yellow/grey springs, handlebars, blue under-glow), ~11 studs long along x (reels/figuring). Reads best from above; from the side it looks like a bed frame.
 - props/real_props.js — procedural metre-scale props where Poly Haven has no scan (reels/lastslice): `makeFork`, `makeKnife`, `makeServer` (pie
   server), `makeNapkin({color})`, `makeTaper({h, light})` (wax taper: `set(k)` burns down, `flicker(T)`, `lit(on)`, `tip()`), `makeTupperware()`
   (clear tub + blue lid + masking-tape label; `write(k)` draws "PIE" + two underlines stroke by stroke), `crumbs({n, r, seed})`, `sitOn(obj, y, THREE)`,

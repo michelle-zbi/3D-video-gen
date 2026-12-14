@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3d-video-gen: how the system works</title>
+<style>
+:root{
+  --paper:#f6f4ef; --card:#fffdf8; --ink:#1d1b18; --ink2:#55514a; --ink3:#8a857b; --line:#d9d4c8; --line2:#ebe7dd;
+  --owner:#c46a00; --owner-bg:#fff1dc;
+  --agent:#2f5fb3; --agent-bg:#e6eefc;
+  --script:#3f7a52; --script-bg:#e5f2e8;
+  --ext:#7b4bb0; --ext-bg:#f1e9fb;
+  --store:#6b6458; --store-bg:#efece4;
+  --bad:#b3372f; --bad-bg:#fbe6e3; --warn:#9a6a00; --warn-bg:#fdf2d4; --ok:#3f7a52;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+code,.mono{font-family:var(--mono);font-size:12px}
+header{padding:18px 24px 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+header h1{font-size:18px;margin:0;font-weight:650;letter-spacing:-.01em}
+header p{margin:0;color:var(--ink2);font-size:13px}
+nav{display:flex;gap:2px;padding:12px 20px 0;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;background:var(--paper);z-index:5}
+nav button{all:unset;cursor:pointer;padding:8px 12px 9px;border-radius:6px 6px 0 0;color:var(--ink2);white-space:nowrap;font-weight:500}
+nav button:hover{color:var(--ink);background:var(--line2)}
+nav button[aria-selected=true]{color:var(--ink);background:var(--card);border:1px solid var(--line);border-bottom-color:var(--card);margin-bottom:-1px}
+nav button .n{font-family:var(--mono);font-size:11px;color:var(--ink3);margin-right:6px}
+main{padding:18px 24px 40px}
+section.view{display:none}
+section.view.on{display:block}
+.lede{max-width:820px;color:var(--ink2);margin:0 0 14px}
+.lede b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.pad{padding:14px 16px}
+.panel{position:sticky;top:58px;max-height:calc(100vh - 76px);overflow:auto}
+.panel h3{margin:0 0 4px;font-size:15px}
+.panel .kind{font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.panel dl{margin:10px 0 0;display:grid;grid-template-columns:78px 1fr;gap:6px 10px;font-size:13px}
+.panel dt{color:var(--ink3)}
+.panel dd{margin:0}
+.panel ul{margin:4px 0;padding-left:16px}
+.panel .empty{color:var(--ink3)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink2);margin:0 0 10px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c);border:1px solid var(--b)}
+svg text{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+.node{cursor:pointer}
+.node rect{stroke-width:1.2}
+.node:hover rect{stroke-width:2.2}
+.node.sel rect{stroke-width:2.6}
+.node.dim{opacity:.22}
+.edge{fill:none;stroke:#b9b2a3;stroke-width:1.3}
+.edge.hot{stroke:var(--ink);stroke-width:2}
+.edge.dim{opacity:.12}
+.elabel{font-size:10px;fill:var(--ink3);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.elabel.hot{fill:var(--ink);font-weight:600}
+.elabel.dim{opacity:.1}
+.lane-label{font-size:10.5px;fill:var(--ink3);letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.pill{display:inline-block;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid}
+.pill.owner{color:var(--owner);background:var(--owner-bg);border-color:#efc58c}
+.pill.agent{color:var(--agent);background:var(--agent-bg);border-color:#b5c9ef}
+.pill.script{color:var(--script);background:var(--script-bg);border-color:#b6d8bf}
+.pill.ext{color:var(--ext);background:var(--ext-bg);border-color:#d5c0ee}
+.pill.store{color:var(--store);background:var(--store-bg);border-color:#d4cdbd}
+.pill.bad{color:var(--bad);background:var(--bad-bg);border-color:#efb7b0}
+.pill.warn{color:var(--warn);background:var(--warn-bg);border-color:#ecd38a}
+.btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:7px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:500}
+.btn:hover{border-color:var(--ink3)}
+.btn:focus-visible,nav button:focus-visible{outline:2px solid var(--agent);outline-offset:2px}
+.btn[disabled]{opacity:.35;cursor:not-allowed}
+.btn.owner{border-color:#efc58c;background:var(--owner-bg);color:#7a4200}
+.btn.agent{border-color:#b5c9ef;background:var(--agent-bg);color:#1f3f7a}
+.btn.bad{border-color:#efb7b0;background:var(--bad-bg);color:#7d221c}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.h{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3);font-weight:600;margin:0 0 8px}
+
+/* lifecycle */
+.sm-wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px}
+@media (max-width:1100px){.sm-wrap{grid-template-columns:1fr}}
+.state rect{fill:var(--card);stroke:var(--line);stroke-width:1.3}
+.state.cur rect{stroke-width:3}
+.state text{font-family:var(--mono);font-size:12px}
+.tr{fill:none;stroke:#bdb6a8;stroke-width:1.4}
+.tr.owner{stroke:var(--owner)}
+.tr.agent{stroke:var(--agent)}
+.tr.flash{stroke-width:3.4}
+.trl{font-size:10.5px}
+.queue{font-family:var(--mono);font-size:12px;background:#22201c;color:#e9e4d8;border-radius:8px;padding:10px 12px;white-space:pre;overflow-x:auto}
+.queue .k{color:#9a9384}
+.log{font-family:var(--mono);font-size:11.5px;max-height:290px;overflow:auto;border-top:1px solid var(--line2);margin-top:10px;padding-top:8px}
+.log div{padding:3px 0;border-bottom:1px dashed var(--line2)}
+.log .who{display:inline-block;width:52px;font-weight:600}
+.log .refused{color:var(--bad)}
+textarea,input[type=text]{font:inherit;width:100%;border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:#fff;resize:vertical}
+.clock{font-family:var(--mono);font-size:12px;color:var(--ink2)}
+
+/* pipeline */
+.edits{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.edits label{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:13px}
+.edits label:has(input:checked){border-color:var(--agent);background:var(--agent-bg)}
+.edits small{display:block;color:var(--ink3);font-size:11.5px}
+.stages{display:grid;gap:6px;margin-top:14px}
+.stage{display:grid;grid-template-columns:26px 160px 150px minmax(0,1fr);gap:10px;align-items:start;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+@media (max-width:700px){.stage{grid-template-columns:26px 1fr}.stage .why,.stage .st{grid-column:2}}
+.stage .num{font-family:var(--mono);color:var(--ink3);font-size:12px;padding-top:2px}
+.stage .nm{font-weight:600}
+.stage .nm small{display:block;font-weight:400;color:var(--ink3);font-family:var(--mono);font-size:11px}
+.stage.run{border-left:4px solid var(--agent)}
+.stage.skip{opacity:.55;border-left:4px solid var(--line)}
+.stage.part{border-left:4px solid var(--script)}
+.stage.stale{border-left:4px solid var(--bad);background:#fffaf9}
+.stage .why{font-size:12.5px;color:var(--ink2)}
+.stage .why code{font-size:11px}
+.lockbar{display:inline-block;font-size:10.5px;font-weight:600;color:#6b6458;border:1px dashed #b9b2a3;border-radius:4px;padding:0 5px;margin-left:6px}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:4px;margin-top:8px}
+.shot{font-family:var(--mono);font-size:10.5px;padding:5px 4px;border-radius:5px;text-align:center;border:1px solid var(--line);background:var(--card);color:var(--ink2);cursor:pointer;user-select:none}
+.shot.re{background:var(--agent);color:#fff;border-color:var(--agent)}
+.shot.stale{background:var(--bad-bg);color:var(--bad);border-color:#efb7b0}
+.shot.pick{outline:2px solid var(--owner);outline-offset:1px}
+.sum{display:flex;flex-wrap:wrap;gap:18px;margin-top:12px;font-size:13px}
+.sum b{font-size:20px;display:block;font-weight:650;letter-spacing:-.01em}
+
+/* lineage */
+.lin{position:relative}
+.lin svg{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.cols{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:56px;position:relative}
+@media (max-width:900px){.cols{gap:22px}}
+.col h4{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3)}
+.it{display:block;width:100%;text-align:left;font:inherit;padding:5px 9px;margin:0 0 4px;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer;font-size:12.5px;color:var(--ink)}
+.it.file{font-family:var(--mono);font-size:11.5px}
+.it.grp{margin-top:10px}
+.it:hover{border-color:var(--ink3)}
+.it.sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.it.up{border-color:var(--agent);background:var(--agent-bg)}
+.it.down{border-color:var(--script);background:var(--script-bg)}
+.it.dim{opacity:.3}
+.it .tag{float:right;font-size:10px;color:var(--ink3);font-family:-apple-system,sans-serif}
+.subh{font-size:10.5px;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 5px}
+
+/* learn loop */
+.loopgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+@media (max-width:1000px){.loopgrid{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line2);vertical-align:top}
+th{font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:4px;background:var(--agent);display:inline-block;vertical-align:middle}
+.tl{position:relative;height:74px;margin:8px 4px 0}
+.tl .axis{position:absolute;left:0;right:0;top:30px;height:2px;background:var(--line)}
+.tl .tick{position:absolute;top:18px;transform:translateX(-50%);text-align:center;font-size:11px;width:120px}
+.tl .tick i{display:block;width:12px;height:12px;border-radius:50%;margin:0 auto 4px;background:var(--card);border:2px solid var(--ink3)}
+.tl .tick.done i{background:var(--script);border-color:var(--script)}
+.tl .tick.now i{background:var(--owner);border-color:var(--owner)}
+
+/* gaps */
+.gaps{display:grid;gap:10px}
+.gap{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:12px 14px}
+@media (max-width:700px){.gap{grid-template-columns:1fr}}
+.gap h4{margin:0 0 4px;font-size:14px}
+.gap p{margin:4px 0;color:var(--ink2);font-size:13px}
+.gap .ev{font-size:12px;color:var(--ink3)}
+.gap .fix{font-size:13px;color:var(--ink)}
+.gap .gdone{font-size:13px;color:var(--ink);margin:6px 0 4px}
+.gap .fix::before{content:"Option: ";font-weight:600}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filters .btn[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+footer{padding:0 24px 30px;color:var(--ink3);font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>3d-video-gen: how the system works</h1>
+  <p>Read from the code on branch <code>claude/figuring-reel</code>, 2026-12-13. Example data comes from <code>reels/figuring</code> and <code>reels/santacon</code>.</p>
+</header>
+<nav role="tablist" id="tabs">
+  <button role="tab" data-v="map" aria-selected="true"><span class="n">1</span>System map</button>
+  <button role="tab" data-v="life"><span class="n">2</span>Reel lifecycle</button>
+  <button role="tab" data-v="pipe"><span class="n">3</span>Build pipeline</button>
+  <button role="tab" data-v="files"><span class="n">4</span>Files &amp; lineage</button>
+  <button role="tab" data-v="learn"><span class="n">5</span>Learning loop</button>
+  <button role="tab" data-v="gaps"><span class="n">6</span>Gaps &amp; risks</button>
+</nav>
+<main>
+
+<!-- ============ 1. MAP ============ -->
+<section class="view on" id="v-map">
+  <p class="lede">The whole system on one page. Each day launchd starts a <b>headless Claude run</b>. The run measures, learns, writes or builds, and stops at the first point where it needs the <b>owner</b>. Only the owner can approve, reject or post. Click a box to see its files, commands, what it reads and writes, and what it costs. Click empty space to clear.</p>
+  <div class="legend">
+    <span style="--c:var(--owner-bg);--b:var(--owner)">owner (a person)</span>
+    <span style="--c:var(--agent-bg);--b:var(--agent)">model step (costs tokens)</span>
+    <span style="--c:var(--script-bg);--b:var(--script)">script (no tokens)</span>
+    <span style="--c:var(--store-bg);--b:var(--store)">state / files</span>
+    <span style="--c:var(--ext-bg);--b:var(--ext)">outside service</span>
+  </div>
+  <div class="grid">
+    <div class="card" style="overflow-x:auto"><svg id="map" viewBox="0 0 1120 600" style="width:100%;min-width:820px;display:block"></svg></div>
+    <aside class="card pad panel" id="mapPanel"><p class="empty">Select a box.</p></aside>
+  </div>
+</section>
+
+<!-- ============ 2. LIFECYCLE ============ -->
+<section class="view" id="v-life">
+  <p class="lede">Each reel's state is one line in <code>library/queue.txt</code>. <b>The run</b> moves a reel only to <code>script-waiting</code> or <code>built-waiting</code>. <b>The owner</b> makes every other move. Click through a reel's life below. The guards are the real ones from <code>reelkit/loop.sh</code>: try the red button to see the unattended run get refused.</p>
+  <div class="sm-wrap">
+    <div class="card pad" style="overflow-x:auto">
+      <svg id="sm" viewBox="0 0 880 490" style="width:100%;min-width:640px;display:block"></svg>
+    </div>
+    <div class="card pad">
+      <div class="row" style="justify-content:space-between"><div class="h" style="margin:0">Simulate</div><span class="clock" id="clock"></span></div>
+      <div class="row" style="margin:8px 0 6px">
+        <button class="btn agent" id="bRun">▶ Daily run fires (10:43)</button>
+      </div>
+      <div class="row" style="margin-bottom:6px">
+        <button class="btn owner" id="bApprove">Owner: approve</button>
+        <button class="btn owner" id="bReject">Owner: reject…</button>
+        <button class="btn owner" id="bDrop">Owner: drop</button>
+      </div>
+      <div id="rejectBox" style="display:none;margin:6px 0">
+        <textarea id="why" rows="2">the last 4 2 or so lines is not great</textarea>
+        <div class="row" style="margin-top:6px"><button class="btn owner" id="bRejectGo">Save feedback and reject</button></div>
+      </div>
+      <div class="row" style="margin-bottom:10px">
+        <button class="btn bad" id="bSneak">Run tries to approve itself</button>
+        <button class="btn" id="bTime">+24 h</button>
+        <button class="btn" id="bReset">Reset</button>
+      </div>
+      <div class="h">library/queue.txt</div>
+      <div class="queue" id="queue"></div>
+      <div class="h" style="margin-top:10px">What happens next</div>
+      <div id="next" style="font-size:13px;color:var(--ink2)"></div>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. PIPELINE ============ -->
+<section class="view" id="v-pipe">
+  <p class="lede"><code>reelkit/make_reel2.sh &lt;name&gt;</code> runs eight stages. Two of them skip when their output is newer than their inputs. The render keeps a <b>per-shot cache</b> and re-renders only the shots whose key changed. Tick what you edited and see what re-runs for <code>figuring</code> (21 shots, 50.4 s). Click a shot to pick which one you edited.</p>
+  <div class="edits" id="edits"></div>
+  <div class="row" style="margin-top:10px;gap:14px;font-size:13px">
+    <label><input type="checkbox" id="fDraft"> <code>--draft</code> (half res, 15 fps, own cache)</label>
+    <label><input type="checkbox" id="fReuse"> <code>--reuse-render</code></label>
+    <label><input type="checkbox" id="fForce"> <code>--shots=&lt;picked&gt;</code> (force)</label>
+  </div>
+  <div class="card pad" style="margin-top:14px">
+    <div class="row" style="justify-content:space-between"><div class="h" style="margin:0">Render cache: <code>reels/figuring/.render_cache/</code></div><div style="font-size:12px;color:var(--ink3)"><span class="pill agent">re-render</span> <span class="pill store">cached</span> <span class="pill bad">stale (cache can't see it)</span></div></div>
+    <div class="shots" id="shots"></div>
+    <div class="sum" id="psum"></div>
+  </div>
+  <div class="stages" id="stages"></div>
+  <p style="font-size:12px;color:var(--ink3);margin-top:10px">Time estimate uses the measured 10.8 fps total (4 workers, 1080p) from <code>reelkit/docs/RENDER_PERF.md</code>. The other stages have no measured times, so none are shown. Worker count comes from <code>pickWorkers()</code>: min(4, RAM/4 GB, cores/2), or 1 when Chrome has no GPU.</p>
+</section>
+
+<!-- ============ 4. FILES ============ -->
+<section class="view" id="v-files">
+  <p class="lede">Everything a reel is made of lives in <code>reels/&lt;name&gt;/</code>, and shared state lives in <code>library/</code> and <code>logs/</code>. Click a file to see who writes it (blue) and who reads it (green). Click a step to see what it reads and writes.</p>
+  <div class="card pad lin" id="lin">
+    <svg id="linsvg"></svg>
+    <div class="cols">
+      <div class="col" id="cWrite"><h4>Writes</h4></div>
+      <div class="col" id="cFiles"><h4>Files</h4></div>
+      <div class="col" id="cRead"><h4>Reads</h4></div>
+    </div>
+  </div>
+  <div class="card pad" style="margin-top:12px" id="linInfo"><span class="empty" style="color:var(--ink3)">Nothing selected.</span></div>
+</section>
+
+<!-- ============ 5. LEARN ============ -->
+<section class="view" id="v-learn">
+  <p class="lede">What makes the next reel better than the last: posted numbers go into a postmortem, the model writes a reading of it, the reading changes <code>LEARNINGS.md</code>, and the next script starts from LEARNINGS. The worked example is <code>santacon</code>, the account's breakout.</p>
+  <div class="loopgrid">
+    <div class="card pad">
+      <svg id="cyc" viewBox="0 0 520 430" style="width:100%;max-width:520px;margin:0 auto;display:block"></svg>
+      <div id="cycInfo" style="font-size:13px;color:var(--ink2);min-height:84px;border-top:1px solid var(--line2);padding-top:10px"></div>
+    </div>
+    <div class="card pad">
+      <div class="h">santacon postmortem, 21.6 h after posting</div>
+      <table id="pm"></table>
+      <div class="h" style="margin-top:14px">When the loop measures a posted reel</div>
+      <div class="tl" id="tl"></div>
+      <div class="h" style="margin-top:6px">What it changed in LEARNINGS.md</div>
+      <p style="font-size:13px;margin:0;color:var(--ink2)"><b style="color:var(--ink)">New belief (a hint, one reel):</b> a <code>general</code> reel built on details a specific group recognises as theirs gets shared. 3,929 shares against 3,205 likes; no earlier reel passed 15 shares.</p>
+      <p style="font-size:13px;margin:8px 0 0;color:var(--ink2)"><b style="color:var(--ink)">Next reel tests it:</b> <code>figuring</code> keeps the structure, audience and profanity and drops the event-day timing. "Hold the structure, change one thing."</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. GAPS ============ -->
+<section class="view" id="v-gaps">
+  <p class="lede">Places where the code and the rules disagree, where state could go wrong, or where one failure blocks everything. Each one comes from reading the files listed under it. Status as of 2026-12-13: seven fixed and merged into main (PRs #15 and #16, 2026-12-14); one done; one accepted as is by the owner.</p>
+  <div class="filters" id="gf"></div>
+  <div class="gaps" id="gapList"></div>
+</section>
+</main>
+<footer>Static page, no build step. Source: <code>reelkit/docs/architecture/index.html</code>.</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const KC = {owner:['var(--owner-bg)','var(--owner)'], agent:['var(--agent-bg)','var(--agent)'], script:['var(--script-bg)','var(--script)'], store:['var(--store-bg)','var(--store)'], ext:['var(--ext-bg)','var(--ext)']};
+const KN = {owner:'owner', agent:'model step', script:'script', store:'state / files', ext:'outside service'};
+
+/* ---------- tabs ---------- */
+$$('#tabs button').forEach(b => b.onclick = () => {
+  $$('#tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  $$('section.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + b.dataset.v));
+  history.replaceState(null, '', '#' + b.dataset.v);
+  if (b.dataset.v === 'files') requestAnimationFrame(drawLin);
+});
+addEventListener('keydown', e => { if (e.target.closest('textarea,input')) return; const i = +e.key; if (i >= 1 && i <= 6) $$('#tabs button')[i - 1].click(); });
+
+/* =========================================================
+   1. SYSTEM MAP
+   ========================================================= */
+const N = [
+  // triggers
+  {id:'launchd', x:20, y:60, w:150, t:'launchd job', s:'daily 10:43', k:'script',
+   files:['~/Library/LaunchAgents/com.reelkit.reel-loop.plist'], cmd:['reelkit/loop.sh install | uninstall'],
+   does:'Starts reelkit/daily_run.sh once a day. Set the time with LOOP_HOUR / LOOP_MINUTE. On Linux, cron does the same job.', cost:'none'},
+  {id:'owner', x:20, y:280, w:150, t:'Owner', s:'terminal or chat agent', k:'owner',
+   cmd:['reelkit/loop.sh approve script <name>','reelkit/loop.sh reject script <name> "why"','reelkit/loop.sh approve post <name>','reelkit/loop.sh reject post <name> "why"','OWNER_SAID=\'post it\' reelkit/loop.sh approve post <name>'],
+   does:'The only actor who can approve, reject, drop or post. From a chat session, the agent passes the owner\'s exact words in OWNER_SAID, and they are logged to logs/approvals.txt.', reads:['lines.txt + script_notes.md (script stop)','the mp4, caption.txt, critic.md (post stop)'], cost:'attention: two stops per reel'},
+  {id:'chat', x:20, y:390, w:150, t:'Chat session', s:'interactive Claude Code', k:'agent',
+   files:['.claude/skills/make-reel/SKILL.md','CLAUDE.md'], does:'The same work done live with the owner watching: make-reel skill, feedback in chat goes to reels/<name>/notes.md under "## From chat". Can run any step, including approvals with OWNER_SAID.', cost:'figuring: 172,704 output tokens, 74 min active (cost.json)'},
+  // control
+  {id:'daily', x:220, y:60, w:160, t:'daily_run.sh', s:'claude -p, headless', k:'script',
+   files:['reelkit/daily_run.sh','logs/daily-<date>.log','logs/loop_runs.jsonl','logs/status.txt'],
+   does:'Takes the .loop_running lock (clears a stale one), exports REEL_LOOP_HEADLESS=1, runs `caffeinate -i claude -p` with --permission-mode auto and STEPS (Chrome jobs capped at LOCK_MAX_MIN=60, background waits at 2 h, the whole run at 4 h), then appends tokens, cost and seconds to loop_runs.jsonl and posts a macOS notification.', cmd:['reelkit/loop.sh run [steps]','STEPS=measure,learn reelkit/daily_run.sh','reelkit/daily_run.sh --test'], cost:'measure,learn: 121 s, $0.88 (2026-12-13); test run: 5 s, $0.63'},
+  {id:'loopsh', x:220, y:280, w:160, t:'loop.sh', s:'state + owner guards', k:'script',
+   files:['reelkit/loop.sh'], does:'The only writer of queue.txt. `set` (for the run) accepts script-waiting / built-waiting only, and built-waiting needs an approved script, a video path and caption.txt. approve/reject refuse while REEL_LOOP_HEADLESS is set, or with no TTY and no OWNER_SAID. `approve post` calls ig_post.py (refuses on post spacing, a caption already up, or a file posted before; FORCE=1 overrides), then yt_post.py if signed in; `retry yt` finishes a missed YouTube post. Every queue write takes a lock and is mirrored to a GitHub issue.', cmd:['loop.sh status | log | run | stop | pause | resume | drop','loop.sh retry yt <name>','loop.sh mirror'], cost:'none'},
+  {id:'queue', x:220, y:170, w:160, t:'queue.txt', s:'one line per reel', k:'store',
+   files:['library/queue.txt (local, gitignored)','library/queue_issue (number of the GitHub mirror issue)','logs/approvals.txt','reels/<name>/feedback.txt'], does:'name ⇥ stage ⇥ date ⇥ video ⇥ note. Stages: script-waiting, script-approved, script-rejected, built-waiting, post-rejected, posted, dropped. A posted reel\'s note carries its Instagram link and yt=ok|failed|off. Copied after every change into one GitHub issue (reel, stage, date, public links only) so phone sessions can read it. Currently empty.', cost:'none'},
+  // agent
+  {id:'run', x:430, y:60, w:200, t:'Loop run (agent)', s:'DAILY.md · runs the steps below', k:'agent',
+   files:['reelkit/docs/DAILY.md'], does:'Reads `loop.sh status`, acts on the first matching stage, runs the enabled steps (measure, learn, script, build, critic), stops at the first owner stop, writes a five-line summary. Never asks a question.', cost:'build is the large step; see Learning loop for per-step sizes'},
+  {id:'scriptlab', x:480, y:170, w:170, t:'Script lab', s:'specifics → lines.txt', k:'agent',
+   files:['reelkit/docs/script_lab.md','find-specifics skill','library/PLAYBOOK.md','library/FORMATS.md','docs/AUDIENCES.md'], does:'Picks the audience, builds a specifics sheet (general reels), generates and scores premises, writes lines.txt + script_notes.md with the source of every detail, grades lines with grade_script.py, and answers every line of feedback.txt.', cmd:['python3 reelkit/insights/grade_script.py reels/<name>/lines.txt'], cost:'medium'},
+  {id:'scene', x:480, y:280, w:170, t:'Scene build', s:'scene.html, find-before-build', k:'agent',
+   files:['reels/<name>/scene.html','reelkit/engine.js','reelkit/sets/ props/ chars/ look/'], does:'One function per shot. Props are found before they are built: find.mjs (5,385-model catalog + kit factories), then Polyfork, then the web, hand-built last (wrapped in E.handmade and previewed). Each shot ends with E.subject().', cmd:['node reelkit/find.mjs <thing>','reelkit/lock.sh reelkit/review.sh <name>','reelkit/lock.sh node reelkit/prop_preview.mjs <name>'], cost:'the largest share of build tokens'},
+  {id:'critic', x:480, y:390, w:170, t:'Cold-watch critic', s:'blind claude -p', k:'agent',
+   files:['reelkit/critic.sh','reelkit/critic/critic.py','reelkit/critic/watch.md','reels/<name>/critic/critic.md'], does:'Packs stills at 2 fps and the narration (no script, no shot names), runs a fresh claude -p outside the repo, and turns its line-by-line account into a fix list. --runs 3 keeps only what most viewers agree on; the loop always uses it.', cost:'figuring: 43,626 tokens, $0.35, 60 s per watch (×3 in the loop, ~$1)'},
+  // build
+  {id:'make', x:730, y:280, w:170, t:'make_reel2.sh', s:'8 stages, incremental', k:'script',
+   files:['reelkit/make_reel2.sh'], does:'voice → word timings → sfx → review sheet → render → mix → encode → check. Voice and timings skip when up to date; render uses the per-shot cache. See the Build pipeline tab.', cmd:['reelkit/make_reel2.sh <name> [--draft] [--shots=a,b] [--reuse-render]'], cost:'no tokens; ElevenLabs characters for voice'},
+  {id:'chrome', x:730, y:170, w:170, t:'Headless Chrome', s:'three.js, renderAt(t)', k:'script',
+   files:['reelkit/browser.mjs','reelkit/render_fast.mjs','reelkit/lock.sh → .chrome_lock'], does:'Deterministic: Math.random is seeded and every frame is a pure function of T. N workers pull frame chunks, stream JPEGs into ffmpeg, then segments are concatenated with -c copy. One Chrome job at a time, machine-wide, through lock.sh.', cost:'10.8 fps total at 1080p, 4 workers (RENDER_PERF.md)'},
+  {id:'qa', x:730, y:390, w:170, t:'QA checks', s:'check.py, subject check', k:'script',
+   files:['reelkit/check.py','reelkit/subject_check.mjs','reelkit/motion_score.py','reels/<name>/check/report.md'], does:'Length, cuts, motion, hook, loop seam, loudness (−14 LUFS), voice gaps, black/frozen frames, camera inside geometry, captions on screen. Score /100; any FAIL exits 1.', cost:'none (figuring: 84/100, one FAIL: camera inside geometry at 19.9 s)'},
+  // shared resources
+  {id:'kit', x:730, y:500, w:170, t:'Kit + assets', s:'engine, catalog, SFX', k:'store',
+   files:['reelkit/ (engine, sets, props, chars, look)','assets/catalog.json (5,385 models)','assets/sfx/ + assets/sfx/generated/','music/ (gitignored)'], does:'Shared by every reel. Reusable pieces are harvested into reelkit/ after a reel ships, with a line in KIT.md. SFX: library first, then the shared ElevenLabs cache, then generate once and cache.', cost:'none'},
+  // external
+  {id:'research', x:960, y:170, w:150, t:'Research', s:'specifics + premises', k:'ext',
+   files:['.claude/skills/find-specifics/SKILL.md','library/meme_pages.txt → library/discover.json / discover.csv','reelkit/insights/caption_grep.py','reelkit/insights/add_ref.sh → library/refs/ (transcripts)','library/REFERENCES.md','library/TO_EXPLORE.md (unread leads)','earlier reels/*/script_notes.md'],
+   does:'What the script step takes in from outside before writing. Premises (script_lab step 1): fresh outliers among tracked creators in discover.csv, plus 2–3 web searches for this week\'s events and memes. Specifics (step 1b, general reels): 20–30 details per topic from what the owner pasted, meme pages through the Meta API (captions, then transcripts of the best reels), Reddit threads via WebSearch, news for checkable facts, and own memory marked unverified. Nothing is kept as a shared sheet: searched fresh per reel and written, with sources, into script_notes.md. Earlier reels\' notes are read for what the owner struck and what was already used.',
+   cmd:['python3 reelkit/insights/ig_stats.py discover --users <handles> --limit 50','python3 reelkit/insights/caption_grep.py <words>','reelkit/insights/add_ref.sh <permalink>'],
+   cost:'WebSearch (extended) tokens; Meta API calls (HTTP 403 code 4 = rate limited, skip). Hashtag search is refused until app review.'},
+  {id:'eleven', x:960, y:280, w:150, t:'ElevenLabs', s:'voice + rare SFX', k:'ext',
+   files:['.env: ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID'], does:'Narrator "Liam", eleven_multilingual_v2. Without a key, voice falls back to macOS `say` (drafts).', cost:'per character'},
+  {id:'ig', x:220, y:500, w:160, t:'Instagram', s:'Graph API', k:'ext',
+   files:['reelkit/insights/ig_post.py','reelkit/insights/ig_stats.py','.env: IG_TOKEN'], does:'ig_post.py uploads the exact mp4 + caption on `approve post`, after its guards: at most 2 posts a day, 6 h apart; a caption already up is reported, not reposted; a file posted before (content hash in library/ig_posts.json) is refused; an interrupted upload resumes its saved container. ig_stats.py pulls media insights and comments, and writes postmortems. HTTP 403 code 4 = rate limited, so the run skips it.', cost:'none'},
+  {id:'yt', x:20, y:500, w:150, t:'YouTube Shorts', s:'brand channel', k:'ext',
+   files:['reelkit/insights/yt_post.py','reelkit/insights/yt_stats.py','.youtube/request.token'], does:'Same video and caption, posted after Instagram when the token exists. Never "made for kids". Analytics rows lag a day or two.', cost:'none'},
+  {id:'insights', x:480, y:500, w:170, t:'Insights', s:'postmortem → LEARNINGS', k:'agent',
+   files:['reels/<name>/postmortem.md','library/LEARNINGS.md','library/reels.csv','library/captions.csv'], does:'measure (scripts) writes the postmortem at 24 h and 72 h; learn (model) fills its Reading and revises "Current beliefs" in LEARNINGS.', cost:'measure: none; learn: small'},
+];
+const E_ = [
+  ['launchd','daily','starts'], ['daily','run','claude -p'], ['loopsh','queue','writes'], ['queue','run','read at start'],
+  ['run','loopsh','set stage', {d:'M447,114 V300 H380', lx:414, ly:295}],
+  ['run','scriptlab','', {d:'M447,114 V197 H480'}], ['run','scene','', {d:'M447,114 V307 H480'}],
+  ['run','critic','', {d:'M447,114 V417 H480'}], ['run','insights','', {d:'M447,114 V527 H480'}],
+  ['owner','loopsh','decides'], ['owner','chat','talks to'], ['chat','loopsh','OWNER_SAID'],
+  ['loopsh','ig','approve post → upload'], ['ig','yt','then'],
+  ['ig','insights','stats'], ['yt','insights','stats', {d:'M95,554 V578 H565 V554', lx:330, ly:574}],
+  ['scene','make','runs'], ['make','chrome','review, render'], ['make','qa','check'], ['make','eleven','voice'],
+  ['scene','kit','find / reuse'], ['critic','scene','fix list'],
+  ['research','scriptlab','specifics, premises', {d:'M1035,170 V146 H600 V170', lx:820, ly:141}],
+  ['insights','scriptlab','LEARNINGS', {d:'M650,527 H690 V197 H650', lx:694, ly:360, anchor:'start'}],
+];
+const H = 54;
+function drawMap(){
+  const svg = $('#map');
+  const defs = el('defs', {}, svg);
+  const m = el('marker', {id:'ar', viewBox:'0 0 10 10', refX:9, refY:5, markerWidth:7, markerHeight:7, orient:'auto-start-reverse'}, defs);
+  el('path', {d:'M0,0 L10,5 L0,10 z', fill:'#9d9688'}, m);
+  [['OWNER + TRIGGER',20],['CONTROL, STATE, POSTING',220],['MODEL WORK',430],['BUILD + SHARED',730],['OUTSIDE',960]].forEach(([t,x]) => { const tx = el('text', {x, y:36, class:'lane-label'}, svg); tx.textContent = t; });
+  const byId = Object.fromEntries(N.map(n => [n.id, n]));
+  const gE = el('g', {}, svg), gN = el('g', {}, svg);
+  E_.forEach(([a,b,lab,o]) => {
+    const A = byId[a], B = byId[b];
+    if (o && o.d) {
+      el('path', {d:o.d, class:'edge', 'marker-end':'url(#ar)', 'data-a':a, 'data-b':b}, gE);
+      if (lab) { const t = el('text', {x:o.lx, y:o.ly, class:'elabel', 'text-anchor':o.anchor || 'middle', 'data-a':a, 'data-b':b}, gE); t.textContent = lab; }
+      return;
+    }
+    const ac = {x:A.x + A.w/2, y:A.y + H/2}, bc = {x:B.x + B.w/2, y:B.y + H/2};
+    const port = (n, c, o) => { const dx = o.x - c.x, dy = o.y - c.y; const sx = Math.abs(dx) / (n.w/2), sy = Math.abs(dy) / (H/2); const s = Math.max(sx, sy) || 1; return {x:c.x + dx/s, y:c.y + dy/s}; };
+    const p = port(A, ac, bc), q = port(B, bc, ac);
+    const mx = (p.x + q.x)/2, my = (p.y + q.y)/2;
+    const horiz = Math.abs(q.x - p.x) > Math.abs(q.y - p.y);
+    const d = horiz ? `M${p.x},${p.y} C${mx},${p.y} ${mx},${q.y} ${q.x},${q.y}` : `M${p.x},${p.y} C${p.x},${my} ${q.x},${my} ${q.x},${q.y}`;
+    const path = el('path', {d, class:'edge', 'marker-end':'url(#ar)', 'data-a':a, 'data-b':b}, gE);
+    if (!lab) return;
+    const t = el('text', {x:mx + (horiz ? 0 : 4), y:my - 3, class:'elabel', 'text-anchor': horiz ? 'middle' : 'start', 'data-a':a, 'data-b':b}, gE);
+    t.textContent = lab;
+  });
+  N.forEach(n => {
+    const g = el('g', {class:'node', 'data-id':n.id, tabindex:0, role:'button'}, gN);
+    const [f, s] = KC[n.k];
+    el('rect', {x:n.x, y:n.y, width:n.w, height:H, rx:8, fill:f, stroke:s}, g);
+    const t1 = el('text', {x:n.x + 11, y:n.y + 23, 'font-size':13.5, 'font-weight':650, fill:'#1d1b18'}, g); t1.textContent = n.t;
+    const t2 = el('text', {x:n.x + 11, y:n.y + 41, 'font-size':11, fill:'#6b665d'}, g); t2.textContent = n.s;
+    g.onclick = ev => { ev.stopPropagation(); selMap(n.id); };
+    g.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); selMap(n.id); } };
+  });
+  svg.onclick = () => selMap(null);
+}
+function selMap(id){
+  const nb = new Set(id ? [id] : []);
+  if (id) E_.forEach(([a,b]) => { if (a === id) nb.add(b); if (b === id) nb.add(a); });
+  $$('#map .node').forEach(g => { g.classList.toggle('sel', g.dataset.id === id); g.classList.toggle('dim', !!id && !nb.has(g.dataset.id)); });
+  $$('#map .edge, #map .elabel').forEach(p => { const on = id && (p.dataset.a === id || p.dataset.b === id); p.classList.toggle('hot', !!on); p.classList.toggle('dim', !!id && !on); });
+  const P = $('#mapPanel');
+  if (!id) { P.innerHTML = '<p class="empty">Select a box.</p>'; return; }
+  const n = N.find(x => x.id === id);
+  const ins = E_.filter(e => e[1] === id).map(e => `${N.find(x => x.id === e[0]).t} <span style="color:var(--ink3)">(${e[2]})</span>`);
+  const outs = E_.filter(e => e[0] === id).map(e => `${N.find(x => x.id === e[1]).t} <span style="color:var(--ink3)">(${e[2]})</span>`);
+  const li = a => a && a.length ? '<ul>' + a.map(x => `<li>${x}</li>`).join('') + '</ul>' : '<span class="empty">none</span>';
+  const lic = a => a && a.length ? '<ul>' + a.map(x => `<li><code>${esc(x)}</code></li>`).join('') + '</ul>' : '';
+  P.innerHTML = `<div class="kind" style="color:${KC[n.k][1]}">${KN[n.k]}</div><h3>${n.t}</h3><p style="margin:6px 0 0;font-size:13px">${esc(n.does)}</p>
+    <dl><dt>Files</dt><dd>${lic(n.files) || '<span class="empty">none</span>'}</dd>
+    ${n.cmd ? `<dt>Commands</dt><dd>${lic(n.cmd)}</dd>` : ''}
+    ${n.reads ? `<dt>Looks at</dt><dd>${li(n.reads)}</dd>` : ''}
+    <dt>From</dt><dd>${li(ins)}</dd><dt>To</dt><dd>${li(outs)}</dd><dt>Cost</dt><dd>${esc(n.cost)}</dd></dl>`;
+}
+drawMap();
+
+/* =========================================================
+   2. LIFECYCLE
+   ========================================================= */
+const ST = {
+  none:            {x:20,  y:230, label:'(nothing in flight)'},
+  'script-rejected':{x:250,y:30,  label:'script-rejected'},
+  'script-waiting':{x:250, y:160, label:'script-waiting', stop:1},
+  dropped:         {x:520, y:160, label:'dropped'},
+  'script-approved':{x:250,y:310, label:'script-approved'},
+  'built-waiting': {x:520, y:310, label:'built-waiting', stop:2},
+  'post-rejected': {x:520, y:420, label:'post-rejected'},
+  posted:          {x:700, y:230, label:'posted'},
+};
+const SW = 160, SH = 46;
+const TR = [
+  ['none','script-waiting','run: script','agent'],
+  ['script-waiting','script-approved','approve script','owner'],
+  ['script-waiting','script-rejected','reject script','owner'],
+  ['script-rejected','script-waiting','run: rewrite','agent'],
+  ['script-approved','built-waiting','run: build','agent'],
+  ['built-waiting','posted','approve post','owner'],
+  ['built-waiting','post-rejected','reject post','owner'],
+  ['post-rejected','built-waiting','run: fix video','agent'],
+  ['script-waiting','dropped','drop','owner'],
+  ['posted','none','next reel','agent'],
+];
+function drawSM(){
+  const svg = $('#sm');
+  const defs = el('defs', {}, svg);
+  [['ao','#c46a00'],['aa','#2f5fb3']].forEach(([id,c]) => { const m = el('marker', {id, viewBox:'0 0 10 10', refX:9, refY:5, markerWidth:7, markerHeight:7, orient:'auto'}, defs); el('path', {d:'M0,0 L10,5 L0,10 z', fill:c}, m); });
+  const c = s => ({x:ST[s].x + SW/2, y:ST[s].y + SH/2});
+  const curves = {'script-rejected>script-waiting':-28, 'script-waiting>script-rejected':-28, 'post-rejected>built-waiting':-30, 'built-waiting>post-rejected':-30, 'posted>none':0};
+  TR.forEach(([a,b,lab,k]) => {
+    const A = c(a), B = c(b);
+    const port = (s, from, to) => { const C = c(s); const dx = to.x - from.x, dy = to.y - from.y; const sx = Math.abs(dx)/(SW/2), sy = Math.abs(dy)/(SH/2); const m = Math.max(sx, sy) || 1; return {x:C.x + dx/m, y:C.y + dy/m}; };
+    const p = port(a, A, B), q = port(b, B, A);
+    let d, lx, ly;
+    const off = curves[a + '>' + b];
+    if (a === 'posted' && b === 'none') { d = `M780,${ST.posted.y} V20 H100 V${ST.none.y}`; lx = 440; ly = 16; }
+    else if (off) { const nx = -(q.y - p.y), ny = (q.x - p.x); const L = Math.hypot(nx, ny) || 1; const ox = nx/L*off, oy = ny/L*off; const sx = p.x + ox*.5, sy = p.y + oy*.5, ex = q.x + ox*.5, ey = q.y + oy*.5; d = `M${sx},${sy} Q${(sx+ex)/2 + ox},${(sy+ey)/2 + oy} ${ex},${ey}`; lx = (sx+ex)/2 + ox*1.55; ly = (sy+ey)/2 + oy*1.15 + 4; }
+    else { d = `M${p.x},${p.y} L${q.x},${q.y}`; lx = (p.x+q.x)/2; ly = (p.y+q.y)/2 - 5; }
+    el('path', {d, class:'tr ' + k, 'marker-end': `url(#${k === 'owner' ? 'ao' : 'aa'})`, 'data-t': a + '>' + b}, svg);
+    const t = el('text', {x:lx, y:ly, class:'trl', 'text-anchor':'middle', fill: k === 'owner' ? '#9a5200' : '#244a8c', 'paint-order':'stroke', stroke:'#fffdf8', 'stroke-width':4}, svg); t.textContent = lab;
+  });
+  Object.entries(ST).forEach(([id, s]) => {
+    const g = el('g', {class:'state', 'data-s':id}, svg);
+    el('rect', {x:s.x, y:s.y, width:SW, height:SH, rx:20}, g);
+    const t = el('text', {x:s.x + SW/2, y:s.y + (s.stop ? 21 : 28), 'text-anchor':'middle'}, g); t.textContent = s.label;
+    if (s.stop) { const b = el('text', {x:s.x + SW/2, y:s.y + 36, 'text-anchor':'middle', 'font-size':9.5, 'font-weight':700, 'letter-spacing':'.08em', fill:'#c46a00', 'font-family':'-apple-system,sans-serif'}, g); b.textContent = `OWNER STOP ${s.stop}`; }
+  });
+  const lg = el('g', {}, svg);
+  [['owner moves','#c46a00',0],['run moves (unattended)','#2f5fb3',22]].forEach(([t,c,dy]) => { el('line', {x1:20, y1:440+dy, x2:46, y2:440+dy, stroke:c, 'stroke-width':2}, lg); const tx = el('text', {x:52, y:444+dy, 'font-size':11, fill:'#55514a'}, lg); tx.textContent = t; });
+}
+drawSM();
+
+const life = {stage:'none', day:13, hour:10.7, feedback:[], log:[], posts:[]};
+const R = 'figuring';
+function fmtT(){ return `2026-12-${String(life.day).padStart(2,'0')} ${String(Math.floor(life.hour)).padStart(2,'0')}:${String(Math.round((life.hour % 1)*60)).padStart(2,'0')}`; }
+function addLog(who, msg, cls = ''){ life.log.unshift({t:fmtT(), who, msg, cls}); }
+function flash(key){ const p = $(`#sm .tr[data-t="${key}"]`); if (!p) return; p.classList.add('flash'); setTimeout(() => p.classList.remove('flash'), 900); }
+function setStage(s, key){ if (key) flash(key); life.stage = s; }
+function lifeRender(){
+  $$('#sm .state').forEach(g => { const cur = g.dataset.s === life.stage; g.classList.toggle('cur', cur); const r = $('rect', g); r.style.stroke = cur ? (ST[life.stage].stop ? 'var(--owner)' : 'var(--agent)') : ''; r.style.fill = cur ? (ST[life.stage].stop ? 'var(--owner-bg)' : 'var(--agent-bg)') : ''; });
+  $('#clock').textContent = fmtT();
+  const video = ['built-waiting','post-rejected','posted'].includes(life.stage) ? '/Users/…/renders/figuring.mp4' : '';
+  const note = life.stage === 'posted' ? 'https://www.instagram.com/reel/…' : (life.stage.endsWith('rejected') ? life.feedback.at(-1) || '' : '');
+  $('#queue').innerHTML = life.stage === 'none' ? '<span class="k"># empty: nothing in flight</span>' :
+    `<span class="k">name      stage            date        video  note</span>\n${R.padEnd(9)} ${life.stage.padEnd(16)} 2026-12-${life.day}  ${video ? 'figuring.mp4' : '—'.padEnd(12)} ${esc(note).slice(0, 34)}`;
+  const ownerOK = ['script-waiting','built-waiting'].includes(life.stage);
+  $('#bApprove').disabled = !ownerOK; $('#bReject').disabled = !ownerOK; $('#bDrop').disabled = life.stage === 'none' || life.stage === 'dropped' || life.stage === 'posted';
+  $('#bApprove').textContent = life.stage === 'built-waiting' ? 'Owner: approve post' : 'Owner: approve script';
+  const NX = {
+    none: 'Next run does <b>measure → learn → script</b>: specifics sheet, lines.txt, script_notes.md, then <code>loop.sh set figuring script-waiting</code> and stops.',
+    'script-waiting': '<b>Waiting for you.</b> A run now only does measure + learn and stops; it never starts another reel. Read <code>reels/figuring/lines.txt</code> and <code>script_notes.md</code>.',
+    'script-rejected': `Next run reads <code>feedback.txt</code> and rewrites the script (or replaces the premise), answering every line, then back to stop 1.`,
+    'script-approved': 'Next run <b>builds</b>: find-before-build, voice, scene, review sheet, subject check, make_reel2.sh, check.sh, critic, caption.txt, then <code>set figuring built-waiting &lt;mp4&gt;</code>.',
+    'built-waiting': '<b>Waiting for you.</b> Watch the mp4, read <code>caption.txt</code> and <code>critic/critic.md</code>. Approving uploads that exact file to Instagram, then YouTube.',
+    'post-rejected': 'Next run reads <code>feedback.txt</code>, fixes the affected shots (the per-shot cache re-renders only those), and goes back to stop 2.',
+    posted: 'Next runs record it (reels.csv, captions.csv, KIT harvest, local commit) and write postmortems at 24 h and 72 h. Use +24 h, then run.',
+    dropped: 'Out of the loop. The next run starts a new reel.',
+  };
+  $('#next').innerHTML = NX[life.stage];
+  $('#log').innerHTML = life.log.map(l => `<div class="${l.cls}"><span style="color:var(--ink3)">${l.t.slice(5)}</span> <span class="who" style="color:${l.who === 'owner' ? 'var(--owner)' : l.who === 'run' ? 'var(--agent)' : 'var(--ink2)'}">${l.who}</span>${l.msg}</div>`).join('');
+}
+$('#bRun').onclick = () => {
+  life.hour = 10.72;
+  const s = life.stage;
+  addLog('run', `started (steps: measure,learn,script,build,critic) → <code>logs/daily-2026-12-${life.day}-1043.log</code>`);
+  if (life.posts.length) {
+    const age = (life.day - life.posts[0]) * 24;
+    if (age >= 24 && !life.pm24) { life.pm24 = 1; addLog('run', `measure: ig_stats pull + yt_stats pull → <code>postmortem.md</code> at ${age} h; learn: Reading + LEARNINGS updated`); }
+    else if (age >= 72 && !life.pm72) { life.pm72 = 1; addLog('run', `measure: 72 h postmortem → LEARNINGS beliefs revised`); }
+    else addLog('run', 'measure: stats pulled, no postmortem due');
+  }
+  if (s === 'none' || s === 'dropped') { setStage('script-waiting', 'none>script-waiting'); addLog('run', '<code>loop.sh set figuring script-waiting</code> → notification "figuring: script is ready for you"'); }
+  else if (s === 'script-waiting' || s === 'built-waiting') addLog('run', 'owner has not answered → measure + learn only, stopped');
+  else if (s === 'script-rejected') { setStage('script-waiting', 'script-rejected>script-waiting'); addLog('run', 'rewrote lines.txt answering feedback.txt → script-waiting'); }
+  else if (s === 'script-approved') { life.hour = 12.4; setStage('built-waiting', 'script-approved>built-waiting'); addLog('run', 'built: voice, scene, review, render, check 84/100, critic 19/21, caption.txt → <code>set figuring built-waiting renders/figuring.mp4</code>'); }
+  else if (s === 'post-rejected') { setStage('built-waiting', 'post-rejected>built-waiting'); addLog('run', 'fixed shots named in feedback, re-rendered with --shots → built-waiting'); }
+  else if (s === 'posted') { if (!life.recorded) { life.recorded = 1; addLog('run', 'recorded: reels.csv row, captions.csv, KIT.md harvest, local commit'); } addLog('run', 'nothing in flight → next reel'); setStage('script-waiting', 'none>script-waiting'); addLog('run', 'new reel scripted → script-waiting (simulation reuses the name)'); life.posts = life.posts; }
+  addLog('run', `finished → <code>logs/loop_runs.jsonl</code> (tokens, $, seconds)`);
+  lifeRender();
+};
+$('#bApprove').onclick = () => {
+  if (life.stage === 'script-waiting') { setStage('script-approved', 'script-waiting>script-approved'); addLog('owner', '<code>loop.sh approve script figuring</code> → next run builds it'); }
+  else if (life.stage === 'built-waiting') {
+    const recent = life.posts.filter(d => d === life.day).length;
+    setStage('posted', 'built-waiting>posted'); life.posts.unshift(life.day); life.pm24 = life.pm72 = 0;
+    addLog('owner', '<code>loop.sh approve post figuring</code> → ig_post.py uploaded → yt_post.py uploaded → stage posted');
+    if (recent >= 1) addLog('sys', '⚠ second post today: DAILY.md says at most two a day, six hours apart, but loop.sh does not check (see Gaps)', 'refused');
+  }
+  lifeRender();
+};
+$('#bReject').onclick = () => { $('#rejectBox').style.display = $('#rejectBox').style.display === 'none' ? 'block' : 'none'; };
+$('#bRejectGo').onclick = () => {
+  const why = $('#why').value.trim(); if (!why) { $('#why').focus(); return; }
+  const what = life.stage === 'built-waiting' ? 'post' : 'script';
+  life.feedback.push(why);
+  setStage(what + '-rejected', `${life.stage}>${what}-rejected`);
+  addLog('owner', `<code>loop.sh reject ${what} figuring "${esc(why)}"</code> → appended to <code>reels/figuring/feedback.txt</code>`);
+  $('#rejectBox').style.display = 'none'; lifeRender();
+};
+$('#bDrop').onclick = () => { const from = life.stage; setStage('dropped', from + '>dropped'); addLog('owner', '<code>loop.sh drop figuring</code>'); lifeRender(); };
+$('#bSneak').onclick = () => { addLog('run', `<code>loop.sh approve post figuring</code> → <b>refused</b>: "the unattended run cannot approve or reject. This is the owner's step." (REEL_LOOP_HEADLESS=1, exit 3)`, 'refused'); lifeRender(); };
+$('#bTime').onclick = () => { life.day += 1; addLog('sys', '24 hours pass'); lifeRender(); };
+$('#bReset').onclick = () => { Object.assign(life, {stage:'none', day:13, hour:10.7, feedback:[], log:[], posts:[], pm24:0, pm72:0, recorded:0}); lifeRender(); };
+lifeRender();
+
+/* =========================================================
+   3. PIPELINE
+   ========================================================= */
+const SHOTS = [['hook',0.02,2.98],['spritz',3.1,6.34],['ask',6.38,8.1],['rent',8.2,10.7],['dad',10.8,12.9],['enough',13,16],['logic',16.1,17.6],['deck',17.6,19.6],['asset',19.7,22.3],['buy',22.4,24.6],['cuts',24.7,28.4],['job',28.5,30.9],['good',31,32.6],['vp',32.7,35.4],['owns',35.5,38.6],['rent2',38.7,40.8],['layoff',40.9,43.3],['stool',43.4,45.6],['herdad',45.7,46.9],['pays',47,49.1],['end',49.2,50.44]];
+let picked = 'dad';
+const EDITS = [
+  {id:'lines', t:'lines.txt', d:'reword a line or add a shot'},
+  {id:'voicepy', t:'voice.py', d:'speed, voice id, per-line fixes'},
+  {id:'sounds', t:'sounds.py', d:'move or add a sound cue'},
+  {id:'shot', t:'one shot function', d:'in scene.html (pick the shot below)'},
+  {id:'shared', t:'shared scene code', d:'createReel opts, a helper, an imported reelkit module'},
+  {id:'glb', t:'a .glb / .png asset', d:'swap a model or texture file'},
+  {id:'captions', t:'captions.map / .hi', d:'word fix like {"607":"6:07"}'},
+  {id:'music', t:'music bed file', d:'MUSIC=<file>'},
+];
+$('#edits').innerHTML = EDITS.map(e => `<label><input type="checkbox" value="${e.id}"><span><code>${e.t}</code><small>${e.d}</small></span></label>`).join('');
+$$('#edits input, #fDraft, #fReuse, #fForce').forEach(i => i.onchange = pipeRender);
+$('#edits input[value=shot]').checked = true;
+function pipeRender(){
+  const on = new Set($$('#edits input:checked').map(i => i.value));
+  const draft = $('#fDraft').checked, reuse = $('#fReuse').checked, force = $('#fForce').checked;
+  const voiceRe = on.has('lines') || on.has('voicepy');
+  // shot keys
+  const st = {};
+  SHOTS.forEach(([n]) => st[n] = 'cache');
+  const why = {};
+  if (voiceRe) SHOTS.forEach(([n]) => { st[n] = 're'; why[n] = 'new take shifts every cut'; });
+  if (on.has('shared')) SHOTS.forEach(([n]) => { st[n] = 're'; why[n] = 'shared code is in every key'; });
+  if (on.has('shot') && st[picked] !== 're') { st[picked] = 're'; why[picked] = 'its function changed'; }
+  if (on.has('captions')) { const i = SHOTS.findIndex(s => s[0] === picked); [i-1, i, i+1].filter(j => j >= 0 && j < SHOTS.length).forEach(j => { if (st[SHOTS[j][0]] !== 're') { st[SHOTS[j][0]] = 're'; why[SHOTS[j][0]] = 'caption words near it'; } }); }
+  if (on.has('glb') && !force) { ['deck','asset'].forEach(n => { if (st[n] !== 're') { st[n] = 'stale'; why[n] = 'uses the swapped file; key unchanged'; } }); }
+  if (force) { st[picked] = 're'; why[picked] = '--shots forces it'; }
+  if (draft && !voiceRe && !on.has('shared')) { /* draft cache is separate: first draft = all */ }
+  $('#shots').innerHTML = SHOTS.map(([n,a,b]) => `<div class="shot ${st[n] === 're' ? 're' : st[n] === 'stale' ? 'stale' : ''} ${n === picked ? 'pick' : ''}" data-n="${n}" title="${n} ${a.toFixed(1)}–${b.toFixed(1)} s${why[n] ? ': ' + why[n] : ''}">${n}</div>`).join('');
+  $$('#shots .shot').forEach(s => s.onclick = () => { picked = s.dataset.n; pipeRender(); });
+  const reShots = SHOTS.filter(([n]) => st[n] === 're');
+  const secs = reShots.reduce((t, [,a,b]) => t + (b - a), 0);
+  const frames = Math.round(secs * (draft ? 15 : 30));
+  const fps = draft ? 10.8 * 3.2 : 10.8; // draft: quarter pixels, half frames; rough
+  const renderSkipped = reuse;
+  const rt = renderSkipped ? 0 : frames / fps;
+  const staleN = SHOTS.filter(([n]) => st[n] === 'stale').length;
+  $('#psum').innerHTML = `
+    <div><b>${renderSkipped ? '0' : reShots.length}<span style="font-size:13px;color:var(--ink3)"> / 21</span></b>shots re-render</div>
+    <div><b>${renderSkipped ? 0 : frames.toLocaleString()}</b>frames to capture</div>
+    <div><b>${renderSkipped ? '—' : rt < 60 ? Math.round(rt) + ' s' : (rt/60).toFixed(1) + ' min'}</b>frame capture ${draft ? '(draft, rough)' : '(est., excl. Chrome start)'}</div>
+    ${staleN ? `<div style="color:var(--bad)"><b>${staleN}</b>shots stay stale: the cache does not hash .glb/.png files. Use <code>--shots=deck,asset</code> or <code>--no-cache</code>.</div>` : ''}
+    ${draft ? `<div style="color:var(--ink2);max-width:320px;font-size:12.5px">Drafts keep their own cache folder (<code>…-draft-vt</code>), so the first draft after finals renders everything.</div>` : ''}`;
+  const S = [
+    ['voice', 'voice.py', voiceRe ? 'run' : 'skip', voiceRe ? `<code>voice.wav</code> is older than ${on.has('lines') ? '<code>lines.txt</code>' : '<code>voice.py</code>'} → new ElevenLabs take; rewrites <code>timing.json</code>` : 'skipped: <code>voice.wav</code> newer than <code>lines.txt</code> and <code>voice.py</code>', 0],
+    ['word timings', 'mlx_whisper small.en', voiceRe ? 'run' : 'skip', voiceRe ? 'new <code>voice.wav</code> → <code>voice.json</code> word timestamps (captions follow)' : 'skipped: <code>voice.json</code> newer than <code>voice.wav</code>', 0],
+    ['sfx', 'sounds.py', 'run', 'always runs → <code>audio/sfx.wav</code>' + (voiceRe ? '; cues are placed by cut time, so they follow the new timing' : ''), 0],
+    ['review sheet', 'review.sh + subject check', reuse ? 'skip' : 'run', reuse ? 'skipped with --reuse-render' : 'always runs: one still per shot → <code>review.png</code>, then <code>subject_check.md</code>. Read it before trusting the render.', 1],
+    ['render', 'render_fast.mjs --cache', reuse ? 'skip' : staleN && !reShots.length ? 'stale' : reShots.length === 21 ? 'run' : reShots.length ? 'part' : staleN ? 'stale' : 'part', reuse ? 'reuses <code>figuring_render.mp4</code>' : `${reShots.length} of 21 shots re-render, the rest are stream-copied from cache${staleN ? `; <b style="color:var(--bad)">${staleN} stale</b>` : ''}. Key = shared code + shot function + its frame range + caption words near it + render options.`, 1],
+    ['mix', 'mix_ig.sh AUDIO_ONLY=1', 'run', 'always: voice + sfx + music bed' + (on.has('music') ? ' (<b>new bed</b>)' : '') + ', −14 LUFS → <code>.mix.m4a</code>', 0],
+    ['encode', 'encode_final.sh', 'run', 'always: <code>renders/figuring.mp4</code> (x264 crf 16) + <code>figuring-preview.mp4</code> (&lt;30 MB), in parallel', 0],
+    ['check', 'check.py', 'run', 'always: <code>check/report.md</code>, score /100, exit 1 on any FAIL (last: 84/100, camera inside geometry at 19.9 s in <code>asset</code>)', 0],
+  ];
+  $('#stages').innerHTML = S.map(([n, sub, s, w, lock], i) => `<div class="stage ${s}"><div class="num">${i+1}</div><div class="nm">${n}<small>${sub}</small></div><div class="st"><span class="pill ${s === 'run' ? 'agent' : s === 'part' ? 'script' : s === 'stale' ? 'bad' : 'store'}">${s === 'run' ? 'runs' : s === 'part' ? 'partial' : s === 'stale' ? 'stale' : 'skipped'}</span>${lock && s !== 'skip' ? '<span class="lockbar">CHROME LOCK</span>' : ''}</div><div class="why">${w}</div></div>`).join('') +
+    `<div class="stage" style="border-style:dashed"><div class="num">+</div><div class="nm">critic<small>critic.sh (outside make_reel2)</small></div><div class="st"><span class="pill agent">tokens</span></div><div class="why">Run by the loop's <code>critic</code> step after the render. Re-check only the shots you fixed with <code>--shots a,b</code>; the result merges into the last full watch. ~$0.35 for a full watch of figuring.</div></div>`;
+}
+pipeRender();
+
+/* =========================================================
+   4. FILES & LINEAGE
+   ========================================================= */
+const STEPS = ['owner','script step','voice.py','whisper','sounds.py','scene build','review.sh','render_fast','mix + encode','check.py','critic.sh','loop.sh','ig_post / yt_post','measure (stats)','learn','record','daily_run.sh'];
+const FILES = [
+  {g:'reels/<name>/'},
+  {f:'lines.txt', w:['script step'], r:['voice.py','scene build','owner','critic.sh'], d:'One <code>shot|narration</code> per line. The script the owner approves at stop 1.'},
+  {f:'script_notes.md', w:['script step'], r:['owner','learn'], d:'Audience, what this reel tests, searches run, and the source of every detail (owner / URL / model memory / made up).'},
+  {f:'feedback.txt', w:['loop.sh'], r:['script step','scene build'], d:'Appended by <code>loop.sh reject</code> with the owner\'s words and date. The next draft must answer every line.'},
+  {f:'timing.json', w:['voice.py'], r:['scene build','sounds.py','render_fast','check.py'], d:'Per-shot start/end and total. The one cut rule (timing.mjs / timing.py) reads it in JS and Python.'},
+  {f:'voice.wav', w:['voice.py'], r:['whisper','mix + encode','check.py'], d:'Narration. ElevenLabs "Liam", or macOS say without a key.'},
+  {f:'voice.json', w:['whisper'], r:['scene build','render_fast','check.py'], d:'Word-level timestamps → one-word captions.'},
+  {f:'audio/sfx.wav', w:['sounds.py'], r:['mix + encode'], d:'Sound effects placed at cut times from the shared library.'},
+  {f:'scene.html', w:['scene build'], r:['review.sh','render_fast'], d:'One function per shot, built from the kit.'},
+  {f:'review.png', w:['review.sh'], r:['scene build'], d:'One still per shot, plus subject_check.md: is what the line names on screen?'},
+  {f:'.render_cache/', w:['render_fast'], r:['render_fast'], d:'One mp4 segment per shot per (final|draft|4k, encoder), keyed by a hash. Stale ones pruned.'},
+  {f:'check/report.md', w:['check.py'], r:['scene build','owner'], d:'QA score and fix list.'},
+  {f:'critic/critic.md', w:['critic.sh'], r:['scene build','owner'], d:'Blind viewer\'s fix list and picture-match count.'},
+  {f:'caption.txt', w:['scene build'], r:['owner','ig_post / yt_post'], d:'Exactly what gets posted. Clean language, at least five hashtags, CC-BY credits.'},
+  {f:'cost.json', w:['record'], r:['learn'], d:'Tokens and active seconds from session transcripts (session_cost.py).'},
+  {f:'postmortem.md', w:['measure (stats)','learn'], r:['learn','script step'], d:'Numbers vs the account median (written by script), then a Reading (written by the model).'},
+  {g:'renders/'},
+  {f:'renders/<name>.mp4', w:['mix + encode'], r:['check.py','critic.sh','owner','ig_post / yt_post'], d:'The final 1080×1920 file. Its path is stored in queue.txt at built-waiting, so the owner approves this exact file.'},
+  {g:'library/ + logs/'},
+  {f:'queue.txt', w:['loop.sh'], r:['loop.sh','script step'], d:'Loop state, one line per reel. Local and gitignored.'},
+  {f:'LEARNINGS.md', w:['learn'], r:['script step'], d:'Current beliefs, open experiments, dated log. Revised, not just appended.'},
+  {f:'reels.csv', w:['record'], r:['measure (stats)','learn'], d:'One row per posted reel: format, hook, length, media id, tags for what was different.'},
+  {f:'approvals.txt', w:['loop.sh'], r:['owner'], d:'Every approve/reject made through OWNER_SAID, with the owner\'s quoted words.'},
+  {f:'loop_runs.jsonl', w:['daily_run.sh'], r:['owner'], d:'Tokens, cost and seconds of each run, appended by daily_run.sh after claude -p exits.'},
+];
+function linBuild(){
+  const mk = (txt, cls, data) => { const b = document.createElement('button'); b.className = 'it ' + cls; b.innerHTML = txt; Object.assign(b.dataset, data); return b; };
+  STEPS.forEach(s => { $('#cWrite').appendChild(mk(s, 'step', {k:'w', id:s})); $('#cRead').appendChild(mk(s, 'step', {k:'r', id:s})); });
+  FILES.forEach(f => { if (f.g) { const h = document.createElement('div'); h.className = 'subh'; h.textContent = f.g; $('#cFiles').appendChild(h); } else $('#cFiles').appendChild(mk(f.f, 'file', {k:'f', id:f.f})); });
+  $$('#lin .it').forEach(b => b.onclick = () => linSel(b.dataset.k, b.dataset.id));
+}
+let linCur = null;
+function linSel(k, id){
+  linCur = linCur && linCur.k === k && linCur.id === id ? null : {k, id};
+  drawLin();
+}
+function drawLin(){
+  const svg = $('#linsvg'); svg.innerHTML = '';
+  $$('#lin .it').forEach(b => b.classList.remove('sel','up','down','dim'));
+  const info = $('#linInfo');
+  if (!linCur) { info.innerHTML = '<span style="color:var(--ink3)">Nothing selected.</span>'; return; }
+  const box = $('#lin').getBoundingClientRect();
+  const pos = (b, side) => { const r = b.getBoundingClientRect(); return {x:(side === 'l' ? r.left : r.right) - box.left, y:r.top + r.height/2 - box.top}; };
+  const line = (a, b, c) => { const mx = (a.x + b.x)/2; el('path', {d:`M${a.x},${a.y} C${mx},${a.y} ${mx},${b.y} ${b.x},${b.y}`, fill:'none', stroke:c, 'stroke-width':1.6, opacity:.8}, svg); };
+  const W = id => $(`#cWrite .it[data-id="${CSS.escape(id)}"]`), Rd = id => $(`#cRead .it[data-id="${CSS.escape(id)}"]`), F = id => $(`#cFiles .it[data-id="${CSS.escape(id)}"]`);
+  let files = [];
+  if (linCur.k === 'f') files = FILES.filter(f => f.f === linCur.id);
+  else if (linCur.k === 'w') files = FILES.filter(f => f.w && f.w.includes(linCur.id));
+  else files = FILES.filter(f => f.r && f.r.includes(linCur.id));
+  $$('#lin .it').forEach(b => b.classList.add('dim'));
+  files.forEach(f => {
+    const fb = F(f.f); fb.classList.remove('dim'); fb.classList.add(linCur.k === 'f' ? 'sel' : 'up');
+    (f.w || []).forEach(s => { if (linCur.k === 'r') return; const b = W(s); b.classList.remove('dim'); b.classList.add(linCur.k === 'w' ? 'sel' : 'up'); line(pos(b,'r'), pos(fb,'l'), 'var(--agent)'); });
+    (f.r || []).forEach(s => { if (linCur.k === 'w') return; const b = Rd(s); b.classList.remove('dim'); b.classList.add(linCur.k === 'r' ? 'sel' : 'down'); line(pos(fb,'r'), pos(b,'l'), 'var(--script)'); });
+  });
+  if (linCur.k === 'f') { const f = files[0]; info.innerHTML = `<code style="font-size:13px">${esc(f.f)}</code><p style="margin:6px 0 0">${f.d}</p><p style="margin:6px 0 0;font-size:12.5px;color:var(--ink2)">Written by: ${f.w.join(', ')} · Read by: ${f.r.join(', ')}</p>`; }
+  else info.innerHTML = `<b>${esc(linCur.id)}</b> ${linCur.k === 'w' ? 'writes' : 'reads'} ${files.length} file${files.length === 1 ? '' : 's'}: ${files.map(f => `<code>${esc(f.f)}</code>`).join(', ') || 'none'}`;
+}
+linBuild();
+addEventListener('resize', () => { if ($('#v-files').classList.contains('on')) drawLin(); });
+
+/* =========================================================
+   5. LEARNING LOOP
+   ========================================================= */
+const CY = [
+  {t:'post', s:'approve post', k:'owner', d:'The owner approves the exact mp4 and caption. ig_post.py and then yt_post.py upload them. Stage becomes <code>posted</code>.'},
+  {t:'record', s:'reels.csv row', k:'agent', d:'First run after posting: a row in <code>library/reels.csv</code> with tags naming what was different (santacon: <code>escalation;you-pov;general;profanity;news-hook;same-day;hyperlocal</code>…), the caption in captions.csv, and reusable pieces harvested into reelkit/.'},
+  {t:'measure', s:'24 h, 72 h', k:'script', d:'<code>ig_stats.py pull · comments · report</code> and <code>yt_stats.py pull</code>, then <code>postmortem --reel &lt;name&gt;</code>: every metric against the median of the account\'s other reels, with its rank. No tokens.'},
+  {t:'learn', s:'Reading + beliefs', k:'agent', d:'The model reads the postmortem next to <code>script_notes.md</code> and writes the Reading: which choices the outlier metrics point to, and what else changed at the same time. Then it revises "Current beliefs" in LEARNINGS.md. A belief backed by one reel is marked as a hint. If a result contradicts PLAYBOOK or AUDIENCES, it edits that line and cites the reels.'},
+  {t:'script', s:'change 1–2 things', k:'agent', d:'The next script starts from LEARNINGS: hold what the best reel did, change one or two things, and name them in script_notes.md. That is the experiment.'},
+  {t:'build', s:'→ owner stop 2', k:'agent', d:'Voice, scene, render, QA, critic, caption, then built-waiting. Back to the owner.'},
+];
+function drawCyc(){
+  const svg = $('#cyc'); const cx = 260, cy = 205, r = 150;
+  const defs = el('defs', {}, svg); const m = el('marker', {id:'ac', viewBox:'0 0 10 10', refX:9, refY:5, markerWidth:7, markerHeight:7, orient:'auto'}, defs); el('path', {d:'M0,0 L10,5 L0,10 z', fill:'#9d9688'}, m);
+  const pts = CY.map((_, i) => { const a = -Math.PI/2 + i * 2*Math.PI/CY.length; return {x:cx + r*Math.cos(a), y:cy + r*Math.sin(a), a}; });
+  pts.forEach((p, i) => { const a1 = p.a + .3, a2 = pts[(i+1) % pts.length].a - .3 + (i === pts.length - 1 ? 2*Math.PI : 0); const R2 = r; const x1 = cx + R2*Math.cos(a1), y1 = cy + R2*Math.sin(a1), x2 = cx + R2*Math.cos(a2), y2 = cy + R2*Math.sin(a2); el('path', {d:`M${x1},${y1} A${R2},${R2} 0 0 1 ${x2},${y2}`, fill:'none', stroke:'#b9b2a3', 'stroke-width':1.5, 'marker-end':'url(#ac)'}, svg); });
+  const ctr = el('text', {x:cx, y:cy - 6, 'text-anchor':'middle', 'font-size':13, 'font-weight':650}, svg); ctr.textContent = 'one reel = one experiment';
+  const ctr2 = el('text', {x:cx, y:cy + 13, 'text-anchor':'middle', 'font-size':11.5, fill:'#6b665d'}, svg); ctr2.textContent = 'LEARNINGS.md carries the result';
+  CY.forEach((c, i) => {
+    const p = pts[i]; const g = el('g', {class:'node', tabindex:0}, svg); const [f, s] = KC[c.k];
+    el('rect', {x:p.x - 62, y:p.y - 24, width:124, height:48, rx:24, fill:f, stroke:s}, g);
+    const t = el('text', {x:p.x, y:p.y - 2, 'text-anchor':'middle', 'font-size':13.5, 'font-weight':650}, g); t.textContent = c.t;
+    const t2 = el('text', {x:p.x, y:p.y + 14, 'text-anchor':'middle', 'font-size':10.5, fill:'#6b665d'}, g); t2.textContent = c.s;
+    const sel = () => { $$('#cyc .node').forEach(n => n.classList.toggle('sel', n === g)); $('#cycInfo').innerHTML = `<b style="color:var(--ink)">${c.t}</b> <span class="pill ${c.k}">${KN[c.k]}</span><p style="margin:6px 0 0">${c.d}</p>`; };
+    g.onclick = sel; g.onkeydown = e => { if (e.key === 'Enter') sel(); };
+    if (i === 3) sel();
+  });
+}
+drawCyc();
+const PM = [['views','96,670','1,365','70.8x',1],['reach','74,852','1,100','68.0x',1],['shares / 1k views','40.6','0.6','66.6x',1],['likes / 1k views','34.2','21.3','1.6x',1],['skipped in first 3 s','37%','31.4%','1.2x',17],['average watch','22.3 s','18.9 s','1.2x',11],['watched (of length)','40.4%','42.9%','0.9x',7]];
+$('#pm').innerHTML = '<tr><th>metric</th><th class="r">santacon</th><th class="r">median</th><th class="r">ratio</th><th class="r">rank /26</th></tr>' +
+  PM.map(([m,a,b,r,k]) => { const x = parseFloat(r); const hot = x >= 2; return `<tr><td>${m}</td><td class="r">${a}</td><td class="r" style="color:var(--ink3)">${b}</td><td class="r" style="${hot ? 'color:var(--agent);font-weight:650' : ''}">${r}</td><td class="r">${k}</td></tr>`; }).join('') +
+  '<tr><td colspan="5" style="color:var(--ink2);font-size:12px;border:0;padding-top:8px">Reading: sharing drove it. Skip rate, watch time and share watched are ordinary, so the hook and retention were not better than usual. The details a specific group recognises as theirs plausibly caused the sharing. Audience, profanity and format changed at the same time and cannot be separated using one reel.</td></tr>';
+$('#tl').innerHTML = '<div class="axis"></div>' + [['posted','0 h','done',0],['record','next run','done',18],['postmortem','24 h','now',42],['YouTube rows','+1–2 days','',66],['postmortem','72 h','',92]].map(([a,b,c,x]) => `<div class="tick ${c}" style="left:${x}%"><i></i><b>${a}</b><br><span style="color:var(--ink3)">${b}</span></div>`).join('');
+
+/* =========================================================
+   6. GAPS
+   ========================================================= */
+const GAPS = [
+  {sev:'high', area:'posting', st:'fixed', note:'ig_post.py reads the account\'s recent posts and refuses inside 6 h of the last one or after 2 today, saying when it is allowed (exit 4). FORCE=1 overrides. PR #15, issue #8.', t:'The two-posts-a-day rule is written down but not enforced',
+   p:'DAILY.md says "at most two posts a day, at least six hours apart". <code>loop.sh approve post</code> uploads straight away and never checks when the last post went out. A chat agent with OWNER_SAID can post a second and third reel back to back.',
+   ev:'reelkit/docs/DAILY.md §5 · reelkit/loop.sh approve|reject branch · no match for the rule in ig_post.py',
+   fix:'In approve post, read the last <code>posted</code> date in queue.txt (or the post logs) and refuse inside 6 h unless FORCE=1.'},
+  {sev:'high', area:'posting', st:'fixed', note:'The container id is saved in logs/ig_pending.json and checked on retry (published → report it; finished → publish without uploading again). A post with the same caption in the last 48 h is reported, not reposted. A video file posted before (by content hash, library/ig_posts.json) is refused even with an edited caption, exit 5. PR #15, issue #9.', t:'A failed upload can still publish, and nothing prevents a retry from posting twice',
+   p:'When ig_post.py reports failure, loop.sh leaves the stage at built-waiting and says "a failed upload can still publish". The container id is printed into <code>logs/post-&lt;name&gt;.log</code>, but nothing reads it back: the next <code>approve post</code> creates a new container and uploads again, with no check for whether the first one already published.',
+   ev:'reelkit/loop.sh: "Check the account before retrying" · reelkit/insights/ig_post.py steps 1–4',
+   fix:'On retry, read the last container id from the post log and check its status (or recent media for a caption match) before uploading again. ig_post.py already says a stuck container "can be published later with media_publish".'},
+  {sev:'med', area:'posting', st:'fixed', note:'The queue note records yt=ok|failed|off|pending; loop.sh status lists reels not on YouTube yet; <code>loop.sh retry yt &lt;name&gt;</code> finishes them; yt_post.py will not make a second Short for a reel already in yt_posts.json. PR #15, issue #10.', t:'YouTube failure leaves the state half-done',
+   p:'Instagram succeeds → stage becomes <code>posted</code> → YouTube fails with only a stderr line. Nothing records that YouTube is still owed, so the next run will not retry it, and the postmortem\'s YouTube section stays empty.',
+   ev:'reelkit/loop.sh approve post · yt_post.py runs with || echo',
+   fix:'Record per-platform status in the queue note (ig=ok yt=failed) and let <code>loop.sh retry yt &lt;name&gt;</code> finish it.'},
+  {sev:'med', area:'render', st:'fixed', note:'Every file served during a render is recorded (size, mtime) in &lt;cache dir&gt;/assets.json. A changed one re-renders the shots whose code names it, or every shot if none does. Tested on subject_test: one changed file named by one shot re-rendered 1 of 8. PR #16, issue #11.', t:'The render cache cannot see asset files',
+   p:'The cache key hashes JS (shared code, the shot function, imported local modules), timing and caption words. A swapped .glb, .png or fetched data file keeps the old key, so those shots come out of the cache unchanged and look fine on every check.',
+   ev:'reelkit/render_fast.mjs header: "Not tracked: non-JS assets"',
+   fix:'Add the mtime or hash of every URL the page fetched during a shot (the page already loads them) to that shot\'s key.'},
+  {sev:'med', area:'state', st:'fixed', note:'put() takes a lock (6 writers at once, no line lost in the test). After every change the queue is copied into one GitHub issue body, with no local paths and no feedback text (the repo is public); <code>loop.sh mirror</code> syncs by hand. The issue is created on first use. PR #16, issue #13.', t:'All loop state is one local, gitignored file',
+   p:'<code>library/queue.txt</code> is the only record of what is waiting. Phone and cloud sessions (where the owner often starts work) cannot see it, and losing the laptop loses the state. Writes go to a temp file and then mv, but nothing locks it, so a run and an owner command at the same moment can drop a line.',
+   ev:'reelkit/loop.sh put() · CLAUDE.md (phone sessions)',
+   fix:'Keep it as is but mirror each transition to a GitHub issue comment (already the task ledger), or commit queue.txt on a state branch.'},
+  {sev:'med', area:'scheduling', st:'fixed', note:'The lock stays single (parallel GPU work hangs renders), but a job can no longer hold it forever: LOCK_MAX_MIN (60 in the daily run) kills it, releases the lock and logs to status.txt; the lock records its command, so waiters see what they wait for. The daily run waits at most 2 h for background tasks and stops itself after 4 h. PR #16, issue #12.', t:'One Chrome lock serializes the whole machine',
+   p:'review, stills, subject check, find --sheet, prop preview and render all queue behind <code>.chrome_lock</code>. A chat session previewing a prop blocks the daily build, and the other way round. The headless run also waits for background renders without limit (<code>CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0</code>), so a hung render holds the lock and the day.',
+   ev:'reelkit/lock.sh · reelkit/daily_run.sh',
+   fix:'Make the lock a counting semaphore sized by pickWorkers(), or give the render a wall-clock cap that releases the lock and records the failure in status.txt.'},
+  {sev:'low', area:'trust', st:'accepted', note:'Owner\'s call, 2026-12-13: keep the audit log, no one-time code.', t:'"Owner only" is a convention for chat agents',
+   p:'The guard blocks the unattended run (REEL_LOOP_HEADLESS) and silent scripts (no TTY). An interactive agent can pass any OWNER_SAID string. It is logged to approvals.txt, which makes this an audit trail and not a lock.',
+   ev:'reelkit/loop.sh owner_only()',
+   fix:'Fine for one owner. If it matters later, require a one-time code shown in the macOS notification.'},
+  {sev:'low', area:'measurement', st:'done', note:'First headless STEPS=measure,learn run, 2026-12-13: 121 s, 18 turns, 7,121 output tokens, $0.88. It wrote the santacon and elf postmortems and updated LEARNINGS. Script and build steps still have no unattended run.', t:'The loop has not run unattended yet',
+   p:'<code>logs/loop_runs.jsonl</code> has one row, the 5-second --test run ($0.63), and queue.txt is empty. Recent reels (santacon, figuring) were made in chat sessions, so per-step token numbers for the daily loop are not known yet.',
+   ev:'logs/loop_runs.jsonl · logs/status.txt',
+   fix:'Do one STEPS=measure,learn run to get a baseline cost before turning on the full schedule.'},
+  {sev:'low', area:'quality', st:'fixed', note:'DAILY.md: the loop\'s critic step runs <code>critic.sh &lt;name&gt; --runs 3</code> and acts only on what most viewers report. PR #16, issue #14.', t:'Critic results vary between runs',
+   p:'One viewer\'s match count moved from 8 to 15 of 23 on the same santacon file. A single watch is a list of things to look at, not a gate. The loop\'s critic step runs one viewer unless told otherwise.',
+   ev:'reelkit/critic/critic.py docstring · SKILL.md §5',
+   fix:'Use --runs 3 in the loop (about 3× the critic cost, ~$1 for figuring) and act only on majority items.'},
+];
+const SEV = {high:['bad','high'], med:['warn','medium'], low:['store','low']};
+const GST = {fixed:['script','fixed'], done:['script','done'], accepted:['store','accepted']};
+let gfil = 'all';
+function gapsRender(){
+  const areas = ['all', ...new Set(GAPS.map(g => g.area))];
+  $('#gf').innerHTML = areas.map(a => `<button class="btn" aria-pressed="${a === gfil}" data-a="${a}">${a}${a === 'all' ? ` (${GAPS.length})` : ''}</button>`).join('');
+  $$('#gf .btn').forEach(b => b.onclick = () => { gfil = b.dataset.a; gapsRender(); });
+  $('#gapList').innerHTML = GAPS.filter(g => gfil === 'all' || g.area === gfil).map(g => `<div class="card gap"><div><span class="pill ${SEV[g.sev][0]}">${SEV[g.sev][1]}</span>${g.st ? `<div style="margin-top:6px"><span class="pill ${GST[g.st][0]}">${GST[g.st][1]}</span></div>` : ''}<div style="font-size:11px;color:var(--ink3);margin-top:6px;text-transform:uppercase;letter-spacing:.05em">${g.area}</div></div><div><h4>${g.t}</h4><p>${g.p}</p>${g.note ? `<p class="gdone"><b>${g.st === 'accepted' ? 'Decision' : 'Done'}:</b> ${g.note}</p><p class="ev">Suggested at the time: ${g.fix}</p>` : `<p class="fix">${g.fix}</p>`}<p class="ev">Source: <code>${esc(g.ev)}</code></p></div></div>`).join('');
+}
+gapsRender();
+
+/* deep link */
+const h = location.hash.slice(1); if (h) { const b = $(`#tabs button[data-v="${h}"]`); b && b.click(); }
+</script>
+</body>
+</html>

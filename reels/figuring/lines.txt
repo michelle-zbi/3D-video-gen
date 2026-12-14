@@ -1,0 +1,23 @@
+# audience: general | format: 2nd-person escalation chain (FORMATS #3), ~45 s, cut every ~1.7 s
+# POV: a Murray Hill guy on a date | runner: "figuring things out" + the $4,200 | fake logic: "private equity buys anything that's losing money" | twist: she's good at it | ending lands on line 1's words | profanity as rhythm
+hook|You're on a date in the West Village, fourteen minutes into her rant about capitalism.
+spritz|She's on her third nineteen-dollar spritz. Nobody should have to work forty hours a week.
+ask|So you ask what she does. She's "figuring things out."
+rent|Her parents pay forty-two hundred a month for the one-bedroom on Perry Street.
+dad|Her dad's in private fucking equity. In Greenwich.
+enough|Then she says guys in New York don't make enough money. You're wearing the vest.
+logic|Wait. Private equity buys anything that's losing money.
+deck|So you, a certified problem solver, email her dad a deck.
+asset|Zero revenue. Forty-two hundred a month in burn. One Cartier bracelet.
+buy|By Monday, he's acquired his own fucking daughter.
+cuts|They cut costs. The therapist is laid off. Solidcore is gone. The matcha is now Folgers.
+job|Then they make her profitable. Forty hours a week, at the firm.
+good|Wait. Fuck. She's good at it.
+vp|By March she's a VP. By June she's fired her own dad.
+owns|By August she owns Perry Street, the Solidcore, and the bar you're sitting in.
+rent2|Rent in the West Village is now nine thousand dollars.
+layoff|Then she buys your company and lays off your whole floor on one Zoom.
+stool|You're unemployed at the bar on Perry Street. So is the guy on the next stool.
+herdad|It's her dad. He's "figuring things out."
+pays|She pays forty-two hundred a month for his one-bedroom.
+end|And he's fourteen minutes into a rant about fucking capitalism.

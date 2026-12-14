@@ -62,6 +62,7 @@ library/meme_pages.txt
 
 # own account numbers per reel (keep local)
 **/postmortem.md
+**/cost.json
 
 # daily loop state (local)
 .loop_off
