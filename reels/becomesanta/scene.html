@@ -1,0 +1,878 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      // becomesanta: "In this town, if you see Santa, you become Santa." (general; emotional rule story, FORMATS #1)
+      // Sets: Christmas living room (x=660, the main set; sofa pulled out to face the fireplace so a kid can hide behind it),
+      // kitchen (x=900, quaternius house-interior counters), dining room (x=1150, Christmas table), bedroom (x=420),
+      // main street (x=-200, shops.js: TAVERN + CVS shutters), suburb street (x=0) + a rooftop with a chimney at z=-190.
+      // Family (all TAN skin, brown hair, so ages read as one family): DAD young/old (red flannel, mustache; old = grey + glasses),
+      // ME at 9 (blue pajamas) and adult (blue hoodie, same messy brown hair), SON (green pajamas), GRANDPA.
+      // Santa is a makeSanta suit + black leather gloves; Dad-as-Santa gets reading glasses when he is old.
+      import {createReel} from '/reelkit/engine.js';
+      import {makeShotKit} from '/reelkit/shots.js';
+      import {castOption} from '/reelkit/cast.js';
+      import {makeGround} from '/reelkit/sets/terrain.js';
+      import {makeSuburb} from '/reelkit/sets/suburb_night.js';
+      import {makeShops} from '/reelkit/sets/shops.js';
+      import {makeBedroom} from '/reelkit/sets/bedroom.js';
+      import {makeDiningRoom} from '/reelkit/sets/dining_room.js';
+      import {makeXmasLivingRoom} from '/reelkit/sets/xmas_living_room.js';
+      import {room, windowOn} from '/reelkit/sets/room.js';
+      import {textPanel} from '/reelkit/sets/station.js';
+      import {snowGround, dressStreet, streetSnow, christmasTable} from '/reelkit/sets/xmas.js';
+      import {makeSanta} from '/reelkit/chars/holiday_wear.js';
+      import * as HP from '/reelkit/props/holiday_props.js';
+      import {makeTapeRoll} from '/reelkit/props/home_props.js';
+      import {makeParticles} from '/reelkit/look/particles.js';
+      import {makeCameraMoves} from '/reelkit/look/camera_moves.js';
+
+      const HI = /^(SANTA\.?|SUIT|BEARD|BENADRYL|EIGHT\.?|CVS|DUCT|SHUT|TIRED|SEVEN|CHIPPED|ICY|COOKIES|HUNGRY|RUDOLPH|OFF-KEY\.?|OFF|POTATOES\.?|NINE,?|DEWS\.?|2:14|THUMPED|THREE\.?|DAD\.?|GLOVE|ASLEEP|GRANDPA|1987\.?|THIRTY-EIGHT|38|NEVER|BACK|OPEN\.?|ADVIL\.?|DOWN\.?|BED,?|SON|FOURTH|GOES\.?)$/i;
+      const E = await createReel({story: 'becomesanta', look: 'night', seed: 1224, camfx: {whip: 0.2}, captions: {style: 'caps', hi: HI}, grade: 'night', vignette: 0.5, post: {bloom: [0.16, 0.35, 0.9]}});
+      const {THREE, scene, V, cam, put, face, box, rbox, mesh, M, mood, hp, OV, ox, D, txt, sc, SKIN} = E;
+      const {walk, idle} = E;
+      const SK = makeShotKit(E), {sub, wordT} = SK;
+      SK.scriptCaptions(HI, {map: {'6.15': '6:15', '2.14': '2:14'}});
+      for (let i = E.WORDS.length - 1; i > 0; i--)   // whisper splits clock times ("6" ".15"): show them as one word, "6:15"
+        if (/^\.\d\d$/.test(E.WORDS[i].w) && /^\d{1,2}$/.test(E.WORDS[i - 1].w)) { E.WORDS[i - 1].w += ':' + E.WORDS[i].w.slice(1); E.WORDS.splice(i, 1); }
+      const MV = makeCameraMoves(THREE, E);
+      const PI = Math.PI, sm = x => ((x = Math.min(1, Math.max(0, x))), x * x * (3 - 2 * x));
+      const cl = x => Math.min(1, Math.max(0, x));
+      const PX = makeParticles(E);
+      const hide = (...o) => (o.forEach(x => x.parent || scene.add(x)), E.transient(...o));
+      const scr = p => { const v = p.clone().project(E.camera); return {x: (v.x + 1) * 540, y: (1 - v.y) * 960, z: v.z}; };
+      const lerpV = (a, b, k) => a.clone().lerp(b, k);
+
+      // ---------- shared materials / textures
+      const plaidTex = (base, ink, line = '#f2e6c8') => {
+        const t = E.cv(256, 256, (g, w, h) => {
+          g.fillStyle = base; g.fillRect(0, 0, w, h);
+          g.fillStyle = ink;
+          for (let i = 0; i < 4; i++) { g.fillRect(i * 64 + 8, 0, 26, h); g.fillRect(0, i * 64 + 8, w, 26); }
+          g.fillStyle = 'rgba(0,0,0,.35)';
+          for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) g.fillRect(i * 64 + 8, j * 64 + 8, 26, 26);
+          g.fillStyle = line;
+          for (let i = 0; i < 4; i++) { g.fillRect(i * 64 + 48, 0, 3, h); g.fillRect(0, i * 64 + 48, w, 3); }
+        });
+        t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1.5, 1.5);
+        return t;
+      };
+      // put a texture on every mesh of a character that uses the shirt colour (torso + sleeves from chars_detail)
+      const reskin = (c, hexCol, tex) => {
+        const tgt = new THREE.Color(hexCol);
+        c.g.traverse(o => {
+          if (!o.isMesh) return;
+          for (const m of Array.isArray(o.material) ? o.material : [o.material])
+            if (m && m.color && !m.map && m.color.equals(tgt)) { m.map = tex; m.color.setHex(0xffffff); m.needsUpdate = true; }
+        });
+      };
+      const stache = (c, col) => { const g = new THREE.Group(); c.headGroup.add(g); rbox(0.95, 0.2, 0.16, M(col), g, 0, -0.27, 0.66, 0.06); return g; };
+      const specs = c => { const g = new THREE.Group(); c.headGroup.add(g); const gm = M(0x2a2018, {metalness: .3});
+        for (const sx of [-0.3, 0.3]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.035, 6, 18), gm); r.position.set(sx, 0.08, 0.68); g.add(r); }
+        box(0.2, 0.04, 0.04, gm, g, 0, 0.1, 0.68); return g; };
+      const LEATHER = M(0x16130f, {roughness: 0.38, metalness: 0.05});
+      const SLEEVE = M(0xc8102e);
+      const gloves = c => { for (const a of [c.RA, c.LA]) { rbox(1.04, 1.25, 1.04, SLEEVE, a, 0, -0.75, 0, 0.1); rbox(1.06, 0.62, 1.06, LEATHER, a, 0, -1.73, 0, 0.12); } };
+      // Icy Hot patch (hand-built decal: white fabric patch, blue + orange brand stripe; no catalog model of a medicated patch)
+      const icyTex = E.cv(256, 160, (g, w, h) => {
+        g.fillStyle = '#f4f4f0'; g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 26); g.fill();
+        g.fillStyle = '#1f4fb8'; g.fillRect(4, 52, w - 8, 56);
+        g.fillStyle = '#f28a1a'; g.fillRect(4, 102, w - 8, 10);
+        g.fillStyle = '#fff'; g.font = '900 44px Arial Black,Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ICY HOT', w / 2, 81);
+      });
+      const icyM = new THREE.MeshStandardMaterial({map: icyTex, transparent: true, roughness: 0.9});
+      const patch = (parent, x, y, z, s = 1, ry = 0, rz = 0) => { const p = mesh(new THREE.PlaneGeometry(0.9 * s, 0.56 * s), icyM, parent, x, y, z, false); p.rotation.set(0, ry, rz); return p; };
+
+      // ---------- cast
+      const HAIR = 0x4a2c18, GREY = 0xa8a8a2;
+      const DAD = castOption(E, 'dad', {skin: 'TAN', hair: 'swept', hairColor: HAIR, outfit: 'tshirt', col: {shirt: 0xb8323a, pants: 0x3a3f4a}, name: 'dad'});
+      reskin(DAD, 0xb8323a, plaidTex('#b8323a', '#5a1418')); stache(DAD, HAIR);
+      const DADOLD = castOption(E, 'dad', {skin: 'TAN', hair: 'swept', hairColor: GREY, outfit: 'tshirt', col: {shirt: 0xb8323b, pants: 0x3a3f4a}, name: 'dad, old'});
+      reskin(DADOLD, 0xb8323b, plaidTex('#b8323a', '#5a1418')); stache(DADOLD, GREY); specs(DADOLD);
+      const DADT = castOption(E, 'dad', {skin: 'TAN', hair: 'swept', hairColor: HAIR, outfit: 'tank', col: {shirt: 0xf2f0ea, pants: 0x3a3f4a}, name: 'dad in a tank top'});
+      stache(DADT, HAIR);
+      // patches from the neck to the belt (back of the torso is z = -0.5 local)
+      const DADT_P = [];
+      for (let i = 0; i < 5; i++) DADT_P.push(patch(DADT.torso, (i % 2 ? 0.28 : -0.25), 0.72 - i * 0.37, -0.53, 0.95, PI, (i % 2 ? .12 : -.1)));
+      DADT_P.push(patch(DADT.headPivot, 0, 0.05, -0.62, 0.7, PI, 0));
+      const SANTA = makeSanta(E, {skin: SKIN.TAN}); gloves(SANTA);
+      const SANTA_SPECS = specs(SANTA);
+      const SANTA_NECK = patch(SANTA.headPivot, 0.12, 0.3, -0.84, 0.8, PI, 0.08);   // Icy Hot on the back of his neck, under the hat
+      const ME9 = castOption(E, 'kid', {skin: 'TAN', hair: 'messy', hairColor: HAIR, outfit: 'tshirt', col: {shirt: 0x2f6fe0, pants: 0x2f6fe0}, shoes: [0xf2f2f2, 'sneaker'], name: 'me at 9'});
+      reskin(ME9, 0x2f6fe0, plaidTex('#2f6fe0', '#1d3f9a', '#9ac8ff'));
+      const ME = castOption(E, 'boyfriend', {skin: 'TAN', hair: 'messy', hairColor: HAIR, outfit: 'hoodie', col: {hoodie: 0x3a72d8, pants: 0x2b3550, strings: 0xf2f2f2}, name: 'me'});
+      const ME_P = patch(ME.headPivot, 0, 0.05, -0.62, 0.7, PI, 0);
+      const MESANTA = makeSanta(E, {skin: SKIN.TAN}); gloves(MESANTA);
+      const SON = castOption(E, 'kid', {skin: 'TAN', hair: 'messy', hairColor: HAIR, outfit: 'tshirt', col: {shirt: 0x2f9a4a, pants: 0x2f9a4a}, shoes: [0xf2f2f2, 'sneaker'], name: 'my son'});
+      reskin(SON, 0x2f9a4a, plaidTex('#2f9a4a', '#1a5a2a', '#c8f0c8'));
+      const DAD87 = castOption(E, 'kid', {skin: 'TAN', hair: 'swept', hairColor: HAIR, outfit: 'tshirt', col: {shirt: 0xc8402a, pants: 0xc8402a}, name: 'dad at 9'});
+      const DAD87S = makeSanta(E, {skin: SKIN.TAN, scale: 0.62}); gloves(DAD87S);
+      const GRANDPA = castOption(E, 'dad', {skin: 'TAN', hair: 'buzz', hairColor: GREY, outfit: 'tshirt', col: {shirt: 0x2f5a8a, pants: 0x4a4038}, name: 'grandpa'});
+      reskin(GRANDPA, 0x2f5a8a, plaidTex('#2f5a8a', '#14284a')); stache(GRANDPA, GREY); specs(GRANDPA);
+      const GSANTA = makeSanta(E, {skin: SKIN.TAN}); gloves(GSANTA);   // Grandpa in 1987; also "a Santa" in the hook
+      const MOM = castOption(E, 'mom', {skin: 'TAN', col: {cardigan: 0x2f6a4a, shirt: 0xf4f0e8, pants: 0x3a3a4a}, name: 'mom'});
+      const GUY = castOption(E, 'neighbor_man', {col: {hoodie: 0xd89a28, pants: 0x3a4a6a, strings: 0xffffff}, name: 'neighbour'}); specs(GUY);
+      const GUYS = makeSanta(E, {skin: SKIN.BRN, scale: 1.05}); gloves(GUYS); specs(GUYS);   // same glasses: the same man
+      const PILL = castOption(E, 'boyfriend', {skin: 'PALE', hair: 'buzz', hairColor: 0x6a4a2a, outfit: 'fleecevest', col: {vest: 0x3a4a5a, shirt: 0xd8d4c8, pants: 0x8a7a5c, zip: 0xcccccc}, name: 'grown man'});
+      const KEVIN = castOption(E, 'neighbor_man', {skin: 'PALE', hair: 'slick', hairColor: 0x2a1a10, outfit: 'tshirt', col: {shirt: 0x5a6a7a, pants: 0x2a2f3a}, name: 'Kevin Brandt'});
+      const WIFE = castOption(E, 'neighbor_woman', {skin: 'PALE', hair: 'bun', hairColor: 0xc8903a, glasses: false, col: {cardigan: 0x9a3a5a, pants: 0x30303a}, name: "Kevin's wife"});
+      // duct tape over Kevin's eyes: two strips in an X (transient) + the roll in her hand
+      const TAPE = new THREE.Group();
+      { const tm = M(0x9aa0a6, {roughness: 0.55, metalness: 0.25});
+        for (const s of [-1, 1]) { const b = rbox(1.7, 0.36, 0.06, tm, TAPE, 0, 0, 0, 0.03); b.rotation.z = s * 0.32; } }
+      KEVIN.headGroup.add(TAPE); TAPE.position.set(0, 0.08, 0.7); TAPE.visible = false;
+      E.handmade(TAPE, 'duct tape over the eyes');
+      const ROLL = makeTapeRoll(E, {color: 0x9aa0a6}); hide(ROLL);
+
+      // ---------- sets
+      const G = makeGround(E, {style: 'night'}); snowGround(E, G);
+      const SUB = await makeSuburb(E, {tower: false, hollis: false});
+      const XS = await dressStreet(E, SUB, {keepClear: [], piles: true});
+      const FALL = streetSnow(E, PX, V(0, 0, -150), 140);
+      const SH = makeShops(E, {x: -200, shops: [[-23, 'TAVERN', '#ff4d6a', 0xa03a3a], [-8, 'PHARMACY', '#e8f4ff', 0x8a8a90], [7, 'BARBER', '#5ff2ff', 0x3a5a7a], [24, 'LIQUOR', '#ffd23a', 0x5a3a7a]]});
+      const OPEN24 = textPanel(E, SH.SHOPS, ['OPEN', '24 HOURS'], {w: 4.2, h: 2.2, x: -8 + 3, y: 4.6, z: 0.12, bg: '#1f5a8a', fg: '#fff', font: 'bold 170px Arial', glow: 1.3});
+      E.handmade(OPEN24, 'open 24 hours sign');
+      const BR = await makeBedroom(E, {x: 420, clock: '6:15'});
+      const XR = await makeXmasLivingRoom(E, {x: 660, mood: 'night', stockingNames: ['DAD', 'MOM', 'ME']});
+      const w = XR.w;
+      // the sofa is pulled into the middle of the room, facing the fireplace (a kid can hide behind it)
+      XR.SOFA.position.set(0, 0.08, 3.4); XR.SOFA.rotation.y = PI;
+      XR.TABLE.position.set(0, 0.1, -1.4); XR.TABLE.rotation.y = 0;
+      XR.XR.updateMatrixWorld(true);
+      const sofaBox = new THREE.Box3().setFromObject(XR.SOFA), SOFA_TOP = sofaBox.max.y, SOFA_BACK = sofaBox.max.z;
+      const TOP_Y = new THREE.Box3().setFromObject(XR.TABLE).max.y;
+      if (XR.COOKIES) XR.COOKIES.position.set(1.8, TOP_Y, -1.4);
+      // the room is open toward +z: a one-sided front wall (seen from inside only) for shots that look toward the front
+      {
+        const FW = E.cv(1024, 448, (g, W_, H_) => {
+          g.fillStyle = '#ecdcc0'; g.fillRect(0, 0, W_, H_);
+          for (let i = 0; i < 32; i++) { g.fillStyle = 'rgba(160,60,50,.16)'; g.fillRect(i * 32 + 4, 0, 5, H_); }
+          const wy = H_ * (1 - 3.6 / 13); g.fillStyle = '#2f5240'; g.fillRect(0, wy, W_, H_ - wy); g.fillStyle = '#f4efe4'; g.fillRect(0, wy - 6, W_, 10);
+          g.fillStyle = '#5a3a24'; g.fillRect(640, H_ * 0.32, 150, H_ * 0.68); g.fillStyle = '#7a5234'; g.fillRect(652, H_ * 0.35, 126, H_ * 0.65);   // door
+          g.fillStyle = '#e2b33c'; g.beginPath(); g.arc(760, H_ * 0.7, 6, 0, 7); g.fill();
+          for (const [x, y, w_, h_] of [[180, 120, 110, 80], [330, 100, 90, 120], [460, 130, 120, 90]]) { g.fillStyle = '#3a2a1a'; g.fillRect(x, y, w_, h_); g.fillStyle = ['#9ab8d8', '#d8b890', '#a8c898'][x % 3]; g.fillRect(x + 8, y + 8, w_ - 16, h_ - 16); }
+          for (let i = 0; i < 40; i++) { g.fillStyle = ['#ff4040', '#40d060', '#ffd040', '#4080ff'][i % 4]; g.beginPath(); g.arc(12 + i * 25.6, 22 + Math.sin(i) * 4, 5, 0, 7); g.fill(); }
+        });
+        const fm = new THREE.MeshStandardMaterial({map: FW, roughness: 0.9});
+        const fw = mesh(new THREE.PlaneGeometry(30, 13), fm, XR.XR, 0, 6.5, 11.9, false); fw.rotation.y = PI;
+      }
+      const STOOL = await E.at(XR.XR, 'kenney/furniture-kit/loungeSofaOttoman', {height: 1.2}, 0.6, 0.08, SOFA_BACK + 1.3, 0);
+      // the plate on the coffee table: Dad's mug, a glass of water, two Advil (adult scenes)
+      const MUGTEX = E.cv(1024, 256, (g, w_, h) => {
+        g.fillStyle = '#f6f2ea'; g.fillRect(0, 0, w_, h);
+        g.fillStyle = '#c81e2a'; g.font = '900 96px Arial Black,Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        for (const cx of [w_ * 0.25, w_ * 0.75]) { g.fillText('#1 DAD', cx, h / 2 - 10); g.fillRect(cx - 140, 200, 280, 12); }
+      });
+      async function makeMug() {   // the kit's mug (holiday_props.mug: oga mug-glass-plate-knife) in white, coffee inside, a "#1 DAD" sleeve, a chip
+        const g = await HP.mug(E, {drink: 'coffee', color: 0xf6f2ea, whip: false, height: 0.85});
+        g.traverse(o => { if (o.isMesh && o.geometry.type === 'CircleGeometry') o.material = M(0x3a2010, {roughness: 0.2}); });
+        const b = new THREE.Box3().setFromObject(g), sz = b.getSize(V(0, 0, 0));
+        const r = Math.min(sz.x, sz.z) * 0.5;
+        const lab = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.02, r * 0.98, sz.y * 0.6, 40, 1, true), new THREE.MeshStandardMaterial({map: MUGTEX, roughness: 0.4, transparent: true}));
+        lab.position.y = sz.y * 0.47; lab.rotation.y = -PI / 2; g.add(lab);
+        const chip = box(0.14, 0.09, 0.1, M(0x8a7a6a), g, -r * 0.62, sz.y - 0.03, r * 0.55);
+        chip.rotation.y = 0.7;
+        g.userData.grip = V(0, sz.y * 0.4, 0);
+        E.handmade(g, '#1 DAD mug'); E.outline(g, {px: 3});
+        return g;
+      }
+      const MUG = await makeMug(); hide(MUG);
+      const MUG2 = await makeMug(); scene.add(MUG2);
+      const PLATE = new THREE.Group(); XR.XR.add(PLATE); PLATE.position.set(-0.6, TOP_Y, -1.2);
+      {
+        const pl = await E.A('kenney/food-kit/plate', {width: 3.4}); PLATE.add(pl);   // Kenney food-kit plate (catalog)
+        PLATE.add(MUG2); MUG2.position.set(-0.7, 0.12, 0.15); MUG2.rotation.y = 0.5;
+        const gl = await E.A('kenney/food-kit/glass', {height: 1.0}); PLATE.add(gl); gl.position.set(0.65, 0.12, -0.35);
+        gl.traverse(o => { if (o.isMesh) { o.material = new THREE.MeshPhysicalMaterial({color: 0xe8f4ff, transparent: true, opacity: 0.22, roughness: 0.02, metalness: 0, clearcoat: 1}); } });
+        const wat = mesh(new THREE.CylinderGeometry(0.2, 0.18, 0.62, 20), new THREE.MeshStandardMaterial({color: 0x7ac0ff, transparent: true, opacity: 0.75, roughness: 0.05, emissive: 0x16304a}), PLATE, 0.65, 0.48, -0.35, false);
+        const advM = M(0xa8501e, {roughness: 0.15});
+        for (const [ax, az] of [[0.1, 0.7], [0.5, 0.62]]) { const a = mesh(new THREE.CapsuleGeometry(0.1, 0.16, 4, 12), advM, PLATE, ax, 0.2, az); a.rotation.set(PI / 2, 0, ax * 3 + 0.4); }
+        // a small Advil bottle next to the plate, so the two brown tablets read as Advil
+        const bot = new THREE.Group(); PLATE.add(bot); bot.position.set(-0.2, 0.12, -0.75);
+        mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.75, 20), M(0xf4f4f0, {roughness: 0.4}), bot, 0, 0.38, 0);
+        mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.18, 20), M(0xf4f4f0, {roughness: 0.5}), bot, 0, 0.83, 0);
+        const blab = E.cv(256, 96, (g, w_, h) => { g.fillStyle = '#1a3a9a'; g.fillRect(0, 0, w_, h); g.fillStyle = '#ffd23a'; g.font = 'italic 900 56px Arial Black,Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (const cx of [64, 192]) g.fillText('Advil', cx, h / 2); });
+        mesh(new THREE.CylinderGeometry(0.305, 0.305, 0.42, 24, 1, true), new THREE.MeshStandardMaterial({map: blab, roughness: 0.4}), bot, 0, 0.38, 0, false).rotation.y = -PI / 2 + 0.5;
+        for (let i = 0; i < 9; i++) box(0.07, 0.04, 0.07, M(0xa8743a), PLATE, -0.4 + E.hash(i) * 1.4, 0.15, 0.2 + E.hash(i + 9) * 0.8);
+        E.handmade(PLATE, 'plate: mug, water, two Advil');
+      }
+      PLATE.visible = false;
+      // Mountain Dew cans: Kenney soda can + a green label sleeve
+      const DEWTEX = E.cv(256, 256, (g, w_, h) => {
+        g.fillStyle = '#1f8a2a'; g.fillRect(0, 0, w_, h);
+        g.fillStyle = '#d8f040'; g.fillRect(0, 40, w_, 12); g.fillRect(0, 200, w_, 12);
+        g.save(); g.translate(w_ / 2, h / 2); g.rotate(-0.12); g.fillStyle = '#fff'; g.font = 'italic 900 64px Arial Black,Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText('MTN', 0, -40); g.fillStyle = '#ff3a3a'; g.fillText('DEW', 0, 40); g.restore();
+        g.save(); g.translate(w_ * 0.0, h / 2); g.rotate(-0.12); g.fillStyle = '#fff'; g.fillText('MTN', 0, -40); g.fillStyle = '#ff3a3a'; g.fillText('DEW', 0, 40); g.restore();
+        g.save(); g.translate(w_, h / 2); g.rotate(-0.12); g.fillStyle = '#fff'; g.fillText('MTN', 0, -40); g.fillStyle = '#ff3a3a'; g.fillText('DEW', 0, 40); g.restore();
+      });
+      async function makeDew() {
+        const g = new THREE.Group();
+        const c = await E.A('kenney/food-kit/soda-can', {height: 1.2}); g.add(c);
+        const b = new THREE.Box3().setFromObject(c), sz = b.getSize(V(0, 0, 0)), ct = b.getCenter(V(0, 0, 0));
+        c.position.x -= ct.x; c.position.z -= ct.z; c.position.y -= b.min.y;
+        const r = Math.min(sz.x, sz.z) * 0.5;
+        mesh(new THREE.CylinderGeometry(r + 0.01, r + 0.01, sz.y * 0.72, 24, 1, true), new THREE.MeshStandardMaterial({map: DEWTEX, roughness: 0.35, metalness: 0.3}), g, 0, sz.y * 0.48, 0, false);
+        g.userData.grip = V(0, sz.y * 0.45, 0);
+        E.handmade(g, 'Mountain Dew can'); E.outline(g, {px: 3});
+        return g;
+      }
+      const DEW1 = await makeDew(), DEW2 = await makeDew(); hide(DEW1, DEW2);
+      // Benadryl box + pills (hand-built: custom label)
+      const BENA = new THREE.Group();
+      rbox(1.5, 1.0, 0.45, M(0xf06aa8), BENA, 0, 0.5, 0, 0.04);
+      textPanel(E, BENA, ['BENADRYL', 'allergy · 24 ct'], {w: 1.4, h: 0.8, y: 0.52, z: 0.235, bg: '#f06aa8', fg: '#fff', font: 'bold 150px Arial', glow: 0.9});
+      hide(BENA); E.handmade(BENA, 'Benadryl box'); E.outline(BENA, {px: 3});
+      const PILLS = new THREE.Group();
+      for (const dx of [-0.17, 0.17]) { const p = mesh(new THREE.CapsuleGeometry(0.1, 0.18, 4, 10), M(0xff7ac0, {roughness: 0.3}), PILLS, dx, 0, 0); p.rotation.z = PI / 2 + dx; }
+      hide(PILLS); E.handmade(PILLS, 'two pink pills');
+
+      // kitchen (x=900): quaternius house-interior counter run under a window, coffee maker, cookie plate, December calendar
+      const KX = 900;
+      const KIT = room(E, KX, {w: 24, d: 18, h: 12, wall: 0xe8dcc0, floor: 'tile', floorC: 0xd8d0c0});
+      {
+        const s = 1.9, BZ = -8.4, row = [['Kitchen_1Drawers', 1.6], ['Kitchen_Oven', 1.6], ['Kitchen_2Drawers', 1.6], ['Kitchen_Sink', 1.9], ['Kitchen_3Drawers', 1.6], ['Kitchen_1Drawers', 1.6]];
+        let x = -7.5;
+        for (const [id, hgt] of row) { await E.at(KIT, 'quaternius/house-interior/' + id, {height: hgt * s}, x, 0.08, BZ, 0); x += 1.0 * s; }
+        await E.at(KIT, 'quaternius/house-interior/Kitchen_Fridge', {height: 3.3 * s}, x + 0.6, 0.08, BZ - 0.1, 0);
+        for (let i = 0; i < 3; i++) await E.at(KIT, 'quaternius/house-interior/Kitchen_CabinetSmall', {height: 0.9 * s}, -7.5 + i * 1.9, 6.2, BZ - 0.2, 0);
+        windowOn(E, KIT, -7.5 + 3.5 * s, 6.6, -8.85, 0, 4.2, 3.2, XR.SNOW_TEX.night);
+      }
+      const COUNTER_Y = 1.6 * 1.9 + 0.08, SINKX = KX - 7.5 + 3 * 1.9;
+      const COFFEE = await E.at(KIT, 'kenney/furniture-kit/kitchenCoffeeMachine', {height: 1.5}, -7.5 + 1.9 * 2, COUNTER_Y, -8.4, 0);
+      const KCOOK = await HP.cookiePlate(E, {width: 1.8}); KCOOK.position.set(KX - 7.5 + 1.9 * 4.1, COUNTER_Y, -8.0);
+      const CAL = textPanel(E, KIT, ['DECEMBER', '✗ ✗ ✗ ✗ ✗ ✗ ✗', '✗ ✗ ✗ ✗ ✗ ✗ ✗', '✗ ✗ ✗ ✗ ✗ ✗ ✗', '✗ ✗ 24 25 26 27'], {w: 2.6, h: 3.2, x: 8.4, y: 6.4, z: -8.9, bg: '#f8f4ec', fg: '#b8202a', font: 'bold 120px Arial', glow: 0.8, border: '#2a2a2a'});
+      E.handmade(CAL, 'December calendar');
+      const kitLight = (k = 1) => { mood('inside'); E.lights({p: V(KX, 10, -2), i: 26 * k, c: 0xffd8a8, d: 30}, {p: V(SINKX, 7.5, -6.5), i: 10 * k, c: 0xffe2b8, d: 12}, {p: V(KX - 2, 6, 6), i: 8, c: 0x8aa0ff, d: 24}); };
+
+      // dining room (x=1150): Christmas table for the potatoes
+      const DR = await makeDiningRoom(E, {x: 1150, perSide: 2, mood: 'night', banner: false, sampler: false});
+      await christmasTable(E, DR);
+
+      // rooftop (end of the street, z=-190): a house with a pitched shingle roof, snow, a brick chimney, the decorated street behind
+      const RZ = -196, RX = 0, RY = 11;
+      const ROOF = new THREE.Group(); ROOF.position.set(RX, 0, RZ); scene.add(ROOF);
+      const SHING = E.cv(256, 256, (g, w_, h) => {
+        g.fillStyle = '#3a2a2a'; g.fillRect(0, 0, w_, h);
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { g.fillStyle = `hsl(5,${18 + E.hash(r * 8 + c) * 12}%,${16 + E.hash(r * 9 + c) * 10}%)`; g.fillRect(c * 32 + (r % 2) * 16, r * 32, 30, 28); }
+      });
+      SHING.wrapS = SHING.wrapT = THREE.RepeatWrapping; SHING.repeat.set(4, 2);
+      {
+        box(22, RY, 14, E.PM('siding', 0x8a9aa8, {repeat: [4, 2]}), ROOF, 0, RY / 2, 0);   // walls
+        const sm_ = E.PM('shingles', 0x6a4a44, {repeat: [5, 2]});
+        for (const s of [-1, 1]) {
+          const r = rbox(23.5, 0.5, 8.6, sm_, ROOF, 0, RY + 2.2, s * 3.6, 0.05); r.rotation.x = s * 0.55;
+          const sn = rbox(23.4, 0.35, 8.2, M(0xf4f6fa, {roughness: 1}), ROOF, 0, RY + 2.55, s * 3.5, 0.15); sn.rotation.x = s * 0.55;
+        }
+        for (const s of [-1, 1]) { const t = mesh(new THREE.BufferGeometry().setFromPoints([V(0, 0, -7.2), V(0, 4.6, 0), V(0, 0, 7.2)]), M(0x8a9aa8, {side: THREE.DoubleSide}), ROOF, s * 11, RY, 0); }
+        rbox(23.5, 0.5, 1.1, M(0xf4f6fa, {roughness: 1}), ROOF, 0, RY + 4.75, 0, 0.2);
+      }
+      const CHIM = new THREE.Group(); ROOF.add(CHIM); CHIM.position.set(3.5, RY + 3.2, 1.6);
+      await E.at(CHIM, 'kenney/fantasy-town-kit/chimney-base', {height: 3.4}, 0, 0, 0, 0);
+      await E.at(CHIM, 'kenney/fantasy-town-kit/chimney-top', {height: 1.6}, 0, 3.3, 0, 0);
+      { const brick = M(0x7a3a2c, {roughness: 0.9}); CHIM.traverse(o => { if (o.isMesh) o.material = brick; }); }
+      for (let i = -2; i <= 2; i++) { const l = await E.A('polyfork/roofline-string-light-run-fa1160', {width: 5.4, keepMaterials: true}); ROOF.add(l); l.position.set(i * 4.6, RY + 0.1, 7.3); }
+      const roofTop = (x, z) => V(RX + x, RY + 4.75 + 0.25 - Math.abs(z) * Math.tan(0.55), RZ + z);
+      const roofLight = () => { mood('night'); E.lights({p: V(RX + 3, RY + 9, RZ + 9), i: 30, c: 0xb8c8ff, d: 30}, {p: V(RX + 6, RY + 4, RZ + 14), i: 20, c: 0xffc080, d: 26}, {p: V(RX - 8, RY + 6, RZ - 4), i: 12, c: 0x6a80ff, d: 30}); };
+
+      // POV glove: Dad's black leather glove over my eyes, built in camera space (fingers across the view, light through the gaps)
+      const GPOV = new THREE.Group(); scene.add(GPOV); E.transient(GPOV);
+      {
+        // camera space (x right, y up, looking down -z): a gloved hand over the lens from below. Four fingers point up with
+        // firelight glowing in the gaps, the thumb crosses low on the left, the white fur cuff and red sleeve sit on the bottom edge.
+        const LE2 = new THREE.MeshStandardMaterial({color: 0x2a211b, roughness: 0.28, metalness: 0.1});
+        const FW = 0.34, GAP = 0.085, fingers = [];
+        const glowM = new THREE.MeshBasicMaterial({color: 0xffb050, transparent: true, opacity: 0.9, toneMapped: false});
+        for (let i = 0; i < 4; i++) {
+          const len = [1.05, 1.25, 1.2, 0.95][i], x = -0.57 + i * (FW + GAP);
+          const f = rbox(FW, len, 0.34, LE2, GPOV, x, len / 2 - 0.05, 0, 0.16);
+          f.rotation.z = (i - 1.5) * 0.045; fingers.push(f);
+          rbox(FW * 0.8, 0.035, 0.36, M(0x0e0b09), GPOV, x, len * 0.45, 0.0, 0.01);   // knuckle seam
+        }
+        for (let i = 0; i < 3; i++) {   // fire glow showing through the gaps between the fingers
+          const gx = -0.57 + i * (FW + GAP) + FW / 2 + GAP / 2;
+          mesh(new THREE.PlaneGeometry(GAP * 2.2, 1.1), glowM, GPOV, gx, 0.45, -0.12, false);
+        }
+        rbox(1.62, 0.95, 0.42, LE2, GPOV, -0.0, -0.45, 0.02, 0.22);                      // palm / back of the hand
+        const th = rbox(0.32, 0.85, 0.34, LE2, GPOV, -0.92, -0.42, 0.06, 0.15); th.rotation.z = -0.75;   // thumb
+        rbox(1.9, 0.42, 0.62, M(0xf6f4ee, {roughness: 1}), GPOV, 0.05, -1.08, 0.08, 0.2);   // white fur cuff
+        rbox(1.9, 0.6, 0.6, M(0xc8102e), GPOV, 0.05, -1.55, 0.06, 0.15);                   // red sleeve
+        GPOV.userData.fingers = fingers;
+        E.handmade(GPOV, 'glove over my eyes (POV)');
+      }
+      const placePOV = (k = 1, wob = 0) => {   // k: 0 = far (just arriving), 1 = over the eyes
+        const d = 1.8 + (1 - k) * 2.5 - 0.12 * sm((E.S.TT - SK.cutOf('glove')) / 1.2);
+        GPOV.position.copy(E.camera.localToWorld(V(0.03 + (1 - k) * 0.6, -0.12 + wob, -d)));
+        GPOV.quaternion.copy(E.camera.quaternion);
+        GPOV.rotateZ(-0.12);
+        GPOV.visible = true;
+      };
+
+      // ---------- lighting per set
+      const livNight = (fire = 1.15, lamp = 0.35) => { XR.light({mood: 'night', fire, tree: 0.9, lamp}); XR.flicker && XR.flicker(E.S.TT); E.hemi.intensity = 0.85; E.renderer.toneMappingExposure = 1.22; };
+      const ap = (s = 'PM') => (E.S.AMPM = s);
+
+      // ---------- helpers for the living room
+      const behindSofa = (c, x = 0.6, yaw = PI) => { const p = w(x, 0, SOFA_BACK + 1.3); put(c, p.x, p.z, yaw, 1.2); return p; };   // standing on the footstool
+      const onSofa = (c, x = 0, ry = PI) => { const p = w(x, 2.05, 3.0); E.seat(c, p, ry); };
+      const kneelOnSofa = (c, x = 0.6) => { const p = w(x, 0, SOFA_BACK - 2.1); put(c, p.x, p.z, 0, 0.6); c.RL.rotation.x = c.LL.rotation.x = -PI / 2; c.root.rotation.x = 0.18; };
+      const reachEyes = (c, k = 1) => { c.RA.rotation.set(-1.55 - 0.45 * k, 0, -0.18); };
+      // pose S kneeling with the right glove exactly over kid's eyes (k < 1: the hand is still on its way)
+      const coverEyes = (S, kid, k = 1) => {
+        reachEyes(S, 1); S.g.updateMatrixWorld(true); kid.g.updateMatrixWorld(true);
+        const hand = S.RA.localToWorld(V(0, -1.75, 0));
+        const s_ = kid.g.scale.y, fwd = V(Math.sin(kid.g.rotation.y), 0, Math.cos(kid.g.rotation.y));
+        const tgt = hp(kid).add(V(0, 0.08 * s_, 0)).add(fwd.multiplyScalar(0.95 * s_ + 0.3));
+        S.g.position.add(tgt.sub(hand));
+        if (k < 1) { S.RA.rotation.x += 0.9 * (1 - k); }
+      };
+      const SPARK = PX.add('sparks', {at: V(0, 0, 0), rate: 160, duration: 0.5, life: [0.4, 0.9], color: [[0, 1, 0.95, 0.6, 1], [1, 1, 0.7, 0.2, 0]], size: [0.35, 0.05]});
+      const SOOT = PX.add('smoke', {at: V(0, 0, 0), rate: 60, duration: 0.6, life: [0.6, 1.4]});
+      const TEARS = PX.tears(DADOLD);
+
+      // ---------- overlay helpers
+      const lids = k => { if (k >= 1) return; const g = ox(); const h = 960 * (1 - sm(k)); g.fillStyle = '#000'; g.fillRect(0, 0, 1080, h); g.fillRect(0, 1920 - h, 1080, h); };
+      const bigNum = (s, x, y, lt, col = '#ffd23a', size = 220) => { if (lt < 0) return; sc(x, y, E.popS(lt), 1, () => txt(s, x, y, size, col, {sw: 14})); };
+      const smell = (a, b, lt, alpha = 1) => {   // wavy Icy Hot fumes from screen point a to b
+        const g = ox(); g.save(); g.lineCap = 'round';
+        for (let i = 0; i < 3; i++) {
+          g.strokeStyle = `rgba(${i === 1 ? '120,220,255' : '150,255,200'},${0.75 * alpha})`; g.lineWidth = 16 - i * 3; g.beginPath();
+          for (let k = 0; k <= 1.001; k += 0.04) {
+            const kk = Math.min(1, k * Math.min(1, lt * 1.6));
+            const x = a.x + (b.x - a.x) * kk + Math.sin(kk * 14 + lt * 6 + i * 2) * 26, y = a.y + (b.y - a.y) * kk + (i - 1) * 34 + Math.cos(kk * 9 + i) * 10;
+            k ? g.lineTo(x, y) : g.moveTo(x, y);
+          }
+          g.stroke();
+        }
+        g.restore();
+      };
+      const yearTick = (k, lt) => { const y = 1988 + Math.floor(sm(k) * 37); sc(540, 440, E.popS(lt), 1, () => { txt(String(y), 540, 420, 170, '#ffd23a', {sw: 14}); txt('CHRISTMAS EVE #' + (y - 1987), 540, 540, 54, '#fff', {sw: 8}); }); };
+      const sepia = () => { E.grade({preset: 'warm', sat: 0.25, contrast: 1.08, gain: [1.08, 1.0, 0.85], lift: [0.04, 0.03, 0.0]}, 1); E.vignette(0.85); };
+      const photoGrain = lt => { const g = ox(); g.fillStyle = 'rgba(60,40,20,.12)'; g.fillRect(0, 0, 1080, 1920); };
+
+      // ---------- shots: name(lt, f, T)
+      const shots = {
+        // In this town, if you see Santa, you become Santa.
+        hook(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('hook', /^YOU$/i, 1.45, 1) - 0.08]);
+          roofLight(); FALL.update(T);
+          const sp = roofTop(-1.5, 0.3);
+          put(GSANTA, sp.x, sp.z, 0.25, sp.y); idle(GSANTA, T); face(GSANTA, 'smile'); GSANTA.RA.rotation.set(0, 0, 2.4 + Math.sin(T * 9) * 0.3);   // waving from the ridge
+          const gp = V(RX + 5.5, 0, RZ + 16);
+          E.lights({p: V(gp.x + 3, 6, gp.z - 2), i: 30, c: 0xffd2a0, d: 14}, {p: V(RX + 3, RY + 9, RZ + 9), i: 24, c: 0xb8c8ff, d: 30}, {p: V(RX - 8, RY + 6, RZ - 4), i: 12, c: 0x6a80ff, d: 30});
+          // one continuous shot: a man looks up at Santa on the roof, and the suit pops onto him in place
+          const swap = n === 1 && sl > 0.12;
+          const C = swap ? GUYS : GUY;
+          put(C, gp.x, gp.z, PI - 0.25); face(C, 'shock'); E.D.sync(C);
+          C.headPivot.rotation.x = swap ? -0.35 + 0.35 * sm((sl - 0.12) / 0.5) : -0.55;
+          if (swap) { C.RA.rotation.set(-0.3, 0, -0.6); C.LA.rotation.set(-0.3, 0, 0.6); }
+          const k = sm(lt / (SK.lineEnd('hook') + 0.3));
+          const look = lerpV(hp(C), hp(GSANTA), 0.45 - 0.2 * k);
+          cam(V(gp.x + 4.2 - 0.8 * k, 2.4 + 0.3 * k, gp.z + 7.5 - 1.8 * k), look, 62 - 6 * k);
+          if (n) SPARK.update(sl, {at: () => V(gp.x, 3.5, gp.z)});
+          E.subject(GSANTA, 'Santa on the roof', {share: [0.02, 0.04]});
+          E.subject(C, swap ? 'the man, now in a Santa suit' : 'a man looking up');
+        },
+        // The red suit just appears on you. Beard and all.
+        suit(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('suit', /^BEARD$/i, 1.3) - 0.08]);
+          roofLight(); FALL.update(T);
+          const gp = V(RX + 5.5, 0, RZ + 16);
+          put(GUYS, gp.x, gp.z, PI * 0.92); idle(GUYS, T);
+          E.lights({p: V(gp.x + 1, 6.5, gp.z - 5), i: 26, c: 0xffd2a0, d: 14}, {p: V(RX + 3, RY + 9, RZ + 9), i: 24, c: 0xb8c8ff, d: 30}, {p: V(gp.x - 4, 5, gp.z + 4), i: 10, c: 0x6a80ff, d: 14});
+          if (!n) {
+            face(GUYS, 'shock'); GUYS.RA.rotation.set(-0.5, 0, -0.9); GUYS.LA.rotation.set(-0.5, 0, 0.9);   // looking down at himself
+            GUYS.headPivot.rotation.x = 0.35;
+            E.fr(GUYS, 'full', 0.25, {push: 0.2, f: sm(sl / 1.2), dy: -0.4 + 1.2 * sm(sl / 1.2)});
+            E.subject(GUYS, 'man in a Santa suit');
+          } else {
+            face(GUYS, 'shock'); GUYS.RA.rotation.set(-2.5, 0, 0.45); GUYS.LA.rotation.set(-2.5, 0, -0.45);   // both hands on the beard
+            GUYS.headPivot.rotation.x = 0.05;
+            E.fr(GUYS, 'close', 0.3, {push: 0.25, f: sm(sl / 1.4)});
+            E.subject(GUYS.head, 'his new beard', {occl: 0.65});
+          }
+        },
+        // So on Christmas Eve, grown men take two Benadryl at six.
+        pills(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('pills', /^TWO$/i, 1.4) - 0.08]);
+          kitLight(); ap('PM');
+          const p = V(SINKX - 2.2, 0, -5.6);
+          put(PILL, p.x, p.z, 0.35); face(PILL, n ? 'intense' : 'tired');
+          if (!n) {
+            HP.hold(E, PILL, BENA, {arm: 'RA', lift: 0.25});
+            cam(V(p.x + 4.4 - 0.8 * sm(sl / 1.4), 5.8, p.z + 9.0 - 1.5 * sm(sl / 1.4)), V(p.x + 0.9, 4.2, p.z), 58);
+            E.clockOV('6:00', sl - 0.15, {y: 360});
+            E.subject(PILL, 'a grown man'); E.subject(BENA, 'Benadryl box');
+          } else {
+            PILL.LA.rotation.set(-1.35, 0, 0.5); PILL.RA.rotation.set(-1.1, 0, -0.3);
+            PILL.g.updateMatrixWorld(true);
+            const hnd = PILL.LA.localToWorld(V(0, -2.15, 0.25));
+            PILLS.position.copy(hnd).add(V(0, 0.08, 0)); PILLS.visible = true;
+            HP.hold(E, PILL, BENA, {arm: 'RA', lift: 0.0, pose: false});
+            SK.insert(hnd, {dist: 2.8, yaw: 0.55, up: 0.9, f: sm(sl / 1.3), push: 0.3, fov: 46});
+            E.subject(PILLS, 'two pink pills');
+          }
+        },
+        // Bars close at eight. The 24-hour CVS pulls its gate down.
+        bars(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('bars', /^THE$/i, 1.2) - 0.08]);
+          SH.lit(); mood('night'); E.lights({p: E.lw(SH.SHOPS, -15, 6, 8), i: 26, c: 0xffb060, d: 26}, {p: E.lw(SH.SHOPS, 10, 9, 14), i: 12, c: 0x8aa0ff, d: 30}); ap('PM');
+          SH.openAll();
+          if (!n) {
+            SH.SHUT[0].scale.y = 0.02 + 0.98 * sm(sl / 1.0);
+            cam(V(-200 - 23 + 5 - 2 * sm(sl / 1.2), 5.2, 22 - 2 * sm(sl / 1.2)), V(-200 - 23, 5.5, 0), 62);
+            E.clockOV('8:00', sl - 0.1, {y: 1460});
+            E.subject(SH.SHUT[0], 'tavern shutter closing');
+          } else {
+            SH.SHUT[0].scale.y = 1;
+            SH.SHUT[1].scale.y = 0.02 + 0.98 * sm((sl - 0.05) / 1.0);
+            cam(V(-200 - 8 - 4 + 2 * sm(sl / 1.8), 3.4, 23 - 3 * sm(sl / 1.8)), V(-200 - 8, 5.6, 0), 64);
+            E.subject(SH.SHUT[1], 'CVS gate coming down', {share: [0.1, 0.3], occl: .7});
+          }
+        },
+        // Kevin Brandt's wife duct-tapes his eyes shut at six-fifteen.
+        kevin(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('kevin', /^HIS$/i, 1.4) - 0.08]);
+          BR.night(1); BR.drawClock('6:15');
+          BR.bedSit(KEVIN); face(KEVIN, n ? 'closed' : 'tired');
+          const kp = KEVIN.g.position;
+          put(WIFE, kp.x + 2.2, kp.z + 2.4, -PI / 2 - 0.85); face(WIFE, 'intense');
+          WIFE.RA.rotation.set(-1.7, 0, 0.3); WIFE.LA.rotation.set(-1.5, 0, -0.3);
+          HP.hold(E, WIFE, ROLL, {arm: 'LA', pose: false});
+          TAPE.visible = n === 1 && sl > 0.15;
+          if (!n) {
+            cam(V(kp.x + 9.5 - 0.8 * sm(sl / 1.4), 6.8, kp.z - 2.6 + 0.5 * sm(sl / 1.4)), V(kp.x + 1.0, 4.6, kp.z + 1.0), 60);
+            OV.nameTag({name: 'KEVIN BRANDT', sub: 'WIFE IS PREPARED', world: hp(KEVIN).add(V(0, 1.4, 0)), camera: E.camera, lt: sl - 0.2, side: 'left'});
+            E.subject(KEVIN, 'Kevin'); E.subject(WIFE, 'his wife with tape');
+          } else {
+            E.fr(KEVIN, 'close', -0.5 + 0.25 * sm(sl / 1.3), {push: 0.35, f: sm(sl / 1.3)});
+            E.subject(TAPE, 'duct tape over his eyes', {share: [0.1, 0.3]});
+          }
+        },
+        // Then there's my dad, the most tired man in town every December.
+        dad(lt, f, T) {
+          livNight(0.9, 0.6);
+          XR.sitChair(DAD); face(DAD, 'sleep'); DAD.headPivot.rotation.set(0.35, 0, 0.25); DAD.RA.rotation.set(-0.4, 0, -0.35); DAD.LA.rotation.set(-0.3, 0, 0.3);
+          const h = hp(DAD);
+          E.fr(DAD, 'med', 0.3 + 0.2 * sm(f), {push: 0.4, f: sm(f), dy: -0.6});
+          E.zzz(lt, 640, 640);
+          OV.nameTag({name: 'MY DAD', sub: 'EVERY DECEMBER', world: h.clone().add(V(0, 1.6, 0)), camera: E.camera, lt: lt - 0.4, side: 'right'});
+          E.subject(DAD, 'Dad asleep in his armchair');
+        },
+        // Seven refills in his chipped "Number One Dad" mug.
+        mug(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('mug', /^CHIPPED$|^HIS$/i, 0.9) - 0.08]);
+          kitLight();
+          const p = V(KX - 7.5 + 1.9 * 2, 0, -5.4);
+          put(DAD, p.x, p.z, 0.55); face(DAD, 'tired');
+          HP.hold(E, DAD, MUG, {arm: 'RA', lift: 0.2});
+          if (!n) {
+            cam(V(p.x + 4.5, 6.4, p.z + 6), V(p.x, 4.4, p.z - 1), 58);
+            OV.statPop({text: 'REFILL #7', x: 540, y: 380, lt: sl - 0.1, color: '#ffd23a', size: 120, dur: 9, rise: 30});
+            E.subject(MUG, '#1 DAD mug'); E.subject(DAD, 'dad');
+          } else {
+            DAD.RA.rotation.set(-1.9, 0.35, -0.1); HP.hold(E, DAD, MUG, {arm: 'RA', pose: false, rot: [0, 0.6, 0]});
+            const mp = MUG.position.clone().add(V(0, 0.45, 0));
+            SK.insert(mp, {dist: 2.8, yaw: 1.2, up: 0.15, f: sm(sl / 1.2), push: 0.25, fov: 44});
+            E.subject(MUG, 'chipped #1 DAD mug', {share: [0.1, 0.3]});
+          }
+        },
+        // Icy Hot patches from his neck to his belt.
+        back(lt, f, T) {
+          kitLight(); E.lights({p: V(KX + 2, 7, 2), i: 22, c: 0xffe2c0, d: 14});
+          const p = V(KX + 2, 0, -1);
+          put(DADT, p.x, p.z, PI - 0.1); face(DADT, 'tired'); DADT.RA.rotation.set(0.25, 0, -0.5); DADT.LA.rotation.set(0.1, 0, 0.3);
+          const k = sm(f / 0.95);
+          cam(V(p.x - 0.6, 2.4 + 3.6 * k, p.z + 4.6 - 0.6 * k), V(p.x, 2.4 + 2.8 * k, p.z), 56);
+          E.subject(DADT_P, 'Icy Hot patches down his back');
+        },
+        // Cookies on the counter all month. He was never hungry for them.
+        cookies(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('cookies', /^HE$/i, 1.4) - 0.08]);
+          kitLight();
+          const cp = KCOOK.position;
+          if (!n) {
+            cam(V(cp.x + 2.4 - 0.6 * sm(sl / 1.4), cp.y + 2.0, cp.z + 3.6 - 0.8 * sm(sl / 1.4)), V(cp.x - 0.2, cp.y + 0.6, cp.z - 0.3), 50);
+            E.subject(KCOOK, 'plate of cookies');
+          } else {
+            const p = V(cp.x - 4 + 3.5 * sm(sl / 1.6), 0, cp.z + 3.4);
+            put(DAD, p.x, p.z, PI / 2 + 0.25); walk(DAD, T, 0.5); face(DAD, 'tired');
+            DAD.LA.rotation.set(-1.4, 0, 0.6 + Math.sin(T * 14) * 0.4);   // waves the plate off
+            cam(V(cp.x + 1.6, 5.6, cp.z + 11.5), V(cp.x - 1.8, 3.6, cp.z + 1.4), 60);
+            E.subject(DAD, 'dad passing'); E.subject(KCOOK, 'cookies', {share: [0.003, 0.01]});
+          }
+        },
+        // He hummed the Rudolph song at the sink. Off-key. Every night.
+        hum(lt, f, T) {
+          const p = V(SINKX, 0, -6.2);
+          mood('inside'); E.lights({p: V(KX, 10, -2), i: 30, c: 0xffd8a8, d: 30}, {p: V(p.x - 2.5, 6.5, p.z - 0.6), i: 22, c: 0xffe2b8, d: 9}, {p: V(KX - 2, 6, 6), i: 8, c: 0x8aa0ff, d: 24}); E.renderer.toneMappingExposure = 1.15;
+          put(DAD, p.x, p.z, PI + 0.12); face(DAD, 'closed'); idle(DAD, T);
+          DAD.RA.rotation.set(-1.2 + Math.sin(T * 6) * 0.15, 0, -0.25); DAD.LA.rotation.set(-1.2 - Math.sin(T * 6) * 0.15, 0, 0.25);
+          DAD.headPivot.rotation.z = Math.sin(T * 3.2) * 0.12;
+          E.fr(DAD, 'med', 1.2, {push: 0.15, f: sm(f), up: 0.8});
+          const s = scr(hp(DAD)); E.notes(lt, s.x - 160, s.y - 120);
+          if (lt > wordT('hum', /^OFF/i, 1.9) - 0.05) OV.statPop({text: 'OFF-KEY', x: 540, y: 560, lt: lt - wordT('hum', /^OFF/i, 1.9), color: '#ff5a6a', size: 110, dur: 9, rise: 20});
+          E.subject(DAD, 'dad at the sink');
+        },
+        // Christmas Eve dinner, he fell asleep face-first in the mashed potatoes.
+        potatoes(lt, f, T) {
+          const tF = wordT('potatoes', /^FACE/i, 1.9) - 0.12;
+          DR.light({});
+          E.lights(DR.chand(34), {p: DR.dw(0, 9, 9), i: 50, c: 0xffe2b8, d: 34});
+          DR.sitAt(MOM, 0); DR.sitAt(DAD, 1); DR.sitAt(ME9, 2, 0.6); face(MOM, lt > tF ? 'shock' : 'smile'); face(ME9, lt > tF ? 'shock' : 'smile');
+          const k = sm((lt - tF + 0.35) / 0.35);
+          face(DAD, 'sleep');
+          DAD.root.rotation.x = 0.5 * k; DAD.headPivot.rotation.x = 0.7 * k;
+          DAD.RA.rotation.x = -1.25 + 0.6 * k; DAD.LA.rotation.x = -1.25 + 0.6 * k;
+          // the mash bowl sits where his face lands (pose fully forward, measure the head, then pose for this frame)
+          const k0 = [DAD.root.rotation.x, DAD.headPivot.rotation.x];
+          DAD.root.rotation.x = 0.5; DAD.headPivot.rotation.x = 0.7; DAD.g.updateMatrixWorld(true);
+          const bp = DAD.head.getWorldPosition(V(0, 0, 0)); bp.y = DR.TY;
+          DAD.root.rotation.x = k0[0]; DAD.headPivot.rotation.x = k0[1];
+          DR.MASH.position.copy(DR.DR.worldToLocal(bp.clone())); DR.MASH.scale.setScalar(1.7);
+          const h = hp(DAD);
+          DR.TURKEY && (DR.TURKEY.visible = false);
+          { const ctr = DR.dw(0, 0, 0), dir = V(ctr.x - bp.x, 0, ctr.z - bp.z).normalize(), hh = hp(DAD);
+            const look = lerpV(hh, bp, 0.5); cam(bp.clone().add(dir.multiplyScalar(5.2 - 0.8 * sm(f))).add(V(0.8, 5.0, 0)), look, 52); }
+          if (lt > tF) OV.sfxWord({text: 'SPLAT', x: 540, y: 560, lt: lt - tF, color: '#fff2c8', size: 130});
+          E.subject(DAD, 'dad face-down in the potatoes'); E.subject(DR.MASH, 'mashed potatoes');
+        },
+        // So when I was nine, I hid behind the couch with two Mountain Dews.
+        nine(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('nine', /^TWO$/i, 2.0) - 0.08]);
+          livNight(); XR.COOKIES && (XR.COOKIES.visible = true);
+          behindSofa(ME9); face(ME9, 'grin'); ME9.RA.rotation.set(-1.55, 0, -0.45); ME9.LA.rotation.set(-1.55, 0, 0.45);
+          HP.hold(E, ME9, DEW1, {arm: 'RA', pose: false}); HP.hold(E, ME9, DEW2, {arm: 'LA', pose: false});
+          const h = hp(ME9);
+          if (!n) {
+            cam(V(h.x - 3.4 + 1.0 * sm(sl / 2), h.y + 1.1, h.z - 5.8 + 1.4 * sm(sl / 2)), h.clone().add(V(0, -0.5, 0)), 58);
+            OV.nameTag({name: 'ME, AGE 9', sub: 'CHRISTMAS EVE', world: h.clone().add(V(0, 1.2, 0)), camera: E.camera, lt: sl - 0.2, side: 'left'});
+            E.subject(ME9, 'me behind the couch', {occl: 0.75});
+          } else {
+            const m = DEW1.position.clone().lerp(DEW2.position, 0.5);
+            cam(V(m.x - 1.0, m.y + 0.6, m.z - 4.2 + 0.6 * sm(sl)), m.clone().add(V(0, 0.1, 0)), 48);
+            E.subject([DEW1, DEW2], 'two Mountain Dew cans');
+          }
+        },
+        // At 2:14 a.m., something thumped into the fireplace. My eyes were shut.
+        thump(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('thump', /^SOMETHING$/i, 1.3) - 0.08, wordT('thump', /^MY$/i, 2.7) - 0.08]);
+          livNight(n >= 1 ? 1.3 : 0.9, 0.05); ap('AM');
+          const fp = w(0, 0, -9.6);
+          if (n === 0) {
+            behindSofa(ME9); face(ME9, 'tired'); HP.hold(E, ME9, DEW1, {arm: 'RA', lift: -0.2}); ME9.headPivot.rotation.x = 0.25;
+            const h = hp(ME9);
+            cam(V(h.x + 4 - 0.8 * sm(sl / 1.3), h.y + 1 - 0.2 * sm(sl / 1.3), h.z - 6 + 1.2 * sm(sl / 1.3)), h, 56);
+            E.clockOV('2:14', sl - 0.05, {y: 420});
+            E.subject(ME9, 'me, nodding off', {occl: 0.75});
+          } else if (n === 1) {
+            put(SANTA, fp.x, fp.z + 1.7, 0, 3.2 * (1 - sm(sl / 0.35)));   // boots drop into the fireplace
+            SANTA.RL.rotation.x = 0.2; SANTA.LL.rotation.x = -0.2;
+            SOOT.update(sl - 0.25, {at: () => fp.clone().add(V(0, 1.6, 1.0))});
+            E.shake = sl > 0.3 && sl < 0.55 ? 0.35 : 0;
+            cam(V(fp.x + 2.5, 3.6, fp.z + 11 - 1.5 * sm(sl)), V(fp.x, 2.8, fp.z), 54);
+            OV.sfxWord({text: 'THUMP', x: 540, y: 520, lt: sl - 0.3, color: '#ffb060', size: 140});
+            E.subject(SANTA, 'boots landing in the fireplace', {occl: 0.8});
+          } else {
+            behindSofa(ME9); face(ME9, 'closed'); HP.hold(E, ME9, DEW1, {arm: 'RA', lift: -0.2});
+            E.fr(ME9, 'close', 0.15, {push: 0.2, f: sm(sl / 1.2)});
+            E.subject(ME9.head, 'my eyes squeezed shut');
+          }
+        },
+        // I was counting to three. Then I heard the Rudolph song. Off-key.
+        count(lt, f, T) {
+          const tThen = wordT('count', /^THEN$/i, 1.6) - 0.08;
+          const [n, sl] = sub(lt, [tThen]);
+          livNight(1.2, 0.05);
+          behindSofa(ME9); face(ME9, 'closed'); HP.hold(E, ME9, DEW1, {arm: 'RA', lift: -0.2});
+          const sp = w(-3.5, 0, -6.5);
+          put(SANTA, sp.x, sp.z, PI * 0.15); idle(SANTA, T); face(SANTA, 'closed'); SANTA.headPivot.rotation.z = Math.sin(T * 3) * 0.1;
+          SANTA.RA.rotation.set(-0.8, 0, -0.2);
+          const h = hp(ME9);
+          if (!n) {
+            E.fr(ME9, 'med', 0.35, {push: 0.15, f: sm(sl / 1.5)});
+            const k = Math.min(3, 1 + Math.floor(sl / 0.45));
+            bigNum(String(k), 540, 520, sl - (k - 1) * 0.45, '#ffffff', 230);
+            E.subject(ME9, 'me with eyes shut', {occl: 0.8});
+          } else {
+            cam(V(h.x - 2.2, h.y + 0.6, h.z + 2.4 - 0.5 * sm(sl)), lerpV(h, hp(SANTA), 0.75), 52);   // over my shoulder: blurred Santa by the tree
+            const s = scr(hp(SANTA)); E.notes(sl, s.x, s.y - 80);
+            if (sl > 0.75) OV.statPop({text: 'OFF-KEY', x: 540, y: 1300, lt: sl - 0.75, color: '#ff5a6a', size: 110, dur: 9, rise: 20});
+            E.subject(SANTA, 'someone humming by the tree', {share: [0.1, 0.3]});
+          }
+        },
+        // And I smelled Icy Hot. It was Dad.
+        smell(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('smell', /^IT$/i, 1.25) - 0.08]);
+          livNight(1.2, 0.05);
+          behindSofa(ME9); HP.hold(E, ME9, DEW1, {arm: 'RA', lift: -0.2});
+          const sp = w(-2.2, 0, 0.2);
+          put(SANTA, sp.x, sp.z, PI * 0.9); idle(SANTA, T); face(SANTA, 'tired');   // back to the camera, walking to the stockings
+          if (!n) {
+            face(ME9, 'closed'); ME9.headPivot.rotation.x = -0.15 + Math.sin(T * 9) * 0.05;   // sniffing
+            const h = hp(ME9);
+            cam(V(h.x + 1.6, h.y + 0.9, h.z + 2.6 + 0.3 * sm(sl)), lerpV(h, hp(SANTA), 0.6), 58);
+            smell(scr(hp(SANTA).add(V(0, -1.2, 0))), scr(h.clone().add(V(0, -0.15, -0.6))), sl);
+            E.subject(ME9, 'me smelling something', {occl: 0.9, off: [0.9, 0.7]}); E.subject(SANTA, 'Santa (over my shoulder)', {occl: [0.85, 0.75]});
+          } else {
+            // the reveal: the Icy Hot patch on Santa's neck, from behind
+            SANTA.g.updateMatrixWorld(true); const np = SANTA_NECK.getWorldPosition(V(0, 0, 0));
+            SK.insert(np, {dist: 3.0, yaw: PI * 0.9 + PI + 0.3, up: -0.1, f: sm(sl / 1.4), push: 0.3, fov: 44});
+            E.subject(SANTA_NECK, 'Icy Hot patch on Santa’s neck', {share: [0.1, 0.3]});
+          }
+        },
+        // I opened my eyes. His cold glove was already over them.
+        glove(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('glove', /^COLD$|^HIS$/i, 1.1) - 0.08]);
+          livNight(1.2, 0.05);
+          if (!n) {
+            // POV: lids open onto the glove, already there; firelight leaks between the fingers
+            const h = w(0.6, SOFA_TOP + 0.55, SOFA_BACK + 1.0);
+            cam(h.clone().add(V(0.05 * Math.sin(T * 1.7), 0.04 * Math.sin(T * 2.3), -0.25 * sm(sl / 1.4))), w(0.2 + 0.3 * sm(sl / 1.4), 3.4, -9), 70);
+            placePOV(1, Math.sin(T * 2) * 0.01);
+            E.lights({p: w(0, 3, -6), i: 34, c: 0xff9a4a, d: 18}, {p: E.camera.localToWorld(V(0.2, 1.9, -2.7)), i: 9, c: 0xff9a40, d: 3.2}, {p: E.camera.localToWorld(V(-0.5, 0.2, -0.4)), i: 4.5, c: 0xffd0a0, d: 3.2}); E.renderer.toneMappingExposure = 1.35;
+            lids(sl / 0.4);
+            E.subject(GPOV, 'a glove over my eyes');
+          } else {
+            behindSofa(ME9); face(ME9, 'shock');
+            kneelOnSofa(SANTA, 0.6); coverEyes(SANTA, ME9); face(SANTA, 'tired');
+            const a = hp(ME9), b = hp(SANTA);
+            cam(V(a.x + 7.5 - 1 * sm(sl / 1.4), a.y + 1.0, a.z - 5.5 + 1 * sm(sl / 1.4)), lerpV(a, b, 0.35).add(V(0, -0.3, 0)), 54);
+            E.subject(SANTA, 'Santa covering my eyes'); E.subject(ME9, 'me', {occl: 0.8});
+          }
+        },
+        // "You're asleep, bud. You've been asleep since nine."
+        asleep(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('asleep', /^YOU'VE$|^YOUVE$/i, 1.2) - 0.08]);
+          livNight(1.2, 0.05);
+          behindSofa(ME9); face(ME9, 'closed');
+          kneelOnSofa(SANTA, 0.6); coverEyes(SANTA, ME9); face(SANTA, n ? 'smile' : 'tired');
+          SANTA.headPivot.rotation.set(0.12, 0.15, 0);
+          const b = hp(SANTA);
+          if (!n) {
+            const a = hp(ME9);
+            cam(V(a.x - 6.5 + 1.0 * sm(sl / 1.2), a.y + 0.5, (a.z + b.z) / 2 - 0.6 - 0.6 * sm(sl / 1.2)), lerpV(a, b, 0.5), 48);
+            E.subject([SANTA, ME9], 'Santa whispering to me');
+          } else {
+            E.fr(SANTA, 'close', -0.6, {push: -0.25, f: 1 - sm(sl / 1.6), dy: 0.1});
+            E.subject(SANTA.head, "Santa's tired face (Dad)");
+          }
+        },
+        // He hummed the rest of the song until I really was.
+        hummed(lt, f, T) {
+          livNight(1.3, 0.05);
+          const p = w(0.4, 0.45, SOFA_BACK + 1.2);
+          E.seat(SANTA, p, 0); SANTA.root.rotation.x = -0.12; face(SANTA, 'closed'); SANTA.headPivot.rotation.z = 0.22 + Math.sin(T * 2.4) * 0.05;
+          const q = w(1.9, 0.45, SOFA_BACK + 1.25);
+          E.seat(ME9, q, -0.15); face(ME9, 'sleep'); ME9.headPivot.rotation.z = -0.4; ME9.root.rotation.z = 0.32;
+          SANTA.LA.rotation.set(-1.2, 0, -1.0);   // arm around me
+          const c = lerpV(hp(SANTA), hp(ME9), 0.5);
+          cam(V(c.x + 1.2 - 1.0 * sm(f), c.y + 0.6 + 2.6 * sm(f), c.z + 4.4 + 0.5 * sm(f)), c.clone().add(V(0, -0.8, 0)), 66);
+          const s = scr(hp(SANTA)); E.notes(lt * 0.6, s.x - 60, s.y - 120);
+          E.subject([SANTA, ME9], 'Santa humming me to sleep');
+        },
+        // Years later I found out. He saw Grandpa in 1987.
+        grandpa(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('grandpa', /^GRANDPA/i, 1.6) - 0.08]);
+          livNight(1.1, 0.4); sepia(); photoGrain(lt);
+          XR.COOKIES && (XR.COOKIES.visible = true);
+          const fp = w(-1.2, 0, -6.2);
+          if (!n) {
+            const gp2 = w(-2.0, 0, 0.4);
+            behindSofa(DAD87); face(DAD87, 'shock');
+            put(GSANTA, gp2.x, gp2.z, PI * 0.12); idle(GSANTA, T); face(GSANTA, 'shock');
+            const h = hp(DAD87);
+            cam(V(h.x + 1.8, h.y + 2.0, h.z + 3.2 - 0.5 * sm(sl / 1.6)), lerpV(h, hp(GSANTA), 0.7), 54);
+            OV.nameTag({name: 'GRANDPA', sub: '1987', world: hp(GSANTA).add(V(0, 1.4, 0)), camera: E.camera, lt: sl - 0.3, side: 'right'});
+            E.subject(DAD87, 'Dad as a kid', {occl: 0.8}); E.subject(GSANTA, 'Grandpa as Santa (over his shoulder)', {occl: [0.85, 0.75]});
+          } else {
+            put(DAD87S, fp.x + 0.8, fp.z + 1.5, 0.15); face(DAD87S, 'shock'); idle(DAD87S, T);
+            put(GRANDPA, fp.x - 1.6, fp.z + 0.6, 0.45); face(GRANDPA, 'sad'); GRANDPA.RA.rotation.set(-1.9, 0, -0.95);   // hand on the boy's head
+            const c = lerpV(hp(DAD87S), hp(GRANDPA), 0.45);
+            cam(V(c.x + 1.8, c.y + 2.6, c.z + 7.5 - 1.5 * sm(sl / 1.5)), c.clone().add(V(0, -0.9, 0)), 50);
+            OV.nameTag({name: 'DAD, AGE 9', sub: 'NEW SANTA', world: hp(DAD87S).add(V(0, 1.0, 0)), camera: E.camera, lt: sl - 0.1, side: 'right'});
+            E.subject(DAD87S, 'little Dad in the Santa suit'); E.subject(GRANDPA, 'Grandpa');
+          }
+        },
+        // Thirty-eight Christmas Eves, every chimney in town, and he never let me see him.
+        thirty(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('thirty', /^EVERY$/i, 1.2) - 0.08, wordT('thirty', /^AND$/i, 2.0) - 0.08]);
+          const L = SK.lineEnd('thirty');
+          if (n < 2) {
+            roofLight(); FALL.update(T);
+            const cp = CHIM.getWorldPosition(V(0, 0, 0));
+            if (n === 0) {
+              const sp = roofTop(-4 + 3 * sm(sl / 1.2), 0.2);
+              put(SANTA, sp.x, sp.z, PI / 2 + 0.2, sp.y); walk(SANTA, T, 0.5); face(SANTA, 'tired');
+              cam(V(sp.x - 6, sp.y + 2.5, sp.z + 9 - 1.5 * sm(sl)), sp.clone().add(V(2, 2.5, 0)), 58);
+              E.subject(SANTA, 'Santa on a roof');
+            } else {
+              put(SANTA, cp.x, cp.z, 0.4, cp.y + 4.9 - 4.6 * sm(sl / 0.9)); face(SANTA, 'tired'); SANTA.RA.rotation.set(0, 0, 2.7); SANTA.LA.rotation.set(0, 0, -2.7);
+              cam(V(cp.x + 5.5, cp.y + 7, cp.z + 7), V(cp.x, cp.y + 4.2, cp.z), 56);
+              E.subject(SANTA, 'Santa going down a chimney', {occl: 0.7});
+            }
+            yearTick(sl / 1.0 * 0.5 + (n ? 0.5 : 0), lt);
+          } else {
+            // my bedroom: Santa in the doorway, pulling the door shut so I never see him
+            BR.night(0.25); BR.drawClock('2:14');
+            BR.bedLie(ME9); face(ME9, 'sleep');
+            const dp = E.lw(BR.BEDR, 1.2 + 2.2 * sm(sl / 1.6), 0, -3.2);
+            put(SANTA, dp.x, dp.z, -PI / 2 - 0.5); walk(SANTA, T * 0.6, 0.3); face(SANTA, 'smile'); SANTA.RA.rotation.set(-2.6, 0, 0.35);   // finger to his lips, tiptoeing past
+            BR.RDOOR.rotation.y = -1.1;
+            E.lights({p: E.lw(BR.BEDR, 2, 7, 2), i: 14, c: 0xffd8a0, d: 16});
+            cam(V(BR.X - 2 + 0.6 * sm(sl), 7.0, 10.5 - 1 * sm(sl)), lerpV(E.lw(BR.BEDR, -6.5, 3.0, -1), hp(SANTA), 0.6), 66);
+            bigNum('38', 540, 420, sl - 0.1, '#ffd23a', 200);
+            E.subject(SANTA, 'Santa in my doorway', {occl: 0.7});
+          }
+        },
+        // Last year his back went out on the Hendersons' roof.
+        roof(lt, f, T) {
+          roofLight(); FALL.update(T);
+          const tB = wordT('roof', /^BACK$/i, 0.6) - 0.05;
+          const sp = roofTop(-0.8, 0.4);
+          put(SANTA, sp.x, sp.z, 0.5, sp.y); SANTA_SPECS.visible = true;
+          const k = sm((lt - tB) / 0.25);
+          SANTA.root.rotation.x = 0.6 * k; face(SANTA, lt > tB ? 'closed' : 'tired'); SANTA.headPivot.rotation.z = -0.25 * k;
+          SANTA.RA.rotation.set(0.9 * k, 0, -0.5 * k); SANTA.LA.rotation.set(-0.6 * k, 0, 0.7 * k);
+          E.shake = lt > tB && lt < tB + 0.25 ? 0.4 : 0;
+          cam(V(sp.x + 5.5 - 1.2 * sm(f), sp.y + 3.2, sp.z + 8.5 - 2 * sm(f)), sp.clone().add(V(0, 3.0, 0)), 56);
+          if (lt > tB) OV.sfxWord({text: 'CRACK', x: 700, y: 760, lt: lt - tB, color: '#ff3b4a', size: 140});
+          OV.statPop({text: "THE HENDERSONS' ROOF", x: 540, y: 330, lt: lt - 0.2, color: '#ffffff', size: 70, dur: 9, rise: 20});
+          E.subject(SANTA, 'old Santa clutching his back');
+        },
+        // So last Christmas Eve, I waited on the couch with my eyes open.
+        couch(lt, f, T) {
+          livNight(1.1, 0.25); ap('AM');
+          PLATE.visible = true; XR.COOKIES && (XR.COOKIES.visible = false);
+          onSofa(ME, 0.6); face(ME, 'sad'); ME.headPivot.rotation.x = -0.05;
+          const h = hp(ME);
+          E.lights({p: w(0, 2.5, -8), i: 18, c: 0xff8a3a, d: 18}, {p: h.clone().add(V(1.5, 2.5, -4)), i: 14, c: 0xffd8b0, d: 10}, {p: w(10, 6.5, -8), i: 5, c: 0xffb868, d: 20});
+          MV.pushIn(E.camera, sm(f), {target: ME, from: 0.15, size0: 'med', size1: 'close'});
+          E.clockOV('2:14', lt - wordT('couch', /^OPEN/i, 2.2), {y: 1480, flick: true});
+          OV.nameTag({name: 'ME, LAST YEAR', sub: 'EYES OPEN', world: h.clone().add(V(0, 1.4, 0)), camera: E.camera, lt: lt - 0.3, side: 'left'});
+          E.subject(ME, 'me on the couch, eyes open', {occl: 0.6});
+        },
+        // On the plate: his Number One Dad mug, a glass of water, two Advil.
+        plate(lt, f, T) {
+          livNight(1.2, 0.3);
+          PLATE.visible = true; XR.COOKIES && (XR.COOKIES.visible = false);
+          const c = PLATE.getWorldPosition(V(0, 0, 0)).add(V(0, 0.5, 0));
+          const a = 0.6 - 0.9 * sm(f);
+          cam(V(c.x + Math.sin(a) * 3.6, c.y + 3.0 - 0.6 * sm(f), c.z + Math.cos(a) * 3.6), c.clone().add(V(0, -0.15, 0)), 50);
+          E.subject(PLATE, 'mug, water and two Advil on the plate', {share: [0.1, 0.3]});
+        },
+        // He reached for my eyes. I held his glove down.
+        reach(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('reach', /^I$/i, 0.95) - 0.08]);
+          livNight(1.2, 0.25); PLATE.visible = true; XR.COOKIES && (XR.COOKIES.visible = false);
+          onSofa(ME, 0.6); face(ME, n ? 'sad' : 'intense');
+          const sp = w(-1.6, 0, 0.7);
+          put(SANTA, sp.x, sp.z, 0.75); SANTA_SPECS.visible = true; face(SANTA, n ? 'shock' : 'tired');
+          SANTA.root.rotation.x = 0.25;
+          if (!n) {
+            reachEyes(SANTA, 0.6 + 0.4 * sm(sl / 0.8));
+            const a = hp(ME), b = hp(SANTA);
+            SK.twoShot(ME, SANTA, {yaw: PI / 2 + 0.45, dist: 11, up: 0.4, f: sm(sl / 1.2), push: 0.12, fov: 52});
+            E.subject(SANTA, 'Santa reaching'); E.subject(ME, 'me');
+          } else {
+            reachEyes(SANTA, 0.9 - 0.7 * sm(sl / 0.8));
+            ME.RA.rotation.set(-1.6 + 0.5 * sm(sl / 0.8), 0, 0.35);
+            SANTA.g.updateMatrixWorld(true);
+            const gp = SANTA.RA.localToWorld(V(0, -1.75, 0));
+            SK.twoShot(ME, SANTA, {yaw: PI / 2 + 0.45, dist: 7.5, up: -0.2, dy: -0.8, f: sm(sl), push: 0.12, fov: 50});
+            E.subject(SANTA.RA, 'my hand holding his glove down');
+          }
+        },
+        // "Go to bed, Dad."
+        bed(lt, f, T) {
+          const tS = 0.72;
+          const [n, sl] = sub(lt, [tS]);
+          livNight(1.2, 0.25); PLATE.visible = true; XR.COOKIES && (XR.COOKIES.visible = false);
+          const sp = w(0.6, 0, 0.9);
+          if (!n) {
+            const sp2 = w(-1.6, 0, 0.7);
+            put(SANTA, sp2.x, sp2.z, 0.75); SANTA_SPECS.visible = true; face(SANTA, 'sad'); SANTA.root.rotation.x = 0.12;
+            onSofa(ME, 0.6); face(ME, 'smile'); ME.LA.rotation.set(-1.4, 0, 0.3);
+            E.fr(SANTA, 'close', 0.55, {push: 0.15, f: sm(sl)});
+            const tp = hp(SANTA).add(V(0.1, 0.1, 0.75));
+            PX.tears && TEARS.update(sl);
+            E.subject(SANTA.head, "Dad's wet eyes", {occl: [0.7, 0.55]});
+          } else {
+            // the suit passes from Dad to me, in one held two-shot: before (sl < .35) and after, same camera
+            const swp = sl > 0.5;
+            const dp = w(-1.9, 0, 0.9), mp = w(0.9, 0, 1.4);
+            const D_ = swp ? DADOLD : SANTA, M_ = swp ? MESANTA : ME;
+            put(D_, dp.x, dp.z, PI * 0.9); put(M_, mp.x, mp.z, PI * 1.1);
+            if (!swp) { SANTA_SPECS.visible = true; face(SANTA, 'sad'); face(ME, 'smile'); }
+            else { face(DADOLD, 'bliss'); DADOLD.headPivot.rotation.x = -0.1; face(MESANTA, 'shock'); MESANTA.RA.rotation.set(-0.5, 0, -0.8); MESANTA.LA.rotation.set(-0.5, 0, 0.8); }
+            const c = lerpV(hp(D_), hp(M_), 0.5);
+            cam(V(c.x + 0.8, c.y + 0.5, c.z - 8.5 + 1.0 * sm(sl / 1.2)), c.clone().add(V(0, -1.0, 0)), 58);
+            SPARK.update(sl - 0.25, {at: b => (b * 7 % 1 < 0.5 ? mp : dp).clone().add(V(0, 3.2, 0))});
+            E.subject(M_, swp ? 'me, now in the suit' : 'me'); E.subject(D_, swp ? 'Dad in his flannel, free' : 'Dad in the suit');
+          }
+        },
+        // Tonight my son says he's staying up to see Santa.
+        son(lt, f, T) {
+          livNight(1.0, 0.6); PLATE.visible = false; XR.COOKIES && (XR.COOKIES.visible = true);
+          behindSofa(SON); face(SON, 'grin'); SON.RA.rotation.set(-1.0, 0, -0.2); SON.LA.rotation.set(-1.0, 0, 0.2);
+          HP.hold(E, SON, DEW1, {arm: 'RA', pose: false}); HP.hold(E, SON, DEW2, {arm: 'LA', pose: false});
+          const h = hp(SON);
+          cam(V(h.x - 3.8 + 1.0 * sm(f), h.y + 1.2, h.z - 6.5 + 1.5 * sm(f)), h.clone().add(V(0, -0.5, 0)), 58);
+          OV.nameTag({name: 'MY SON, AGE 9', sub: 'TONIGHT', world: h.clone().add(V(0, 1.2, 0)), camera: E.camera, lt: lt - 0.2, side: 'left'});
+          E.subject(SON, 'my son behind the couch', {occl: 0.75});
+        },
+        // My back's killing me. Fourth coffee.
+        coffee(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('coffee', /^FOURTH$/i, 0.9) - 0.08]);
+          kitLight();
+          const p = V(KX - 7.5 + 1.9 * 2, 0, -5.4);
+          put(ME, p.x, p.z, 0.35); face(ME, 'tired');
+          ME.LA.rotation.set(0.6, 0, 0.9);   // hand on the lower back
+          ME.root.rotation.x = 0.1;
+          HP.hold(E, ME, MUG, {arm: 'RA', lift: 0.25});
+          if (!n) {
+            cam(V(p.x + 3.0, 5.4, p.z + 7 - 1 * sm(sl)), V(p.x + 0.4, 4.2, p.z), 56);
+            OV.nameTag({name: 'ME, TONIGHT', sub: 'BACK: KILLING ME', world: hp(ME).add(V(0, 1.4, 0)), camera: E.camera, lt: sl - 0.2, side: 'left'});
+            E.subject(ME, 'me, back aching');
+          } else {
+            SK.insert(MUG.position.clone().add(V(0, 0.45, 0)), {dist: 3.2, yaw: 0.3, up: 0.5, f: sm(sl), push: 0.2, fov: 46});
+            OV.statPop({text: 'COFFEE #4', x: 540, y: 380, lt: sl - 0.1, color: '#ffd23a', size: 120, dur: 9, rise: 30});
+            E.subject(MUG, '#1 DAD mug'); E.subject(ME, 'me');
+          }
+        },
+        // I already know where my glove goes.
+        hand(lt, f, T) {
+          livNight(1.2, 0.05);
+          behindSofa(SON); face(SON, 'closed');
+          kneelOnSofa(MESANTA, 0.6); face(MESANTA, 'smile');
+          coverEyes(MESANTA, SON, sm(lt / 2.2));
+          const a = hp(SON), b = hp(MESANTA);
+          cam(V(a.x + 7.0 - 1.0 * sm(f), a.y + 1.0 - 0.2 * sm(f), a.z - 5.5 + 3.5 * sm(f)), lerpV(a, b, 0.3).add(V(0, -0.3, 0)), 54 - 6 * sm(f));
+          if (lt > 1.2) { const s = scr(b); E.notes((lt - 1.2) * 0.6, s.x - 40, s.y - 140); }
+          E.subject(MESANTA, 'me in the suit, reaching'); E.subject(SON, 'my son, eyes shut', {occl: 0.8});
+        }
+      };
+      await E.run(shots, {
+        reset(T, {idx}) {
+          E.shake = 0;
+          for (const c of [GUYS, SANTA, DAD, DADT, ME, ME9, SON, MESANTA]) { c.root.rotation.set(0, 0, 0); }
+          SANTA_SPECS.visible = false; SANTA_NECK.visible = ['smell', 'glove', 'asleep', 'count'].includes(E.timing.lines[idx]?.shot);
+          PLATE.visible = false;
+          if (XR.COOKIES) XR.COOKIES.visible = true;
+          TAPE.visible = false;
+          BR.RDOOR.rotation.y = 0;
+          if (DR.TURKEY) DR.TURKEY.visible = true;
+          DR.MASH.userData.home ??= DR.MASH.position.clone();
+          DR.MASH.position.copy(DR.MASH.userData.home); DR.MASH.scale.setScalar(1);
+          FALL.update(-10);
+        }
+      });
+    </script>
+  </body>
+</html>

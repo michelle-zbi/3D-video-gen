@@ -1,0 +1,23 @@
+# deadbulb v2 ("the family tree") | audience: general | format: F3b | style: cutout | post Tue Dec 22 | ~300-325 wpm, ~1 s cuts, ~37 s
+# runner object: the bulb tester gun (click) + the spare-bulb baggie that never fits
+# fake logic (line 4): one dead thing kills the strand, so everything is a strand; find the dead one and pull it
+# twist: everyone on a family tree is dead, so you climb to the top, and the dead bulb is the Big Bang | cost: the universe restarts and you live it all again
+# echo line: "Fourteen billion years later, one bulb is out." runs straight into line 1
+hook|One bulb is out, so the whole fucking strand is dead.
+gun|You click a tester gun on all fifty bulbs. Forty minutes. Nothing.
+spare|The spare bulbs taped to the box don't fit. They never fucking fit.
+logic|Fine. One dead thing kills a strand. Everything is a strand.
+dinner|Christmas dinner's dead too. Uncle Gary's toast is on minute fucking twelve.
+click|So you click the tester gun on Gary. Dead bulb.
+pull|You unscrew Gary from the table. Grandma laughs for the first time since 2009.
+tree|Wait. Gary came off the family tree. Every dead bulb did.
+climb|So you climb the family tree with the gun. Great-grandpa. Dead.
+obvious|Everyone up here is dead. That's how family trees fucking work.
+caveman|A caveman. Dead. A fish with legs. Also dead.
+germ|One wet germ in a puddle. Dead. Four billion years of dead.
+top|At the very top, where the star goes, there's the fucking Big Bang.
+out|It's out. The whole fucking universe has been on a dead strand.
+swap|The spare doesn't fit. So you twist one out of your own strand.
+bang|You screw it into the Big Bang. Click. Big fucking bang.
+again|Dinosaurs. Rome. Gary. Fourteen billion fucking years later,
+end|one bulb is out.

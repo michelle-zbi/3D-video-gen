@@ -1,0 +1,23 @@
+# deadbulb v3 ("the dominoes") | audience: general | format: F3b | style: cutout | post Tue Dec 22 | ~300-325 wpm, ~1 s cuts, ~36 s
+# runner object: Greg's synced light show + the HOA lady in the reindeer sweater
+# fake logic (line 4): one dead bulb kills a strand, one dead house kills a street; everything copies the dead one
+# twist: the bulb was never dead, just loose; one push and it all comes back on | cost: the HOA fines you for the universe
+# echo line: "The next night, one bulb is out." runs straight into line 1
+hook|One bulb is out, so the whole fucking strand is dead.
+clips|Forty plastic clips on the gutter. Two hours on a wobbly fucking ladder.
+gun|So you, a homeowner, click every bulb with the tester gun. Fine. Fine. Fine.
+logic|Wait. One dead bulb, dead strand. One dead house, dead street.
+greg|Next door, Greg's synced light show sees your house and quits mid-fucking-song.
+street|Then the whole street shuts off, house by house, like fucking dominoes.
+hoa|The HOA lady rings your bell in a reindeer sweater.
+town|One dead street, dead town. The next town copies it out of respect.
+highway|Every town down the interstate drops off like a fucking strand.
+orbit|From the space station, America's one dead bulb on the planet.
+orion|Orion's Belt sees Earth and shuts off. One star, two stars, three.
+milky|The Milky Way goes out in sections. Fifty stars at a time.
+aliens|Somewhere, an alien on a fucking ladder is clicking a tester gun.
+porch|You crawl back to your porch and squeeze the first bulb.
+loose|It wasn't dead. It was fucking loose. You push it in. Click.
+on|The strand, the street, the interstate, Orion, all back on.
+fine|The HOA fines you for the whole fucking universe.
+end|The next night, one bulb is out.
