@@ -1,0 +1,84 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      // Airport holiday set gallery (reelkit/sets/airport_holiday.js): one 1-second shot per named camera, characters in the queue.
+      //   reelkit/lock.sh env OUTDIR=<dir> node reelkit/stills.js reelkit/sets/airport_holiday_gallery.html 0.5 1.5 2.5 ... 12.5
+      // 0 securityWide 1 queueEye 2 queueSide 3 podium 4 xray 5 scanner 6 gateWide 7 gateWindow 8 board 9 desk 10 curbWide 11 curbEye 12 overview
+      import {createReel} from '/reelkit/engine.js';
+      import {makeGround} from '/reelkit/sets/terrain.js';
+      import {castOption, CAST_KINDS} from '/reelkit/cast.js';
+      import {makeAirportHoliday} from '/reelkit/sets/airport_holiday.js';
+      const NAMES = ['securityWide', 'queueEye', 'queueSide', 'podium', 'xray', 'scanner', 'gateWide', 'gateWindow', 'board', 'desk', 'curbWide', 'curbEye', 'overview', 'apron'];
+      const timing = {total: NAMES.length, lines: NAMES.map((shot, i) => ({shot, text: '', start: i, end: i + 1}))};
+      const E = await createReel({look: 'night', timing, captions: {enabled: false}, camfx: {whip: 0, wobble: 0}, grain: false});
+      const {V, put, face, P} = E;
+      makeGround(E, {style: 'night'});
+      const AP = await makeAirportHoliday(E, {});
+      AP.setRows([
+        ['FLIGHT', 'DESTINATION', 'TIME', 'STATUS'],
+        ['1043', 'CHARLOTTE', '6:00', 'DELAYED'],
+        ['2210', 'ATLANTA', '6:15', 'ON TIME'],
+        ['587', 'CHICAGO', '6:20', 'DELAYED'],
+        ['3318', 'COLUMBUS', '6:35', 'CANCELLED'],
+        ['921', 'DETROIT', '6:50', 'CANCELLED'],
+        ['1776', 'MIAMI', '7:05', 'BOARDING']
+      ]);
+      const COLS = [0x2e7d32, 0xc62828, 0x1565c0, 0x6a1b9a, 0xef6c00, 0x37474f, 0xad1457, 0x00838f, 0x5d4037, 0x9e9d24];
+      const CROWD = [];
+      for (let i = 0; i < 20; i++) {
+        const kind = CAST_KINDS.filter(k => k !== 'kid')[i % 7];
+        CROWD.push(castOption(E, kind, {col: {shirt: COLS[i % COLS.length], hoodie: COLS[i % COLS.length], cardigan: COLS[(i + 3) % COLS.length]}}));
+      }
+      const AGENT = castOption(E, 'neighbor_man', {col: {hoodie: 0x2b3a55, shirt: 0x2b3a55, pants: 0x1c1f26}});
+      const AGENT2 = castOption(E, 'neighbor_woman', {col: {cardigan: 0x2b3a55, shirt: 0xdfe6f0, pants: 0x1c1f26}});
+      const inQueue = T => {
+        CROWD.slice(0, 16).forEach((c, i) => {
+          put(c, ...AP.q(i + (i > 0 ? 1 : 0)));
+          P.idle(c, T, i);
+          face(c, i % 3 ? 'tired' : 'sad');
+        });
+        put(AGENT, AP.spots.agent.x, AP.spots.agent.z, 0);
+        face(AGENT, 'tired');
+        put(AGENT2, AP.spots.xrayAgent.x, AP.spots.xrayAgent.z, Math.PI);
+      };
+      const seated = T => {
+        [0, 1, 3, 5, 6, 9, 10, 12, 14].forEach((s, i) => {
+          const S = AP.SEATS[s];
+          P.seat(CROWD[i], S.p, S.ry);
+          face(CROWD[i], i % 2 ? 'tired' : 'sleep');
+        });
+        put(AGENT2, AP.spots.deskAgent.x, AP.spots.deskAgent.z, 0);
+        put(CROWD[12], AP.spots.window.x, AP.spots.window.z, Math.PI);
+      };
+      const shots = {
+        securityWide(lt, f, T) { AP.light('fluorescent'); inQueue(T); AP.view('securityWide'); },
+        queueEye(lt, f, T) { AP.light('fluorescent'); inQueue(T); AP.view('queueEye'); },
+        queueSide(lt, f, T) { AP.light('fluorescent'); inQueue(T); AP.view('queueSide'); },
+        podium(lt, f, T) { AP.light('fluorescent'); inQueue(T); AP.view('podium'); },
+        xray(lt, f, T) { AP.light('fluorescent'); inQueue(T); AP.view('xray'); },
+        scanner(lt, f, T) {
+          AP.light('fluorescent'); inQueue(T);
+          put(CROWD[17], AP.spots.scanner.x, AP.spots.scanner.z, Math.PI / 2);
+          AP.scanPose(CROWD[17]);
+          AP.view('scanner');
+        },
+        gateWide(lt, f, T) { AP.light('gate'); seated(T); AP.view('gateWide'); },
+        gateWindow(lt, f, T) { AP.light('gate'); seated(T); AP.view('gateWindow'); },
+        board(lt, f, T) { AP.light('gate'); seated(T); AP.view('board'); },
+        desk(lt, f, T) { AP.light('gate'); seated(T); AP.view('desk'); },
+        curbWide(lt, f, T) { AP.light('night'); put(CROWD[3], AP.spots.curbEdge.x, AP.spots.curbEdge.z, 0, .6); AP.view('curbWide'); },
+        curbEye(lt, f, T) { AP.light('night'); put(CROWD[3], AP.spots.curbEdge.x, AP.spots.curbEdge.z, 0.4, .6); AP.view('curbEye'); },
+        apron(lt, f, T) { AP.light('gate'); AP.view('apron'); },
+        overview(lt, f, T) { AP.light('fluorescent'); inQueue(T); seated(T); E.cam(V(0, 150, 95), V(0, 0, -10), 70); }
+      };
+      await E.run(shots, {reset(T) { AP.tick(T); }});
+    </script>
+  </body>
+</html>

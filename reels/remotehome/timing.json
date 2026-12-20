@@ -1,0 +1,18 @@
+{
+ "total": 8.379,
+ "lines": [
+  {
+   "shot": "hook",
+   "text": "POV: you live in the only town where nobody is allowed to walk.",
+   "start": 0.25,
+   "end": 3.861
+  },
+  {
+   "shot": "beat",
+   "text": "So you buy a car. It is a shopping cart.",
+   "start": 3.981,
+   "end": 6.759
+  }
+ ],
+ "estimated": true
+}

@@ -1,0 +1,20 @@
+# audience: general | format: 2nd-person escalation chain (FORMATS #3), event day: post Wed Dec 23 (DOT's busiest flying day), ~47 s
+# runner: Grinch pajamas / "LaGuardia's actually so nice now" | fake logic: nobody stops the Grinch, that's the whole movie | twist: the line becomes an army of Grinches that steals Terminal B's Christmas | ending echoes the hook line + the "so nice now" refrain
+hook|It's December twenty-third. LaGuardia security line. Four-fifteen in the fucking morning.
+loop|The line wraps around Terminal B four times. Your flight's at six.
+uber|Your eighty-seven-dollar Uber sat on the Grand Central for forty minutes.
+pjs|In front of you, a family of six in matching Grinch pajamas.
+clear|Next to you, the Clear guy walks past all of it. Never looks up.
+stanley|Behind you, a woman in a Canada Goose keeps hitting your spine with her Stanley.
+nice|And every single person says, "LaGuardia's actually so nice now."
+logic|Wait. Nobody stops the Grinch. That's the whole fucking movie.
+onesie|So you, a certified problem solver, buy a sixty-dollar Grinch onesie at Hudson News.
+skip|It works. TSA waves you straight through. The Clear guy looks up.
+sellout|Then the whole line buys onesies. Hudson News sells out. Somebody's dad is a Rudolph.
+board|Gate B-thirty is two hundred Grinches. American calls them Group Grinch.
+delay|Then: "Delayed. Weather in Charlotte."
+bar|By seven, the Grinches are four Bloody Marys deep at the gate bar.
+vote|By eight, they've voted to steal Christmas.
+tree|The Terminal B tree goes first. Then the wreaths. Then the Shake Shack.
+mom|You land in Ohio. Mom picks you up. You're still green. "How was LaGuardia?"
+end|"Actually so nice now." There's a Shake Shack in your carry-on.

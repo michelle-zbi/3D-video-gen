@@ -57,7 +57,9 @@ The procedure from "make the next reel" to a finished `lines.txt` is in [reelkit
    Each turn is a place where the story changes direction.
 6. **Comments don't follow reach.** Outliers get fewer comments per 1k likes (4.2 vs 7.2, p = 0.04): big reach brings passive likers.
    - "Comment A or B" endings appear in both groups (3 outliers, 1 control).
-   - They boost comments, not views. Add one when it costs nothing, but don't build the reel around it.
+   - On other creators' reels they boost comments, not views. On ours they have not: six `vote-cta` reels
+     (funeralboat, blessyou, thankful, foodcoma, lastslice, elf) drew 1 comment in total, while two reels without one
+     (door, santacon) drew 5 and 4 (LEARNINGS, 2026-12-14). Add one only when it costs nothing; don't expect comments from it.
 7. **The format sets the base rate; the idea sets the outlier.** Across all 199 discover reels ≥ 3 days old, the share of outliers by caption type:
    - "what if" titles: 47% (n = 15)
    - "Part N" serials: 43% (n = 14)
@@ -143,7 +145,7 @@ To check a hook, ask: *could a viewer have felt this today?* If not, move the ru
 - **Never** end on a moral, a "subscribe for more", or an ad. All of those appear only in controls, apart from one serial.
 - **A sentence cut that loops** ("…and it's all because") appears in both groups. It's neutral; use it only if the first line completes it.
 - **Choice CTA** ("Comment A or B", "Team X or Team Y?"): put it after the punchline, as a single short line.
-  It raises comments (see rule A6) but not reach.
+  It raises comments on other creators' reels (rule A6), not reach; on ours it has drawn almost none (A6, six reels).
 - **Escalation reels close on the tag line** (a two-word sarcastic sign-off for creator A). A recurring tag of our own works the same way. Don't copy theirs.
 
 ## E. Rubric: score a lines.txt (0–10 per criterion; weight × score, total out of 100)

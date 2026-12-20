@@ -1,0 +1,7 @@
+# audience: general | pixel-art restaging of the first 6 shots of reels/homeforxmas (style demo v2 (big faces, phone-safe), reelkit/pixel2d)
+hook|You're home for Christmas, and your nineteen-year-old brother hasn't left his room since Thanksgiving.
+towel|There's a towel under his door. His blinds are taped shut.
+lsat|Mom says he's studying for the LSAT. He dropped out of community college in October.
+router|At dinner, Dad opens the Wi-Fi app. "Who used four terabytes this month?"
+fork|Every fork goes down. Upstairs, a fan turns on.
+glow|That night, his window glows purple. LED strips, a ring light, three monitors.

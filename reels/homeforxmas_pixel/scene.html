@@ -1,0 +1,944 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      // homeforxmas: "You're home for Christmas, and your nineteen-year-old brother hasn't left his room since Thanksgiving." (general; 2nd-person escalation)
+      // Sets: suburb street (x=0, the family house = SUB.HERO, left side z=0), upstairs hallway (x=300), Tyler's room (x=420),
+      // dining room (x=-300). Story props: Tyler's purple window (blinds + tape), the towel, LSAT book, ring light, snuggie, trophy plaque.
+      import {createReel} from '/reelkit/engine.js';
+      import {makeShotKit} from '/reelkit/shots.js';
+      import {castOption} from '/reelkit/cast.js';
+      import {makeGround} from '/reelkit/sets/terrain.js';
+      import {makeSuburb} from '/reelkit/sets/suburb_night.js';
+      import {makeDiningRoom} from '/reelkit/sets/dining_room.js';
+      import {room, doorLeaf} from '/reelkit/sets/room.js';
+      import {textPanel} from '/reelkit/sets/station.js';
+      import {makeStandFan} from '/reelkit/props/home_props.js';
+      import {makeClipboard} from '/reelkit/props/misc_props.js';
+      import {makeParticles} from '/reelkit/look/particles.js';
+      import {snowGround, dressStreet, streetSnow, softenGlow, treeCorner, christmasTable} from '/reelkit/sets/xmas.js';
+      import {addSantaHat} from '/reelkit/chars/santa.js';
+
+      const HI = /^(CHRISTMAS,?|NINETEEN-YEAR-OLD|THANKSGIVING\.?|TOWEL|TAPED|OCTOBER\.?|TERABYTES|FAN|PURPLE\.?|MONITORS\.?|BEST|HOA|FIVE|WINDOW\.?|LANDSLIDE\.?|GRINCH|PROUD|HARD|INSIDE\.?|KNOCKS\.?|LOUDER\.?|SNUGGIE\.?|WEATHER\.?|TYLER\.?|TOUCHES)$/i;
+      // PIXEL LOOK test copy of reels/homeforxmas. ?nopx = original look, ?px={"res":216,...} = try settings without editing.
+      const QP = new URLSearchParams(location.search);
+      const PIXEL = QP.has('nopx') ? undefined : {res: 270, palette: 'winter', ...JSON.parse(QP.get('px') || '{}')};
+      const E = await createReel({pixel: PIXEL, story: 'homeforxmas_pixel', look: 'night', seed: 1218, camfx: {whip: 0.22, ...(QP.has('nokick') ? {kicks: false} : {})}, captions: {style: 'caps', hi: HI}, grade: 'night', vignette: 0.45, post: {bloom: [0.14, 0.35, 0.92]}}); // owner 2026-12-19: less glowy
+      const {THREE, scene, V, cam, fr, put, face, box, rbox, mesh, M, mood, hp, OV, ox, D} = E;
+      const {walk, idle, crossArms, point, cheer, knockA, holdPhone} = E;
+      const SK = makeShotKit(E), {sub, wordT} = SK;
+      SK.scriptCaptions(HI, {map: {'FOUR': '4', 'NINETEEN-YEAR-OLD': '19-YEAR-OLD'}});
+      const PI = Math.PI, sm = x => ((x = Math.min(1, Math.max(0, x))), x * x * (3 - 2 * x));
+      const hide = (...o) => (o.forEach(x => x.parent || scene.add(x)), E.transient(...o));
+      const A = async (id, o) => {
+        const g = await E.A(id, o);
+        scene.add(g);
+        return g;
+      };
+      const PX = makeParticles(E);
+      const PURPLE = 0xb04cff, PINK = 0xff4fd8;
+
+      // ---------- cast
+      const YOU = castOption(E, 'girlfriend', {outfit: 'hoodie', hair: 'ponytail', hairColor: 0x6a3a1a, col: {hoodie: 0x3fae5a, pants: 0x2f3a55, strings: 0xf2f2f2}, name: 'you'});
+      const TYL = castOption(E, 'boyfriend', {outfit: 'hoodie', skin: 'PALE', hairColor: 0x3a2a1a, col: {hoodie: 0x23283a, pants: 0x23283a, strings: 0x999999}, name: 'Tyler'});
+      const MOM = castOption(E, 'mom', {skin: 'PALE', hair: 'bun', hairColor: 0xc8903a, glasses: false, col: {cardigan: 0xb8343a, pants: 0x2f3550}, name: 'mom'});
+      const DAD = castOption(E, 'dad', {outfit: 'fleecevest', skin: 'PALE', hairColor: 0x8a8a84, col: {vest: 0x2f4a3a, shirt: 0xd8d4c8, pants: 0x8a7a5c, zip: 0xcccccc}, name: 'dad'});
+      const DEB = castOption(E, 'neighbor_woman', {skin: 'PALE', hair: 'curly', hairColor: 0xe8c86a, col: {cardigan: 0x2fb8a8, pants: 0x30303a}, glasses: false, name: 'aunt Deb'});
+      const HOA = castOption(E, 'neighbor_woman', {skin: 'PALE', hairColor: 0xc9c2b2, col: {cardigan: 0x8a6ac8, pants: 0x30303a}, name: 'HOA lady'});
+      const REP = castOption(E, 'girlfriend', {outfit: 'suit', skin: 'TAN', hair: 'bob', hairColor: 0x1a1210, col: {jacket: 0xc22a3a, tie: 0xc22a3a, pants: 0x1a1a22}, shoes: [0x111111, 'dress'], name: 'reporter'});
+      const CAMOP = castOption(E, 'neighbor_man', {skin: 'BRN', col: {hoodie: 0x3a3a3a, pants: 0x2a2a30}, name: 'cameraman'});
+      const NB = [0x6a8ac8, 0xc88a4a, 0x8ac86a].map((c, i) => castOption(E, i % 2 ? 'neighbor_man' : 'neighbor_woman', {skin: ['TAN', 'PALE', 'BRN'][i], col: {hoodie: c, cardigan: c, pants: 0x2a2f3a}}));
+      for (const c of [MOM, DAD, DEB, NB[0], NB[2]]) addSantaHat(E, c);
+      // Tyler's snuggie: a navy blanket robe with sleeves, worn over the hoodie (hand-built: no catalog model)
+      const SNUG = new THREE.Group();
+      {
+        const plaid = E.cv(256, 256, (g, w, h) => {
+          g.fillStyle = '#c4202a';
+          g.fillRect(0, 0, w, h);
+          g.fillStyle = 'rgba(15,10,12,.55)';
+          for (let i = 0; i < 4; i++) {
+            g.fillRect(i * 64, 0, 32, h);
+            g.fillRect(0, i * 64, w, 32);
+          }
+        });
+        plaid.wrapS = plaid.wrapT = THREE.RepeatWrapping;
+        plaid.repeat.set(1.5, 1.5);
+        const sm_ = new THREE.MeshStandardMaterial({map: plaid, roughness: 1});
+        rbox(3.1, 4.3, 1.6, sm_, SNUG, 0, 2.05, 0.08, 0.45);                       // blanket body down to the ankles
+        rbox(3.4, 0.5, 1.8, sm_, SNUG, 0, 0.2, 0.1, 0.25);                        // pooled hem on the floor
+        for (const s of [-1, 1]) {
+          const sl = rbox(1.35, 2.9, 1.45, sm_, SNUG, s * 1.85, 2.9, 0.15, 0.4);  // bell sleeves
+          sl.rotation.z = s * 0.12;
+        }
+        rbox(2.6, 1.4, 1.0, sm_, SNUG, 0, 4.6, -0.75, 0.4);                       // hood bunched behind the head
+        rbox(1.9, 0.5, 0.2, sm_, SNUG, 0, 4.15, 0.82, 0.12);
+        for (const s of [-1, 1]) rbox(1.4, 0.6, 1.5, sm_, SNUG, s * 1.95, 1.35, 0.15, 0.25); // sleeves hang past the hands
+      }
+      TYL.root.add(SNUG);
+      // the hood, up: a plaid shell around the head (open at the face)
+      const HOOD = new THREE.Group();
+      {
+        const hm = SNUG.children[0].material;
+        rbox(3.0, 0.5, 2.7, hm, HOOD, 0, 1.55, -0.05, 0.25);                 // top
+        rbox(3.0, 2.6, 0.5, hm, HOOD, 0, 0.4, -1.2, 0.25);                   // back
+        for (const sx of [-1, 1]) rbox(0.45, 2.6, 2.6, hm, HOOD, sx * 1.35, 0.4, -0.05, 0.2); // sides
+      }
+      TYL.headGroup.add(HOOD);
+      HOOD.visible = false;
+      SNUG.visible = false;
+      E.handmade(SNUG, 'snuggie');
+      // handheld mic with a CH5 flag (hand-built; the Polyfork mic is a floor stand)
+      const MIC = new THREE.Group();
+      mesh(new THREE.CylinderGeometry(0.11, 0.08, 1.1, 10), M(0x1a1a1a), MIC, 0, 0, 0);
+      mesh(new THREE.SphereGeometry(0.24, 12, 10), M(0x777777, {metalness: 0.6, roughness: 0.4}), MIC, 0, 0.66, 0);
+      rbox(0.55, 0.42, 0.55, M(0xc22a3a), MIC, 0, 0.3, 0, 0.05);
+      textPanel(E, MIC, ['5'], {w: 0.4, h: 0.36, y: 0.3, z: 0.29, bg: '#c22a3a', fg: '#fff', font: 'bold 200px Arial'});
+      hide(MIC);
+      E.handmade(MIC, 'microphone');
+      const holdMic = (c, k = 1) => {
+        c.RA.rotation.set(-1.4 * k, 0, -0.25);
+        const h = c.RA.localToWorld(V(0, -2.1, 0.2));
+        MIC.position.copy(h);
+        MIC.quaternion.copy(c.g.quaternion);
+        MIC.rotateX(-0.3);
+        MIC.visible = true;
+      };
+      const SHCAM = new THREE.Group(); // news camera on the cameraman's shoulder (hand-built)
+      rbox(1.0, 1.1, 2.2, M(0x2a2a2e), SHCAM, 0, 0, 0, 0.12);
+      mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.9, 16), M(0x111111), SHCAM, 0, 0, -1.4).rotation.x = PI / 2;
+      rbox(0.3, 0.5, 0.9, M(0xc22a3a), SHCAM, 0.55, 0.3, 0.2, 0.05);
+      mesh(new THREE.SphereGeometry(0.1, 8, 6), new THREE.MeshBasicMaterial({color: 0xff2020}), SHCAM, 0.3, 0.62, -0.5);
+      hide(SHCAM);
+      E.handmade(SHCAM, 'news camera');
+      const shoulderCam = c => {
+        c.RA.rotation.set(-2.6, 0, -0.3);
+        SHCAM.position.copy(c.g.localToWorld(V(0.95, 5.0, -0.2)));
+        SHCAM.quaternion.copy(c.g.quaternion);
+        SHCAM.visible = true;
+      };
+      const STUDIOCAM = await A('polyfork/1960s-colour-tv-studio-d78513', {height: 6.2, keepMaterials: true});
+      hide(STUDIOCAM);
+
+      // ---------- props
+      const BOOK = new THREE.Group(); // LSAT prep book (custom cover text)
+      rbox(2.1, 2.7, 0.5, M(0x1a4aa8), BOOK, 0, 0, 0, 0.05);
+      box(1.95, 2.55, 0.42, M(0xf4f0e4), BOOK, 0.08, 0, 0);
+      textPanel(E, BOOK, ['LSAT', 'PREP', '2027'], {w: 1.9, h: 2.4, z: 0.26, bg: '#1a4aa8', fg: '#ffd23a', font: 'bold 210px Arial'});
+      hide(BOOK);
+      E.handmade(BOOK, 'LSAT book');
+      const TROPHY = await A('polyfork/trophy-8b9bd5', {height: 3.2, keepMaterials: true});
+      hide(TROPHY);
+      E.outline(TROPHY);
+      const CLIP = makeClipboard(E);
+      hide(CLIP);
+      const SUITCASE = await A('kenney/mini-characters/item-luggage-upright', {height: 3.4});
+      hide(SUITCASE);
+
+      // ---------- street (family house = HERO, left side, front faces +x)
+      snowGround(E, makeGround(E, {style: 'night'}));
+      const SUB = await makeSuburb(E, {hollis: false, tower: false});
+      const H0 = SUB.HERO, FX = H0.fx; // front face x of the family house
+      // Tyler's window: purple glow behind blinds, two strips of tape across, one upstairs on the front
+      const WIN = new THREE.Group();
+      WIN.position.set(FX + 0.12, 10.6, -3.2);
+      WIN.rotation.y = PI / 2;
+      scene.add(WIN);
+      const winTex = E.cv(256, 256, (g, w, h) => {
+        const gr = g.createLinearGradient(0, 0, w, h);
+        gr.addColorStop(0, '#ff4fd8');
+        gr.addColorStop(0.55, '#a43cff');
+        gr.addColorStop(1, '#4a2cff');
+        g.fillStyle = gr;
+        g.fillRect(0, 0, w, h);
+      });
+      const WINM = new THREE.MeshBasicMaterial({map: winTex, toneMapped: true, color: 0xb0a0b0});
+      mesh(new THREE.PlaneGeometry(4.4, 3.6), WINM, WIN, 0, 0, 0, false);
+      const slatM = M(0x2a1840, {roughness: 0.8});
+      for (let i = 0; i < 9; i++) box(4.4, 0.16, 0.05, slatM, WIN, 0, -1.6 + i * 0.4, 0.06);
+      const tapeM = M(0x8a7a5a, {roughness: 0.95});
+      for (const s of [-1, 1]) box(5.4, 0.3, 0.05, tapeM, WIN, 0, 0, 0.12).rotation.z = s * 0.66;
+      rbox(4.9, 0.35, 0.35, M(0xf2f2ee), WIN, 0, -1.95, 0.1, 0.05);
+      const winGlow = E.glow(WIN, 0, 0, 0.8, 3);
+      E.handmade(WIN, "Tyler's window");
+      const winLight = () => E.lights({p: V(FX + 4, 10.6, -3.2), i: 100, c: PURPLE, d: 40});
+      // the Hendersons' inflatable Grinch (Polyfork yard inflatable, Santa recoloured green) across the street
+      const HEND = SUB.HOUSES.find(h => h.side > 0 && h.z === 11);
+      const GRINCH = await A('polyfork/christmas-yard-inflatable-0a0c4e', {height: 6.5, keepMaterials: true});
+      GRINCH.position.set(HEND.fx - 5, 0, HEND.z + 4);
+      GRINCH.rotation.y = -PI / 2;
+      GRINCH.traverse(o => {
+        if (!o.isMesh) return;
+        o.material = o.material.clone();
+        const c = o.material.color, hsl = {};
+        c.getHSL(hsl);
+        if (hsl.s > 0.1 && hsl.h < 0.14 && hsl.l > 0.45) c.setHSL(0.27, 0.7, 0.42); // skin -> Grinch green
+        const col = o.geometry.attributes.color; // this model is vertex-coloured
+        if (col) {
+          o.geometry = o.geometry.clone();
+          const cc = o.geometry.attributes.color, pos = o.geometry.attributes.position, t = new THREE.Color();
+          o.geometry.computeBoundingBox();
+          const bb = o.geometry.boundingBox, hy = bb.max.y - bb.min.y;
+          for (let i = 0; i < cc.count; i++) {
+            t.setRGB(cc.getX(i), cc.getY(i), cc.getZ(i));
+            t.getHSL(hsl);
+            const yk = (pos.getY(i) - bb.min.y) / hy;
+            const beard = hsl.l > 0.7 && hsl.s < 0.2 && yk > 0.5 && yk < 0.76; // white beard -> green fur
+            if (beard || (hsl.h > 0.015 && hsl.h < 0.13 && hsl.s > 0.18 && hsl.l > 0.35)) {
+              t.setHSL(0.27, 0.75, 0.38);
+              cc.setXYZ(i, t.r, t.g, t.b);
+            }
+          }
+          cc.needsUpdate = true;
+        }
+      });
+      // Christmas street: lights, icicles, lawn displays, curb snow; the family lawn stays clear for the lawn shots
+      await dressStreet(E, SUB, {keepClear: [H0], hero: true, clearZones: [{x: HEND.fx - 5, z: HEND.z + 4, r: 5}]});
+      softenGlow(E, SUB, 0.45);
+      // HOA sign on the family lawn
+      const HOASIGN = new THREE.Group();
+      scene.add(HOASIGN);
+      for (const s of [-1, 1]) box(0.25, 4.5, 0.25, M(0x6b4a2a), HOASIGN, s * 2.6, 2.25, 0);
+      textPanel(E, HOASIGN, ['MAPLE COURT HOA', 'HOLIDAY LIGHTS', 'CONTEST', '1ST PRIZE $500'], {w: 6.2, h: 3.6, y: 4.6, z: 0.15, bg: '#1d5a32', fg: '#fff', font: 'bold 110px Arial', border: '#ffd23a', glow: 0.15});
+      HOASIGN.position.set(FX + 9, 0, -0.5);
+      HOASIGN.rotation.y = PI / 2 + 0.25;
+      E.handmade(HOASIGN, 'HOA contest sign');
+      // news van (Kenney van + CH5 livery)
+      const VAN = await A('kenney/car-kit/van', {width: 6});
+      VAN.position.set(6.5, 0, -12);
+      VAN.rotation.y = PI;
+      {
+        const bb = new THREE.Box3().setFromObject(VAN);
+        for (const s of [-1, 1]) textPanel(E, VAN, ['CHANNEL 5', 'NEWS'], {w: 0.9, h: 0.38, x: s * 0.5, y: 0.75, ry: s * PI / 2, bg: '#c22a3a', fg: '#fff', font: 'bold 150px Arial'});
+        box(0.1, 1.6, 0.1, M(0xaaaaaa, {metalness: 0.8}), VAN, 0, 1.55, -0.6).scale.setScalar(1);
+      }
+      hide(VAN);
+      // velvet ropes + plinth for the end (next Christmas)
+      const PLINTH = new THREE.Group();
+      scene.add(PLINTH);
+      rbox(2.6, 3.4, 2.6, M(0x2a2a30, {roughness: 0.5}), PLINTH, 0, 1.7, 0, 0.08);
+      textPanel(E, PLINTH, ['THE TYLER'], {w: 2.3, h: 0.8, y: 2.4, z: 1.32, bg: '#d8b048', fg: '#2a1a08', font: 'bold 150px Georgia'});
+      E.handmade(PLINTH, 'plaque');
+      const DNT = new THREE.Group(); // DO NOT TOUCH sign hung on the rope
+      textPanel(E, DNT, ['DO NOT', 'TOUCH'], {w: 2.4, h: 1.5, bg: '#ffd23a', fg: '#111', font: 'bold 190px Arial', border: '#111'});
+      DNT.rotation.y = PI / 2;
+      hide(DNT);
+      E.handmade(DNT, 'do not touch sign');
+      const ROPES = [];
+      for (let i = 0; i < 4; i++) {
+        const r = await A('polyfork/velvet-rope-stanchion-0b761a', {height: 3.2, keepMaterials: true});
+        ROPES.push(r);
+      }
+      hide(PLINTH, ...ROPES);
+      const PLX = FX + 14, PLZ = -8; // plinth on the lawn by the street
+      const SNOW = PX.add('snow', {at: V(FX + 12, 16, -6), prewarm: 6});
+      const FALL = streetSnow(E, PX, V(FX + 6, 0, 0), 110); // snow over the whole street, every outdoor shot
+
+      // ---------- upstairs hallway (x=300): Tyler's door on the back wall
+      const HX = 300;
+      const HALL = room(E, HX, {w: 22, d: 18, h: 12, wall: 0xd9cdb5, floorC: 0x8a6a4a});
+      box(22, 0.4, 18, M(0xf4f0e6), HALL, 0, 12.2, 0).castShadow = false;
+      const DOOR = doorLeaf(E, HALL, 0, -8.8, {color: 0xf2efe8});
+      textPanel(E, DOOR, ['KEEP OUT'], {w: 2.6, h: 0.9, x: 2.2, y: 6.3, z: 0.3, bg: '#111', fg: '#ff3b4a', font: 'bold 150px Arial'});
+      // the towel jammed under the door: Polyfork folded throw blanket, stretched along the gap and recoloured towel blue
+      const TOWEL = new THREE.Group();
+      {
+        const t = await E.A('polyfork/throw-blanket-f1ab26', {width: 4.8, keepMaterials: true});
+        t.scale.y *= 0.55;
+        t.scale.z *= 0.45;
+        t.rotation.y = PI;
+        t.traverse(o => {
+          if (!o.isMesh) return;
+          o.material = o.material.clone();
+          const h = {};
+          o.material.color.getHSL(h);
+          o.material.color.setHSL(0.55, 0.7, h.l > 0.7 ? 0.5 : 0.34);
+          if (o.material.vertexColors) o.material.vertexColors = false;
+        });
+        const bb = new THREE.Box3().setFromObject(t);
+        t.position.set(-(bb.min.x + bb.max.x) / 2, -0.5 - bb.min.y, -(bb.min.z + bb.max.z) / 2);
+        TOWEL.add(t);
+      }
+      TOWEL.position.set(HX, 0.5, -8.3);
+      scene.add(TOWEL);
+      E.outline(TOWEL);
+      const leak = mesh(new THREE.PlaneGeometry(4.6, 2.6), new THREE.MeshBasicMaterial({map: E.cv(64, 64, (g, w, h) => {
+        const gr = g.createLinearGradient(0, 0, 0, h);
+        gr.addColorStop(0, 'rgba(190,80,255,.5)');
+        gr.addColorStop(1, 'rgba(190,80,255,0)');
+        g.fillStyle = gr;
+        g.fillRect(0, 0, w, h);
+      }), transparent: true, depthWrite: false, toneMapped: false}), scene, HX, 0.1, -7.3, false);
+      leak.rotation.x = -PI / 2;
+      for (const [x, c] of [[-7, 0x6a8ab8], [6.5, 0xc89a5a]]) {
+        rbox(3.2, 2.4, 0.15, M(0x3a2a1a), HALL, x, 7.5, -8.75, 0.05);
+        box(2.8, 2, 0.05, M(c), HALL, x, 7.5, -8.65);
+      }
+      await E.at(HALL, 'kenney/holiday-kit/wreath-decorated', {height: 2.2}, -7, 4.2, -8.7);
+      // hallway Christmas: tree with presents in the corner, garland over his door, unopened presents left outside it
+      await treeCorner(E, HALL, 8.2, -6.2, {height: 6.5});
+      await E.at(HALL, 'polyfork/porch-rail-garland-run-e2ba7e', {width: 5.2, keepMaterials: true}, 0, 8.9, -8.55);
+      await E.at(HALL, 'kenney/holiday-kit/present-b-cube', {height: 1.2}, -3.2, 0, -7.4, 0.3);
+      await E.at(HALL, 'kenney/holiday-kit/present-a-rectangle', {height: 0.9}, 3.1, 0, -7.6, -0.2);
+      await E.at(HALL, 'polyfork/hung-stocking-set-6191aa', {width: 5, keepMaterials: true}, -10.8, 6.0, -2, PI / 2);
+      const hallLight = (i = 1) => {
+        mood('inside');
+        E.hemi.intensity = 0.55 * i;
+        E.sun.intensity = 0.25 * i;
+        E.lights({p: V(HX, 10.5, 2), i: 50 * i, c: 0xffd9a8, d: 40}, {p: V(HX, 0.6, -6.5), i: 30, c: PURPLE, d: 9});
+      };
+
+      // ---------- Tyler's room (x=420): purple LEDs, ring light, three monitors, taped blinds, fan
+      const TX = 420;
+      const TROOM = room(E, TX, {w: 22, d: 18, h: 11, wall: 0x2a2440, floorC: 0x3a3040});
+      box(22, 0.4, 18, M(0x1a1628), TROOM, 0, 11.2, 0).castShadow = false;
+      const ledM = new THREE.MeshBasicMaterial({color: 0x8a3ad0});
+      box(21.6, 0.18, 0.18, ledM, TROOM, 0, 10.7, -8.65);
+      for (const s of [-1, 1]) box(0.18, 0.18, 17.6, ledM, TROOM, s * 10.65, 10.7, 0);
+      await E.at(TROOM, 'kenney/furniture-kit/desk', {width: 10}, 0, 0.1, -6.6);
+      await E.at(TROOM, 'kenney/holiday-kit/lights-colored', {width: 12}, 0, 9.4, -8.6); // his one concession to Christmas
+      const SCR = [];
+      for (const [x, ry] of [[-4.6, 0.35], [0, 0], [4.6, -0.35]]) {
+        const s = new THREE.Group();
+        s.position.set(TX + x, 5.7, -7.3 + Math.abs(x) * 0.12);
+        s.rotation.y = ry;
+        scene.add(s);
+        s.scale.setScalar(1.3);
+        rbox(3.2, 2.0, 0.2, M(0x111111), s, 0, 1.1, 0, 0.05);
+        box(0.3, 1.1, 0.3, M(0x111111), s, 0, 0, -0.1);
+        const k = SCR.length, base = ['#ff4fd8', '#8a4cff', '#4c7aff'][k];
+        const ui = E.cv(256, 152, (g, w, h) => { // a video-site grid: thumbnails with play buttons (nothing explicit)
+          g.fillStyle = '#120a1e';
+          g.fillRect(0, 0, w, h);
+          g.fillStyle = base;
+          g.fillRect(0, 0, w, 14);
+          {
+            const x = 14, y = 26, w2 = 228, h2 = 116; // one big video with a play button + progress bar
+            g.fillStyle = `hsl(${300 + k * 25}, 55%, 38%)`;
+            g.fillRect(x, y, w2, h2);
+            g.fillStyle = 'rgba(255,255,255,.9)';
+            g.beginPath();
+            g.moveTo(x + 100, y + 38);
+            g.lineTo(x + 132, y + 58);
+            g.lineTo(x + 100, y + 78);
+            g.fill();
+            g.fillStyle = '#ff3b4a';
+            g.fillRect(x, y + h2 - 6, w2 * (0.3 + 0.2 * k), 6);
+          }
+        });
+        SCR.push(mesh(new THREE.PlaneGeometry(2.95, 1.75), new THREE.MeshBasicMaterial({map: ui, color: 0xb8b8b8, toneMapped: false}), s, 0, 1.1, 0.11, false));
+      }
+      // ring light (hand-built: none in the catalog or on Polyfork)
+      const RING = new THREE.Group();
+      mesh(new THREE.TorusGeometry(1.25, 0.16, 10, 36), new THREE.MeshBasicMaterial({color: 0xf0e8f0}), RING, 0, 7.4, 0);
+      mesh(new THREE.CylinderGeometry(0.07, 0.07, 6.2, 8), M(0x111111), RING, 0, 3.6, 0);
+      for (let i = 0; i < 3; i++) mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.2, 6), M(0x111111), RING, Math.sin((i * 2 * PI) / 3) * 0.6, 0.5, Math.cos((i * 2 * PI) / 3) * 0.6).rotation.set(Math.cos((i * 2 * PI) / 3) * 0.5, 0, -Math.sin((i * 2 * PI) / 3) * 0.5);
+      RING.position.set(TX - 3.4, 0, -4.6);
+      RING.rotation.y = 0.6;
+      scene.add(RING);
+      E.handmade(RING, 'ring light');
+      const CHAIR = await E.at(TROOM, 'kenney/furniture-kit/chairDesk', {height: 5.2}, 1.8, 0.1, -2.6);
+      CHAIR.rotation.y = PI;
+      const FAN = makeStandFan(E, {h: 5.2, color: 0x222222});
+      FAN.g.position.set(TX + 7.8, 0, 3.2);
+      FAN.g.rotation.y = -0.7;
+      scene.add(FAN.g);
+      // the window from inside: blinds taped shut (left wall)
+      {
+        const w = new THREE.Group();
+        w.position.set(TX - 10.75, 6, 2);
+        w.rotation.y = PI / 2;
+        scene.add(w);
+        box(4.4, 3.6, 0.05, M(0x0a0814), w, 0, 0, 0);
+        for (let i = 0; i < 9; i++) box(4.4, 0.16, 0.05, M(0xd8d0e8, {roughness: 0.8}), w, 0, -1.6 + i * 0.4, 0.06);
+        for (const s of [-1, 1]) box(5.4, 0.3, 0.05, tapeM, w, 0, 0, 0.12).rotation.z = s * 0.66;
+      }
+      for (const [x, z] of [[-1.8, -5.4], [2.6, -5.6], [4.0, -5.3]]) {
+        const can = await E.at(TROOM, 'kenney/food-kit/can', {height: 0.9}, x, 3.0, z);
+        can.traverse(o => o.isMesh && (o.material = M(0x3ad85a, {roughness: 0.4, metalness: 0.5})));
+      }
+      const roomLight = (i = 1) => {
+        mood('night');
+        scene.background = new THREE.Color(0x07040e);
+        E.hemi.intensity = 0.25 * i;
+        E.sun.intensity = 0.05;
+        E.lights({p: V(TX, 6.5, -4), i: 80 * i, c: PURPLE, d: 30}, {p: V(TX - 6.5, 7.4, -3.2), i: 45 * i, c: 0xfff0ff, d: 22}, {p: V(TX + 4, 9, 4), i: 30 * i, c: PINK, d: 30});
+      };
+
+      // ---------- dining room (x=-300)
+      const DRm = await makeDiningRoom(E, {x: -300, z: 0, perSide: 2, food: true, view: 'night', mood: 'night', banner: false, sampler: false});
+      const {seatW, sitAt, chand, dw, FORKS} = DRm;
+      await christmasTable(E, DRm);
+      const dine = () => DRm.light({cold: 0});
+
+      // ---------- 2D app cards (top half; captions live lower)
+      const roundRect = (g, x, y, w, h, r) => {
+        g.beginPath();
+        g.roundRect(x, y, w, h, r);
+      };
+      const wifiCard = (lt, k) => {
+        const g = ox(), a = sm(lt / 0.25);
+        if (a <= 0) return;
+        g.save();
+        g.globalAlpha = a;
+        g.translate(540, 560);
+        g.scale(0.9 + 0.1 * a, 0.9 + 0.1 * a);
+        g.translate(-540, -560);
+        roundRect(g, 110, 170, 860, 780, 46);
+        g.fillStyle = '#f7f8fb';
+        g.fill();
+        g.fillStyle = '#111';
+        g.font = '900 54px Arial';
+        g.fillText('Home Wi-Fi · usage', 170, 270);
+        g.font = '700 34px Arial';
+        g.fillStyle = '#777';
+        g.fillText('This month', 170, 325);
+        const rows = [['TYLER-PC', 4000, '4.0 TB'], ['MOM-IPAD', 12, '12 GB'], ['DADS-IPHONE', 6, '6 GB'], ['RING DOORBELL', 2, '2 GB']];
+        rows.forEach(([n, v, lab], i) => {
+          const y = 410 + i * 135;
+          g.fillStyle = '#222';
+          g.font = '800 40px Arial';
+          g.fillText(n, 170, y);
+          g.textAlign = 'right';
+          g.fillStyle = i ? '#444' : '#d1243a';
+          g.fillText(lab, 910, y);
+          g.textAlign = 'left';
+          g.fillStyle = '#e4e6ee';
+          roundRect(g, 170, y + 22, 740, 34, 17);
+          g.fill();
+          g.fillStyle = i ? '#7a8aa8' : '#d1243a';
+          roundRect(g, 170, y + 22, Math.max(18, 740 * Math.min(1, v / 4000) * (i ? 1 : sm(k))), 34, 17);
+          g.fill();
+        });
+        g.restore();
+      };
+      const fbCard = lt => {
+        const g = ox(), a = sm(lt / 0.25);
+        if (a <= 0) return;
+        g.save();
+        g.globalAlpha = a;
+        roundRect(g, 90, 150, 900, 880, 40);
+        g.fillStyle = '#ffffff';
+        g.fill();
+        g.fillStyle = '#e8c86a';
+        g.beginPath();
+        g.arc(175, 245, 48, 0, PI * 2);
+        g.fill();
+        g.fillStyle = '#111';
+        g.font = '900 44px Arial';
+        g.fillText('Deb Kowalski', 245, 235);
+        g.fillStyle = '#888';
+        g.font = '600 30px Arial';
+        g.fillText('2h · 🌎', 245, 280);
+        g.fillStyle = '#111';
+        g.font = '700 42px Arial';
+        g.fillText('So proud of Tyler 🏆💜', 130, 375);
+        g.fillText('He works so hard in there!!', 130, 430);
+        const gr = g.createLinearGradient(0, 470, 0, 900);
+        gr.addColorStop(0, '#1a1030');
+        gr.addColorStop(1, '#2a1a40');
+        g.fillStyle = gr;
+        g.fillRect(130, 470, 820, 430);
+        g.fillStyle = '#3a3048';
+        g.beginPath();
+        g.moveTo(300, 900);
+        g.lineTo(300, 640);
+        g.lineTo(540, 520);
+        g.lineTo(780, 640);
+        g.lineTo(780, 900);
+        g.fill();
+        const wg = g.createLinearGradient(470, 620, 610, 720);
+        wg.addColorStop(0, '#ff4fd8');
+        wg.addColorStop(1, '#7a3cff');
+        g.fillStyle = wg;
+        g.shadowColor = '#c05cff';
+        g.shadowBlur = 60;
+        g.fillRect(470, 620, 140, 100);
+        g.shadowBlur = 0;
+        g.fillStyle = '#1877f2';
+        g.font = '800 34px Arial';
+        g.fillText('👍❤️😮  212', 130, 975);
+        g.fillStyle = '#888';
+        g.textAlign = 'right';
+        g.fillText('48 comments', 950, 975);
+        g.restore();
+      };
+      const formCard = (lt, k) => {
+        const g = ox(), a = sm(lt / 0.25);
+        if (a <= 0) return;
+        g.save();
+        g.globalAlpha = a;
+        roundRect(g, 120, 190, 840, 760, 40);
+        g.fillStyle = '#fbfaf5';
+        g.fill();
+        g.fillStyle = '#1d5a32';
+        roundRect(g, 120, 190, 840, 130, [40, 40, 0, 0]);
+        g.fill();
+        g.fillStyle = '#fff';
+        g.font = '900 46px Arial';
+        g.fillText('Lights Contest Entry', 170, 272);
+        const rows = [['Address', '14 Maple Ct'], ['Display', 'upstairs window'], ['Category', 'Best Overall']];
+        rows.forEach(([l, v], i) => {
+          const y = 400 + i * 140;
+          g.fillStyle = '#777';
+          g.font = '700 32px Arial';
+          g.fillText(l, 170, y);
+          g.fillStyle = '#111';
+          g.font = '800 46px Arial';
+          g.fillText(v.slice(0, Math.ceil(v.length * sm((k - i * 0.22) / 0.3))), 170, y + 58);
+        });
+        g.fillStyle = k > 0.85 ? '#1d9a52' : '#1d5a32';
+        roundRect(g, 170, 830, 740, 90, 45);
+        g.fill();
+        g.fillStyle = '#fff';
+        g.font = '900 44px Arial';
+        g.textAlign = 'center';
+        g.fillText(k > 0.85 ? 'SUBMITTED ✓' : 'SUBMIT', 540, 890);
+        g.restore();
+      };
+      const weatherCard = lt => {
+        const g = ox(), z = 1 + 0.06 * lt;
+        g.save();
+        g.translate(540, 900);
+        g.scale(z, z);
+        g.translate(-540, -900);
+        const gr = g.createLinearGradient(0, 0, 0, 1920);
+        gr.addColorStop(0, '#0a3a8a');
+        gr.addColorStop(1, '#2a7ad8');
+        g.fillStyle = gr;
+        g.fillRect(0, 0, 1080, 1920);
+        g.fillStyle = 'rgba(255,255,255,.15)';
+        for (let i = 0; i < 6; i++) {
+          g.beginPath();
+          g.ellipse(200 + i * 160 + lt * 40, 760 + Math.sin(i) * 140, 160, 70, 0, 0, PI * 2);
+          g.fill();
+        }
+        g.fillStyle = '#fff';
+        g.font = '900 120px Arial';
+        g.textAlign = 'center';
+        g.fillText('WEATHER', 540, 420);
+        g.font = '900 260px Arial';
+        g.fillText('31°', 540, 1080);
+        g.font = '800 64px Arial';
+        g.fillText('❄  flurries overnight', 540, 1200);
+        g.fillStyle = '#c22a3a';
+        g.fillRect(0, 1560, 1080, 110);
+        g.fillStyle = '#fff';
+        g.font = '900 60px Arial';
+        g.textAlign = 'left';
+        g.fillText('CHANNEL 5 · WE’LL BE RIGHT BACK · CHANNEL 5 · WE’LL BE RIGHT BACK', 60 - lt * 420, 1635);
+        g.restore();
+      };
+
+      // ---------- helpers
+      const atDoor = (c, dz = 3.2, dx = 0, ry = PI) => put(c, HX + dx, -8.8 + dz, ry);
+      const lawn = (c, dx, dz, ry) => put(c, FX + dx, dz, ry);
+      const winLook = V(FX, 10.6, -3.2);
+      // dining shots: look down the table from its open end, beside the seat, so the centrepiece candles stay out of the line
+      const endCam = (c, d, y, dy = 0) => {
+        // in front of the sitter, swung ~45 degrees toward the open (+z) end of the room
+        const p = c.g.position, ry = c.g.rotation.y;
+        const za = ry + 0.8, zb = ry - 0.8, a = Math.cos(za) > Math.cos(zb) ? za : zb;
+        const dist = d * 0.75;
+        cam(V(p.x + Math.sin(a) * dist, y, p.z + Math.cos(a) * dist), V(p.x, p.y + 4.6 + dy * 0.5, p.z), 50);
+      };
+      const famDinner = () => {
+        dine();
+        E.lights(chand(34), {p: dw(0, 9, 9), i: 55, c: 0xffe2b8, d: 34});
+        sitAt(MOM, 0);
+        sitAt(DAD, 1);
+        sitAt(YOU, 2);
+        sitAt(DEB, 3);
+        for (const c of [MOM, DAD, YOU, DEB]) face(c, 'smile');
+      };
+
+      // ---------- shots: name(lt, f, T)
+      const shots = {
+        // You're home for Christmas, and your 19-year-old brother hasn't left his room since Thanksgiving.
+        hook(lt, f, T) {
+          const [m, sl] = sub(lt, [wordT('hook', /^NINETEEN/i, 1.2) - 0.08]);
+          const n = m ? 2 : 0;
+          hallLight();
+          if (n === 2) {
+            E.lights({p: V(HX, 10.5, 2), i: 40, c: 0xffd9a8, d: 40}, {p: V(HX, 0.8, -6.8), i: 40, c: PURPLE, d: 10});
+            cam(V(HX + 1.2 - 0.6 * sm(sl / 2.2), 4.4, 0.5 - 2.5 * sm(sl / 2.2)), V(HX + 0.3, 6.2, -8.8), 62);
+            OV.statPop({text: 'DAY 22', x: 540, y: 1520, lt: sl - 1.7, color: '#ff3b4a', size: 150, dur: 9, rise: 30});
+            E.subject(DOOR, "Tyler's door");
+            return;
+          }
+          atDoor(YOU, 7, -1.4, PI - 0.15);
+          face(YOU, 'tired');
+          SUITCASE.visible = true;
+          SUITCASE.position.set(HX - 4.4, 0.1, 2.4);
+          cam(V(HX + 2.8 - 1.6 * sm(sl / 1.2), 7.4 - 0.8 * sm(sl / 1.2), 11 - 3.5 * sm(sl / 1.2)), V(HX - 0.6, 3.9, -6), 62);
+          E.subject(DOOR, "Tyler's door");
+          E.subject(YOU, 'you');
+        },
+        // There's a towel under his door. His blinds are taped shut.
+        towel(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('towel', /^HIS$/i, 1.0) - 0.08]);
+          if (!n) {
+            hallLight(0.8);
+            E.lights({p: V(HX, 10.5, 2), i: 40, c: 0xffd9a8, d: 40}, {p: V(HX - 1.5, 1.2, -6.5), i: 9, c: PURPLE, d: 8});
+            cam(V(HX + 2.6 - 0.8 * sm(sl / 1), 3.4, -1.8 + 0.6 * sm(sl / 1)), V(HX + 0.2, 1.4, -8.6), 50);
+            E.subject(TOWEL, 'towel under the door');
+          } else {
+            mood('night');
+            winLight();
+            winGlow.visible = false;
+            cam(V(FX + 15 - 2 * sm(sl / 1.1), 9.2, -0.5), V(FX, 10.2, -3.2), 46);
+            E.subject(WIN, 'taped blinds');
+          }
+        },
+        // Mom says he's studying for the LSAT. He dropped out of community college in October.
+        lsat(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('lsat', /^HE$/i, 1.4) - 0.08]);
+          dine();
+          put(MOM, -300 + 1.5, 7, 0.2);
+          face(MOM, n ? 'smile' : 'grin');
+          MOM.RA.rotation.set(-1.0, 0, -0.35);
+          const h = MOM.RA.localToWorld(V(0.2, -2.2, 0.5));
+          BOOK.visible = true;
+          BOOK.position.copy(h);
+          BOOK.position.y += 0.9;
+          BOOK.position.x += 0.4;
+          BOOK.rotation.set(0, 0.2, 0);
+          if (!n) {
+            cam(V(-300 + 1.9 - 0.3 * sm(lt / 1.5), 5.6 + 0.4 * sm(lt / 1.5), 14), V((BOOK.position.x + hp(MOM).x) / 2, 3.9, 7), 60);
+            E.subject(BOOK, 'LSAT book');
+          } else {
+            cam(V(-300 + 1.7, 6.2, 14 - 1 * sm(sl / 1.6)), V(-300 + 1.6, 5.4, 7), 56);
+            OV.statPop({text: 'DROPOUT', x: 540, y: 330, lt: sl - 0.1, color: '#ff3b4a', size: 130, dur: 9, rise: 30});
+            E.subject(MOM, 'mom', {occl: 0.6});
+          }
+        },
+        // At dinner, Dad opens the Wi-Fi app. "Who used four terabytes this month?"
+        router(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('router', /^WHO$/i, 1.05) - 0.08]);
+          famDinner();
+          holdPhone(DAD);
+          face(DAD, n ? 'shock' : 'tired');
+          if (!n) {
+            endCam(DAD, 10.5 - 1.5 * sm(lt / 1.1), 7.6);
+            E.subject(DAD, 'dad on his phone');
+          } else {
+            endCam(DAD, 9 - 1 * sm(sl / 1.5), 5.6, 1.2);
+            wifiCard(sl, sl / 0.9);
+            E.subject(DAD, 'dad');
+          }
+        },
+        // Every fork goes down. Upstairs, a fan turns on.
+        fork(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('fork', /^UPSTAIRS/i, 0.85) - 0.08]);
+          if (!n) {
+            famDinner();
+            for (const c of [MOM, YOU, DEB]) face(c, 'shock');
+            holdPhone(DAD);
+            face(DAD, 'shock');
+            for (const c of [MOM, YOU, DEB]) c.RA.rotation.x = -0.9 + 0.5 * sm(lt / 0.4);
+            endCam(MOM, 13 - 1.5 * sm(lt), 6.8);
+            E.lights(chand(30), {p: dw(0, 8, 6), i: 38, c: 0xffe2b8, d: 30});
+            E.subject([MOM, YOU], 'the family freezing', {occl: 0.7});
+          } else {
+            roomLight();
+            CHAIR.visible = true;
+            FAN.spin(T * 6 * sm(sl / 0.4), 1);
+            const fp = FAN.g.position;
+            cam(V(fp.x - 4 + 0.8 * sm(sl), 5.4, fp.z + 5 - 1 * sm(sl)), V(fp.x, 4.4, fp.z), 52);
+            OV.sfxWord({text: 'WHIRRRR', x: 540, y: 420, lt: sl - 0.1, color: '#c06cff', size: 120});
+            E.subject(FAN.g, 'the fan');
+          }
+        },
+        // That night, his window glows purple. LED strips, a ring light, three monitors.
+        glow(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('glow', /^LED$/i, 1.25) - 0.08]);
+          if (!n) {
+            mood('night');
+            winLight();
+            cam(V(FX + 26 - 6 * sm(sl / 1.3), 8.5, 9 - 5 * sm(sl / 1.3)), V(FX, 9.5, -3.2), 50);
+            E.subject(WIN, 'purple window');
+          } else {
+            roomLight();
+            CHAIR.visible = true;
+            E.seat(TYL, V(TX + 1.8, 2.6, -2.6), PI + 0.2);
+            TYL.headPivot.rotation.x = 0.1;
+            E.type(TYL, T);
+            FAN.spin(T * 6, 1);
+            cam(V(TX - 1.2 + 0.8 * sm(sl / 1.5), 8.6, 5.5 - 1 * sm(sl / 1.5)), V(TX - 0.2, 6.0, -7), 72);
+            E.subject(SCR[1], 'three monitors');
+            E.subject(RING, 'ring light');
+          }
+        },
+        // From the street, it's the best Christmas lights on the whole cul-de-sac.
+        street(lt, f, T) {
+          mood('night');
+          winLight();
+          SUB.lampsAll(1);
+          SUB.allPorch(true);
+          cam(V(3 - 4 * sm(f), 8 + 4 * sm(f), -27 + 8 * sm(f)), V(-15, 9.5, -4), 50);
+          if (!QP.has('noiso') && E.pixel) {
+            // isometric-style shot (pixel look only): high 3/4 view, slow truck, orthographic. ?iso=0.7 = zoom, ?noiso = the original camera
+            const L0 = V(-12 + 3 * sm(f), 5, -3);
+            cam(L0.clone().add(V(34, 30, -34)), L0, 30);
+            E.pixel.set({ortho: true, orthoZoom: +(QP.get('iso') || 0.55)});
+          }
+          E.subject(WIN, 'purple window');
+        },
+        // Wait. The HOA has a Christmas lights contest. First prize, five hundred bucks.
+        hoa(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('hoa', /^THE$/i, 0.5) - 0.08, wordT('hoa', /^FIRST$/i, 2.4) - 0.08]);
+          mood('night');
+          winLight();
+          if (n === 0) {
+            lawn(YOU, 12, -2, -PI / 2 + 0.3);
+            face(YOU, 'intense');
+            fr(YOU, 'close', 0.2, {push: 0.3, f: sl / 0.5});
+            E.subject(YOU, 'you getting an idea');
+            return;
+          }
+          lawn(HOA, 11.5, -5, PI / 2 + 0.5);
+          face(HOA, 'smile');
+          HOA.RA.rotation.set(-0.9, 0, -0.35);
+          CLIP.visible = true;
+          CLIP.position.copy(HOA.RA.localToWorld(V(0.2, -2.3, 0.6)));
+          CLIP.rotation.set(-0.4, HOA.g.rotation.y, 0);
+          if (n === 1) {
+            cam(V(FX + 26 - 2 * sm(sl / 1.8), 5.6 + 1 * sm(sl / 1.8), 10 - 2 * sm(sl / 1.8)), V(FX + 9.5, 4.6, 0.8), 58);
+            E.subject(HOASIGN, 'contest sign');
+          } else {
+            fr(HOA, 'med', 0.1, {push: 0.15, f: sl / 1.2, dy: -0.2});
+            OV.statPop({text: '$500', x: 540, y: 340, lt: sl - 0.25, color: '#5dff7a', size: 190, dur: 9, rise: 30});
+            E.subject(HOA, 'HOA lady');
+          }
+        },
+        // So you, a supportive older sibling, enter his window.
+        enter(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('enter', /^SUPPORTIVE$/i, 0.5) - 0.08]);
+          mood('night');
+          winLight();
+          lawn(YOU, 12, -2.5, PI / 2 - 0.35);
+          holdPhone(YOU);
+          face(YOU, 'grin');
+          if (!n) {
+            cam(V(FX + 21 - 2.5 * sm(sl / 0.6), 5.2, -5.5 + 1 * sm(sl / 0.6)), V(FX + 9, 7.2, -2.6), 58);
+            E.subject(YOU, 'you');
+            E.subject(WIN, 'window');
+          } else {
+            fr(YOU, 'close', 0.4, {push: 0.1, f: sl / 0.8, dy: -0.6});
+            formCard(sl, sl / 1.3);
+            E.subject(YOU, 'you');
+          }
+        },
+        // He wins by a landslide. The Hendersons' inflatable Grinch never stood a chance.
+        win(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('win', /^THE$/i, 0.95) - 0.08]);
+          mood('night');
+          winLight();
+          if (!n) {
+            lawn(HOA, 10.5, -6, -0.4);
+            lawn(MOM, 8.2, -1.5, PI / 2 + 0.5);
+            lawn(DAD, 7.6, 1.2, PI / 2 + 0.5);
+            face(MOM, 'grin');
+            face(DAD, 'grin');
+            DAD.RA.rotation.set(-2.6, 0, 0.35); // pointing up at Tyler's window
+            DAD.headPivot.rotation.x = -0.35;
+            MOM.RA.rotation.set(-1.3, 0, -0.1);
+            TROPHY.visible = true;
+            TROPHY.position.copy(MOM.RA.localToWorld(V(0, -2.2, 0.5)));
+            cam(V(FX + 19 - 1.5 * sm(sl), 5.5, -6.5 + 0.8 * sm(sl)), V(FX + 6, 8, -1.8), 62);
+            E.subject(TROPHY, 'trophy');
+          } else {
+            const k = sm((sl - 0.3) / 1.4);
+            GRINCH.scale.y = GRINCH.userData.sy ??= GRINCH.scale.y;
+            GRINCH.scale.y = GRINCH.userData.sy * (1 - 0.82 * k);
+            GRINCH.rotation.z = 0.35 * k;
+            cam(V(HEND.fx - 16, 3.8, HEND.z + 8 - 2 * sm(sl / 2)), V(HEND.fx - 5, 2.6, HEND.z + 4), 52);
+            E.subject(GRINCH, 'inflatable Grinch');
+          }
+        },
+        // Aunt Deb posts it on Facebook. "So proud of Tyler. He works so hard in there."
+        deb(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('deb', /^SO$/i, 1.05) - 0.08]);
+          famDinner();
+          holdPhone(DEB);
+          face(DEB, 'grin');
+          if (!n) {
+            endCam(DEB, 10.5 - 1.5 * sm(lt), 7.6);
+            E.subject(DEB, 'aunt Deb on her phone');
+          } else {
+            endCam(DEB, 9 - 1 * sm(sl / 1.8), 5.6, 1.2);
+            fbCard(sl);
+            E.subject(DEB, 'aunt Deb');
+          }
+        },
+        // Then Channel Five wants to film the display. From the inside.
+        news(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('news', /^FROM$/i, 1.55) - 0.08]);
+          mood('night');
+          winLight();
+          VAN.visible = true;
+          lawn(REP, 15, -5, PI / 2 + 0.5);
+          holdMic(REP);
+          face(REP, 'grin');
+          lawn(CAMOP, 21, -2.5, -PI / 2 - 0.4);
+          STUDIOCAM.visible = true;
+          STUDIOCAM.position.set(FX + 19.8, 0, -3.2);
+          STUDIOCAM.rotation.y = -PI / 2 - 0.4;
+          if (!n) {
+            fr(REP, 'med', 0.15 - 0.25 * sm(sl / 1.4), {push: 0.3, f: sl / 1.4});
+            OV.news({channel: 'CHANNEL 5', clock: '10:04', headline: 'LOCAL TEEN WINS', sub: 'Maple Ct lights contest', lt: sl, t: T, y: 1450});
+            E.subject(REP, 'reporter');
+          } else {
+            point(REP, 'LA');
+            cam(V(FX + 22, 8 - 1.5 * sm(sl), 6), winLook, 46 - 10 * sm(sl / 0.8));
+            E.subject(WIN, 'the window');
+          }
+        },
+        // The reporter knocks. The fan gets louder.
+        knock(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('knock', /^THE$/i, 0.95, 1) - 0.08]);
+          hallLight(0.85);
+          atDoor(REP, 2.6, -1.3, PI + 0.1);
+          atDoor(CAMOP, 9, 7, PI + 0.6);
+          STUDIOCAM.visible = true;
+          STUDIOCAM.position.set(HX + 6.2, 0.1, 0.6);
+          STUDIOCAM.rotation.y = PI + 0.5;
+          if (!n) {
+            knockA(REP, lt);
+            holdMic(REP, 0.6);
+            face(REP, 'smile');
+            cam(V(HX - 3.5, 6.2, 5.5 - 1.5 * sm(sl / 0.9)), V(HX - 0.2, 5, -8.5), 56);
+            E.subject(REP, 'reporter knocking');
+            E.subject(DOOR, 'door', {occl: 0.6});
+          } else {
+            const k = sm(sl / 1);
+            roomLight();
+            CHAIR.visible = true;
+            FAN.spin(T * 14, 1);
+            FAN.g.position.y = Math.sin(T * 60) * 0.03 * k;
+            const fp = FAN.g.position;
+            cam(V(fp.x - 4.5 + 1.2 * k, 5.2, fp.z + 5.5 - 1.5 * k), V(fp.x, 4.4, fp.z), 50);
+            E.shake = 0.03 + 0.05 * k;
+            OV.sfxWord({text: 'WHIRRRRR', x: 540, y: 420, lt: sl - 0.05, color: '#c06cff', size: 105 + 20 * k});
+            E.subject(FAN.g, 'the fan');
+          }
+        },
+        // Tyler opens the door for the first time since Thanksgiving. He's in a Snuggie.
+        open(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('open', /^HE'?S$/i, 1.75) - 0.08]);
+          hallLight(0.8);
+          DOOR.rotation.y = -1.25 * sm(lt / 0.6);
+          TOWEL.position.z = -8.3 + 0.0;
+          TOWEL.visible = false;
+          atDoor(TYL, -0.2, 0, 0);
+          SNUG.visible = true;
+          HOOD.visible = true;
+          face(TYL, n ? 'tired' : 'shock');
+          E.lights({p: V(HX, 5, -12), i: 140, c: PURPLE, d: 30});
+          if (!n) {
+            atDoor(REP, 3.6, -3.4, PI + 0.5);
+            holdMic(REP);
+            face(REP, 'shock');
+            cam(V(HX + 0.6, 5.6, 1.5 - 1.5 * sm(sl / 1.6)), V(HX, 4.6, -9), 54);
+            E.subject(TYL, 'Tyler at the door');
+          } else {
+            fr(TYL, 'med', 0, {push: 0.15, f: sl / 0.8});
+            OV.statPop({text: 'SNUGGIE', x: 540, y: 360, lt: sl - 0.2, color: '#7a8aff', size: 140, dur: 9, rise: 30});
+            E.subject(TYL, 'Tyler in a Snuggie');
+          }
+        },
+        // The cameraman walks in. Channel Five cuts to weather.
+        cut(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('cut', /^CHANNEL$/i, 0.95) - 0.08]);
+          if (!n) {
+            hallLight(0.6);
+            DOOR.rotation.y = -1.25;
+            TOWEL.visible = false;
+            E.lights({p: V(HX, 5, -12), i: 160, c: PURPLE, d: 30});
+            put(CAMOP, HX + 0.4, -3 - 5 * sm(sl / 1), PI);
+            walk(CAMOP, T);
+            shoulderCam(CAMOP);
+            STUDIOCAM.visible = false;
+            E.lights({p: V(HX + 4, 7, 0), i: 60, c: 0xffd9a8, d: 20});
+            cam(V(HX + 5.5, 6.4, 2.5), V(HX, 4.6, -7), 56);
+            E.subject(CAMOP, 'cameraman walking in');
+          } else {
+            hallLight(0.6);
+            cam(V(HX, 6, 0), V(HX, 6, -8), 50);
+            weatherCard(sl);
+            E.subject(DOOR, 'weather card');
+          }
+        },
+        // Next Christmas, the HOA retires the trophy. They call it the Tyler. Nobody touches it.
+        end(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('end', /^THEY$/i, 1.75) - 0.08, wordT('end', /^NOBODY$/i, 2.75) - 0.08]);
+          mood('night');
+          winLight();
+          SNOW.update(T);
+          PLINTH.visible = true;
+          PLINTH.position.set(PLX, 0, PLZ);
+          PLINTH.rotation.y = PI / 2;
+          TROPHY.visible = true;
+          TROPHY.position.set(PLX, 3.45, PLZ);
+          TROPHY.rotation.y = PI / 2;
+          ROPES.forEach((r, i) => {
+            r.visible = true;
+            const a = (i / 4) * PI * 2 + PI / 4;
+            r.position.set(PLX + Math.cos(a) * 4.2, 0, PLZ + Math.sin(a) * 4.2);
+            r.rotation.y = -a + PI / 2;
+          });
+          // neighbours keep their distance
+          NB.forEach((c, i) => {
+            put(c, PLX + 6.5 + i * 1.2, PLZ + 6.5 + i * 2.2, -PI / 2 - 0.9 + (i - 1) * 0.2);
+            face(c, n >= 2 ? 'shock' : 'smile');
+            idle(c, T, i);
+          });
+          lawn(HOA, 11.5, PLZ + 6.5, -PI / 2 - 0.9);
+          face(HOA, 'smile');
+          if (n === 0) {
+            cam(V(PLX + 15, 6.5, PLZ - 8 + 2 * sm(sl / 1.8)), V(PLX, 1.8, PLZ), 52);
+            E.subject(TROPHY, 'trophy on the plinth');
+          } else if (n === 1) {
+            cam(V(PLX + 6.5 - 1.2 * sm(sl / 1), 3.2, PLZ + 1.2 - 1 * sm(sl)), V(PLX, 1.3, PLZ), 52);
+            E.subject(PLINTH, 'THE TYLER plaque');
+          } else {
+            HOA.RA.rotation.set(-1.4, 0, -0.2);
+            DNT.visible = true;
+            DNT.position.set(PLX + 4.3, 2.2, PLZ);
+            lawn(HOA, 8.5, PLZ - 3.5, PI / 2);
+            HOA.g.rotation.z = -0.25;
+            face(HOA, 'shock');
+            cam(V(PLX + 21 + 3 * sm(sl / 1.5), 9 + 4 * sm(sl / 1.5), PLZ + 2 - 4 * sm(sl / 1.5)), V(PLX + 3, 3.5, PLZ), 50);
+            E.subject(TROPHY, 'trophy');
+            E.subject(HOA, 'HOA lady keeping back');
+          }
+        }
+      };
+      await E.run(shots, {
+        reset(T, {idx}) {
+          HOASIGN.visible = idx === E.idxOf('hoa');
+          DOOR.rotation.y = 0;
+          TOWEL.visible = true;
+          SNUG.visible = false;
+          HOOD.visible = false;
+          CHAIR.visible = true;
+          E.shake = 0;
+          FALL.update(QP.has("nosnow") ? -99 : T); // ?nosnow: shimmer tests
+          if (GRINCH.userData.sy) GRINCH.scale.y = GRINCH.userData.sy;
+          winGlow.visible = true;
+          HOA.g.rotation.z = 0;
+          FORKS[2].userData.home ??= FORKS[2].position.clone();
+          FORKS[2].position.copy(FORKS[2].userData.home);
+          FORKS[2].rotation.x = 0;
+          FORKS[2].scale.setScalar(1);
+          GRINCH.rotation.z = 0;
+        }
+      });
+    </script>
+  </body>
+</html>

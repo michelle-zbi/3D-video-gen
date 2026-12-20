@@ -1,0 +1,13 @@
+# audience: general | format: 2nd-person escalation chain | event: post Thu Dec 31, ~6 p.m. | ~42 s | style: 3D (holiday_party.js nye theme, as a Murray Hill bar)
+# runner: the 40-second stream delay / "midnight" | fake logic: if the TV is behind, midnight can happen again | ending: Venmo "Tsar" x11
+hook|It's New Year's Eve. You paid a hundred and forty dollars for an open bar in Murray Hill.
+bar|The open bar is Bud Light and a vodka called "Tsar."
+vests|Every guy is in a Patagonia vest. Over a button-down. At night. In fucking December.
+line|The bathroom line is forty minutes. A girl named Kayleigh is crying in it. Not about anything.
+tv|The TV is streaming the ball drop. On a forty-second delay.
+split|At midnight, half the bar counts down with their phones. The other half waits for the TV.
+kiss|So you, a person with options, kiss someone at both midnights. Different someones.
+again|Then the stream buffers. The TV goes back to eleven fifty-nine. The vests count down again.
+three|By the third midnight, a guy named Tanner has proposed twice. Both times she said yes. Different girls.
+five|By the fifth midnight, the bartender stops charging. Time isn't real in Murray Hill.
+end|You wake up January first. Your phone says 2027. Your Venmo says "Tsar" eleven times.

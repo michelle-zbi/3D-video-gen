@@ -1,0 +1,56 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      // xmasmorning — story module on reelkit/engine.js (docs: reelkit/docs/ENGINE.md). Story dir: xmasmorning/ (lines.txt -> one shot per line).
+      // Review: reelkit/lock.sh reelkit/review.sh xmasmorning
+      // Full pipeline: reelkit/make_reel2.sh xmasmorning [--draft]
+      import {createReel} from '/reelkit/engine.js';
+      import {makeGround} from '/reelkit/sets/terrain.js';
+      import {makeSuburb} from '/reelkit/sets/suburb_night.js';
+import {makeLivingRoom} from '/reelkit/sets/living_room.js';
+      import * as PR from '/reelkit/props/misc_props.js';
+
+      const E = await createReel({story: 'xmasmorning', look: 'night',
+        captions: {style: 'caps', hi: /^(pov|town|nobody)$/i, map: {}},   // hi = keyword regex (coloured + zoom kick); map = word fixes e.g. {'607':'6:07'}
+        camfx: {whip: .28},                                                    // whip pans on hard cuts; kicks on keywords are automatic
+        flash: ['hook']});                                                     // shots that open with a white flash
+      const {THREE, V, L, vl, cam, fr, mood, face, put, seat, walk, idle, hp, OV, D, camera, popS, ease, txt, sc, SKIN} = E;
+
+      // ---------- cast (makeChar + chars_detail hair/outfits)
+      const YOU = E.makeChar({skin: SKIN.YEL, hair: 'none', shirt: 0x2f6fe0, pants: 0x2b3550, sleeves: true});
+      D.addHair(YOU, 'messy', 0x2a1a10); D.addOutfit(YOU, 'hoodie', {hoodie: 0x2f6fe0, pants: 0x2b3550, strings: 0xf2f2f2}); D.addShoes(YOU, 0xf2f2f2, {style: 'sneaker'});
+      const PAL = E.makeChar({skin: SKIN.TAN, hair: 'none', shirt: 0xe8433a, pants: 0x2b2b33, sleeves: true});
+      D.addHair(PAL, 'curly', 0x161616, {seed: 3}); D.addOutfit(PAL, 'hoodie', {hoodie: 0xe8433a, pants: 0x2b2b33, strings: 0xffffff}); D.addShoes(PAL, 0x111111, {style: 'sneaker'});
+
+      // ---------- sets
+      makeGround(E, {style: 'night'});
+      const SUB = await makeSuburb(E);                  // street along z at x=0: SUB.lampsAll(v), SUB.allPorch(on), SUB.LAMPS, SUB.drawFace(h,m)
+const LR = await makeLivingRoom(E);              // living room at x=300: LR.lamp(), LR.dark(T), LR.sofaSeat(), LR.FDOOR
+const HIM = E.makeShadow();                      // dark figure with a glowing face
+
+      // ---------- shots: name(lt = secs since cut, f = 0..1 through the shot, T = global time). One per line of xmasmorning/lines.txt.
+      // End each shot with E.subject(obj, 'label'): what the line is about. review.sh then checks it is visible and big enough.
+      // Small hero props: E.outline(obj) once at build time.
+      // Props: node reelkit/find.mjs <thing> before building one; a hand-built prop is E.handmade(obj, 'label').
+      const shots = {
+        hook(lt, f, T) {   // dusk street, lamps on, you walking toward camera; the clock tower behind
+    mood('dusk'); SUB.lampsAll(1); SUB.allPorch(true); put(YOU, -1, 6 - f * 4, Math.PI * .05); walk(YOU, T); face(YOU, 'smile');
+    cam(vl(V(-4, 6.5, 26), V(-3, 6.2, 20), f), V(0, 5, -20), 70); E.clockOV('6:06', lt - .3, {y: 470}); E.subject(YOU, 'you'); },
+  beat(lt, f, T) {   // inside, lamp light, the figure in the doorway behind you
+    LR.lamp(); seat(YOU, LR.sofaSeat(), -Math.PI / 2); face(YOU, 'shock'); put(HIM, LR.X - 6, -10.5, 0); face(HIM, 'creepy'); LR.FDOOR.rotation.y = -1.2;
+    cam(vl(V(LR.X - 16.5, 6.4, 7), V(LR.X - 15, 6.2, 5.5), f), V(LR.X - 7, 4.8, -5), 66); E.subject(HIM, 'figure', {occl: .6}); },
+      };
+      await E.run(shots, {
+        reset(T, {idx, ln}) { /* per-frame defaults for persistent (non-transient) objects */ },
+        after(lt, T, ln, idx) { /* HUD drawn after the camera fx, e.g. a wanted-stars bar */ },
+      });
+    </script>
+  </body>
+</html>

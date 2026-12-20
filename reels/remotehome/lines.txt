@@ -1,0 +1,14 @@
+# audience: general | format: 2nd-person escalation chain | event: holiday travel weekend, post Sun Dec 20 | ~45 s | style: 2D pixel (pitch)
+# runner: the Wi-Fi only works in the upstairs hallway | fake logic: rent here is zero and there's a Costco | ending echoes the hook (home through New Year's, sister asks "you're still here?")
+hook|You work remote, so you told your parents you'd be home "through New Year's."
+desk|Your desk is your childhood desk. There's a Hannah Montana sticker under your laptop.
+wifi|The Wi-Fi only works in the upstairs hallway. You take your nine a.m. standup on the floor outside the bathroom.
+dad|Dad walks behind you on camera. In his robe. Twice.
+mom|Mom thinks remote means you're free. "Since you're not working, can you drive Grandma to Costco?"
+costco|You take the Q3 planning call from the Costco parking lot. Grandma's buying forty pounds of shrimp.
+logic|Wait. Your Brooklyn apartment is thirty-four hundred a month. Here, rent is zero, and there's a fucking Costco.
+stay|So you, a financially literate adult, just don't leave.
+lease|January. You don't renew your lease. Your stuff goes in Mom's garage, next to the Peloton nobody uses.
+boss|Your boss asks why there's a Hannah Montana poster behind you. You say it's "ironic."
+hoa|By March, you're on the HOA board.
+end|It's December again. Your sister comes home for Christmas. "You're still here?" You tell her the Wi-Fi only works in the hallway.

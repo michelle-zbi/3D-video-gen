@@ -152,11 +152,25 @@ export async function createPixelReel(opts = {}) {
     stage,
     _sprite: null,
     /** camera: stage + centre (world px) + integer zoom (1, 2, 3) */
-    view(S, cx, cy, zoom = 1) {
+    view(S, cx, cy, zoom = 1, o = null) {
       F.stage = S;
       F.cx = cx;
       F.cy = cy;
       F.zoom = zoom;
+      // optional cut settle (v2+): o = {settle: lt, from: [dx, dy], dur}: the camera starts offset by `from` and eases
+      // to rest in whole-pixel steps over `dur` s. Leave o out for a plain view.
+      if (o && o.settle !== undefined && o.from) {
+        const k = Math.min(1, Math.max(0, o.settle / (o.dur || 0.3)));
+        const e = Math.pow(1 - k, 3);
+        F.cx += Math.round(o.from[0] * e);
+        F.cy += Math.round(o.from[1] * e);
+      }
+    },
+    /** sprite in screen (buffer) px, drawn above the world, under the lighting (v2+: busts, foreground props).
+     *  o: {lit: false} draws it after the tint instead (unlit). */
+    screen(s, sx, sy, o = {}) {
+      if (!s) return;
+      F.list.push({s, x: Math.round(sx), y: Math.round(sy), z: o.z || 0, sh: 0, front: true, scr: true, alpha: o.alpha});
     },
     get frame() {
       return F;
@@ -270,7 +284,7 @@ export async function createPixelReel(opts = {}) {
     // shadows first (one pass, so overlapping shadows don't double up)
     cx.fillStyle = 'rgba(20,14,40,.28)';
     for (const o of items) {
-      if (!o.sh) continue;
+      if (!o.sh || o.scr) continue;
       const w = o.sh,
         X = Math.round(o.x) - ox,
         Y = Math.round(o.y) - oy;
@@ -283,12 +297,18 @@ export async function createPixelReel(opts = {}) {
     }
     for (const o of items) {
       const s = o.s,
-        X = Math.round(o.x) - ox - s.ax,
-        Y = Math.round(o.y) - oy - s.ay;
+        X = Math.round(o.x) - (o.scr ? 0 : ox) - s.ax,
+        Y = Math.round(o.y) - (o.scr ? 0 : oy) - s.ay;
       if (X > B.w || Y > B.h || X + s.w < 0 || Y + s.h < 0) continue;
       if (o.alpha !== undefined) cx.globalAlpha = o.alpha;
       cx.drawImage(s.c, X, Y);
       cx.globalAlpha = 1;
+      // opts.occludeEmissive (v2+): a sprite hides the emissive pixels of things behind it (off = v1 behaviour)
+      if (opts.occludeEmissive) {
+        B.ex.globalCompositeOperation = 'destination-out';
+        B.ex.drawImage(s.c, X, Y);
+        B.ex.globalCompositeOperation = 'source-over';
+      }
       if (s.e) B.ex.drawImage(s.e, X, Y);
     }
     if (S) cx.drawImage(S.top, -ox, -oy);

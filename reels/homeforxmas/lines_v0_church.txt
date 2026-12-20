@@ -1,0 +1,18 @@
+# audience: general | format: 2nd-person escalation chain (FORMATS #3), event day: post Thu Dec 24 or Fri Dec 25, ~47 s
+# runner: "thirty-four hundred. For one bedroom." | chain: Dad -> every visitor -> Aunt Deb's Facebook -> the priest -> the church sign -> local news -> mall Santa | twist: the real rent is higher, and Dad is proud | ending echoes the church sign
+hook|You're home for Christmas, thirty-one, in a twin bed under glow-in-the-dark stars.
+peloton|Your bedroom is Mom's Peloton room now. It watches you sleep.
+thermo|The thermostat is at sixty-four, and touching it is a federal crime.
+rent|At dinner, Dad asks what you pay in rent. You say thirty-four hundred.
+fork|He puts his fork down. "For one bedroom?" It's a studio. You don't correct him.
+guests|He tells every person who walks in the house. The plumber. The fucking Amazon guy.
+deb|Aunt Deb posts it on Facebook. "Pray for our baby. Thirty-four hundred. In Brooklyn."
+mass|At Christmas Eve Mass, the priest prays for you by name. "And for the landlord."
+sign|By morning it's on the church sign. "THIRTY-FOUR HUNDRED. FOR ONE BEDROOM. JESUS WEPT."
+news|Then the local news. Channel Five interviews your high school ex outside the Applebee's.
+ex|He bought a four-bedroom for two-ninety. With a yard. He says it gently.
+santa|At the mall, Santa hands you a twenty. "Get yourself something, sweetheart."
+truth|So you, a grown adult, tell them the truth. It's forty-one hundred.
+quiet|The whole house goes quiet.
+proud|Dad picks his fork back up. "Forty-one hundred," he says. "That's my kid."
+end|By New Year's, the church sign's updated. "FORTY-ONE HUNDRED. FOR A STUDIO. JESUS WEPT."

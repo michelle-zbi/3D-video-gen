@@ -1,0 +1,9 @@
+# fixture for reelkit/subject_check.mjs: one shot per verdict (expected results in expect.json)
+good|A kid stands in a field.
+tiny|There is a button on the ground far away.
+blocked|The kid hides behind a crate.
+blend|A grey box sits on a grey wall.
+outlined|The same box, with an outline.
+reveal|We push in on the button.
+offscreen|The kid is mostly out of frame.
+nosubject|Nothing in particular here.

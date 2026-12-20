@@ -238,6 +238,8 @@ function pattern(g, L, view, ty, back) {
       g.r(5, 11 + ty, 3, 3, T[1]);
     }
   } else if (st === 'snuggie') {
+    for (let y = 11; y <= 18; y++)
+      for (let x = x0 + 1; x < x1; x++) if ((Math.floor(x / 2) + Math.floor(y / 2)) % 2 === 0) g.p(x, y + ty, PAL.ink);
     if (view === 'front' && !back) {
       g.vl(7, 13 + ty, 18 + ty, T[1]);
       g.hl(5, 10, 12 + ty, T[3]);

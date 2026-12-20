@@ -58,6 +58,17 @@ await P.run({
 - Character options: `dir`, `walk` (time), `pose: 'sit'`, `mood` (smile happy shock tired angry sad talk), `talk` (time:
   mouth flaps), `arm: 'up'`, `hold: sprite`, `emote` (`! ? heart sweat ... zz anger music`) + `emoteT`.
 
+## v2 additions (all opt-in; v1 renders pixel-identically)
+
+- `bust.js`: big 56x66 close-up characters from the same looks (`bust(C, {mood, talk, arm:'up', hold:'book'|'phone',
+  look, blink, lit})`), `bigEmote(kind)`, `monitorBack()`, `bigRing()`, `popY(t)`. Shown with `P.screen(sprite, sx, sy)`
+  (screen-space, above the world). At 180x320 + zoom 2 a face is about 336 px wide.
+- `createPixelReel({w: 180, h: 320, captionTop, occludeEmissive: true})`: 6x pixels; `occludeEmissive` makes a sprite
+  hide the emissive pixels of things behind it (needed when busts stand in front of lit props).
+- `P.view(S, cx, cy, zoom, {settle: lt, from: [dx, dy], dur})`: camera kick at a cut, eased in whole pixels.
+- `SETS.street(P, {bigPurple: true})`, `SETS.tylerWall(P)` (front-facing close-up backdrop).
+- Example: `reels/pixel_demo_big/scene.html` (phone safe zone: buffer x < 153, 37 < y < 240 at 180x320; `?safe` shows guides).
+
 ## Pixel rules (keep them)
 
 - One pixel size per frame: zoom scales world and pixel UI together; no smoothing anywhere; positions rounded once,

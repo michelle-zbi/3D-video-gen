@@ -1,0 +1,33 @@
+# audience: general | format: 2nd-person escalation chain (FORMATS #3) + seasonal hook (office holiday party week), ~58-62 s, ~2 s cuts
+# runner: Grandma holding still in the casket (+ the money: $400 room, $40 Grandma, $10 Secret Santa) | twist: the party you skipped moves into the funeral you faked
+# cost: you pay $440 to attend the party anyway, and Grandma keeps the lie | ending echoes: line 1 ("saying your grandma died") with the names swapped
+hook|You got out of the office holiday party by saying your grandma died.
+again|Third time this year. Same grandma.
+alive|She's fine. She's at home, yelling at a game show.
+flowers|So the office sends flowers. To her house.
+card|Grandma reads the card. "With deepest sympathy."
+call|She calls you. "Who died?" "You did, Grandma."
+boss|Then your boss says the whole team wants to pay their respects.
+friday|He asks when the service is. You panic. "Friday."
+need|Now you need a funeral by Friday.
+rent|So you rent a funeral home. Four hundred dollars.
+free|The party you skipped was free.
+body|Now you need one dead grandma.
+deal|Grandma says she'll do it for forty bucks and a ham sandwich.
+casket|Friday. She's in the casket in her good cardigan, holding very still.
+office|The whole office files in.
+dave|Dave from accounting is sobbing. He never met her.
+eulogy|Your boss gives the eulogy. With slides.
+slide|Slide four is called "Key Takeaways."
+cancel|Wait. He cancelled the party so everyone could come.
+refund|And the DJ doesn't do refunds.
+dj|So now there's a DJ next to the casket.
+tinsel|HR is hanging tinsel on the funeral wreaths.
+santa|Your Secret Santa got you a sympathy card with ten bucks in it.
+karaoke|Dave does karaoke. He dedicates it to your grandmother.
+pro|Grandma hasn't moved in two hours. Best turnout she's ever had.
+fryer|Then the white elephant starts, and somebody unwraps an air fryer.
+sit|Grandma shoots upright in the casket. "I'll steal that."
+faint|Dave faints into the shrimp platter.
+boss2|Your boss looks at Grandma. Then at you. "Plus-ones weren't approved."
+end|Next year, Grandma's going alone. She told them you died.

@@ -1,0 +1,31 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// xmas_lr_test — checks reelkit/sets/xmas_living_room.js: sofa sit at eye level, mantel/tree/window close-ups, morning mess.
+// ?mood=day&morning=1&tree=small&names=MOM,DAD,LILY   stills: OUTDIR=... reelkit/lock.sh node reelkit/stills.js reels/xmas_lr_test/scene.html 0.5 1.5 ...
+// Hand-built props: reelkit/lock.sh node reelkit/prop_preview.mjs xmas_lr_test
+import {createReel} from '/reelkit/engine.js';
+import {makeXmasLivingRoom} from '/reelkit/sets/xmas_living_room.js';
+const Q = new URLSearchParams(location.search);
+const day = Q.get('mood') === 'day';
+const NAMES = ['sit', 'mantel', 'tree', 'window', 'wide', 'mess'];
+const timing = {total: NAMES.length, lines: NAMES.map((shot, i) => ({shot, text: '', start: i, end: i + 1}))};
+const E = await createReel({story: 'xmas_lr_test', look: day ? 'day' : 'night', timing, captions: {enabled: false}, camfx: {whip: 0, kicks: false}, grain: false});
+const {V, cam, face, D, SKIN, fr} = E;
+const XR = await makeXmasLivingRoom(E, {x: 0, mood: day ? 'day' : 'night', morning: Q.get('morning') === '1', tree: Q.get('tree') || 'big',
+  stockingNames: Q.get('names') ? Q.get('names').split(',') : ['MOM', 'DAD', 'LILY', 'MAX']});
+const KID = E.makeChar({skin: SKIN.YEL, hair: 'none', shirt: 0xc8302a, pants: 0x2b3550, sleeves: true});
+D.addHair(KID, 'messy', 0x3a2414);
+const w = XR.w;
+const shots = {
+  sit(lt) { XR.sit(KID, 1); face(KID, 'smile'); const s = XR.seatW(1); cam(V(s.x - 9, s.y + 2.6, s.z + 6.5), V(s.x - 0.5, s.y + 1.6, s.z - 1.2), 55); },
+  mantel(lt) { E.put(KID, -100, -100); cam(w(0, 6, 8), w(0, 6.6, -11), 60); },
+  tree(lt) { E.put(KID, -100, -100); cam(w(-3, 5, 4), w(-9.6, 4.5, -6.8), 60); },
+  window(lt) { E.put(KID, -100, -100); cam(w(6, 7, 2), w(9.6, 6.5, -11.5), 55); },
+  wide(lt) { XR.sit(KID, 0); face(KID, 'grin'); cam(w(-2, 7, 21), w(0, 5, -4), 62); },
+  mess(lt) { E.put(KID, ...(() => { const p = w(-1, 0, 2); return [p.x, p.z, 0.6]; })()); face(KID, 'shock'); cam(w(-1, 9, 13), w(-2, 0.5, 0), 60); },
+};
+window.E = E; window.XR = XR;
+await E.run(shots, {reset(T) { XR.light(); XR.flicker(T); E.put(KID, -100, -100); }});
+</script></body></html>

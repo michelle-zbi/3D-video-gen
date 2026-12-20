@@ -6,6 +6,7 @@
 import {PAL, mix} from './palette.js';
 import * as T from './tiles.js';
 import * as PR from './props.js';
+import * as SP from './story_props.js';
 
 const H = n => {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -119,7 +120,18 @@ export function street(P, o = {}) {
         shutter: PAL.green,
         wins: [
           {x: 28, y: 22, view: 'warm'},
-          {x: 112, y: 22, view: o.purple === false ? 'warm' : 'purple', blinds: true, tape: true, curtains: false, shutters: true},
+          // o.bigPurple (v2+): a larger purple window for close-ups; default keeps the v1 size
+          {
+            x: 112,
+            y: o.bigPurple ? 25 : 22,
+            w: o.bigPurple ? 24 : undefined,
+            h: o.bigPurple ? 27 : undefined,
+            view: o.purple === false ? 'warm' : 'purple',
+            blinds: true,
+            tape: true,
+            curtains: false,
+            shutters: true
+          },
           {x: 28, y: 58, view: 'warm'},
           {x: 112, y: 58, view: 'warm'}
         ]
@@ -167,6 +179,21 @@ export function street(P, o = {}) {
       b.light(x, 438, 14, '#ffd59a', 0.25);
     }
     for (let i = 0; i < 6; i++) b.prop(PR.candyCane(), out.HERO.doorX + (i % 2 ? 12 : -12), BASE + 16 + Math.floor(i / 2) * 22);
+    // o.deck (v3+): the whole cul-de-sac decked out (light-up reindeer, presents, lit fence garland, more trees)
+    if (o.deck) {
+      for (const [x, y] of [
+        [70, 300],
+        [96, 306],
+        [560, 300]
+      ])
+        b.prop(SP.reindeer(), x, y);
+      b.prop(PR.presents(), 140, 312);
+      b.prop(PR.presents(), 420, 316);
+      b.prop(PR.tree({w: 24, h: 36, seed: 4}), 30, 318);
+      b.prop(PR.tree({w: 22, h: 32, seed: 7}), 600 - 26, 322);
+      b.decal(PR.stringLights(64, {sag: 2, step: 4}), 60, 318);
+      b.decal(PR.stringLights(48, {sag: 2, step: 4}), 330, 318);
+    }
     // window light falling on the snow (small, soft)
   });
   const hw = out.HERO;
@@ -294,4 +321,73 @@ export function bedroom(P, o = {}) {
     b.light(184, 200, 18, '#fff4e8', 0.3);
   });
   return {S, W, WALL, FLOOR, chair: [120, 234], fan: [92, 262], amb: '#7a6cb0'};
+}
+
+/** v2+: the wall behind Tyler for a front-facing close-up (180x320 world): purple paint, two LED strips, posters,
+ *  taped window, the dark desk edge at the bottom. Put the bust and monitorBack()s in front with P.screen. */
+export function tylerWall(P, o = {}) {
+  const W = o.w || 180,
+    Hh = o.h || 320;
+  const S = P.stage(W, Hh, b => {
+    b.ground(g => {
+      g.r(0, 0, W, Hh, mix(PAL.purple[0], PAL.purple[1], 0.55));
+      for (let x = 0; x < W; x += 12) g.vl(x, 0, Hh - 1, mix(PAL.purple[0], PAL.purple[1], 0.3));
+      for (const y of o.strips || [70, 178]) {
+        g.hl(0, W - 1, y - 1, PAL.grey[0]);
+        for (let x = 0; x < W; x++) {
+          const c = [PAL.led[3], PAL.pink[3], PAL.led[2]][Math.floor(x / 10) % 3];
+          g.p(x, y, c);
+          g.E.p(x, y, c);
+        }
+      }
+      // posters
+      g.r(14, 92, 30, 40, PAL.blue[1]);
+      g.r(16, 94, 26, 36, PAL.teal[2]);
+      g.r(22, 100, 14, 14, PAL.gold[3]);
+      g.hl(20, 38, 120, PAL.white);
+      g.hl(20, 32, 124, PAL.white);
+      g.r(128, 96, 34, 26, PAL.red[1]);
+      g.r(130, 98, 30, 22, PAL.ink);
+      g.r(134, 104, 22, 5, PAL.red[3]);
+      g.hl(134, 150, 113, PAL.grey[4]);
+      // hexagon light panels either side of the chair (emissive, flat colour: no bloom)
+      const hex = (x, y, c) => {
+        const rows = ['.####.', '######', '######', '######', '.####.'];
+        g.grid(rows, {'#': PAL.grey[1]}, x - 1, y - 1);
+        g.grid(
+          ['.##.', '####', '####', '.##.'].map(r => r),
+          {'#': c},
+          x,
+          y
+        );
+        g.E.grid(['.##.', '####', '####', '.##.'], {'#': c}, x, y);
+      };
+      [
+        [52, 92, PAL.led[3]],
+        [58, 98, PAL.pink[3]],
+        [52, 104, PAL.led[2]],
+        [122, 90, PAL.pink[3]],
+        [128, 96, PAL.led[3]],
+        [122, 102, PAL.led[2]],
+        [128, 108, PAL.pink[3]]
+      ].forEach(([x, y, c]) => hex(x, y, c));
+      // shelf with figures + a tiny tree
+      g.r(96, 132, 30, 2, PAL.wood[3]);
+      g.r(99, 126, 3, 6, PAL.red[3]);
+      g.r(105, 125, 3, 7, PAL.green[3]);
+      g.grid(['..#..', '.###.', '#####', '..#..'], {'#': PAL.green[2]}, 112, 128);
+      g.E.p(114, 127, PAL.gold[4]);
+      g.r(120, 127, 4, 5, PAL.blue[3]);
+      // desk edge
+      g.r(0, 228, W, Hh - 228, PAL.grey[0]);
+      g.hl(0, W - 1, 228, PAL.grey[2]);
+      for (let x = 0; x < W; x++) {
+        const c = [PAL.led[3], PAL.pink[3]][Math.floor(x / 8) % 2];
+        g.p(x, 231, c);
+        g.E.p(x, 231, c);
+      }
+    });
+    b.decal(PR.windowS({w: 28, h: 30, view: 'purple', blinds: true, tape: true, curtains: false, sill: false}), 152, 60);
+  });
+  return {S, W, amb: '#6a5a9e'};
 }

@@ -9,7 +9,7 @@ callbacks/repeats and lines that probably carry no picture. These are hints for 
 rubric in library/PLAYBOOK.md, not a score: they can't tell funny from flat.
 No network, no API calls. build_features.py imports the text helpers from here.
 """
-import argparse, re, sys
+import argparse, os, re, sys
 from collections import Counter
 
 STOP = set("""a an the and or but so if then than that this these those to of in on at by for with from into onto
@@ -176,6 +176,9 @@ def main():
         mark = '!' if no_image(t) else ('~' if mundane(t) else ' ')
         lng = ' long' if n > 16 else ''
         print(f"  {mark} {sid:12s} {n:2d}w{lng}  {t}")
+    notes = os.path.join(os.path.dirname(os.path.abspath(a.lines)), 'script_notes.md')
+    if not (os.path.exists(notes) and '## Premises' in open(notes).read()):
+        print("\nWARN: no '## Premises' section in script_notes.md: generate and score 10 premises first (script_lab steps 2-3).")
     print(f"\n{sum(no_image(t) for t in texts)} lines '!', {sum(mundane(t) and not no_image(t) for t in texts)} lines '~' of {len(texts)}. "
           "Fix: put a thing we can see, a number, or a consequence in the same line.")
 

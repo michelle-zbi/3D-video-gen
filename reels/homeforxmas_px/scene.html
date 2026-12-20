@@ -1,0 +1,519 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      // homeforxmas_px: the whole homeforxmas story (16 lines) in the 2D pixel style, big-face phone layout (as pixel_demo_big).
+      // 180x320 at 6x; faces are busts (reelkit/pixel2d/bust.js) at zoom 2 (12x). Phone safe zone: buffer x < 153,
+      // 37 < y < 240 (zoom 1) = x < 76, 18 < y < 120 (zoom 2). Captions at top 1180. ?safe draws the guides.
+      import {createPixelReel} from '/reelkit/pixel2d/pixel2d.js';
+      import {PAL} from '/reelkit/pixel2d/palette.js';
+      import {CAST} from '/reelkit/pixel2d/cast.js';
+      import {makeChar} from '/reelkit/pixel2d/chars.js';
+      import * as SETS from '/reelkit/pixel2d/sets.js';
+      import * as PR from '/reelkit/pixel2d/props.js';
+      import * as SP from '/reelkit/pixel2d/story_props.js';
+      import {bust, bigEmote, monitorBack, bigRing, popY} from '/reelkit/pixel2d/bust.js';
+      import {spr} from '/reelkit/pixel2d/sprite.js';
+      import {text, textW} from '/reelkit/pixel2d/font.js';
+
+      const HI = /^(CHRISTMAS,?|19-YEAR-OLD|THANKSGIVING\.?|TOWEL|TAPED|OCTOBER\.?|TERABYTES|4|FAN|PURPLE\.?|MONITORS\.?|LSAT\.?|BEST|HOA|\$500|WINDOW\.?|LANDSLIDE\.?|GRINCH|PROUD|HARD|INSIDE\.?|KNOCKS\.?|LOUDER\.?|SNUGGIE\.?|WEATHER\.?|TYLER\.?|TOUCHES)$/i;
+      const P = await createPixelReel({
+        story: 'homeforxmas_px',
+        seed: 1218,
+        w: 180,
+        h: 320,
+        captionTop: 1180,
+        occludeEmissive: true,
+        captions: {style: 'caps', hi: HI, css: 'left:30px;right:170px;font-size:100px;-webkit-text-stroke:14px #000'}
+      });
+      const {SK} = P;
+      const {sub, wordT, sm} = SK;
+      SK.scriptCaptions(HI, {map: {FOUR: '4', 'NINETEEN-YEAR-OLD': '19-YEAR-OLD', FIVE: '$500', HUNDRED: '', BUCKS: 'BUCKS'}});
+      const {you: YOU, mom: MOM, dad: DAD, tyler: TYL, grandpa: GPA, kid: KID} = CAST;
+      // story-only looks (original designs)
+      const DEB = makeChar({...CAST.deb.L, hairStyle: 'curly', __id: undefined});
+      const HOA = makeChar({skin: PAL.skin, hair: PAL.hairGrey, hairStyle: 'bob', glasses: true, hat: 'earmuffs', hatCol: PAL.pink, top: PAL.teal, topStyle: 'coat', scarf: PAL.red, pants: PAL.grey, shoes: PAL.wood[1]});
+      const REP = makeChar({skin: PAL.brown, hair: PAL.hairBlack, hairStyle: 'bob', top: PAL.blue, topStyle: 'coat', scarf: PAL.gold, pants: PAL.grey, shoes: PAL.ink});
+      const CAM = makeChar({skin: PAL.tan, hair: PAL.hairBrown, hairStyle: 'short', hat: 'beanie', hatCol: PAL.grey, beard: PAL.hairBrown, top: PAL.grey, topStyle: 'plain', pants: PAL.blue, shoes: PAL.wood[0]});
+      const WX = makeChar({skin: PAL.tan, hair: PAL.hairBlonde, hairStyle: 'long', top: PAL.red, topStyle: 'coat', pants: PAL.grey});
+      const TSNUG = makeChar({...TYL.L, top: PAL.red, topStyle: 'snuggie', hat: 'hood', headset: false, __id: undefined});
+
+      const HALL = SETS.hallway(P);
+      const ST = SETS.street(P, {bigPurple: true, deck: true});
+      const DIN = SETS.dining(P);
+      const TW = SETS.tylerWall(P, {strips: [70, 98, 104, 178]});
+      TW.amb = '#a294cc';
+      const WXS = P.stage(180, 320, () => {}); // weather card is all UI
+      const SAFE_W = 153,
+        MID = 76,
+        MID2 = 38,
+        BUST_Y = 214,
+        BUST2_Y = 124;
+      const L = (a, b, t) => a + (b - a) * t;
+      const cl = x => Math.min(1, Math.max(0, x));
+      const showSafe = /[?&]safe/.test(location.search);
+      const kick = (lt, dx = 0, dy = 8, dur = 0.28) => ({settle: lt, from: [dx, dy], dur});
+      const rise = (t, d = 10) => (t < 0 ? d : Math.round(d * Math.pow(1 - Math.min(1, t / 0.22), 3)));
+      const breathe = (k = 1.6, ph = 0) => Math.floor((P.E.T + ph) * k) % 2;
+      const drift = (sl, px = 5, d = 2.2) => Math.round(cl(sl / d) * px);
+      const bustAt = (C, x, t, o = {}) => P.screen(bust(C, o), x, BUST_Y + rise(t) + (o.dy || 0) + (o.bob ?? breathe(1.6, (C.L.phase || 0) + x)));
+      const bust2 = (C, t, o = {}) => P.screen(bust(C, o), MID2 + (o.dx || 0), BUST2_Y + (o.dy || 0) + rise(t, 6) + (o.bob ?? breathe(1.6, C.L.phase || 0)));
+      const W2 = (sx, sy) => {
+        const F = P.frame,
+          bw = P.W / F.zoom,
+          bh = P.H / F.zoom;
+        return [Math.round(F.cx - bw / 2) + sx, Math.round(F.cy - bh / 2) + sy];
+      };
+      const emoteAt = (kind, x, y, t) => {
+        const d = popY(t);
+        if (d !== null) P.screen(bigEmote(kind), x, y + d, {z: 5});
+      };
+      const ui = fn => P.draw((g, toS, B) => fn(g, B), {ui: true});
+      const tag = (s, x, y, t, col = PAL.red[2]) =>
+        ui(g => {
+          const d = popY(t);
+          if (d === null) return;
+          const w = textW(s) + 8;
+          g.r(x, y + d, w, 13, PAL.ink);
+          g.r(x + 1, y + 1 + d, w - 2, 11, col);
+          text(g, s, x + 4, y + 3 + d, PAL.white, {shadow: PAL.ink});
+        });
+      const tylerDoor = (lt, o = {}) => {
+        P.view(HALL.S, o.cx ?? 246, o.cy ?? 170, o.zoom || 2, kick(lt, o.kx ?? 0, o.ky ?? 6));
+        P.night(HALL.amb);
+        const pulse = 0.3 + 0.15 * (Math.floor(P.E.T * (o.fast ? 12 : 6)) % 2);
+        P.light(HALL.tylerDoor.x, HALL.FLOOR + 1, 12, '#b060ff', pulse);
+      };
+      const BIGFORK = spr(8, 22, g => {
+        g.grid(['#.#.#', '#.#.#', '#.#.#', '#####', '.###.', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..', '.###.', '.###.', '.###.'], {'#': PAL.grey[4]}, 1, 2);
+        g.vl(3, 6, 17, PAL.grey[5]);
+      }, {ax: 4, ay: 20, outline: true});
+      const HUGEFORK = spr(12, 36, g => {
+        g.grid(['#.#.#.#', '#.#.#.#', '#.#.#.#', '#.#.#.#', '#######', '.#####.', '..###..'], {'#': PAL.grey[4]}, 2, 1);
+        g.r(4, 8, 3, 26, PAL.grey[4]);
+        g.vl(5, 8, 33, PAL.grey[5]);
+        g.r(3, 24, 5, 10, PAL.grey[3]);
+      }, {ax: 5, ay: 34, outline: true});
+      const STAR = spr(13, 13, g => {
+        g.grid(['.....#.....', '....###....', '###########', '.#########.', '..#######..', '..###.###..', '.##.....##.'], {'#': PAL.gold[3]}, 1, 2);
+        g.E.grid(['.....#.....', '....###....', '###########', '.#########.', '..#######..', '..###.###..', '.##.....##.'], {'#': PAL.gold[3]}, 1, 2);
+        g.E.p(6, 5, PAL.gold[4]);
+      }, {ax: 6, ay: 10, outline: true});
+      // Tyler's open doorway: purple room light (emissive), drawn just in front of the closed door decal
+      const DOORWAY = spr(22, 34, g => {
+        g.r(0, 0, 22, 34, PAL.cream[3]);
+        g.r(2, 2, 18, 32, PAL.led[1]);
+        g.E.r(2, 2, 18, 32, PAL.led[1]);
+        g.E.r(2, 2, 18, 3, PAL.led[2]);
+        g.E.r(3, 6, 16, 1, PAL.pink[3]);
+        g.E.r(12, 14, 5, 4, PAL.led[3]); // a monitor's glow deep in the room
+      }, {ax: 11, ay: 33});
+      const CAMERA = spr(12, 8, g => {
+        g.r(1, 2, 9, 5, PAL.ink);
+        g.r(9, 3, 3, 3, PAL.grey[1]);
+        g.r(3, 0, 4, 2, PAL.grey[1]);
+        g.p(2, 3, PAL.red[3]);
+        g.E.p(2, 3, PAL.red[3]);
+      }, {ax: 4, ay: 7, outline: true});
+
+      const shots = {
+        // ---------------------------------------------------------------- first six (as pixel_demo_big)
+        hook(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('hook', /^(NINETEEN|19)/i, 1.32) - 0.08, wordT('hook', /^THANKSGIVING/i, 2.98) - 0.08]);
+          if (n === 0) {
+            tylerDoor(lt + 0.06, {cy: 168 - Math.round(sm(sl / 1.2) * 4), ky: 10});
+            const x = Math.round(L(224, 236, Math.min(1, sl / 0.9)));
+            P.char(YOU, x, 200, {dir: sl < 0.9 ? 'right' : 'up', walk: sl < 0.9 ? T : undefined});
+            P.add(PR.suitcase(), x - 12, 202);
+            return;
+          }
+          if (n === 1) {
+            // the brother: Tyler, 19, in his purple room
+            P.view(TW.S, 90, 140 + drift(sl, 4, 1.5), 2, kick(sl, 0, 8));
+            P.night(TW.amb);
+            P.light(...W2(38, 104), 30, '#b070ff', 0.4);
+            bust2(TYL, sl, {mood: 'tired', look: 'left', blink: sl + 1});
+            tag('TYLER, 19', 8, 22, sl - 0.15, PAL.led[1]);
+            return;
+          }
+          // his door: day 22
+          tylerDoor(sl, {cy: 162 - drift(sl, 4, 0.5), ky: 8});
+          P.ui.stamp({text: 'DAY 22', x: 3, y: 20, lt: sl + 0.02, col: PAL.red[3], shade: PAL.red[1], plate: PAL.cream[4]});
+          tag('IN THERE', 14, 42, sl - 0.2, PAL.ink);
+        },
+        towel(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('towel', /^HIS$/i, 1.2, 1) - 0.08]);
+          if (!n) {
+            tylerDoor(sl, {cx: 259, cy: 162 + Math.round(sm(sl / 1.1) * 2), ky: -4, zoom: 4});
+            P.add(SP.bathTowel(), HALL.tylerDoor.x, HALL.FLOOR + 4, {z: 1});
+            return;
+          }
+          P.view(ST.S, ST.purpleWin.x + 8, ST.purpleWin.y + 22 - drift(sl, 3, 0.8), 2, kick(sl, 0, 10));
+          P.night(ST.amb);
+          P.light(ST.purpleWin.x, ST.purpleWin.y + 6, 14, '#a050ff', 0.25);
+          P.snow({n: 26, speed: 10});
+        },
+        lsat(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('lsat', /^HE$/i, 1.93) - 0.08]);
+          if (!n) {
+            // Mom (zoom 1) with her portrait box above her head: the box never covers her face
+            P.view(DIN.S, 135 + drift(sl, 4, 2), 150, 1, kick(sl, 0, 6));
+            P.night(DIN.amb);
+            bustAt(MOM, MID, sl, {mood: 'happy', talk: sl - 0.15, arm: 'up', hold: 'book', blink: sl});
+            P.ui.say({who: 'MOM', face: MOM, mood: 'happy!', text: "He's studying for the LSAT!", lt: sl - 0.12, x: 4, w: 146, y: 46});
+            return;
+          }
+          P.view(TW.S, 90, 140 + drift(sl, 5, 3), 2, kick(sl, 0, 6));
+          P.night(TW.amb);
+          P.light(...W2(38, 104), 30, '#b070ff', 0.4);
+          bust2(TYL, sl, {mood: 'tired', blink: sl + 0.4});
+          const tOct = wordT('lsat', /^OCTOBER/i, 2.97) - wordT('lsat', /^HE$/i, 1.93);
+          if (sl < tOct) {
+            P.ui.stamp({text: 'DROP', x: 13, y: 20, lt: sl - 0.08, col: PAL.white, shade: PAL.cream[2], plate: PAL.red[2]});
+            P.ui.stamp({text: 'OUT', x: 19, y: 44, lt: sl - 0.2, col: PAL.white, shade: PAL.cream[2], plate: PAL.red[2]});
+          } else P.ui.stamp({text: 'OCT.', x: 15, y: 30, lt: sl - tOct, col: PAL.red[3], shade: PAL.red[1], plate: PAL.cream[4]});
+        },
+        router(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('router', /^WHO$/i, 1.61) - 0.08, wordT('router', /^TERABYTES/i, 2.03) - 0.08]);
+          if (n === 0) {
+            P.view(DIN.S, 190 - drift(sl, 6, 1.6), 150, 2, kick(sl, 0, 6));
+            P.night(DIN.amb);
+            bust2(DAD, sl, {mood: 'tired', arm: 'up', hold: 'phone', look: 'right', blink: sl + 0.5});
+            P.light(...W2(52, 76), 14, '#8ab0ff', 0.3);
+            return;
+          }
+          if (n === 1) {
+            P.view(DIN.S, 186, 150, 2, kick(sl, 0, 6));
+            P.night(DIN.amb);
+            bust2(DAD, 1, {mood: 'shock', arm: 'up', hold: 'phone'});
+            P.light(...W2(52, 76), 14, '#8ab0ff', 0.3);
+            P.ui.box({x: 2, y: 19, w: 73, h: 49, lt: sl, title: 'WI-FI'}, (g, t) => {
+              const k = cl((t - 0.1) / 0.3);
+              [
+                ['MOM', 0.05, PAL.green[3]],
+                ['DAD', 0.04, PAL.blue[3]],
+                ['YOU', 0.06, PAL.gold[3]],
+                ['TYLER', 0.12 + 0.88 * k, PAL.led[2]]
+              ].forEach(([nm, v, c], i) => {
+                const y = 3 + i * 10;
+                text(g, nm, 1, y, PAL.inkSoft);
+                g.r(31, y, 32, 7, PAL.cream[2]);
+                g.r(31, y, Math.max(1, Math.round(32 * v)), 7, c);
+                g.hl(31, 31 + Math.max(0, Math.round(32 * v) - 1), y, PAL.white);
+              });
+            });
+            return;
+          }
+          P.view(DIN.S, 190, 150, 2, kick(sl, 0, 6));
+          P.night(DIN.amb);
+          bust2(DAD, sl, {mood: 'shock', arm: 'up', hold: 'phone'});
+          emoteAt('!', 64, 66, sl - 0.06);
+          P.ui.stamp({text: '4 TB', x: 6, y: 26, lt: sl - 0.05, col: PAL.led[3], shade: PAL.led[1], plate: PAL.ink});
+          P.shake(sl < 0.25 ? 1 : 0);
+        },
+        fork(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('fork', /^DOWN/i, 0.47) - 0.04, wordT('fork', /^UPSTAIRS/i, 0.97) - 0.08]);
+          if (n === 0) {
+            // insert: three forks drop onto the plates
+            P.view(DIN.S, 140, 268, 2, kick(sl, 0, 6));
+            P.night(DIN.amb);
+            [14, 38, 62].forEach((x, i) => {
+              const t = Math.max(0, sl - i * 0.08);
+              const y = Math.min(96, 30 + Math.round(t * t * 700));
+              P.screen(HUGEFORK, x, y, {z: 3});
+              if (y >= 96) tag('CLINK', x - 16, 64 + i * 3, t - 0.3, PAL.grey[1]);
+            });
+            return;
+          }
+          if (n === 1) {
+            P.view(DIN.S, 135, 168 - drift(sl, 4, 0.9), 1, kick(sl, 0, 8));
+            P.night(DIN.amb);
+            bustAt(MOM, 42, sl, {mood: 'shock', look: 'right'});
+            bustAt(DAD, 112, sl - 0.06, {mood: 'shock', look: 'left'});
+            emoteAt('!', 64, 150, sl - 0.04);
+            emoteAt('!', 130, 150, sl - 0.1);
+            return;
+          }
+          tylerDoor(sl, {cy: 160, ky: 8});
+          P.shake(sl > 0.05 && sl < 0.9 ? 1 : 0);
+          P.ui.stamp({text: 'WHIRR', x: 9, y: 24, lt: sl - 0.08, col: PAL.purple[4], shade: PAL.purple[2], plate: PAL.ink});
+        },
+        glow(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('glow', /^PURPLE/i, 0.8) - 0.12, wordT('glow', /^LED$/i, 1.4) - 0.08, wordT('glow', /^RING$/i, 2.03) - 0.08, wordT('glow', /^THREE$/i, 2.36) - 0.08]);
+          if (n === 0) {
+            P.view(ST.S, ST.HERO.x + 78, 190, 1, kick(sl, -6, 0));
+            P.night(ST.amb);
+            P.light(ST.purpleWin.x, ST.purpleWin.y + 4, 14, '#a050ff', 0.3);
+            P.snow({n: 50});
+            return;
+          }
+          if (n === 1) {
+            P.view(ST.S, ST.purpleWin.x + 10, ST.purpleWin.y + 30, 2, kick(sl, 0, 8));
+            P.night(ST.amb);
+            P.light(ST.purpleWin.x, ST.purpleWin.y + 6, 14, '#a050ff', 0.3);
+            P.snow({n: 26, speed: 10});
+            return;
+          }
+          P.view(TW.S, 90, 140 + drift(lt - 1.3, 6, 2.4), 2, n === 2 ? kick(sl, 0, 8) : null);
+          P.night(TW.amb);
+          P.light(...W2(38, 104), 30, '#b070ff', 0.4);
+          if (n >= 3) {
+            P.screen(bigRing(22), MID2, 141 + rise(sl, 10), {z: -20});
+            P.light(...W2(38, 80), 22, '#fff4e8', 0.3);
+          }
+          bust2(TYL, n === 2 ? sl : 1, {mood: n >= 4 ? 'happy' : 'smile', look: n >= 4 ? undefined : 'left', blink: sl + 0.3, bob: n >= 4 ? Math.floor(T * 4) % 2 : undefined});
+          if (n >= 4)
+            [12, 38, 64].forEach((x, i) => {
+              const t = sl - i * 0.08;
+              if (t >= 0) P.screen(monitorBack(24, 16, {bright: true}), x, 132 + rise(t, 12), {z: 2});
+            });
+          P.shake(n >= 3 && sl < 0.12 ? 1 : 0);
+        },
+        // ---------------------------------------------------------------- the rest
+        // From the street, it's the best Christmas lights on the whole cul-de-sac.
+        street(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('street', /^BEST$/i, 0.94) - 0.08]);
+          P.night(ST.amb);
+          P.snow({n: 60});
+          P.light(ST.purpleWin.x, ST.purpleWin.y + 4, 14, '#a050ff', 0.3);
+          if (!n) {
+            // pan along the decked-out cul-de-sac, ending on his house
+            P.view(ST.S, Math.round(L(190, 300, sm(sl / 0.9))), 214, 1);
+            return;
+          }
+          // push in: his purple window wins
+          P.view(ST.S, ST.purpleWin.x + 6, ST.purpleWin.y + 30 - drift(sl, 4, 1.2), 2, kick(sl, 0, 10));
+          P.light(ST.purpleWin.x, ST.purpleWin.y + 6, 14, '#a050ff', 0.3);
+          const d = popY(sl - 0.15);
+          if (d !== null) P.screen(STAR, 66, 30 + d, {z: 6});
+          tag('BEST LIGHTS', 1, 22, sl - 0.3, PAL.gold[1]);
+        },
+        // Wait. The HOA has a Christmas lights contest. First prize, five hundred bucks.
+        hoa(lt, f, T) {
+          const [n0, sl] = sub(lt, [wordT('hoa', /^THE$/i, 0.35) - 0.08, wordT('hoa', /^CONTEST/i, 1.49) - 0.08, wordT('hoa', /^FIRST$/i, 2.31) - 0.08]);
+          const n = n0 >= 2 ? n0 - 1 : n0, beat2 = n0 === 2;
+          if (!n) {
+            // you get an idea
+            P.view(HALL.S, 150, 150, 2, kick(sl, 0, 6));
+            P.night(HALL.amb);
+            bust2(YOU, sl, {mood: 'shock', look: 'right'});
+            emoteAt('!', 62, 66, sl);
+            return;
+          }
+          if (n === 2) {
+            // first prize: punch in on her, the money pops
+            P.view(ST.S, 130 + drift(sl, 5, 1.4), 170, 2, kick(sl, 0, 8));
+            P.night(ST.amb);
+            P.snow({n: 24, speed: 10});
+            bust2(HOA, sl, {mood: 'happy', talk: sl - 0.1, arm: 'up', hold: 'clipboard', blink: sl});
+            P.ui.stamp({text: '$500', x: 15, y: 24, lt: sl - 0.05, col: PAL.gold[3], shade: PAL.gold[1], plate: PAL.green[1]});
+            return;
+          }
+          // the HOA lady and her contest sign, on the snowy street
+          P.view(ST.S, (beat2 ? 132 : 120) + drift(sl, 6, 2), beat2 ? 192 : 200, 1, kick(sl, beat2 ? -6 : 0, 8));
+          if (beat2) emoteAt('!', MID + 26, 150, sl - 0.05);
+          P.night(ST.amb);
+          P.snow({n: 40, speed: 12});
+          P.screen(SP.contestSign(['HOLIDAY LIGHTS', 'CONTEST', '1ST PRIZE $500']), MID, 120 + rise(sl, 10), {z: -5});
+          bustAt(HOA, MID, n === 1 ? sl : 1, {mood: n === 2 ? 'happy' : 'smile', talk: sl - 0.1, arm: 'up', hold: 'clipboard', blink: sl});
+        },
+        // So you, a supportive older sibling, enter his window.
+        enter(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('enter', /^ENTER$/i, 1.48) - 0.08]);
+          if (!n) {
+            P.view(HALL.S, 150, 150, 2, kick(sl, 0, 6));
+            P.night(HALL.amb);
+            bust2(YOU, sl, {mood: 'happy', arm: 'phone', blink: sl});
+            P.light(...W2(38, 104), 18, '#8ab0ff', 0.25);
+            return;
+          }
+          // the entry form: his window is the photo; SUBMIT on "window"
+          P.view(HALL.S, 150, 150, 1);
+          P.night(HALL.amb);
+          P.fade(0.55, PAL.night[0]);
+          const tw = wordT('enter', /^WINDOW/i, 1.74) - wordT('enter', /^ENTER$/i, 1.48);
+          ui(g => SP.phoneForm(g, 24, 34 - rise(sl, 12), sl + 1.4, {submitAt: 1.4 + tw}));
+        },
+        // He wins by a landslide. The Hendersons' inflatable Grinch never stood a chance.
+        win(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('win', /^THE$/i, 1.23) - 0.08]);
+          if (!n) {
+            P.view(DIN.S, 135, 150, 1, kick(sl, 0, 8));
+            P.night(DIN.amb);
+            bustAt(MOM, 42, sl, {mood: 'happy', arm: 'up', hold: 'trophy'});
+            bustAt(DAD, 114, sl - 0.06, {mood: 'happy', arm: 'up', hold: 'point', look: 'right'});
+            ui((g, B) => SP.confetti(g, B, sl, 46));
+            P.ui.stamp({text: '1ST PLACE', x: Math.round((SAFE_W - 106) / 2), y: 48, lt: sl - 0.05, col: PAL.gold[3], shade: PAL.gold[1], plate: PAL.red[2]});
+            tag('TYLER WINS!', 38, 76, sl - 0.3, PAL.led[1]);
+            return;
+          }
+          // next door: the inflatable grump sags and folds
+          const k = cl((sl - 0.35) / 1.1);
+          P.view(ST.S, 474, 282 - drift(sl, 4, 1.5), 2, kick(sl, 0, 6));
+          P.night(ST.amb);
+          P.snow({n: 24, speed: 10});
+          P.add(SP.inflatable(k), 468, 296, {sh: 34});
+          P.light(468, 296, 18, '#ffcf8a', 0.25);
+          tag('HENDERSONS', 2, 22, sl - 0.1, PAL.green[1]);
+          if (k > 0.25) tag('PFFFT', 14, 40, sl - 0.6, PAL.grey[1]);
+          emoteAt('sweat', 54, 40 + Math.round(k * 30), sl - 0.5);
+        },
+        // Aunt Deb posts it on Facebook. "So proud of Tyler. He works so hard in there."
+        deb(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('deb', /^SO$/i, 1.29) - 0.08]);
+          if (!n) {
+            P.view(DIN.S, 120, 150, 2, kick(sl, 0, 6));
+            P.night(DIN.amb);
+            bust2(DEB, sl, {mood: 'happy', arm: 'phone', blink: sl + 0.4});
+            P.light(...W2(38, 104), 18, '#8ab0ff', 0.25);
+            emoteAt('heart', 62, 64, sl - 0.4);
+            return;
+          }
+          P.view(DIN.S, 120, 150 + drift(sl, 4, 1.5), 1, kick(sl, 0, 6));
+          P.night(DIN.amb);
+          bustAt(DEB, MID, sl, {mood: 'happy', arm: 'phone', talk: sl});
+          ui(g => SP.postCard(g, 4, 40, sl, {name: 'DEB K.', lines: ['SO PROUD OF TYLER [trophy][heart]', 'HE WORKS SO HARD IN', 'THERE!!'], likes: 212}));
+        },
+        // Then Channel Five wants to film the display. From the inside.
+        news(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('news', /^FROM$/i, 1.66) - 0.08]);
+          if (!n) {
+            // live in front of the house: the van behind her, his purple window above
+            P.view(ST.S, ST.HERO.x + 96, 222 + drift(sl, 4, 1.6), 1, kick(sl, 0, 8));
+            P.night(ST.amb);
+            P.snow({n: 40});
+            P.light(ST.purpleWin.x, ST.purpleWin.y + 4, 14, '#a050ff', 0.3);
+            P.add(SP.newsVan(), ST.HERO.x + 128, 338);
+            bustAt(REP, MID - 6, sl, {mood: 'smile', talk: sl - 0.1, arm: 'up', hold: 'mic', blink: sl});
+            ui(g => SP.lowerThird(g, 4, 128, 140, sl - 0.2, {title: 'LOCAL TEEN WINS', sub: 'CH 5 NEWS'}));
+            return;
+          }
+          // "From the inside." she points up at his window
+          P.view(ST.S, ST.purpleWin.x - 30, ST.purpleWin.y + 70, 2, kick(sl, 0, 8));
+          P.night(ST.amb);
+          P.snow({n: 20, speed: 10});
+          P.light(ST.purpleWin.x, ST.purpleWin.y + 6, 14, '#a050ff', 0.3);
+          bust2(REP, sl, {mood: 'happy', arm: 'up', hold: 'point', look: 'right', dx: -6});
+          emoteAt('!', 58, 64, sl - 0.15);
+        },
+        // The reporter knocks. The fan gets louder.
+        knock(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('knock', /^THE$/i, 0.96, 1) - 0.08]);
+          tylerDoor(sl, {cy: 160, ky: n ? 0 : 8, fast: n === 1});
+          const knocks = [0.08, 0.36, 0.64];
+          const up = !n && knocks.some(k => lt >= k && lt < k + 0.14);
+          P.char(REP, 240, 184, {dir: 'up', arm: up ? 'up' : 'down'});
+          P.char(CAM, 214, 192, {dir: 'up', hold: CAMERA});
+          if (!n) knocks.forEach((k, i) => tag('KNOCK', 6 + i * 6, 22 + i * 16, lt - k, PAL.wood[2]));
+          else {
+            P.shake(2);
+            P.ui.stamp({text: 'WHIRRR', x: 3, y: 26, lt: sl - 0.05, col: PAL.purple[4], shade: PAL.purple[2], plate: PAL.ink});
+          }
+        },
+        // Tyler opens the door for the first time since Thanksgiving. He's in a Snuggie.
+        open(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('open', /^HE'S$/i, 2.02) - 0.08]);
+          if (!n) {
+            tylerDoor(sl, {cy: 166 + drift(sl, -4, 1.5), ky: 8});
+            const opened = sl > 0.35;
+            if (opened) {
+              P.add(DOORWAY, HALL.tylerDoor.x, HALL.FLOOR - 0.5, {z: -0.5});
+              P.char(TSNUG, HALL.tylerDoor.x, HALL.FLOOR + 1, {dir: 'down', mood: 'tired'});
+              P.light(HALL.tylerDoor.x, HALL.FLOOR + 6, 20, '#b060ff', 0.4);
+            }
+            P.char(REP, 226, 196, {dir: 'up', emote: opened ? '!' : undefined, emoteT: sl - 0.45});
+            P.char(CAM, 274, 200, {dir: 'up', hold: CAMERA});
+            if (opened) tag('DAY 31', 6, 22, sl - 0.5, PAL.red[2]);
+            return;
+          }
+          // the reveal: hood up, buffalo plaid, sleeves
+          P.view(HALL.S, 236, 150, 2, kick(sl, 0, 8));
+          P.night(HALL.amb);
+          P.light(...W2(38, 70), 30, '#b060ff', 0.35);
+          bust2(TSNUG, sl, {mood: 'tired', blink: sl + 0.6});
+          tag('SNUGGIE', 10, 22, sl - 0.3, PAL.red[2]);
+        },
+        // The cameraman walks in. Channel Five cuts to weather.
+        cut(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('cut', /^CHANNEL$/i, 1.22) - 0.08]);
+          if (!n) {
+            tylerDoor(sl, {cy: 168, ky: 6});
+            P.add(DOORWAY, HALL.tylerDoor.x, HALL.FLOOR - 0.5, {z: -0.5});
+            P.light(HALL.tylerDoor.x, HALL.FLOOR + 6, 20, '#b060ff', 0.4);
+            const y = Math.round(L(214, 156, cl(sl / 1.05)));
+            P.char(CAM, HALL.tylerDoor.x, y, {dir: 'up', walk: T, hold: CAMERA});
+            P.char(REP, 222, 200, {dir: 'up', mood: 'shock'});
+            return;
+          }
+          // hard cut: the weather
+          P.view(WXS, 90, 160, 1);
+          ui((g, B) => SP.weatherCard(g, B, sl, {temp: '31°', line: 'FLURRIES OVERNIGHT', ticker: "WE'LL BE RIGHT BACK"}));
+          ui((g, B) => {
+            const s = bust(WX, {mood: Math.floor(sl * 7) % 2 ? 'happy' : 'talk', arm: 'up', hold: 'point'});
+            g.ctx.drawImage(s.c, 108 - s.ax, BUST_Y + rise(sl, 8) - s.ay);
+          });
+          if (sl < 0.08) P.fade(1, PAL.white);
+        },
+        // Next Christmas, the HOA retires the trophy. They call it the Tyler. Nobody touches it.
+        end(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('end', /^THE$/i, 0.6) - 0.08, wordT('end', /^THEY$/i, 2.04) - 0.08, wordT('end', /^NOBODY$/i, 3.0) - 0.08]);
+          const PX = ST.HERO.doorX,
+            PY = 322;
+          const plinthScene = (sign = true) => {
+            P.add(SP.plinth('THE TYLER'), PX, PY);
+            for (const [x, y] of [
+              [PX - 26, PY + 6],
+              [PX + 26, PY + 6]
+            ])
+              P.add(SP.stanchion(), x, y);
+            P.add(SP.ropeSprite(52), PX - 26, PY - 12, {z: 7});
+            if (sign) P.add(SP.noTouch(), PX - 30, PY - 40);
+          };
+          P.night(ST.amb);
+          P.snow({n: 70, speed: 18});
+          if (n === 0) {
+            P.view(ST.S, ST.HERO.x + 78, 200, 1, kick(sl, 0, 8));
+            P.ui.stamp({text: 'A YEAR LATER', x: Math.round((SAFE_W - 142) / 2), y: 60, lt: sl - 0.05, col: PAL.white, shade: PAL.snow[2], plate: PAL.green[1]});
+            return;
+          }
+          plinthScene(n < 3);
+          if (n === 1) {
+            P.view(ST.S, PX - 6, PY - 16 - drift(sl, 6, 1.4), 2, kick(sl, 0, 8));
+            P.char(HOA, PX + 34, PY + 2, {dir: 'left'});
+            return;
+          }
+          if (n === 2) {
+            // the plaque, close
+            P.view(ST.S, PX - 6, PY - 18 - drift(sl, 4, 0.9), 2, kick(sl, 0, 6));
+            return;
+          }
+          // nobody touches it: a kid edges up, grandpa keeps back (zoom 2, whole plaque in frame)
+          P.view(ST.S, PX + 15, PY - 16 - drift(sl, 4, 1.2), 2, kick(sl, 0, 8));
+          P.char(KID, PX + 34, PY + 12, {dir: 'left', emote: '?', emoteT: sl - 0.25});
+          P.char(GPA, PX + 47, PY + 6, {dir: 'left', mood: 'shock', emote: '!', emoteT: sl - 0.45});
+          tag('DO NOT TOUCH', 4, 22, sl - 0.1, PAL.red[2]);
+        }
+      };
+      await P.run(shots, {
+        after() {
+          if (showSafe)
+            P.draw(
+              (g, toS, B) => {
+                const k = B.w / 180;
+                g.hl(0, B.w - 1, Math.round(37 * k), '#ff0000');
+                g.hl(0, B.w - 1, Math.round(240 * k), '#ff0000');
+                g.vl(Math.round(153 * k), 0, B.h - 1, '#ff0000');
+              },
+              {ui: true}
+            );
+        }
+      });
+    </script>
+  </body>
+</html>

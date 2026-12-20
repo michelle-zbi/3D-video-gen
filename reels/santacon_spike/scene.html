@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+  <head><meta charset="utf-8" /></head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      // santacon_spike: style test. Background = a still from the slop-newyork Manhattan project (3rd Ave at E 34th, looking uptown),
+      // foreground = our characters + Polyfork Santas, camera matched to the plate camera.
+      import {createReel} from '/reelkit/engine.js';
+      import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+      import {loadAsset} from '/assets/assets.js';
+
+      const E = await createReel({story: 'santacon_spike', look: 'day', seed: 7});
+      const {THREE, V, cam, put, SKIN, scene, face} = E;
+      // plate camera (metres, slop-newyork frame)
+      const PC = {pos: [623, 1.9, 688], look: [621, 7, 560], fov: 50}, ORIGIN = [621.9, 0, 668];
+      const tex = await new THREE.TextureLoader().loadAsync('/reels/santacon_spike/plates/street.png');
+      tex.colorSpace = THREE.SRGBColorSpace; scene.background = tex; scene.fog.near = 1e5; scene.fog.far = 1e6;
+      // shadow catcher instead of a ground
+      const catcher = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.ShadowMaterial({opacity: 0.38}));
+      catcher.rotation.x = -Math.PI / 2; catcher.receiveShadow = true; scene.add(catcher);
+
+      const mk = o => E.makeChar({skin: SKIN.YEL, hair: 'none', shirt: 0xc8102e, pants: 0xc8102e, sleeves: true, ...o});
+      const HERO = [mk({}), mk({skin: SKIN.TAN}), mk({skin: SKIN.PALE})];
+      const H = new THREE.Box3().setFromObject(HERO[0].root).getSize(new THREE.Vector3()).y, K = H / 1.75; // studs per metre
+      const W2 = (mx, mz) => [(mx - ORIGIN[0]) * K, (mz - ORIGIN[2]) * K];
+      for (const c of HERO) { // quick stand-in Santa hat + beard (the real kit comes later)
+        const red = new THREE.MeshStandardMaterial({color: 0xc8102e, roughness: 0.8}), white = new THREE.MeshStandardMaterial({color: 0xffffff, roughness: 0.9});
+        const hat = new THREE.Mesh(new THREE.ConeGeometry(0.6, 1.0, 16), red); hat.position.set(0, 1.12, -0.05); hat.rotation.z = -0.18;
+        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.78, 0.26, 16), white); brim.position.set(0, 0.66, 0);
+        const pom = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8), white); pom.position.set(0.16, 1.62, -0.05);
+        const beard = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.42, 0.25), white); beard.position.set(0, -0.6, 0.62);
+        for (const m of [hat, brim, pom, beard]) { m.castShadow = true; c.headGroup.add(m); }
+      }
+      // Polyfork Santas as the crowd
+      const CROWD = [];
+      let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      for (let i = 0; i < 70; i++) {
+        const g = await loadAsset(THREE, GLTFLoader, 'polyfork/santa-base', {height: H * (0.95 + rnd() * 0.1), keepMaterials: true});
+        const mz = 664 - 8 - rnd() * 110, mx = 621.9 + (rnd() - 0.5) * 17;
+        const [x, z] = W2(mx, mz); g.position.set(x, 0, z); g.rotation.y = (rnd() - 0.5) * 1.2; scene.add(g); CROWD.push(g);
+        const clip = (g.userData.animations || []).find(a => a.name === 'Idle'); if (clip) { const mx2 = new THREE.AnimationMixer(g.userData.model); mx2.clipAction(clip).play(); mx2.setTime(rnd() * clip.duration); }
+      }
+      const shots = {
+        good() {
+          const P = [[619.4, 676.5], [622.2, 675.0], [625.0, 677.0]];
+          HERO.forEach((c, i) => { const [x, z] = W2(...P[i]); put(c, x, z, 0); face(c, ['grin', 'shock', 'smile'][i]); });
+          const cp = PC.pos, cl = PC.look;
+          cam(V((cp[0] - ORIGIN[0]) * K, cp[1] * K, (cp[2] - ORIGIN[2]) * K), V((cl[0] - ORIGIN[0]) * K, cl[1] * K, (cl[2] - ORIGIN[2]) * K), PC.fov);
+          const [tx, tz] = W2(622, 650); E.sun.target.position.set(tx, 0, tz); E.sun.position.set(tx + 110, 190, tz - 60);
+          Object.assign(E.sun.shadow.camera, {left: -150, right: 150, top: 150, bottom: -150, near: 1, far: 600}); E.sun.shadow.camera.updateProjectionMatrix();
+        }
+      };
+      for (const k of ['tiny', 'blocked', 'blend', 'outlined', 'reveal', 'offscreen', 'nosubject']) shots[k] = shots.good;
+      await E.run(shots);
+    </script>
+  </body>
+</html>

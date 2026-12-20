@@ -96,6 +96,8 @@ Check any set or prop on its own: `reelkit/set_preview.sh <set> [out.png] [call=
 - `chars/santa.js`: `makeSanta`, `makeMrsClaus` (glossy black trousers), `addSantaHat`, and `makeSantaCrowd(E, {count})` (instanced box
   Santas, thousands; `layout(fn)` once, `show(T, {n, bob, turn, sway, dx, dz, fn})` per frame).
 
+- `props/sandworm.js` (reels/dunesday, 2026-12-17): `makeSandworm(E, {n, r, seg, taper})` → `pose(pts, {open})` / `along(curve)`, ridged segments + three-petal toothed mouth (giant worm or tiny heads); `makeWormBucket` (two-headed popcorn tub, `aim(target, k, T)`), `makeThumperBucket` (`thump(T)` returns 1 on impact).
+
 ## Cast options (`reelkit/cast.js`)
 Characters are options, not a fixed family: a reel picks the ones it needs, renames them and restyles them
 (skin, hair, outfit, colours) through `opts`. Nothing about one reel's family carries into the next unless the script wants it.

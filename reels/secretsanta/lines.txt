@@ -1,0 +1,15 @@
+# audience: general | format: 2nd-person escalation chain | event: office-party week, post Mon Dec 21 | ~44 s | style: 3D (holiday_party.js office theme)
+# runner: the CVS candle "Winter Balsam" ($14.99, receipt still in the bag) | twist: Kevin has the security footage | ending echoes the hook (Secret Santa, Kevin)
+hook|It's the office holiday party. Twenty-five-dollar Secret Santa. You drew Kevin from IT.
+kevin|Nobody knows Kevin. His Slack status has said "heads down" since 2022.
+cvs|So you, a busy professional, grab a candle from the CVS downstairs. "Winter Balsam." Fourteen ninety-nine.
+room|The party's in conference room 4B. Foil trays. A Costco cake that says "Happy Retirement, Linda." Linda didn't retire.
+open|Kevin opens your candle. He says "thanks" like a fucking hostage.
+give|Then Kevin hands his gift to Priya from Accounts Payable.
+cat|It's an oil painting of Priya's dead cat. Commissioned. From one photo she posted in 2019.
+cry|Priya cries. HR cries. The VP of Sales cries, and he hasn't felt anything since 2008.
+who|Then someone asks, "Wait. Who had Kevin?"
+turn|Forty people look at the candle. It's still in the CVS bag. With the receipt.
+slack|By Monday there's a Slack channel called "justice for Kevin." Two hundred members. Kevin isn't in it.
+next|Next December, Kevin draws you.
+end|It's an oil painting. Of you, at the CVS, buying the candle. From the security footage.

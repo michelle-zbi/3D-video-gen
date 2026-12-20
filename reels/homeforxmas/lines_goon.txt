@@ -1,0 +1,18 @@
+# audience: general | format: 2nd-person escalation chain (FORMATS #3), post today Fri Dec 18, ~46 s
+# runner: Tyler's room (towel, fan, purple glow) | fake logic: from the street it looks like Christmas lights | twist: the goon cave wins the HOA lights contest, Channel Five goes inside | never says the word; innuendo by suggestion only | ending: the trophy nobody touches
+hook|You're home for Christmas, and your nineteen-year-old brother hasn't left his room since Thanksgiving.
+towel|There's a towel under his door. His blinds are taped shut.
+lsat|Mom says he's studying for the LSAT. He dropped out of community college in October.
+router|At dinner, Dad opens the Wi-Fi app. "Who used four terabytes this month?"
+fork|Every fork goes down. Upstairs, a fan turns on.
+glow|That night, his window glows purple. LED strips, a ring light, three monitors.
+street|From the street, it's the best Christmas lights on the whole cul-de-sac.
+hoa|Wait. The HOA has a Christmas lights contest. First prize, five hundred bucks.
+enter|So you, a supportive older sibling, enter his window.
+win|He wins by a landslide. The Hendersons' inflatable Grinch never stood a chance.
+deb|Aunt Deb posts it on Facebook. "So proud of Tyler. He works so hard in there."
+news|Then Channel Five wants to film the display. From the inside.
+knock|The reporter knocks. The fan gets louder.
+open|Tyler opens the door for the first time since Thanksgiving. He's in a Snuggie.
+cut|The cameraman walks in. Channel Five cuts to weather.
+end|Next Christmas, the HOA retires the trophy. They call it the Tyler. Nobody touches it.

@@ -1,0 +1,14 @@
+# audience: general | format: 2nd-person escalation chain | event: post Fri Dec 25, 8-9 a.m. | ~42 s | style: 2D pixel (pitch)
+# runner: the same CVS candle from secretsanta (each reel stands alone) | fake logic: one-at-a-time + Mom filming = nobody leaves till March | ending: the dog returns it
+hook|It's Christmas morning. Mom says we open presents one at a time. So she can film. Vertically.
+coffee|Dad's been up since four. He made one pot of coffee and has told everyone about it.
+grandma|Grandma goes first. Everybody gets a twenty-five-dollar Target gift card. Even the dog.
+fryer|Dad gives Mom an air fryer. He explains how it works. She's had an air fryer since 2019.
+bro|Your brother hands you a gift bag. Inside: a candle. "Winter Balsam." The CVS receipt is still in the bag.
+logic|Wait. One present at a time, and Mom films every one. Nobody is leaving this fucking room until March.
+plan|So you, a person with plans tonight, re-gift the candle. Instantly.
+chain|Your cousin re-gifts it to Aunt Deb. Deb to Grandma. Grandma to the dog. It's a sport now.
+fast|By ten, the whole family is speed re-gifting. Mom can't keep up. She switches to horizontal.
+fb|Mom's video is four hours long. It's on Facebook. Uncut.
+deb|Aunt Deb watches the whole thing twice. Comments, "who got the candle??"
+end|The dog got the candle. The dog has the receipt. The dog returns it to CVS. Fourteen ninety-nine.

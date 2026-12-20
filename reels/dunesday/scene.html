@@ -1,0 +1,749 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      // dunesday: "It's Dunesday, and the guy you're seeing got you seats at Lincoln Square in seventy fucking millimeter." (audience: general)
+      // Hook on a plate of the real Upper West Side (reelkit/plate.mjs). Everything else: one IMAX auditorium (kit room parts,
+      // KayKit armchairs as recliners) and the inside of the worm. Worm + buckets: reelkit/props/sandworm.js (hand-built, searched first).
+      import {createReel} from '/reelkit/engine.js';
+      import {makeShotKit} from '/reelkit/shots.js';
+      import {castOption} from '/reelkit/cast.js';
+      import {makePlates} from '/reelkit/sets/plate.js';
+      import {textPanel} from '/reelkit/sets/station.js';
+      import {makeParticles} from '/reelkit/look/particles.js';
+      import {makeSandworm, makeWormBucket, makeThumperBucket} from '/reelkit/props/sandworm.js';
+
+      const HI = /^(DUNESDAY,?|LINCOLN|SEVENTY|MILLIMETER\.?|APRIL|FOUR|DUNE\.?|SIX|CARHARTT|ONE-FORTY-THREE|BOOKS,?|FORTY-DOLLAR|DOUBLE|SANDWORM|SHARING\.?"?|WORM\.?|WARM\.?|BUTTERY\.?|BLINK\.?|RHYTHM\.?|THUMPER|LAP\.?|FLAWLESS\.?|ROW|G|SCREEN\.?|CLAPS\.?|4D\.?|NINE-FIFTY|STUBHUB\.?|BEANIE|BAD\.?|LETTERBOXD\.?|FIVE|STARS\.?|VILLENEUVE|FUCKING|FUCK\.?)$/i;
+      const E = await createReel({story: 'dunesday', look: 'night', seed: 1218, camfx: {whip: 0.2}, captions: {style: 'caps', hi: HI}});
+      const {THREE, scene, V, cam, fr, put, face, box, rbox, mesh, M, mood, hp, OV} = E;
+      const SK = makeShotKit(E), {sub, wordT} = SK;
+      SK.scriptCaptions(HI, {map: {'NINE-FIFTY': '$950', 'FORTY-DOLLAR': '$40', 'ONE-FORTY-THREE': '1.43', '143': '1.43'}});
+      const PI = Math.PI, sm = x => ((x = Math.min(1, Math.max(0, x))), x * x * (3 - 2 * x));
+      const hide = (...o) => (o.forEach(x => x.parent || scene.add(x)), E.transient(...o));
+      const PX = makeParticles(E);
+
+      // ---------- the street (plate): Broadway at 68th
+      const PL = await makePlates(E, {story: 'dunesday', origin: [-1190, -2090], only: ['ls']});
+      const atS = (c, mx, mz, ry = 0) => (put(c, ...PL.W(mx, mz), ry), PL.contact(c), c);
+
+      // ---------- cast
+      const YOU = castOption(E, 'girlfriend', {outfit: 'cardigan', hairColor: 0x3a2416, col: {cardigan: 0x2e2e36, shirt: 0xf2efe8, pants: 0x34507a}, name: 'you'});
+      const DATE = castOption(E, 'boyfriend', {outfit: 'hoodie', skin: 'PALE', hairColor: 0x6a4a2a, col: {hoodie: 0x4a5442, pants: 0x3c3a36}, glasses: true, name: 'your date'});
+      // the brown work beanie (a gag layer on his head, as in reels/thermo)
+      const BEANIE = new THREE.Group();
+      DATE.headGroup.add(BEANIE);
+      {
+        const bm = M(0x9a6a32, {roughness: 0.95});
+        rbox(1.66, 0.75, 1.64, bm, BEANIE, 0, 0.72, -0.02, 0.3);
+        rbox(1.72, 0.34, 1.7, M(0x86592a, {roughness: 0.95}), BEANIE, 0, 0.42, -0.02, 0.12);
+        rbox(0.34, 0.26, 0.05, M(0x1e1c1a), BEANIE, 0.0, 0.44, 0.87, 0.04); // the square patch
+      }
+      E.outline(BEANIE);
+      const SKINS = [E.SKIN.TAN, E.SKIN.PALE, E.SKIN.BRN, E.SKIN.YEL];
+      const EXTRA = Array.from({length: 12}, (_, i) =>
+        E.makeChar({skin: SKINS[i % 4], hair: ['short', 'bob', 'buzz', 'long', 'messy', 'curly'][i % 6], shirt: [0x6a2a2a, 0x2a4a6a, 0x3a5a3a, 0x5a4a6a, 0x8a6a3a, 0x2a2a2a][i % 6], pants: 0x23262e, sleeves: true})
+      );
+      const STUB = castOption(E, 'neighbor_man', {skin: 'PALE', col: {hoodie: 0x1f3a6b}, glasses: true, name: 'the StubHub guy'});
+
+      // ---------- the auditorium (IMAX, Lincoln Square): screen on -z, rows rising toward +z, audience faces -z
+      const TX = 3000, ROWS = 8, COLS = 12, SX = 3.7, RZ = 4.8, RY = 1.55, Z0 = -6;
+      const rowZ = r => Z0 + r * RZ, rowY = r => r * RY, colX = c => TX + (c - (COLS - 1) / 2) * SX;
+      const AUD = new THREE.Group();
+      scene.add(AUD);
+      const wallM = M(0x15161f, {roughness: 0.95}), carpet = M(0x2a1b24, {roughness: 1});
+      box(80, 1, 110, carpet, AUD, TX, -0.5, 5);
+      box(80, 1, 110, M(0x0d0e14), AUD, TX, 44, 5).castShadow = false; // ceiling
+      for (const s of [-1, 1]) box(1, 46, 110, wallM, AUD, TX + s * 40, 22, 5); // side walls
+      box(80, 46, 1, wallM, AUD, TX, 22, 60); // back wall (behind the last row)
+      // screen wall with a cut-out: the void behind the screen is where the worm comes from
+      const SW = 46, SH = 32, SY = 4 + SH / 2, SZ = -44;
+      box((80 - SW) / 2, 46, 1, wallM, AUD, TX - (SW / 2 + (80 - SW) / 4), 22, SZ - 0.6);
+      box((80 - SW) / 2, 46, 1, wallM, AUD, TX + (SW / 2 + (80 - SW) / 4), 22, SZ - 0.6);
+      box(SW, 4, 1, wallM, AUD, TX, 2, SZ - 0.6);
+      box(SW, 46 - SH - 4, 1, wallM, AUD, TX, SH + 4 + (46 - SH - 4) / 2, SZ - 0.6);
+      box(SW + 10, 46, 1, M(0x050507), AUD, TX, 22, SZ - 40); // far wall of the void
+      // risers + recliners (KayKit armchair recoloured cinema red)
+      const red = M(0x9c1820, {roughness: 0.75});
+      for (let r = 0; r < ROWS; r++) {
+        if (r) box(COLS * SX + 6, rowY(r), RZ, carpet, AUD, TX, rowY(r) / 2, rowZ(r) + 0.6);
+        for (let c = 0; c < COLS; c++) {
+          const ch = await E.at(AUD, 'kaykit/furniture-bits/armchair', {width: 3.3}, colX(c), rowY(r) + 0.02, rowZ(r) + 0.4);
+          ch.rotation.y = PI;
+          ch.traverse(o => o.isMesh && (o.material = red));
+        }
+        // row letter on the aisle end
+        textPanel(E, AUD, ['ABCDEFGH'[r]], {w: 1.3, h: 1.3, x: colX(0) - 3.6, y: rowY(r) + 1.6, z: rowZ(r) - 1.6, ry: PI, bg: '#111', fg: '#ffcf5a', font: 'bold 700px Arial', glow: 2});
+      }
+      const SEATH = 1.55; // seat surface above the riser (checked in stills)
+      const seatP = (r, c) => V(colX(c), rowY(r) + SEATH, rowZ(r));
+      // dark silhouettes (head + shoulders) in the seats nobody real sits in
+      const SIL = new THREE.Group();
+      AUD.add(SIL);
+      const silM = M(0x0b0b10, {roughness: 1});
+      const REAL = new Set(); // 'r,c' of seats used by real characters
+      const CAST_SEATS = {you: [6, 5], date: [6, 6], stub: [3, 4], extras: [[6, 3], [6, 4], [6, 7], [6, 8], [5, 4], [5, 5], [5, 6], [5, 7], [7, 5], [7, 6], [4, 6], [3, 5]]};
+      [CAST_SEATS.you, CAST_SEATS.date, CAST_SEATS.stub, ...CAST_SEATS.extras].forEach(([r, c]) => REAL.add(r + ',' + c));
+      const SILS = [];
+      for (let r = 0; r < ROWS; r++)
+        for (let c = 0; c < COLS; c++) {
+          if (REAL.has(r + ',' + c) || E.hash(r * 31 + c * 7) < 0.18) continue;
+          const s = new THREE.Group();
+          SIL.add(s);
+          const p = seatP(r, c);
+          s.position.set(p.x, p.y, p.z);
+          rbox(2.2, 2.4, 1.2, silM, s, 0, 1.6, 0, 0.3);
+          rbox(1.4, 1.4, 1.3, silM, s, 0, 3.5, 0, 0.3);
+          SILS.push({s, r, c});
+        }
+      // the screen: a desert in 1.43:1, and a torn version
+      const desert = torn =>
+        E.cv(1024, 712, (g, W, H) => {
+          const sky = g.createLinearGradient(0, 0, 0, H * 0.6);
+          sky.addColorStop(0, '#f0a868');
+          sky.addColorStop(1, '#f8dcae');
+          g.fillStyle = sky;
+          g.fillRect(0, 0, W, H);
+          g.fillStyle = '#fff4d8';
+          g.beginPath();
+          g.arc(W * 0.7, H * 0.28, 46, 0, 7);
+          g.fill();
+          const layers = [['#e2a66a', 0.5, 30], ['#d08a4e', 0.62, 40], ['#b8703a', 0.76, 55], ['#9a5a2c', 0.9, 40]];
+          for (const [col, y, a] of layers) {
+            g.fillStyle = col;
+            g.beginPath();
+            g.moveTo(0, H);
+            for (let x = 0; x <= W; x += 8) g.lineTo(x, H * y + Math.sin(x / (90 + a) + a) * a + Math.sin(x / 37) * 6);
+            g.lineTo(W, H);
+            g.fill();
+          }
+          // a tiny worm far off, and a figure on a dune
+          g.fillStyle = '#6a3a1c';
+          g.beginPath();
+          g.ellipse(W * 0.25, H * 0.5, 30, 60, -0.3, 0, 7);
+          g.fill();
+          g.fillRect(W * 0.6, H * 0.6 - 26, 6, 26);
+          if (torn) {
+            g.globalCompositeOperation = 'destination-out';
+            g.beginPath();
+            const cx = W * 0.5, cy = H * 0.52;
+            for (let i = 0; i <= 40; i++) {
+              const a = (i / 40) * Math.PI * 2, rr = (i % 2 ? 0.62 : 0.8) * H * 0.36 * (0.9 + 0.2 * Math.sin(i * 7.1));
+              g.lineTo(cx + Math.cos(a) * rr * 1.15, cy + Math.sin(a) * rr);
+            }
+            g.fill();
+            g.globalCompositeOperation = 'source-over';
+          }
+        });
+      const TEX = {ok: desert(false), torn: desert(true)};
+      const SCREEN = mesh(new THREE.PlaneGeometry(SW - 1, SH - 1), new THREE.MeshBasicMaterial({map: TEX.ok, toneMapped: false, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide}), AUD, TX, SY, SZ, false);
+      const IMAXSIGN = textPanel(E, AUD, ['IMAX 70MM'], {w: 9, h: 1.6, x: TX - 30, y: 34, z: SZ + 0.2, bg: '#0a0a0e', fg: '#4ab8ff', font: 'bold 160px Arial', glow: 2.2});
+      void IMAXSIGN;
+      for (const s of [-1, 1]) for (let i = 0; i < 4; i++) E.glow(AUD, TX + s * 39.3, 10 + (i % 2) * 6, -20 + i * 18, 1.2);
+      const audLight = (k = 1, scr = 1) => {
+        mood('night');
+        E.hemi.intensity = 0.35 * k;
+        E.sun.intensity = 0.12 * k;
+        scene.background = new THREE.Color(0x05050a);
+        E.lights({p: V(TX, SY, SZ + 14), i: 260 * scr, c: 0xffb070, d: 140}, {p: V(TX - 20, 30, 20), i: 70 * k, c: 0x8aa0ff, d: 90}, {p: V(TX + 12, 22, 40), i: 60 * k, c: 0xffc890, d: 80});
+      };
+
+      // ---------- props
+      const BUCKET = makeWormBucket(E, {h: 1.5, r: 0.7});
+      const THUMP = makeThumperBucket(E, {h: 1.3, r: 0.6});
+      hide(BUCKET.g, THUMP.g);
+      E.handmade(BUCKET.g, 'double sandworm popcorn bucket');
+      E.handmade(THUMP.g, 'thumper popcorn bucket');
+      E.outline(THUMP.g);
+      // more buckets around the theatre (row G neighbours + scattered)
+      const BUCKS = Array.from({length: 10}, () => makeWormBucket(E, {h: 1.5, r: 0.7}));
+      hide(...BUCKS.map(b => b.g));
+      const BUCK_SEATS = [[6, 3], [6, 4], [6, 7], [6, 8], [5, 5], [5, 6], [7, 5], [4, 6], [3, 5], [7, 6]];
+      const WORM = makeSandworm(E, {n: 18, r: 4.6, seg: 3.6, taper: 0.4});
+      hide(WORM.g);
+      E.handmade(WORM.g, 'giant sandworm');
+      const TICKET = new THREE.Group();
+      textPanel(E, TICKET, ['IMAX 70MM', 'ROW G · SEATS 6-7', 'DEC 18'], {w: 2.6, h: 1.3, bg: '#f4efe2', fg: '#111', font: 'bold 120px Arial', border: '#c4281c'});
+      hide(TICKET);
+      E.handmade(TICKET, 'movie ticket');
+      // phone screens (canvas textures put on E.PHS)
+      const phoneTex = draw => E.cv(310, 640, draw);
+      const PH_ALARM = phoneTex((g, W, H) => {
+        g.fillStyle = '#000';
+        g.fillRect(0, 0, W, H);
+        g.fillStyle = '#ff9f0a';
+        g.font = 'bold 30px Arial';
+        g.textAlign = 'center';
+        g.fillText('Alarm', W / 2, 90);
+        g.fillStyle = '#fff';
+        g.font = '200 84px Arial';
+        g.fillText('9:59', W / 2, 230);
+        g.font = 'bold 28px Arial';
+        g.fillText('APRIL 6', W / 2, 290);
+        g.fillStyle = '#ffd23a';
+        g.font = 'bold 30px Arial';
+        g.fillText('DUNE 70MM', W / 2, 360);
+        g.fillText('TICKETS!!!', W / 2, 400);
+      });
+      const PH_LB = phoneTex((g, W, H) => {
+        g.fillStyle = '#14181c';
+        g.fillRect(0, 0, W, H);
+        for (const [i, c] of [[0, '#ff8000'], [1, '#00e054'], [2, '#40bcf4']]) {
+          g.fillStyle = c;
+          g.beginPath();
+          g.arc(W / 2 - 40 + i * 40, 70, 16, 0, 7);
+          g.fill();
+        }
+        g.fillStyle = '#fff';
+        g.font = 'bold 28px Arial';
+        g.textAlign = 'center';
+        g.fillText('Dune: Part Three', W / 2, 150);
+        g.fillStyle = '#00e054';
+        g.font = 'bold 54px Arial';
+        g.fillText('★★★★★', W / 2, 230);
+        g.fillStyle = '#ddd';
+        g.font = 'italic 25px Georgia';
+        g.font = 'italic 20px Georgia';
+        g.fillStyle = '#9ab';
+        g.fillText('(watched from inside the worm)', W / 2, 180);
+        g.fillStyle = '#ddd';
+        g.font = 'italic 25px Georgia';
+        ['"This is how', 'Villeneuve meant', 'it to be seen."'].forEach((t, i) => g.fillText(t, W / 2, 290 + i * 36));
+      });
+      const phMat = E.PHS.material;
+      const phone = (c, tex) => {
+        E.holdPhone(c);
+        phMat.map = tex;
+        phMat.color.set(0xffffff);
+        phMat.needsUpdate = true;
+      };
+
+      // ---------- inside the worm: a ribbed tunnel along x
+      const IX = 4200, IR = 13, IY = 11;
+      const INSIDE = new THREE.Group();
+      scene.add(INSIDE);
+      {
+        const flesh = new THREE.MeshStandardMaterial({color: 0xc98a62, roughness: 0.55, side: THREE.BackSide});
+        const tube = mesh(new THREE.CylinderGeometry(IR, IR, 120, 28, 1, true), flesh, INSIDE, IX, IY, 0);
+        tube.rotation.z = PI / 2;
+        for (let i = 0; i < 26; i++) {
+          const ring = mesh(new THREE.TorusGeometry(IR - 0.4, 0.9, 8, 28), M(0xa86a48, {roughness: 0.5}), INSIDE, IX - 60 + i * 4.8, IY, 0);
+          ring.rotation.y = PI / 2;
+        }
+        box(120, 0.6, 14, M(0xb07650, {roughness: 0.5}), INSIDE, IX, 1.2, 0); // a flat-ish floor where it sags
+        // teeth far down the throat
+        for (let i = 0; i < 16; i++) {
+          const a = (i / 16) * PI * 2;
+          const t = mesh(new THREE.ConeGeometry(0.6, 3.2, 5), M(0xf2ead2, {roughness: 0.4}), INSIDE, IX - 52, IY + Math.sin(a) * (IR - 1.5), Math.cos(a) * (IR - 1.5));
+          t.lookAt(V(IX - 52, IY, 0));
+          t.rotateX(PI / 2);
+        }
+      }
+      const INSEATS = [];
+      for (const [i, z] of [[0, -2.1], [1, 2.1]]) {
+        const ch = await E.at(INSIDE, 'kaykit/furniture-bits/armchair', {width: 3.3}, IX, 1.5, z);
+        ch.rotation.y = -PI / 2;
+        ch.traverse(o => o.isMesh && (o.material = red));
+        INSEATS.push(V(IX, 1.5 + SEATH, z));
+        void i;
+      }
+      const inLight = (k = 1) => {
+        mood('night');
+        E.hemi.intensity = 0.5 * k;
+        E.sun.intensity = 0.05;
+        scene.background = new THREE.Color(0x1a0805);
+        E.lights({p: V(IX + 8, IY + 4, 0), i: 120 * k, c: 0xff9a6a, d: 60}, {p: V(IX - 14, IY, 0), i: 80 * k, c: 0xff5a3a, d: 50}, {p: V(IX + 2, 6, 7), i: 50 * k, c: 0xffd8b0, d: 30});
+      };
+
+      // ---------- audience helpers
+      // legs hang down from the seat (as in reels/figuring) so the white sneaker soles don't face the lens
+      const legsDown = c => (c.RL.rotation.x = c.LL.rotation.x = -0.45);
+      const sitAt = (c, [r, col], ry = PI) => (E.seat(c, seatP(r, col), ry), legsDown(c));
+      const sitIn = (c, i) => (E.seat(c, INSEATS[i], PI / 2), legsDown(c));
+      const lapP = ([r, col], dy = 0) => seatP(r, col).add(V(0, 0.75 + dy, -1.25));
+      // camera in front of row G (between the screen and the row): hides row F so nothing blocks the faces
+      function front(a, b, {dist = 9, dy = 0.8, push = 0.12, f = 0, fov = 44, dx = 0} = {}) {
+        const m = hp(a).add(hp(b)).multiplyScalar(0.5);
+        cam(m.clone().add(V(dx, dy + 0.6, -dist * (1 - push * sm(f)))), m.clone().add(V(dx * 0.3, -0.6, 0)), fov);
+      }
+      function audience(T, {cheer = false, look = 0, skipRow = 5, skip = r => r === skipRow} = {}) {
+        SILS.forEach(o => (o.s.visible = !skip(o.r)));
+        sitAt(YOU, CAST_SEATS.you);
+        sitAt(DATE, CAST_SEATS.date);
+        sitAt(STUB, CAST_SEATS.stub);
+        EXTRA.forEach((c, i) => {
+          sitAt(c, CAST_SEATS.extras[i]);
+          if (skip(CAST_SEATS.extras[i][0])) c.g.visible = false;
+          face(c, cheer ? 'grin' : i % 3 ? 'smile' : 'tired');
+          c.headPivot.rotation.y = look * (i % 2 ? 1 : -1) * 0.3;
+          if (cheer) {
+            c.RA.rotation.set(-2.6 + Math.sin(T * 14 + i) * 0.3, 0, -0.3);
+            c.LA.rotation.set(-2.6 + Math.sin(T * 14 + i + 1.5) * 0.3, 0, 0.3);
+          }
+        });
+        face(STUB, 'smile');
+      }
+      // the double bucket in a lap; k = how far the heads bend toward `tgt` (world point)
+      function bucketIn(B, seat, T, tgt = null, k = 0, open = 0.6) {
+        const p = lapP(seat);
+        B.g.position.set(p.x, p.y, p.z);
+        B.g.rotation.set(0, 0, 0);
+        B.g.visible = true;
+        B.aim(tgt ? B.g.worldToLocal(tgt.clone()) : null, k, T, {open});
+      }
+      function allBuckets(T, tgt = null, k = 0) {
+        BUCKS.forEach((b, i) => (b.g.updateMatrixWorld(true), bucketIn(b, BUCK_SEATS[i], T + i, tgt, k)));
+      }
+      const DATELAP = () => lapP(CAST_SEATS.date, 0.4);
+      const yourSeat = CAST_SEATS.you, dateSeat = CAST_SEATS.date;
+      const mid = () => seatP(6, 5.5);
+      const DEBRIS = PX.add('sparks', {rate: 0, burst: 70, life: [0.6, 1.4], vel: [0, 2, 9], velJit: [9, 7, 5], g: [0, -14, 0], size: [0.5, 0.3], blend: 'normal', color: [[0, 0.95, 0.75, 0.5, 1], [1, 0.6, 0.4, 0.25, 0]]});
+      const SAND = PX.add('dust', {rate: 60, radius: 6, vel: [0, 1, 4], size: [0.8, 2.4], color: [[0, 0.9, 0.7, 0.45, 0], [0.2, 0.9, 0.7, 0.45, 0.5], [1, 0.9, 0.7, 0.45, 0]]});
+
+      // worm pose helpers: head point + direction it came from; the body trails back through the screen
+      const screenHole = V(TX, SY - 1, SZ);
+      function wormFromScreen(head, open = 1, sway = 0) {
+        const behind = V(TX + sway, SY - 2, SZ - 22), far = V(TX - 4, SY - 6, SZ - 38);
+        const a = head.clone(), b = head.clone().lerp(screenHole, 0.55).add(V(0, 4, 0));
+        WORM.pose([a, b, screenHole.clone(), behind, far], {open});
+        WORM.g.visible = true;
+      }
+
+      const shots = {
+        // 1. Dunesday; the guy you're seeing got you seats at Lincoln Square in 70mm
+        hook(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('hook', /^SEVENTY$/i, 2.7) - 0.08]);
+          if (!n) {
+            PL.use('ls', {fov: 30 + 16 * sm(lt / 2.4), yaw: 4, pitch: -6, focus: [-1190.85, -2087.35]});
+            atS(DATE, -1190.85, -2087.35, -1.0);
+            atS(YOU, -1190.4, -2086.75, -1.25);
+            face(DATE, 'grin');
+            face(YOU, 'smile');
+            DATE.LA.rotation.set(-0.4, 0, 0.5);
+            DATE.RA.rotation.set(-2.25, 0, -0.55);
+            DATE.g.updateMatrixWorld(true);
+            const h = DATE.RA.localToWorld(V(0, -2.3, 0.6));
+            TICKET.position.copy(h);
+            TICKET.quaternion.copy(DATE.g.quaternion);
+            TICKET.scale.setScalar(0.8);
+            TICKET.visible = true;
+            OV.statPop({text: 'DUNESDAY', x: 540, y: 330, lt: lt + 0.3, color: '#ffb24a', size: 140, dur: 9, rise: 20});
+            E.subject(DATE, 'your date with the tickets');
+            E.subject(YOU, 'you', {occl: 0.6});
+          } else {
+            audLight(1.1, 1.2);
+            audience(T);
+            cam(V(TX + 2 * sm(sl / 1), SY + 4, 34 - 6 * sm(sl / 1)), V(TX, SY, SZ), 56);
+            OV.statPop({text: '70MM', x: 540, y: 420, lt: sl - 0.1, color: '#4ab8ff', size: 190, dur: 9, rise: 20});
+            E.subject(SCREEN, 'the IMAX screen');
+          }
+        },
+        // 2. he set an alarm in April; told you four times
+        april(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('april', /^HE'?S$/i, 1.3) - 0.08]);
+          audLight();
+          audience(T);
+          face(DATE, 'grin');
+          phone(DATE, PH_ALARM);
+          if (!n) {
+            DATE.g.updateMatrixWorld(true);
+            const p = E.PHONE.getWorldPosition(V(0, 0, 0));
+            cam(p.clone().add(V(0.6, 0.6, -3.6 + 0.6 * sm(lt / 1.2))), p, 34);
+            E.subject(E.PHONE, 'phone alarm April 6');
+          } else {
+            face(YOU, 'tired');
+            fr(DATE, 'med', -0.35, {push: 0.12, f: sl / 1.1});
+            OV.statPop({text: '×4', x: 760, y: 420, lt: sl - wordT('april', /^FOUR$/i, 2.0) + (wordT('april', /^HE'?S$/i, 1.3) - 0.08), color: '#ffd23a', size: 170, dur: 9, rise: 20});
+            E.subject(DATE, 'your date', {occl: 0.6});
+          }
+        },
+        // 3. Dune, then Avengers. Six hours. You've never seen a single Dune.
+        six(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('six', /^YOU'?VE$/i, 1.35) - 0.08]);
+          audLight();
+          audience(T);
+          if (!n) {
+            cam(V(TX + 14 - 6 * sm(lt / 1.4), 26, 52), V(TX, 12, -10), 60);
+            OV.statPop({text: '6 HOURS', x: 540, y: 380, lt: lt - wordT('six', /^SIX$/i, 0.75), color: '#ffd23a', size: 160, dur: 9, rise: 20});
+            E.subject(SCREEN, 'the screen');
+          } else {
+            face(YOU, 'tired');
+            YOU.headPivot.rotation.x = 0.1;
+            fr(YOU, 'close', -0.2, {push: 0.18, f: sl / 1.1});
+            OV.statPop({text: 'DUNES SEEN: 0', x: 540, y: 380, lt: sl - 0.25, color: '#ff4a4a', size: 110, dur: 9, rise: 20});
+            E.subject(YOU, 'you', {occl: 0.6});
+          }
+        },
+        // 4. Carhartt beanie, indoors, whispering "one-forty-three"
+        beanie(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('beanie', /^WHISPERING$/i, 1.4) - 0.08]);
+          audLight(1.15);
+          audience(T);
+          if (!n) {
+            face(DATE, 'smile');
+            DATE.g.updateMatrixWorld(true);
+            const h = hp(DATE);
+            cam(h.clone().add(V(-1.2, 2.6 - 0.9 * sm(lt / 1.3), -7.5)), h.clone().add(V(0, 1.1, 0)), 38);
+            E.lights({p: h.clone().add(V(0, 2, -5)), i: 30, c: 0xffd0a0, d: 20});
+            E.subject(BEANIE, 'the brown beanie');
+          } else {
+            face(DATE, 'intense');
+            DATE.headPivot.rotation.set(0.15, 0.35, 0);
+            DATE.root.rotation.x = 0.12;
+            fr(DATE, 'close', -0.15, {push: 0.15, f: sl / 1.2});
+            OV.statPop({text: '1.43 : 1', x: 540, y: 420, lt: sl - 0.3, color: '#4ab8ff', size: 150, dur: 9, rise: 20});
+            E.subject(DATE, 'your date whispering', {occl: 0.6});
+          }
+        },
+        // 5. every two minutes: "In the books, Paul..."
+        books(lt, f, T) {
+          audLight(1.1);
+          audience(T);
+          face(DATE, 'shout');
+          DATE.headPivot.rotation.y = 0.75;
+          DATE.root.rotation.z = 0.12;
+          DATE.RA.rotation.set(-1.6 + Math.sin(T * 9) * 0.3, 0, -0.5);
+          face(YOU, 'tired');
+          YOU.headPivot.rotation.y = 0.15;
+          front(YOU, DATE, {dist: 14, f: lt / 1.4});
+          OV.statPop({text: 'IN THE BOOKS...', x: 600, y: 380, lt: lt - 0.2, color: '#fff2c0', size: 100, dur: 9, rise: 20});
+          E.subject(DATE, 'your date talking', {occl: 0.6});
+          E.subject(YOU, 'you, bored', {occl: 0.6});
+        },
+        // 6. the $40 Double Sandworm bucket. Two heads. "For sharing."
+        bucket(lt, f, T) {
+          const t2 = wordT('bucket', /^TWO$/i, 1.75) - 0.08, t3 = wordT('bucket', /^FOR$/i, 2.4) - 0.08;
+          const [n, sl] = sub(lt, [t2, t3]);
+          audLight(1.1);
+          audience(T);
+          face(DATE, 'grin');
+          DATE.headPivot.rotation.y = 0.5;
+          DATE.RA.rotation.set(-1.4, 0, 0.5);
+          DATE.LA.rotation.set(-1.4, 0, -0.1);
+          DATE.g.updateMatrixWorld(true);
+          const hand = DATE.RA.localToWorld(V(0, -2.2, 0.4));
+          BUCKET.g.position.copy(hand).add(V(0.6, -0.8, -0.2));
+          BUCKET.g.rotation.set(0, 0.3, 0);
+          BUCKET.g.visible = true;
+          BUCKET.g.updateMatrixWorld(true);
+          const yh = hp(YOU);
+          BUCKET.aim(n === 2 ? BUCKET.g.worldToLocal(yh.clone()) : null, n === 2 ? 0.55 * sm(sl / 0.4) : 0, T, {open: n === 2 ? 0.9 : 0.5});
+          const c = BUCKET.g.position.clone().add(V(0, 1.6, 0));
+          if (n === 0) {
+            cam(c.clone().add(V(-3 + 1.2 * sm(lt / 1.6), 1.2, -8 + 1.5 * sm(lt / 1.6))), c, 40);
+            OV.statPop({text: '$40', x: 760, y: 380, lt: lt - wordT('bucket', /^FORTY-DOLLAR$/i, 0.9), color: '#5dff7a', size: 170, dur: 9, rise: 20});
+          } else if (n === 1) {
+            cam(c.clone().add(V(0.5, 0.6, -4.6 + 0.6 * sm(sl / 0.8))), c.clone().add(V(0, 0.3, 0)), 34);
+            OV.statPop({text: '×2', x: 540, y: 380, lt: sl - 0.1, color: '#ffd23a', size: 170, dur: 9, rise: 20});
+          } else {
+            front(YOU, DATE, {dist: 14, f: sl / 1});
+            face(YOU, 'shock');
+          }
+          E.subject(BUCKET.g, 'the double sandworm bucket');
+        },
+        // 7. you put your hand inside the worm. warm. buttery. he doesn't blink.
+        hand(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('hand', /^HE$/i, 2.55) - 0.08]);
+          audLight(1.1);
+          audience(T);
+          bucketIn(BUCKET, dateSeat, T, null, 0, 0.9);
+          BUCKET.g.position.x -= 1.6;
+          BUCKET.g.updateMatrixWorld(true);
+          BUCKET.aim(null, 0, T, {open: 0.95, sway: 0.3});
+          if (!n) {
+            face(YOU, 'tired');
+            YOU.headPivot.rotation.y = -0.6;
+            YOU.RA.rotation.set(-1.25, 0, 0.95 + 0.25 * sm(lt / 1.2));
+            const mouthW = BUCKET.heads[0].mouth.getWorldPosition(V(0, 0, 0));
+            cam(mouthW.clone().add(V(-0.3, 1.1, -3.4 + 0.7 * sm(lt / 2.4))), mouthW.clone().add(V(0.3, -0.2, 0)), 36);
+            E.lights({p: mouthW.clone().add(V(0, 1.5, -2)), i: 18, c: 0xffd890, d: 10});
+            OV.statPop({text: 'WARM', x: 300, y: 420, lt: lt - wordT('hand', /^WARM\.?$/i, 1.3), color: '#ff9a3c', size: 120, dur: 9, rise: 20});
+            OV.statPop({text: 'BUTTERY', x: 760, y: 560, lt: lt - wordT('hand', /^BUTTERY\.?$/i, 2.0), color: '#ffe06a', size: 120, dur: 9, rise: 20});
+            E.subject(BUCKET.heads[0].mouth, 'the worm head on the bucket');
+          } else {
+            face(DATE, 'intense');
+            DATE.headPivot.rotation.set(0.05, -0.55, 0);
+            fr(DATE, 'xclose', -0.25, {push: 0.25, f: sl / 1.0});
+            E.subject(DATE, 'your date staring', {occl: 0.6});
+          }
+        },
+        // 8. Wait. A sandworm comes to anything with a rhythm.
+        logic(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('logic', /^A$/i, 0.5) - 0.08]);
+          audLight(1.25);
+          audience(T);
+          face(YOU, n ? 'intense' : 'shock');
+          YOU.headPivot.rotation.y = n ? 0.35 : -0.2;
+          E.lights({p: hp(YOU).add(V(-2, 1, -5)), i: 30, c: 0xffe2b0, d: 30});
+          fr(YOU, n ? 'close' : 'med', -0.1 - 0.25 * sm(sl / 1.4), {push: 0.3, f: sl / 1.4, dy: n ? 0.3 : 0});
+          if (n) OV.statPop({text: '💡', x: 800, y: 360, lt: sl - 0.1, color: '#ffd23a', size: 170, dur: 9, rise: 30});
+          E.subject(YOU, 'you getting the idea', {occl: 0.6});
+        },
+        // 9. you buy the Thumper bucket and set it going in his lap
+        thumper(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('thumper', /^AND$/i, 2.2) - 0.08]);
+          audLight(1.1);
+          audience(T);
+          if (!n) {
+            const p = lapP(yourSeat, 0.2);
+            THUMP.g.position.copy(p);
+            THUMP.g.position.y += 0.9 * (1 - sm(lt / 0.5));
+            THUMP.g.rotation.set(0, 0, 0);
+            THUMP.g.visible = true;
+            THUMP.thump(T, false);
+            face(YOU, 'grin');
+            YOU.RA.rotation.set(-1.4, 0, -0.2);
+            YOU.LA.rotation.set(-1.4, 0, 0.2);
+            const c = p.clone().add(V(0, 1.4, 0));
+            cam(c.clone().add(V(2.5 - 1.2 * sm(lt / 2), 1.6, -7.5 + 1.2 * sm(lt / 2))), c, 42);
+            OV.statPop({text: 'THUMPER', x: 540, y: 380, lt: lt - wordT('thumper', /^THUMPER$/i, 1.4), color: '#ffb24a', size: 140, dur: 9, rise: 20});
+            E.subject(THUMP.g, 'the thumper bucket');
+          } else {
+            const p = DATELAP();
+            THUMP.g.position.copy(p);
+            THUMP.g.visible = true;
+            const hit = THUMP.thump(T, true);
+            E.shake = 0.05 + hit * 0.15;
+            face(DATE, 'shock');
+            face(YOU, 'grin');
+            YOU.RA.rotation.set(-1.2, 0, 1.1);
+            const c = p.clone().add(V(0, 1.4, 0));
+            cam(c.clone().add(V(-2.2, 1.8 - 0.5 * sm(sl / 0.8), -6.8 + 0.8 * sm(sl / 0.8))), c, 42);
+            E.subject(THUMP.g, 'the thumper in his lap');
+          }
+        },
+        // 10. both worm heads turn toward his lap
+        turn(lt, f, T) {
+          audLight(1.1);
+          audience(T);
+          THUMP.g.position.copy(DATELAP());
+          THUMP.g.visible = true;
+          THUMP.thump(T, true);
+          bucketIn(BUCKET, yourSeat, T, null, 0, 0.8);
+          BUCKET.g.updateMatrixWorld(true);
+          const ta = wordT('turn', /^TURN$/i, 0.6), k = sm((lt - ta) / 0.45);
+          BUCKET.aim(BUCKET.g.worldToLocal(DATELAP().add(V(0, 0.6, 0))), 0.75 * k, T, {open: 0.6 + 0.4 * k});
+          face(YOU, 'grin');
+          face(DATE, 'shock');
+          const c = BUCKET.g.position.clone().lerp(DATELAP(), 0.6).add(V(0, 2.2, 0));
+          cam(c.clone().add(V(0.6 + 0.5 * sm(lt / 2), 3.4, -10 + 0.8 * sm(lt / 2))), c.clone().add(V(0, -0.2, 0)), 52);
+          E.subject(BUCKET.g, 'the worm heads turning');
+          E.subject(THUMP.g, 'the thumper in his lap');
+        },
+        // 11. he stops talking about the books. Flawless.
+        quiet(lt, f, T) {
+          audLight(1.1);
+          audience(T);
+          THUMP.g.position.copy(DATELAP());
+          THUMP.g.visible = true;
+          THUMP.thump(T, true);
+          bucketIn(BUCKET, yourSeat, T, null, 0, 0.8);
+          BUCKET.g.updateMatrixWorld(true);
+          BUCKET.aim(BUCKET.g.worldToLocal(DATELAP().add(V(0, 0.6, 0))), 0.75, T, {open: 1});
+          face(DATE, 'bliss');
+          DATE.headPivot.rotation.x = -0.25;
+          face(YOU, 'smile');
+          front(YOU, DATE, {dist: 14, dy: 0.2, f: lt / 1.4});
+          OV.statPop({text: 'FLAWLESS', x: 540, y: 380, lt: lt - wordT('quiet', /^FLAWLESS\.?$/i, 1.0), color: '#5dff7a', size: 140, dur: 9, rise: 20});
+          E.subject(DATE, 'your date, quiet', {occl: 0.6});
+        },
+        // 12. Wait. Fuck. Every bucket in row G heard it too.
+        row(lt, f, T) {
+          audLight(1.15);
+          audience(T, {look: 1});
+          THUMP.g.position.copy(DATELAP());
+          THUMP.g.visible = true;
+          THUMP.thump(T, true);
+          const ta = wordT('row', /^EVERY$/i, 0.75), k = sm((lt - ta) / 0.6);
+          allBuckets(T, DATELAP().add(V(0, 0.6, 0)), 0.75 * k);
+          bucketIn(BUCKET, yourSeat, T, DATELAP().add(V(0, 0.6, 0)), 0.75);
+          const p = seatP(6, 5.5);
+          cam(V(colX(COLS - 1) + 1.5 - 2 * sm(lt / 2), p.y + 4.2, p.z - 4.5), V(p.x - 1, p.y + 0.4, p.z + 0.4), 50);
+          face(DATE, 'shock');
+          face(YOU, 'shock');
+          OV.statPop({text: 'ROW G', x: 540, y: 360, lt: lt - wordT('row', /^ROW$/i, 1.3), color: '#ffcf5a', size: 150, dur: 9, rise: 20});
+          E.subject(BUCKS[2].g, 'buckets along row G');
+          E.subject(BUCKS[3].g, 'buckets along row G');
+        },
+        // 13. then every sandworm bucket in Lincoln Square
+        theater(lt, f, T) {
+          audLight(1.2);
+          audience(T, {look: 1});
+          THUMP.g.position.copy(DATELAP());
+          THUMP.g.visible = true;
+          THUMP.thump(T, true);
+          allBuckets(T, DATELAP().add(V(0, 0.6, 0)), 0.75);
+          bucketIn(BUCKET, yourSeat, T, DATELAP().add(V(0, 0.6, 0)), 0.75);
+          cam(V(TX - 5 + 5 * sm(lt / 1.4), 19, 0), V(TX, 9, 22), 56);
+          E.subject(BUCKS[4].g, 'buckets all over the theatre');
+          E.subject(BUCKS[8].g, 'buckets all over the theatre');
+        },
+        // 14. then the one in the movie: it comes straight through the screen
+        screen(lt, f, T) {
+          const tb = wordT('screen', /^IT$/i, 0.75) - 0.08, k = sm((lt - tb) / 0.9);
+          audLight(1.1, 1.3);
+          audience(T, {look: 0});
+          SCREEN.material.map = lt > tb ? TEX.torn : TEX.ok;
+          if (lt < tb) {
+            cam(V(TX + 3, 16, 26 - 4 * sm(lt / tb)), V(TX, SY, SZ), 56);
+            E.subject(SCREEN, 'the screen');
+          } else {
+            const head = V(TX, SY - 1, SZ - 14).lerp(V(TX + 1, SY - 4, SZ + 18), k);
+            wormFromScreen(head, 0.4 + 0.6 * k, Math.sin(T * 2) * 2);
+            DEBRIS.update(lt - tb, {at: () => screenHole.clone().add(V(0, 0, 1))});
+            SAND.update(lt - tb, {at: () => head});
+            E.shake = 0.25 * (1 - sm((lt - tb) / 0.8)) + 0.05;
+            cam(V(TX + 5, 24, 40 - 8 * sm((lt - tb) / 1.2)), V(TX, SY - 2, SZ + 6), 60);
+            E.subject(WORM.mouth, 'the giant worm');
+          }
+        },
+        // 15. everyone claps; they think it's 4D
+        clap(lt, f, T) {
+          audLight(1.2, 1.3);
+          audience(T, {cheer: true, skipRow: -1});
+          SCREEN.material.map = TEX.torn;
+          const head = V(TX + 1 + Math.sin(T * 1.5) * 2, SY - 4 + Math.sin(T * 2.3), SZ + 18);
+          wormFromScreen(head, 1, Math.sin(T * 2) * 2);
+          SAND.update(lt + 2, {at: () => head});
+          cam(V(TX + 4 - 2 * sm(lt / 1.5), 16, 3), V(TX, 10.5, 20), 54);
+          OV.statPop({text: '4D!', x: 540, y: 380, lt: lt - wordT('clap', /^4D\.?$/i, 1.2), color: '#4ab8ff', size: 190, dur: 9, rise: 20});
+          E.subject(EXTRA[5], 'audience clapping', {occl: 0.6});
+          E.subject(EXTRA[6], 'audience clapping', {occl: 0.6});
+        },
+        // 16. it eats the guy who paid $950 for his seat on StubHub
+        eat(lt, f, T) {
+          audLight(1.15, 1.3);
+          audience(T, {skip: r => r < 3});
+          SCREEN.material.map = TEX.torn;
+          const sp = seatP(...CAST_SEATS.stub), te = wordT('eat', /^EATS$/i, 0.25) + 0.1, k = sm((lt - te) / 1.3);
+          const head = sp.clone().add(V(0, 12 - 3.5 * k, -1 + 1 * k));
+          wormFromScreen(head, 1);
+          WORM.pose([head, head.clone().add(V(0, 7, -6)), V(TX, SY + 4, SZ + 6), screenHole.clone(), V(TX, SY - 2, SZ - 22)], {open: 1});
+          WORM.mouth.rotateY(PI / 3); // a gap between two lips toward the lens
+          if (k > 0.3) STUB.g.position.y += (k - 0.3) * 6;
+          if (k > 0.2) (STUB.RA.rotation.set(-2.8 + Math.sin(T * 18) * 0.4, 0, 0.3), STUB.LA.rotation.set(-2.8 - Math.sin(T * 18) * 0.4, 0, -0.3));
+          face(STUB, k > 0.2 ? 'shock' : 'smile');
+          cam(sp.clone().add(V(9 - 2 * sm(lt / 2), 3.2, -19)), sp.clone().add(V(0, 6.2, 0)), 54);
+          OV.statPop({text: '$950', x: 300, y: 380, lt: lt - wordT('eat', /^NINE-FIFTY$/i, 1.1), color: '#5dff7a', size: 150, dur: 9, rise: 20});
+          OV.statPop({text: 'STUBHUB', x: 760, y: 500, lt: lt - wordT('eat', /^STUBHUB\.?$/i, 1.7), color: '#ffffff', size: 90, dur: 9, rise: 20});
+          E.subject(WORM.mouth, 'the worm eating him');
+          if (k < 0.8) E.subject(STUB, 'the StubHub guy');
+        },
+        // 17. then it swallows your date, beanie first
+        swallow(lt, f, T) {
+          audLight(1.15, 1.3);
+          audience(T);
+          SCREEN.material.map = TEX.torn;
+          const sp = seatP(...dateSeat), k = sm((lt - 0.15) / 0.9);
+          const head = sp.clone().add(V(0, 10.5 - 0.5 * k, -0.5));
+          WORM.pose([head, head.clone().add(V(0, 6, -7)), V(TX, SY + 6, SZ + 10), screenHole.clone(), V(TX, SY - 2, SZ - 22)], {open: 1});
+          WORM.g.visible = true;
+          // he goes up head first (flipped over, beanie toward the mouth)
+          put(DATE, sp.x, sp.z, PI, sp.y - 2 + 6 * k);
+          DATE.root.rotation.x = 0;
+          face(DATE, 'shock');
+          DATE.RA.rotation.set(-2.9, 0, 0.3);
+          DATE.LA.rotation.set(-2.9, 0, -0.3);
+          DATE.RL.rotation.x = 0.3 * Math.sin(T * 20);
+          DATE.LL.rotation.x = -0.3 * Math.sin(T * 20);
+          face(YOU, 'shock');
+          cam(sp.clone().add(V(-13, 9.5, 13)), sp.clone().add(V(0, 7.5, 0)), 58);
+          E.subject(DATE, 'your date going into the worm');
+          E.subject(BEANIE, 'beanie');
+        },
+        // 18. you climb in after him. warm. buttery. honestly? not bad.
+        inside(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('inside', /^IT'?S$/i, 1.0) - 0.08]);
+          inLight();
+          sitIn(DATE, 0);
+          face(DATE, 'smile');
+          if (!n) {
+            const k = sm(lt / 0.9);
+            put(YOU, IX + 6 - 2 * k, 2.1, PI / 2 + 0.3, 1.5 + 9 * (1 - k));
+            face(YOU, 'shock');
+            YOU.RA.rotation.set(-2.6, 0, 0.3);
+            YOU.LA.rotation.set(-2.6, 0, -0.3);
+            cam(V(IX + 16, 8, 6), V(IX + 2, 5, 0), 58);
+            E.subject(YOU, 'you climbing in');
+          } else {
+            sitIn(YOU, 1);
+            face(YOU, wordT('inside', /^HONESTLY\?*$/i, 2.0) - 0.08 < lt ? 'bliss' : 'smile');
+            YOU.root.rotation.x = -0.15;
+            cam(V(IX + 14 - 2 * sm(sl / 2), 6.5, 2 + 1.5 * sm(sl / 2)), V(IX, 4.5, 0), 48);
+            OV.statPop({text: '10/10', x: 540, y: 380, lt: sl - (wordT('inside', /^BAD\.?$/i, 2.7) - wordT('inside', /^IT'?S$/i, 1.0)), color: '#5dff7a', size: 150, dur: 9, rise: 20});
+            E.subject(YOU, 'you, comfy', {occl: 0.6});
+            E.subject(DATE, 'your date', {occl: 0.6});
+          }
+        },
+        // 19. from inside the worm he writes his Letterboxd. five stars.
+        review(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('review', /^FIVE$/i, 1.75) - 0.08]);
+          inLight();
+          sitIn(DATE, 0);
+          sitIn(YOU, 1);
+          face(YOU, 'bliss');
+          face(DATE, 'intense');
+          phone(DATE, PH_LB);
+          DATE.g.updateMatrixWorld(true);
+          const p = E.PHONE.getWorldPosition(V(0, 0, 0));
+          if (!n) {
+            cam(V(IX + 12 - 1.5 * sm(lt / 1.5), 6, -5), V(IX, 4.6, -1), 46);
+            E.subject(DATE, 'your date on his phone', {occl: 0.6});
+          } else {
+            const q = E.PHONE.getWorldQuaternion(new THREE.Quaternion());
+            const nrm = V(0, 0, 1).applyQuaternion(q);
+            cam(p.clone().addScaledVector(nrm, 2.6 - 0.5 * sm(sl / 2)).add(V(0, 0.15, 0)), p, 34);
+            E.subject(E.PHONE, 'five stars on the phone');
+          }
+        },
+        // 20. next Dunesday, you set the alarm in April. two seats, inside the worm. for sharing.
+        end(lt, f, T) {
+          const t2 = wordT('end', /^TWO$/i, 1.6) - 0.08;
+          const [n, sl] = sub(lt, [t2]);
+          inLight();
+          sitIn(DATE, 0);
+          sitIn(YOU, 1);
+          if (!n) {
+            phone(YOU, PH_ALARM);
+            face(YOU, 'grin');
+            YOU.g.updateMatrixWorld(true);
+            const p = E.PHONE.getWorldPosition(V(0, 0, 0));
+            cam(p.clone().add(V(2.8, 0.7, 0.4)), p, 34);
+            OV.statPop({text: 'APRIL', x: 540, y: 380, lt: lt - wordT('end', /^APRIL\.?$/i, 1.1), color: '#ffd23a', size: 150, dur: 9, rise: 20});
+            E.subject(E.PHONE, 'the alarm');
+          } else {
+            face(YOU, 'bliss');
+            face(DATE, 'bliss');
+            const bp = V(IX + 1.2, 1.4, 0);
+            BUCKET.g.position.copy(bp);
+            BUCKET.g.rotation.set(0, PI / 2, 0);
+            BUCKET.g.visible = true;
+            BUCKET.g.updateMatrixWorld(true);
+            const ts = wordT('end', /^SHARING\.?$/i, 3.0) - t2;
+            const k = sm((sl - ts + 0.3) / 0.5);
+            BUCKET.aim(null, 0, T, {open: 0.5 + 0.5 * k});
+            cam(V(IX + 15 - 2 * sm(sl / 2.5), 6.2, 0.3), V(IX, 4.2, 0), 52);
+            E.subject(YOU, 'you', {occl: 0.6});
+            E.subject(DATE, 'your date', {occl: 0.6});
+            E.subject(BUCKET.g, 'the double bucket');
+          }
+        }
+      };
+      await E.run(shots, {
+        reset() {
+          SILS.forEach(o => (o.s.visible = true));
+          SCREEN.material.map = TEX.ok;
+          BEANIE.visible = true;
+          phMat.map = null;
+          phMat.color.set(0x9fd0ff);
+          phMat.needsUpdate = true;
+        }
+      });
+    </script>
+  </body>
+</html>

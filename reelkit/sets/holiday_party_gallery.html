@@ -1,0 +1,111 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      // holiday_party.js gallery: the three themes side by side (x 900 / 1000 / 1100), 2 s per shot, with a small crowd.
+      // stills: reelkit/lock.sh env OUTDIR=<dir> node reelkit/stills.js reelkit/sets/holiday_party_gallery.html 1 3 5 7 9 11 13 15 17 19 21
+      import {createReel} from '/reelkit/engine.js';
+      import {makeHolidayParty} from '/reelkit/sets/holiday_party.js';
+
+      const NAMES = ['off_wide', 'off_table', 'off_gifts', 'off_dark', 'xm_wide', 'xm_drinks', 'xm_tree', 'ny_wide', 'ny_tv', 'ny_burst', 'ny_window'];
+      const timing = {total: NAMES.length * 2, lines: NAMES.map((shot, i) => ({shot, text: '', start: i * 2, end: i * 2 + 2}))};
+      const E = await createReel({look: 'night', timing, captions: {enabled: false}, camfx: {whip: 0, kicks: false}, grain: false});
+      const {V, cam, put, face, SKIN} = E;
+      const OF = await makeHolidayParty(E, {theme: 'office', x: 900});
+      const XM = await makeHolidayParty(E, {theme: 'christmas', x: 1000});
+      const NY = await makeHolidayParty(E, {theme: 'nye', x: 1100});
+      const look = [
+        [SKIN.YEL, 0xc4262e, 0x2b3550],
+        [SKIN.TAN, 0x1d6a3a, 0x3a3a3a],
+        [SKIN.PALE, 0x8a8f99, 0x2b3550],
+        [SKIN.BRN, 0x2f6fe0, 0x222222],
+        [SKIN.YEL, 0xe8e0d0, 0x5a4030],
+        [SKIN.TAN, 0x111111, 0x111111]
+      ];
+      const C = look.map(([skin, shirt, pants]) => E.makeChar({skin, shirt, pants, sleeves: true, hair: 'none'}));
+      const crowd = (S, T, k = 6) =>
+        C.slice(0, k).forEach((c, i) => {
+          const s = S.spots[[1, 2, 4, 5, 6, 7][i]];
+          put(c, s.x, s.z, s.ry);
+          face(c, i % 3 ? 'smile' : 'grin');
+          E.idle(c, T, i);
+          if (i === 1) E.cheer(c, T, i);
+        });
+      const L = (S, x, y, z) => S.local(x, y, z);
+      const shots = {
+        off_wide(lt, f, T) {
+          OF.light('party');
+          OF.tick(T);
+          crowd(OF, T);
+          cam(L(OF, 0, 6.2, 14), L(OF, 0, 5.2, -6), 70);
+        },
+        off_table(lt, f, T) {
+          OF.light('party');
+          const t = OF.drinksTop;
+          cam(V(t.x + 1, t.y + 3.2, t.z + 7.5), V(t.x, t.y + 0.4, t.z), 50);
+        },
+        off_gifts(lt, f, T) {
+          OF.light('party');
+          crowd(OF, T, 2);
+          cam(L(OF, -4, 4.5, 4), L(OF, -8, 3.5, OF.wall.back + 3), 60);
+        },
+        off_dark(lt, f, T) {
+          OF.light('dim');
+          crowd(OF, T);
+          cam(L(OF, 8, 5.5, 12), L(OF, 10, 6, -5), 70);
+        },
+        xm_wide(lt, f, T) {
+          XM.light('party');
+          XM.tick(T);
+          crowd(XM, T);
+          cam(L(XM, 0, 6, 13), L(XM, 0, 5, -6), 70);
+        },
+        xm_drinks(lt, f, T) {
+          XM.light('party');
+          const t = XM.drinksTop;
+          cam(V(t.x + 2.5, t.y + 2.4, t.z + 6.5), V(t.x, t.y + 0.8, t.z), 55);
+        },
+        xm_tree(lt, f, T) {
+          XM.light('dim');
+          XM.tick(T);
+          crowd(XM, T, 3);
+          cam(L(XM, 4, 5.5, 8), L(XM, 9, 5, XM.wall.back + 4), 70);
+        },
+        ny_wide(lt, f, T) {
+          NY.light('party');
+          NY.tick(T);
+          crowd(NY, T);
+          cam(L(NY, 0, 6, 13), L(NY, 0, 5.5, -6), 70);
+        },
+        ny_tv(lt, f, T) {
+          NY.light('dim');
+          NY.tick(T);
+          NY.setCountdown(String(10 - Math.floor(lt * 4)));
+          crowd(NY, T, 3);
+          cam(L(NY, -6, 5.5, 2), L(NY, -8, 4.6, NY.wall.back), 60);
+        },
+        ny_burst(lt, f, T) {
+          NY.light('party');
+          NY.tick(T);
+          NY.setCountdown('HAPPY NEW YEAR');
+          crowd(NY, T);
+          NY.burst(lt - 0.2, L(NY, 0, 10, 2));
+          cam(L(NY, 0, 6, 13), L(NY, 0, 6, -6), 70);
+        },
+        ny_window(lt, f, T) {
+          NY.light('midnight');
+          NY.tick(T + 1.3);
+          crowd(NY, T, 2);
+          cam(L(NY, 4, 5.5, 4), L(NY, 9.5, 6.5, NY.wall.back), 60);
+        }
+      };
+      await E.run(shots, {});
+    </script>
+  </body>
+</html>

@@ -1,0 +1,240 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      // Holiday wear + holiday props gallery: one 1 s "shot" per view. Stills:
+      //   reelkit/lock.sh env OUTDIR=<dir> node reelkit/stills.js reelkit/chars/holiday_gallery.html 0.5 1.5 2.5 ...
+      // window.SHOTS lists the shot names in order (shot i is at t = i + 0.5). Interactive: node reelkit/serve.mjs, then
+      // /reelkit/player.html?... is not wired for this page; open it directly and call renderAt(t) from the console.
+      import {createReel} from '/reelkit/engine.js';
+      import {castOption} from '/reelkit/cast.js';
+      import * as HW from '/reelkit/chars/holiday_wear.js';
+      import * as HP from '/reelkit/props/holiday_props.js';
+
+      const SH = {};
+      const order = [];
+      const shot = (name, fn) => {
+        SH[name] = fn;
+        order.push(name);
+      };
+      // build first, then timing: createReel needs the timing up front, so the shot list is fixed here
+      const NAMES = [
+        'sweaters_a',
+        'sweaters_b',
+        'sweaters_back',
+        'costumes_front',
+        'costumes_3q',
+        'heads_a',
+        'heads_b',
+        'holding_a',
+        'holding_b',
+        'props_all',
+        'p_gift',
+        'p_roll',
+        'p_cookies',
+        'p_milk',
+        'p_eggnog',
+        'p_cocoa',
+        'p_bottle',
+        'p_flute',
+        'p_popper',
+        'p_ornament',
+        'p_bauble',
+        'p_cane',
+        'p_card',
+        'p_receipt',
+        'p_slip',
+        'p_mistletoe',
+        'p_sparkler'
+      ];
+      window.SHOTS = NAMES;
+      const timing = {total: NAMES.length, lines: NAMES.map((s, i) => ({shot: s, text: '', start: i, end: i + 1}))};
+      const E = await createReel({look: 'day', timing, captions: {enabled: false}, camfx: {whip: 0}, grain: false});
+      const {THREE, V, M, cam, put, face, scene} = E;
+
+      // studio: warm floor + backdrop
+      E.box(400, 1, 400, M(0xcfc6b8, {roughness: 0.95}), scene, 0, -0.5, 0);
+      E.box(400, 120, 1, M(0x37465a, {roughness: 1}), scene, 0, 40, -30);
+
+      // ---- characters
+      const sw = [
+        ['boyfriend', 'reindeer'],
+        ['girlfriend', 'tree'],
+        ['dad', 'snowflake'],
+        ['mom', 'fairisle']
+      ].map(([k, p]) => {
+        const c = castOption(E, k);
+        HW.uglySweater(E, c, {pattern: p});
+        return c;
+      });
+      const ELF = castOption(E, 'kid', {scale: 0.8});
+      HW.elfCostume(E, ELF);
+      const DEER = castOption(E, 'girlfriend', {col: {cardigan: 0x7a4a3a}});
+      HW.antlers(E, DEER);
+      HW.scarf(E, DEER, {color: 0x1d6b3a, stripe: 0xf3ede0});
+      const BEAN = castOption(E, 'neighbor_man');
+      HW.beanie(E, BEAN, {color: 0xc8102e});
+      HW.scarf(E, BEAN, {color: 0xc8102e, stripe: 0xf3ede0});
+      const MUFF = castOption(E, 'grandma');
+      HW.earmuffs(E, MUFF);
+      const NYE = castOption(E, 'boyfriend', {col: {shirt: 0x1a1a22}});
+      HW.nyeGlasses(E, NYE, {year: '2027'});
+      HW.partyHat(E, NYE);
+      const SANTA = HW.makeSanta(E, {});
+      const costumes = [ELF, DEER, BEAN, MUFF, NYE];
+
+      // ---- props
+      const P = {
+        gift: await HP.giftBox(E, {name: 'KYLE'}),
+        gift2: await HP.giftBox(E, {name: 'Brenda', from: 'HR', variant: 'b'}),
+        roll: await HP.wrappingRoll(E, {}),
+        cookies: await HP.cookiePlate(E, {}),
+        milk: await HP.milkGlass(E, {}),
+        eggnog: await HP.mug(E, {drink: 'eggnog'}),
+        cocoa: await HP.mug(E, {drink: 'cocoa', color: 0x1d6b3a}),
+        bottle: await HP.champagneBottle(E, {}),
+        flute: await HP.champagneFlute(E, {}),
+        popper: await HP.partyPopper(E, {burst: 0.55}),
+        ornament: await HP.ornament(E, {}),
+        bauble: await HP.bauble(E, {color: 0x2f6fe0}),
+        cane: await HP.candyCane(E, {}),
+        card: await HP.giftCard(E, {amount: '$25'}),
+        receipt: await HP.giftReceipt(E, {}),
+        slip: await HP.secretSantaSlip(E, {name: 'KYLE'}),
+        mistletoe: await HP.mistletoe(E, {}),
+        sparkler: await HP.sparkler(E, {}),
+        flute2: await HP.champagneFlute(E, {}),
+        card2: await HP.giftCard(E, {amount: '$50', brand: 'COFFEE CO.', color: '#1d6b3a', color2: '#0a2a14'}),
+        spark2: await HP.sparkler(E, {burn: 0.5})
+      };
+      const hideProps = () => {
+        for (const k in P) P[k].visible = false;
+      };
+      const show = (o, x, y, z, ry = 0) => {
+        o.visible = true;
+        o.position.set(x, y, z);
+        o.rotation.set(0, ry, 0);
+        o.scale.setScalar(o.userData.s0 ?? 1);
+      };
+      // one prop alone, framed on its bounding box from 3/4 front
+      const solo = (o, {ry = -0.35, up = 0.45, k = 1, y = 0} = {}) => {
+        show(o, 0, y, 0, ry);
+        o.updateMatrixWorld(true);
+        const b = new THREE.Box3().setFromObject(o),
+          c = b.getCenter(new THREE.Vector3()),
+          s = b.getSize(new THREE.Vector3());
+        const r = Math.max(s.x, s.y, s.z) * 0.5;
+        const hf = Math.atan(Math.tan(THREE.MathUtils.degToRad(17.5)) * (9 / 16));
+        const d = Math.max(s.y / 2 / Math.tan(THREE.MathUtils.degToRad(17.5)), Math.hypot(s.x, s.z) / 2 / Math.tan(hf)) * 1.2 * k + r * 0.5;
+        cam(V(c.x + d * 0.25, c.y + d * up * 0.5, c.z + d), c, 35);
+      };
+      const row = (list, z = 0, gap = 4.6) => list.forEach((c, i) => put(c, (i - (list.length - 1) / 2) * gap, z, 0));
+
+      const shots = {
+        sweaters_a() {
+          row(sw.slice(0, 2), 0, 3.6);
+          cam(V(0, 4.2, 17), V(0, 3.4, 0), 40);
+        },
+        sweaters_b() {
+          row(sw.slice(2), 0, 3.6);
+          cam(V(0, 4.2, 17), V(0, 3.4, 0), 40);
+        },
+        sweaters_back() {
+          row(sw.slice(0, 2), 0, 3.6);
+          sw.forEach(c => (c.g.rotation.y = Math.PI * 0.75));
+          cam(V(2, 4.5, 17), V(0, 3.4, 0), 40);
+        },
+        costumes_front() {
+          row(costumes.slice(0, 3), 0, 4);
+          cam(V(0, 5, 22), V(0, 3.6, 0), 42);
+        },
+        costumes_3q() {
+          row([MUFF, NYE, SANTA], 0, 4);
+          [MUFF, NYE, SANTA].forEach(c => (c.g.rotation.y = 0.5));
+          face(NYE, 'grin');
+          cam(V(-2, 5, 22), V(0, 3.6, 0), 42);
+        },
+        heads_a() {
+          row([ELF, DEER], 0, 3.2);
+          ELF.g.position.y = 1.15;
+          ELF.g.rotation.y = 0.5;
+          cam(V(0, 6.6, 10), V(0, 5.8, 0), 45);
+        },
+        heads_b() {
+          row([MUFF, NYE], 0, 3.2);
+          MUFF.g.rotation.y = 0.35;
+          face(NYE, 'grin');
+          cam(V(0, 6.6, 10), V(0, 5.8, 0), 45);
+        },
+        holding_a() {
+          row([sw[1], NYE], 0, 4);
+          put(sw[0], -2, -4, 0);
+          put(sw[3], 2.5, -4, 0);
+          HP.hold(E, sw[0], P.gift, {arm: 'both'});
+          HP.hold(E, sw[1], P.eggnog);
+          HP.hold(E, NYE, P.flute);
+          HP.hold(E, NYE, P.bottle, {arm: 'LA'});
+          HP.hold(E, sw[3], P.cane);
+          face(sw[0], 'grin');
+          cam(V(0, 5, 17), V(0, 3.4, -1.5), 45);
+        },
+        holding_b(lt, f, T) {
+          row([DEER, BEAN], 0, 4);
+          put(ELF, -2, -4, 0);
+          put(MUFF, 2.5, -4, 0);
+          HP.hold(E, DEER, P.slip, {lift: 0.35});
+          HP.hold(E, BEAN, P.spark2, {lift: 0.5});
+          P.spark2.update(T);
+          HP.hold(E, ELF, P.cookies, {arm: 'both', at: [0, -2.0, 0.6]});
+          HP.hold(E, MUFF, P.card2, {lift: 0.3});
+          face(BEAN, 'grin');
+          E.mood('dusk');
+          cam(V(0, 5, 17), V(0, 3.4, -1.5), 45);
+        },
+        props_all(lt, f, T) {
+          const L = [P.gift, P.roll, P.cookies, P.milk, P.eggnog, P.cocoa, P.bottle, P.flute, P.popper],
+            L2 = [P.ornament, P.bauble, P.cane, P.card, P.receipt, P.slip, P.sparkler];
+          L.forEach((o, i) => show(o, (i - 4) * 2.1, 0, 0, -0.25));
+          L2.forEach((o, i) => show(o, (i - 3) * 2.4, 0, -3.5, -0.25));
+          P.mistletoe.visible = true;
+          P.mistletoe.position.set(0, 5.2, -3.5);
+          P.sparkler.update(T);
+          cam(V(0, 8, 30), V(0, 1.5, -1.5), 45);
+        },
+        p_gift: () => solo(P.gift),
+        p_roll: () => solo(P.roll),
+        p_cookies: () => solo(P.cookies, {up: 1.2}),
+        p_milk: () => solo(P.milk),
+        p_eggnog: () => solo(P.eggnog, {up: 0.8}),
+        p_cocoa: () => solo(P.cocoa, {up: 0.8}),
+        p_bottle: () => solo(P.bottle),
+        p_flute: () => solo(P.flute),
+        p_popper: () => solo(P.popper, {k: 1.1}),
+        p_ornament: () => solo(P.ornament),
+        p_bauble: () => solo(P.bauble),
+        p_cane: () => solo(P.cane),
+        p_card: () => solo(P.card, {ry: -0.2, up: 0.2}),
+        p_receipt: () => solo(P.receipt, {ry: -0.2, up: 0.2}),
+        p_slip: () => solo(P.slip, {ry: -0.15, up: 0.2}),
+        p_mistletoe: () => solo(P.mistletoe, {y: 2}),
+        p_sparkler(lt, f, T) {
+          E.mood('night');
+          solo(P.sparkler, {k: 0.9});
+          P.sparkler.update(T);
+        }
+      };
+      await E.run(shots, {
+        reset() {
+          E.mood('day');
+          hideProps();
+        }
+      });
+    </script>
+  </body>
+</html>

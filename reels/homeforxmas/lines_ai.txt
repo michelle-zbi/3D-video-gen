@@ -1,0 +1,17 @@
+# audience: general | format: 2nd-person escalation chain (FORMATS #3), post today Fri Dec 18 (people heading home), ~48 s
+# runner: "you work in AI" (you click traffic lights) | chain: Mom's brag -> printer -> Uncle Rick -> Aunt Deb's Facebook -> the cul-de-sac -> Channel Five -> the Applebee's kiosk | twist: the truth is smaller, Dad is proud anyway | ending: Rick gets a traffic-light captcha
+hook|You're home for Christmas, and Mom told the whole cul-de-sac you work in AI.
+job|You click on traffic lights for an AI company. Six hundred dollars a week.
+twin|You're thirty-one, in a twin bed, next to Mom's Peloton.
+printer|Day one, Dad hands you the printer. "You're the AI guy."
+rick|Uncle Rick asks if AI is coming for his job at the Ford plant. You say "probably."
+fork|Every fork in the house goes down.
+deb|Aunt Deb posts it on Facebook. "Our baby says the robots are coming. Pray for Rick."
+iPads|By morning, the whole cul-de-sac is in the driveway holding their broken iPads.
+news|Then Channel Five, outside the Applebee's. "Local Brooklyn thirty-one-year-old confirms the robots."
+kiosk|The Applebee's puts in an AI ordering kiosk. The whole town thinks you did it.
+chair|Rick loses his job. Not to AI. He threw a chair at the kiosk.
+truth|So you, a grown adult, tell them the truth. You click on traffic lights.
+quiet|The whole house goes quiet.
+proud|Dad picks his fork back up. "You taught it traffic lights. That's my kid."
+end|Next Christmas, Rick orders riblets. The kiosk says, "Select every traffic light."

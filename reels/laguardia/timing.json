@@ -1,0 +1,18 @@
+{
+ "total": 6.434,
+ "lines": [
+  {
+   "shot": "hook",
+   "text": "In this town, nobody goes outside after dark.",
+   "start": 0.25,
+   "end": 2.472
+  },
+  {
+   "shot": "beat",
+   "text": "Except me. And that was my first mistake.",
+   "start": 2.592,
+   "end": 4.814
+  }
+ ],
+ "estimated": true
+}

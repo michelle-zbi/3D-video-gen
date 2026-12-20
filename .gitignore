@@ -71,3 +71,7 @@ reels/*/feedback.txt
 
 # YouTube OAuth client + token (reelkit/insights/yt_post.py)
 .youtube/
+
+# resume stats snapshot (own account numbers, keep local)
+library/resume_stats.md
+.DS_Store

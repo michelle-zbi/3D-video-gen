@@ -122,6 +122,27 @@ TAG    [2-word sarcastic tag that calls back to the hook or account name].
 ```
 **Rules:** one gag per sentence, and an insert shot for every number. If there is an ad, plant its problem in the first 20 s (ref11's flock cameras at 0:17).
 
+## 3b. Micro-annoyance to absurd scale (F3 variant)
+*Ref: ref2 (semigenius, "can't find the end of the tape", 41 s, owner link 2026-12-19).*
+**Target:** 35–45 s · ~300–330 wpm · a new image every ~1.1 s · profanity in most lines · 3–4 word captions.
+
+**Hook:** a tiny annoyance everyone has lived, stated flat, with the object in a face close-up in frame 1:
+"You can't find the end of the [thing]." / "One [part] is broken, so the whole [thing] is dead."
+
+**Template:**
+```
+HOOK    [universal micro-annoyance].
+FIX     So you, [mock title], [dumb fix with a household tool].
+LOGIC   [fake logic that makes the fix "make sense"].
+SCALE   [the fix works too well]: house -> neighbour -> town -> country/planet/space, one jump every ~2 s.
+TRAP    [the scale traps you or everyone].
+REPEAT  [you use the same dumb fix again].
+PAYOFF  [physical consequence that loops to the hook object].
+TAG     [2-word tag].
+```
+**Rules:** no place or fandom knowledge needed; each rung is bigger than the last; end on the hook object so it loops.
+Don't copy semigenius's phrasing ("semi genius" is its catchphrase).
+
 ## 4. Horror rules (rule world plus a monster)
 *Refs: ref10 (plus the horror tone of ref8 and the dread of ref15).*
 **Target:** 60–75 s · ~265 wpm · cut every ~1.7 s with shaky punch-in cuts · night grade.

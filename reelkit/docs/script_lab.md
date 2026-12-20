@@ -37,23 +37,33 @@ collect 20–30 concrete details for the topic into `script_notes.md`, each tagg
   3. Local news for the checkable facts (dates, routes, bans, crowd numbers).
   4. Own memory, marked "unverified" until checked or approved by the owner.
 - News-style web searches return only kind 3. If kinds 1–2 are empty, ask the owner for examples before writing.
-- **Use at least 8 named specifics in a 40 s script, at least one in the first sentence.**
+- **Use at least 8 named specifics in a 40 s script, at least one in the first sentence.** This is for place/event
+  premises. A micro-annoyance premise (F3b) needs physical specifics instead (the exact object, sound, number, the
+  dumb tool you use) and must not need any place knowledge.
 
 ## 2. Generate 10 premises (5 min)
 Write each as a single hook sentence (≤ 13 words), plus format, plus the loved one, plus the cost or twist. Spread them:
-- 4 horror or emotional rule stories (PLAYBOOK F1, F2)
-- 3 escalation chains on a bodily or everyday annoyance (F3)
-- 1–2 news hooks framed as an everyday act (F4)
-- 1 wild card (a what-if, or a format from a fresh outlier)
+- 3 escalation chains on a place/event with its specifics (F3, the santacon/figuring kind)
+- 3 escalation chains on a universal micro-annoyance that ends at absurd scale (F3b: tape with no end, one dead bulb
+  killing the strand, a fitted sheet; no background knowledge needed, not even the city)
+- 2 horror or emotional rule stories (PLAYBOOK F1, F2)
+- 1 news hook framed as an everyday act (F4)
+- 1 wild card (a what-if, or a format from a fresh outlier found in step 1)
+
+Paste all 10 with their scores into `script_notes.md` under `## Premises` (grade_script.py warns if it is missing). A
+script written without this step is a skip, not a shortcut: 2026-12-19, five scripts in a row came out as the same kind
+of idea (place + event + stereotypes) because this step was skipped.
 
 ## 3. Score premises and keep 3 (5 min)
 Score only the premise-level rubric criteria:
-- universal (×2)
+- universal (×2): a viewer with no context gets the hook in frame 1
 - hook (×1.5)
 - ingredient stack you *can* build (×1.5)
 - emotional core (×1)
+- scale (×1): by two thirds of the way through, has it gone absurdly beyond where it started (house → town → planet)?
+  A chain that stops at "the local news" scores low here.
 
-That's out of 60; drop anything under 40. Break ties toward:
+That's out of 70; drop anything under 47. Break ties toward:
 - (a) the open experiment in LEARNINGS
 - (b) the format our own data likes (long horror or emotional)
 - (c) a premise we can render with existing kit pieces (`reelkit/docs/KIT.md`: sets, cast options, shot helpers)

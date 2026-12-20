@@ -1,0 +1,101 @@
+{
+ "total": 44.19,
+ "lines": [
+  {
+   "shot": "hook",
+   "text": "You're home for Christmas, and your nineteen-year-old brother hasn't left his room since Thanksgiving.",
+   "start": 0.018,
+   "end": 3.437
+  },
+  {
+   "shot": "towel",
+   "text": "There's a towel under his door. His blinds are taped shut.",
+   "start": 3.56,
+   "end": 5.57
+  },
+  {
+   "shot": "lsat",
+   "text": "Mom says he's studying for the LSAT. He dropped out of community college in October.",
+   "start": 5.614,
+   "end": 8.945
+  },
+  {
+   "shot": "router",
+   "text": "At dinner, Dad opens the Wi-Fi app. \"Who used four terabytes this month?\"",
+   "start": 9.068,
+   "end": 11.691
+  },
+  {
+   "shot": "fork",
+   "text": "Every fork goes down. Upstairs, a fan turns on.",
+   "start": 11.735,
+   "end": 13.648
+  },
+  {
+   "shot": "glow",
+   "text": "That night, his window glows purple. LED strips, a ring light, three monitors.",
+   "start": 13.824,
+   "end": 16.635
+  },
+  {
+   "shot": "street",
+   "text": "From the street, it's the best Christmas lights on the whole cul-de-sac.",
+   "start": 16.679,
+   "end": 18.887
+  },
+  {
+   "shot": "hoa",
+   "text": "Wait. The HOA has a Christmas lights contest. First prize, five hundred bucks.",
+   "start": 18.992,
+   "end": 22.639
+  },
+  {
+   "shot": "enter",
+   "text": "So you, a supportive older sibling, enter his window.",
+   "start": 22.744,
+   "end": 24.733
+  },
+  {
+   "shot": "win",
+   "text": "He wins by a landslide. The Hendersons' inflatable Grinch never stood a chance.",
+   "start": 24.874,
+   "end": 27.789
+  },
+  {
+   "shot": "deb",
+   "text": "Aunt Deb posts it on Facebook. \"So proud of Tyler. He works so hard in there.\"",
+   "start": 27.833,
+   "end": 30.701
+  },
+  {
+   "shot": "news",
+   "text": "Then Channel Five wants to film the display. From the inside.",
+   "start": 30.745,
+   "end": 33.01
+  },
+  {
+   "shot": "knock",
+   "text": "The reporter knocks. The fan gets louder.",
+   "start": 33.097,
+   "end": 34.927
+  },
+  {
+   "shot": "open",
+   "text": "Tyler opens the door for the first time since Thanksgiving. He's in a Snuggie.",
+   "start": 35.103,
+   "end": 37.658
+  },
+  {
+   "shot": "cut",
+   "text": "The cameraman walks in. Channel Five cuts to weather.",
+   "start": 37.781,
+   "end": 39.9
+  },
+  {
+   "shot": "end",
+   "text": "Next Christmas, the HOA retires the trophy. They call it the Tyler. Nobody touches it.",
+   "start": 40.119,
+   "end": 43.704
+  }
+ ]
+}

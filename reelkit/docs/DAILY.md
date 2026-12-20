@@ -62,6 +62,14 @@ change that line and cite the reels.
 
 Follow `reelkit/docs/script_lab.md` in full. In particular:
 
+- First refresh what is working now: `python3 reelkit/insights/ig_stats.py discover --add 3` (tracked creators in
+  `library/creators.txt`, ranked by views against each creator's median; `--add` saves up to 3 fresh outliers, at least
+  3x median and at most 7 days old, as references). Fill the TODOs of every new `library/REFERENCES.md` entry from its
+  sheet and transcript before writing premises. (Added 2026-12-19: the harness missed semigenius's tape reel because
+  discovery had not run for 7 days and ranked that creator by hidden likes.)
+- Generate and score the 10 premises (script_lab steps 2–3) and paste them, with scores, into `script_notes.md` under
+  `## Premises`. `grade_script.py` warns when that section is missing.
+
 - Pick the audience profile (`docs/AUDIENCES.md`) and say why. Change one or two things from the current best reel in
   LEARNINGS, and name them: that is what this reel tests.
 - For a `general` reel, build the specifics sheet with the `find-specifics` skill before any premise. It generates and searches fresh each time and

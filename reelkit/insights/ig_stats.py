@@ -537,14 +537,19 @@ def cmd_discover(a):
             print(f'  {u:22s} skipped: {mask(str(e))[:120]}'); continue
         media = [m for m in bd.get('media', {}).get('data', []) if m.get('media_type') == 'VIDEO' or m.get('media_product_type') == 'REELS']
         likes = [m.get('like_count') or 0 for m in media]
-        med = statistics.median(likes) if likes else 0
+        # rank by views when the API returns them (reach is what we want, and creators who hide likes return 0;
+        # semigenius had a median of 0 likes, so its outliers never showed, 2026-12-19); likes otherwise
+        key = 'view_count' if sum(1 for m in media if m.get('view_count')) * 2 >= max(len(media), 1) else 'like_count'
+        vals = [m.get(key) or 0 for m in media]
+        med = statistics.median(vals) if vals else 0
         db[u] = {'fetched_at': now.isoformat(), 'followers': bd.get('followers_count'), 'media_count': bd.get('media_count'), 'median_likes': med, 'media': media}
-        print(f"  {u:22s} followers {bd.get('followers_count') or 0:>9,}  reels {len(media):3d}  median likes {med:>9,.0f}")
+        print(f"  {u:22s} followers {bd.get('followers_count') or 0:>9,}  reels {len(media):3d}  median {'views' if key == 'view_count' else 'likes'} {med:>9,.0f}")
         for m in media:
             lk = m.get('like_count') or 0
+            score = m.get(key) or 0
             age_d = (now - parse_ts(m['timestamp'])).total_seconds() / 86400 if m.get('timestamp') else None
             rows.append({'user': u, 'likes': lk, 'comments': m.get('comments_count') or 0, 'views': m.get('view_count'),
-                         'outlier': round(lk / med, 2) if med else None, 'age_d': round(age_d, 1) if age_d is not None else None,
+                         'outlier': round(score / med, 2) if med else None, 'by': 'likes' if key == 'like_count' else 'views', 'age_d': round(age_d, 1) if age_d is not None else None,
                          'permalink': m.get('permalink'), 'caption': (m.get('caption') or '').replace('\n', ' ')[:90]})
     json.dump(db, open(dbp, 'w'), indent=1)
     rows.sort(key=lambda r: (r['outlier'] or 0, r['likes']), reverse=True)
@@ -558,10 +563,12 @@ def cmd_discover(a):
     print(f'wrote {os.path.relpath(dbp, ROOT)} and {os.path.relpath(cp, ROOT)}')
     if a.add:
         have = open(os.path.join(LIB, 'REFERENCES.md')).read()
-        picked = [r for r in rows if r['permalink'] and r['permalink'].rstrip('/').split('/')[-1] not in have][:a.add]
+        fresh = lambda r: (r['outlier'] or 0) >= a.min_outlier and r['age_d'] is not None and r['age_d'] <= a.max_age
+        picked = [r for r in rows if r['permalink'] and fresh(r) and r['permalink'].rstrip('/').split('/')[-1] not in have][:a.add]
+        print(f"\n{len(picked)} fresh outliers (>= {a.min_outlier}x median, <= {a.max_age} days) not yet in REFERENCES.md")
         for r in picked:
             print(f"adding to reference library: {r['permalink']}")
-            subprocess.run([os.path.join(ROOT, 'reelkit', 'add_ref.sh'), r['permalink']], check=False)
+            subprocess.run([os.path.join(ROOT, 'reelkit', 'insights', 'add_ref.sh'), r['permalink']], check=False)
 
 
 def cmd_hashtag(a):
@@ -746,7 +753,9 @@ def main():
     ap.add_argument('--users', nargs='*', help='discover: handles (default: library/creators.txt)')
     ap.add_argument('--limit', type=int, default=50, help='discover: recent media per creator')
     ap.add_argument('--top', type=int, default=25, help='discover: rows to print')
-    ap.add_argument('--add', type=int, default=0, help='discover: add the top N new outliers to the reference library')
+    ap.add_argument('--add', type=int, default=0, help='discover: add the top N new fresh outliers to the reference library')
+    ap.add_argument('--min-outlier', type=float, default=3, help='discover --add: at least this many times the creator median')
+    ap.add_argument('--max-age', type=float, default=7, help='discover --add: posted at most this many days ago')
     ap.add_argument('--tags', nargs='*', help='hashtag: hashtags to search (30 different ones per week)')
     ap.add_argument('--recent', action='store_true', help='hashtag: also fetch recent_media (last 24 h)')
     ap.add_argument('--vote', help='comments: comma-separated vote words to tally, e.g. OPEN,RUN')
