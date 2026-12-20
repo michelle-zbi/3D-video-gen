@@ -1,0 +1,148 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      // Paper-cutout 2.5D gallery: every mood and pose of reelkit/cutout/chars.js in two existing sets, with look/cutout.js on.
+      // 1 s per shot. Stills (one Chrome job, under the lock):
+      //   OUTDIR=reelkit/cutout/stills reelkit/lock.sh node reelkit/stills.js reelkit/cutout/gallery.html 0.3 1.2 2.4 3.5 4.5 5.5 6.5 7.5 8.5
+      // ?look=0 renders the same shots without the set look (characters only).
+      import {createReel} from '/reelkit/engine.js';
+      import {makeGround} from '/reelkit/sets/terrain.js';
+      import {makeSuburb} from '/reelkit/sets/suburb_night.js';
+      import {snowGround, dressStreet, softenGlow} from '/reelkit/sets/xmas.js';
+      import {makeXmasLivingRoom} from '/reelkit/sets/xmas_living_room.js';
+      import {cutoutCast, CUTOUT_MOODS} from '/reelkit/cutout/chars.js';
+      import {applyCutout} from '/reelkit/look/cutout.js';
+
+      const q = new URLSearchParams(location.search);
+      const NAMES = ['moodsA', 'moodsB', 'poses', 'poses2', 'closeDad', 'closeKid', 'twoShot', 'walkTrack', 'closeTalk'];
+      const timing = {total: NAMES.length, lines: NAMES.map((shot, i) => ({shot, text: '', start: i, end: i + 1}))};
+      const E = await createReel({look: 'night', timing, captions: {enabled: false}, camfx: {whip: 0, kicks: false}, grain: false});
+      const {THREE, V, cam, put, mood} = E;
+      const PI = Math.PI;
+
+      snowGround(E, makeGround(E, {style: 'night'}));
+      const SUB = await makeSuburb(E, {hollis: false, tower: false});
+      await dressStreet(E, SUB, {keepClear: [SUB.HERO], hero: true});
+      softenGlow(E, SUB, 0.4);
+      const XR = await makeXmasLivingRoom(E, {mood: 'night', stockingNames: ['MOM', 'DAD', 'MAX']});
+
+      const CUT = cutoutCast(E);
+      const LOOKS = ['dad', 'mom', 'kid', 'neighbour', 'oldman'];
+      const ROW = LOOKS.map(k => CUT.make(k));
+      const DAD = CUT.make('dad'), MOM = CUT.make('mom'), KID = CUT.make('kid', {}), NB = CUT.make('neighbour');
+      const SANTA = CUT.make({base: 'kid', hat: 'santa', top: '#2f7a4f', hairStyle: 'short', hair: '#6a3a1a'});
+      const LOOK = q.get('look') === '0' ? null : await applyCutout(E);
+
+      // labels under each character (overlay canvas)
+      const label = (c, text) => {
+        if (q.get('labels') === '0') return;
+        const p = c.position.clone().add(V(0, -0.6, 0)).project(E.camera);
+        const g = E.ox();
+        g.save();
+        g.font = 'bold 40px Arial';
+        g.textAlign = 'center';
+        g.lineWidth = 8;
+        g.strokeStyle = '#1c1622';
+        g.fillStyle = '#fff';
+        const x = (p.x * 0.5 + 0.5) * 1080, y = (-p.y * 0.5 + 0.5) * 1920;
+        g.strokeText(text, x, y);
+        g.fillText(text, x, y);
+        g.restore();
+      };
+      const room = () => {
+        XR.light();
+        CUT.tint('#fff3e4');
+      };
+      const street = () => {
+        mood('night');
+        CUT.tint('#dfe2ff');
+      };
+      const roomRow = (moods, T) => {
+        room();
+        ROW.forEach((c, i) => {
+          put(c, XR.w(-6.4 + i * 3.2, 0, 4).x, XR.w(0, 0, 4).z, 0);
+          c.setFace(moods[i]).blink(false).idle(T);
+        });
+        cam(XR.w(0, 4.4, 24), XR.w(0, 2.2, 4), 70);
+        ROW.forEach((c, i) => label(c, moods[i]));
+      };
+      const SX = 0, SZ = 0; // street spot: on the road in front of the HERO house, camera across the road looking -x
+      const shots = {
+        moodsA(lt, f, T) {
+          roomRow(CUTOUT_MOODS.slice(0, 5), T);
+        },
+        moodsB(lt, f, T) {
+          roomRow(CUTOUT_MOODS.slice(5, 10), T);
+        },
+        poses(lt, f, T) {
+          street();
+          const P = [['idle', c => c.idle(T)], ['walk', c => c.walk(T)], ['point', c => c.point()], ['arms up', c => c.armsUp(T)], ['slump', c => c.slump()]];
+          const F = ['happy', 'determined', 'smug', 'screaming', 'dead'];
+          ROW.forEach((c, i) => {
+            put(c, SX - 2, SZ + 6.8 - i * 3.4, PI);
+            c.setFace(F[i]).blink(false);
+            P[i][1](c);
+          });
+          cam(V(SX + 20, 4.2, SZ), V(SX - 2, 2.6, SZ), 70);
+          ROW.forEach((c, i) => label(c, P[i][0]));
+        },
+        poses2(lt, f, T) {
+          street();
+          const P = [['wave', c => c.wave(T)], ['shrug', c => c.shrug()], ['run', c => c.run(T)], ['cross', c => c.cross()], ['talk', c => c.talk(lt)]];
+          const F = ['happy', 'sweating', 'shocked', 'angry', 'neutral'];
+          ROW.forEach((c, i) => {
+            put(c, SX - 2, SZ + 6.8 - i * 3.4, i === 2 ? 0 : PI);
+            c.setFace(F[i]).blink(false);
+            P[i][1](c);
+          });
+          cam(V(SX + 20, 4.2, SZ), V(SX - 2, 2.6, SZ), 70);
+          ROW.forEach((c, i) => label(c, P[i][0]));
+        },
+        closeDad(lt, f, T) {
+          room();
+          put(DAD, XR.w(-2, 0, 0).x, XR.w(0, 0, 0).z, 0.5);
+          DAD.setFace('happy').talk(lt).idle(T);
+          CUT.fr(DAD, 'close', -0.3);
+        },
+        closeKid(lt, f, T) {
+          street();
+          put(KID, SX - 2, SZ, PI / 2);
+          KID.setFace('screaming').talk(lt).armsUp(T);
+          CUT.fr(KID, 'close', 0.25);
+        },
+        twoShot(lt, f, T) {
+          room();
+          const a = XR.w(-3.2, 0, 1), b = XR.w(2.2, 0, 1.5);
+          put(MOM, a.x, a.z, PI / 2);
+          put(DAD, b.x, b.z, -PI / 2);
+          MOM.setFace('angry').blink(false).talk(lt).point();
+          DAD.setFace('sweating').idle(T);
+          cam(XR.w(-0.6, 5.2, 15), XR.w(-0.4, 4.4, 1), 60);
+        },
+        walkTrack(lt, f, T) {
+          street();
+          const z = SZ + 6 - lt * 6;
+          put(SANTA, SX + 1, z, PI);
+          SANTA.setFace('determined').walk(T);
+          put(NB, SX - 3, SZ - 6, PI / 2);
+          NB.setFace('shocked').idle(T);
+          cam(V(SX + 14, 4.2, z - 3), V(SX, 3.6, z - 1), 60);
+        },
+        closeTalk(lt, f, T) {
+          street();
+          put(NB, SX - 2, SZ, PI / 2);
+          NB.setFace('determined').talk(lt + 0.07).idle(T);
+          CUT.fr(NB, 'xclose', -0.2);
+        }
+      };
+      await E.run(shots);
+    </script>
+  </body>
+</html>
