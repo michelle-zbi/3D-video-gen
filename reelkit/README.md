@@ -10,6 +10,7 @@ Everything that makes a reel. Start with `docs/ENGINE.md` (how to build one) and
 | `browser.mjs` | the one static server + headless Chrome launcher (`CHROME_PATH`) |
 | **commands** | `new_reel.sh` scaffold · `make_reel2.sh` whole pipeline · `review.sh` framing sheet · `set_preview.sh` one set · `render_fast.mjs` render (+ per-shot cache) · `stills.js` · `mix_ig.sh` / `mix_song.sh` / `encode_final.sh` delivery · `find.mjs` search models · `asset_check.mjs` hand-built vs catalog · `prop_preview.mjs` hand-built props sheet · `subject_check.mjs` subject visible? · `check.sh` / `check.py` / `motion_score.py` QA · `critic.sh` cold-watch critic (blind first-time viewer → fix list) · `hook_variants.py` hook A/B · `test.sh` regression snapshot · `lock.sh` Chrome lock |
 | `serve.mjs` + `player.html` | live preview player with review notes (`node reelkit/serve.mjs`, port 8002) |
+| `pixel2d/` | 2D pixel-art reels on the same pipeline (`createPixelReel`, original holiday cast/props/sets); see `pixel2d/README.md`, example `reels/pixel_demo` |
 | `sets/` | worlds: rooms, streets, classroom, terrain, trees, splats; `preview.html` + galleries |
 | `props/` | prop modules (`misc_props`, `feast_props`, `home_props`, `real_props`, per-story packs; shared `_kit.js`) |
 | `chars/` | faces (`anime_face`, `chad_face`, `chars_face`), hair/outfits (`chars_detail`), `legwear`, `mocap` |

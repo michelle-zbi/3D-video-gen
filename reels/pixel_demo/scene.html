@@ -1,0 +1,179 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      // pixel_demo: the first six lines of reels/homeforxmas restaged in the 2D pixel style (reelkit/pixel2d).
+      // Sets (reelkit/pixel2d/sets.js): upstairs hallway, snowy street, dining room, Tyler's room. Cast: reelkit/pixel2d/cast.js.
+      import {createPixelReel} from '/reelkit/pixel2d/pixel2d.js';
+      import {PAL} from '/reelkit/pixel2d/palette.js';
+      import {CAST} from '/reelkit/pixel2d/cast.js';
+      import * as SETS from '/reelkit/pixel2d/sets.js';
+      import * as PR from '/reelkit/pixel2d/props.js';
+      import {text} from '/reelkit/pixel2d/font.js';
+
+      const HI = /^(CHRISTMAS,?|NINETEEN-YEAR-OLD|19-YEAR-OLD|THANKSGIVING\.?|TOWEL|TAPED|OCTOBER\.?|TERABYTES|4|FAN|PURPLE\.?|MONITORS\.?)$/i;
+      const P = await createPixelReel({story: 'pixel_demo', seed: 1218, captions: {style: 'caps', hi: HI}});
+      const {SK} = P;
+      const {sub, wordT, sm} = SK;
+      SK.scriptCaptions(HI, {map: {FOUR: '4', 'NINETEEN-YEAR-OLD': '19-YEAR-OLD'}});
+      const {you: YOU, mom: MOM, dad: DAD, tyler: TYL, deb: DEB} = CAST;
+
+      const HALL = SETS.hallway(P);
+      const ST = SETS.street(P);
+      const DIN = SETS.dining(P);
+      const ROOM = SETS.bedroom(P);
+      const L = (a, b, t) => a + (b - a) * t;
+      const step = (v, n) => Math.round(v / n) * n; // whole-pixel (or coarser) steps
+
+      // ---- helpers
+      const dinner = (o = {}) => {
+        P.view(DIN.S, o.cx ?? 135, o.cy ?? 262, o.zoom || 1);
+        P.night(DIN.amb);
+        const [m, d] = DIN.seatFar;
+        const [y, b] = DIN.seatNear;
+        P.char(MOM, m[0], m[1], {dir: 'down', pose: 'sit', mood: o.momMood || 'smile', ...o.mom});
+        P.char(DAD, d[0], d[1], {dir: 'down', pose: 'sit', mood: o.dadMood || 'smile', ...o.dad});
+        P.char(YOU, y[0], y[1], {dir: 'up', pose: 'sit', ...o.you});
+        P.char(DEB, b[0], b[1], {dir: 'up', pose: 'sit', ...o.deb});
+        P.add(PR.chair('up'), y[0], y[1] + 4, {z: 2});
+        P.add(PR.chair('up'), b[0], b[1] + 4, {z: 2});
+      };
+      const tylerDoor = (o = {}) => {
+        P.view(HALL.S, o.cx ?? HALL.tylerDoor.x - 10, o.cy ?? HALL.FLOOR + 10, o.zoom || 2);
+        P.night(HALL.amb);
+        const pulse = o.pulse ? 0.25 + 0.2 * (Math.floor(P.E.T * 6) % 2) : 0.25;
+        P.light(HALL.tylerDoor.x, HALL.FLOOR + 1, 12, '#b060ff', pulse);
+      };
+
+      const shots = {
+        // You're home for Christmas, and your 19-year-old brother hasn't left his room since Thanksgiving.
+        hook(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('hook', /^(NINETEEN|19)/i, 1.2) - 0.08]);
+          if (!n) {
+            // you walk in with the suitcase, stop, look at the KEEP OUT door
+            const x = Math.round(L(120, 214, Math.min(1, sl / 1.05)));
+            P.view(HALL.S, Math.min(253, x + 24), 214, 2);
+            P.night(HALL.amb);
+            const walking = sl < 1.05;
+            P.char(YOU, x, 214, {dir: walking ? 'right' : 'up', walk: walking ? T : undefined});
+            P.add(PR.suitcase(), x - 12, 216);
+            return;
+          }
+          tylerDoor({cx: 244, cy: 178 - step(sm(sl / 2) * 6, 1)});
+          P.char(YOU, 228, 204, {dir: 'up', emote: '...', emoteT: sl - 0.3});
+          P.add(PR.suitcase(), 214, 206);
+          const tg = wordT('hook', /^THANKSGIVING/i, 2.6) - wordT('hook', /^(NINETEEN|19)/i, 1.2);
+          P.ui.stamp({text: 'DAY 22', y: 20, lt: sl - tg + 0.15, col: PAL.red[3], shade: PAL.red[1], plate: PAL.cream[4]});
+        },
+        // There's a towel under his door. His blinds are taped shut.
+        towel(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('towel', /^HIS$/i, 1.0, 1) - 0.08]); // 2nd 'his' ("His blinds")
+          if (!n) {
+            tylerDoor({zoom: 3, cx: HALL.tylerDoor.x, cy: HALL.FLOOR + 16 - step(Math.min(sl, 0.8) * 8, 1)});
+            return;
+          }
+          // the hero house; his window: blinds + tape, purple behind
+          P.view(ST.S, ST.purpleWin.x - 10, ST.purpleWin.y + 30 - step(sm(sl / 1.0) * 6, 1), 2);
+          P.night(ST.amb);
+          P.light(ST.purpleWin.x, ST.purpleWin.y + 4, 14, '#a050ff', 0.25);
+          P.snow({n: 50, speed: 14});
+        },
+        // Mom says he's studying for the LSAT. He dropped out of community college in October.
+        lsat(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('lsat', /^HE$/i, 1.4) - 0.08]);
+          if (!n) {
+            dinner({zoom: 2, cx: 118 - step(sm(sl / 2) * 4, 1), cy: 236 + step(sm(sl / 2) * 4, 1), momMood: 'happy', mom: {arm: 'up', hold: PR.book('LSAT'), talk: sl - 0.1}});
+            P.ui.say({who: 'MOM', face: MOM, mood: 'happy!', text: "He's studying for the LSAT!", lt: sl - 0.1, y: 12});
+            return;
+          }
+          dinner({zoom: 2, cx: 110, cy: 246 - step(sm(sl / 1.8) * 5, 1), momMood: 'smile', mom: {arm: 'up', hold: PR.book('LSAT')}, you: {emote: '...', emoteT: sl - 0.2}});
+          P.ui.stamp({text: 'DROPOUT', y: 14, lt: sl - 0.25, col: PAL.white, shade: PAL.cream[2], plate: PAL.red[2]});
+          P.ui.stamp({text: 'OCT.', y: 42, lt: wordT('lsat', /^OCTOBER/i, 2.9) - wordT('lsat', /^HE$/i, 1.4), col: PAL.red[3], shade: PAL.red[1], plate: PAL.cream[4]});
+        },
+        // At dinner, Dad opens the Wi-Fi app. "Who used four terabytes this month?"
+        router(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('router', /^WHO$/i, 1.05) - 0.08]);
+          if (!n) {
+            dinner({zoom: 2, cx: 160 + step(sm(sl / 1.2) * 4, 1), cy: 250 + step(sm(sl / 1.2) * 4, 1), dadMood: 'tired', dad: {arm: 'up', hold: PR.phone()}, deb: {emote: '?', emoteT: sl - 0.5}});
+            return;
+          }
+          dinner({zoom: 2, cx: 172, cy: 240 + step(sm(sl / 1.5) * 4, 1), dadMood: 'shock', dad: {arm: 'up', hold: PR.phone(), emote: '!', emoteT: sl - 0.05}, mom: {emote: 'sweat', emoteT: sl - 0.6}});
+          // the Wi-Fi app: usage bars, Tyler's fills past the box
+          P.ui.box({x: 8, y: 10, w: 119, h: 74, lt: sl, title: 'WI-FI'}, (g, t) => {
+            const k = Math.min(1, Math.max(0, (t - 0.2) / 0.55));
+            const rows = [
+              ['MOM', 0.06, PAL.green[3]],
+              ['DAD', 0.04, PAL.blue[3]],
+              ['YOU', 0.05, PAL.gold[3]],
+              ['TYLER', 0.12 + 0.88 * k, PAL.led[2]]
+            ];
+            rows.forEach(([nm, v, c], i) => {
+              const y = 6 + i * 12;
+              text(g, nm, 2, y, PAL.inkSoft);
+              g.r(34, y, 70, 7, PAL.cream[2]);
+              g.r(34, y, Math.max(1, Math.round(70 * v)), 7, c);
+              g.hl(34, 34 + Math.max(0, Math.round(70 * v) - 1), y, PAL.white);
+            });
+            if (k >= 1) text(g, '4 TB', 76, 42, PAL.red[2]);
+          });
+        },
+        // Every fork goes down. Upstairs, a fan turns on.
+        fork(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('fork', /^UPSTAIRS/i, 0.85) - 0.08]);
+          if (!n) {
+            const e = {emote: '!', emoteT: lt - 0.05};
+            dinner({zoom: 2, cx: 135, cy: 244, momMood: 'shock', dadMood: 'shock', mom: e, dad: {...e, emoteT: lt - 0.12}, you: {...e, emoteT: lt - 0.18}, deb: {...e, emoteT: lt - 0.1}});
+            // forks drop onto the plates (whole-pixel fall)
+            for (const [i, [x, y]] of [
+              [92, 268],
+              [178, 268],
+              [108, 286],
+              [162, 286]
+            ].entries()) {
+              const t = Math.max(0, lt - i * 0.06);
+              const fy = Math.min(y, y - 10 + Math.round(t * t * 160));
+              P.add(PR.fork(), x, fy, {z: 30, front: true});
+            }
+            return;
+          }
+          tylerDoor({pulse: true, cx: 244, cy: 178});
+          P.shake(sl > 0.1 && sl < 1.2 ? 1 : 0);
+          P.ui.stamp({text: 'WHIRRRR', y: 22, lt: sl - 0.1, col: PAL.purple[4], shade: PAL.purple[2], plate: PAL.ink});
+        },
+        // That night, his window glows purple. LED strips, a ring light, three monitors.
+        glow(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('glow', /^LED$/i, 1.25) - 0.08]);
+          if (!n) {
+            P.view(ST.S, step(L(250, 290, sm(sl / 1.3)), 1), 236);
+            P.night(ST.amb);
+            P.light(ST.purpleWin.x, ST.purpleWin.y + 4, 14, '#a050ff', 0.3);
+            P.snow({n: 80});
+            return;
+          }
+          P.view(ROOM.S, 128, 210 - step(sm(sl / 1.6) * 6, 1), 2);
+          P.night(ROOM.amb);
+          P.add(PR.gamerChair(), ROOM.chair[0], ROOM.chair[1] - 1, {z: -2});
+          P.char(TYL, ROOM.chair[0], ROOM.chair[1] - 2, {dir: 'up', pose: 'sit', still: false});
+          P.add(PR.boxFan(Math.floor(T * 14)), ROOM.fan[0], ROOM.fan[1]);
+          // screens: a scrolling chat/feed line on each, unlit by the tint
+          P.draw((g, toS) => {
+            [[86, 190], [120, 187], [154, 190]].forEach(([x, y], i) => {
+              const [X, Y] = toS(x - 8, y - 15);
+              for (let k = 0; k < 3; k++) {
+                const ly = (Math.floor(T * 6) + k * 3 + i) % 9;
+                g.hl(X, X + 4 + ((k * 5 + i * 3) % 9), Y + ly, k % 2 ? PAL.led[4] : PAL.pink[3]);
+              }
+            });
+          }, {lit: false});
+        }
+      };
+      await P.run(shots);
+    </script>
+  </body>
+</html>

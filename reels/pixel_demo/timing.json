@@ -1,0 +1,41 @@
+{
+ "total": 17.66,
+ "lines": [
+  {
+   "shot": "hook",
+   "text": "You're home for Christmas, and your nineteen-year-old brother hasn't left his room since Thanksgiving.",
+   "start": 0.018,
+   "end": 3.437
+  },
+  {
+   "shot": "towel",
+   "text": "There's a towel under his door. His blinds are taped shut.",
+   "start": 3.56,
+   "end": 5.57
+  },
+  {
+   "shot": "lsat",
+   "text": "Mom says he's studying for the LSAT. He dropped out of community college in October.",
+   "start": 5.614,
+   "end": 8.945
+  },
+  {
+   "shot": "router",
+   "text": "At dinner, Dad opens the Wi-Fi app. \"Who used four terabytes this month?\"",
+   "start": 9.068,
+   "end": 11.691
+  },
+  {
+   "shot": "fork",
+   "text": "Every fork goes down. Upstairs, a fan turns on.",
+   "start": 11.735,
+   "end": 13.648
+  },
+  {
+   "shot": "glow",
+   "text": "That night, his window glows purple. LED strips, a ring light, three monitors.",
+   "start": 13.824,
+   "end": 16.635
+  }
+ ]
+}

@@ -1,0 +1,94 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+  </head>
+  <body>
+    <script type="module">
+      // pixel2d gallery: every character (4 dirs x walk frames, moods, portraits) and every prop, on one sheet per shot.
+      // OUTDIR=/tmp/x reelkit/lock.sh node reelkit/stills.js reelkit/pixel2d/gallery.html 0.5 1.5 2.5
+      import {createPixelReel} from '/reelkit/pixel2d/pixel2d.js';
+      import {PAL} from '/reelkit/pixel2d/palette.js';
+      import {CAST} from '/reelkit/pixel2d/cast.js';
+      import * as PR from '/reelkit/pixel2d/props.js';
+      import {text} from '/reelkit/pixel2d/font.js';
+      const P = await createPixelReel({
+        timing: {
+          total: 3,
+          lines: [
+            {shot: 'chars', text: '', start: 0, end: 1},
+            {shot: 'props', text: '', start: 1, end: 2},
+            {shot: 'props2', text: '', start: 2, end: 3}
+          ]
+        },
+        captions: {enabled: false}
+      });
+      const FLOOR = P.stage(270, 480, b =>
+        b.ground(g => {
+          g.r(0, 0, 270, 480, PAL.cream[2]);
+          for (let y = 0; y < 480; y += 16) g.hl(0, 269, y, PAL.cream[1]);
+        })
+      );
+      const names = Object.keys(CAST);
+      const props = Object.entries(PR.ALL || {});
+      await P.run({
+        chars(lt, f, T) {
+          P.view(FLOOR, 135, 240);
+          names.forEach((n, i) => {
+            const C = CAST[n],
+              y = 34 + i * 44;
+            P.draw(g => text(g, n.toUpperCase(), 2, y - 30, PAL.ink), {lit: false});
+            ['down', 'right', 'up', 'left'].forEach((d, j) => {
+              for (let k = 0; k < 4; k++) P.add(C.sprite(d, k), 14 + j * 64 + k * 15, y);
+            });
+            ['shock', 'happy', 'tired', 'angry'].forEach((m, j) =>
+              P.add(C.sprite('down', 0, 'stand', m), 14 + j * 15, y + 0, {hide: true})
+            );
+          });
+          names.forEach((n, i) => P.draw(g => g.ctx.drawImage(CAST[n].portrait('smile'), 230, 4 + i * 44), {ui: true}));
+        },
+        props(lt, f, T) {
+          P.view(FLOOR, 135, 240);
+          let x = 4,
+            y = 4,
+            rowH = 0;
+          for (const [n, s] of props.slice(0, 40)) {
+            if (x + s.w > 266) {
+              x = 4;
+              y += rowH + 12;
+              rowH = 0;
+            }
+            P.add(s, x + s.ax, y + s.ay, {sh: 0});
+            const lx = x,
+              ly = y + s.h + 2;
+            P.draw(g => text(g, n.slice(0, 8).toUpperCase(), lx, ly, PAL.ink), {lit: false});
+            x += Math.max(s.w, 40) + 4;
+            rowH = Math.max(rowH, s.h);
+          }
+        },
+        props2(lt, f, T) {
+          P.view(FLOOR, 135, 240);
+          P.bg(PAL.night[1]);
+          P.night('#4a5590');
+          let x = 4,
+            y = 4,
+            rowH = 0;
+          for (const [n, s] of props.slice(0, 40)) {
+            if (x + s.w > 266) {
+              x = 4;
+              y += rowH + 12;
+              rowH = 0;
+            }
+            P.add(s, x + s.ax, y + s.ay, {sh: 0});
+            x += Math.max(s.w, 40) + 4;
+            rowH = Math.max(rowH, s.h);
+          }
+          P.light(135, 240, 60, '#ffd9a0', 0.7);
+        }
+      });
+    </script>
+  </body>
+</html>
