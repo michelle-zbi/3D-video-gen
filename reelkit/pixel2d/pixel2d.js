@@ -148,6 +148,7 @@ export async function createPixelReel(opts = {}) {
     SK,
     W,
     H,
+    captionTop: opts.captionTop ?? 1380, // full-res px; hud.js keeps its widgets above it
     PAL,
     stage,
     _sprite: null,
@@ -239,7 +240,7 @@ export async function createPixelReel(opts = {}) {
     },
     /** custom draw after the world (before lighting unless {lit:false}): fn(g, toScreen) */
     draw(fn, o = {}) {
-      F.post.push({fn, lit: o.lit !== false, ui: !!o.ui});
+      F.post.push({fn, lit: o.lit !== false, ui: !!o.ui, hud: !!o.hud});
     },
     bg(col) {
       F.bg = col;
@@ -390,10 +391,23 @@ export async function createPixelReel(opts = {}) {
       cx.fillRect(0, 0, B.w, B.h);
       cx.globalAlpha = 1;
     }
-    for (const p of F.post) if (p.ui) p.fn(P._sprite.painter(cx), toS, B);
+    for (const p of F.post) if (p.ui && !(p.hud && HZ)) p.fn(P._sprite.painter(cx), toS, B);
     P.ui.flush(cx, B, T);
     DX.drawImage(B.c, 0, 0, B.w, B.h, 0, 0, W, H);
+    // opts.hudZoom (v4+): HUD widgets get their own layer at a fixed pixel size, whatever the world's zoom (big faces at
+    // zoom 3 with an 8-px HUD). Off = HUD draws into the world buffer as before.
+    if (HZ && F.post.some(p => p.hud)) {
+      HB.x.clearRect(0, 0, HB.w, HB.h);
+      const k = z / HZ,
+        toH = (x, y) => toS(x, y).map(v => Math.round(v / k));
+      for (const p of F.post) if (p.hud) p.fn(P._sprite.painter(HB.x), toH, HB);
+      DX.drawImage(HB.c, 0, 0, HB.w, HB.h, 0, 0, W, H);
+    }
   }
+  const HZ = opts.hudZoom || 0;
+  const HB = HZ ? {w: W / HZ, h: H / HZ, c: canvas(W / HZ, H / HZ)} : null;
+  if (HB) (HB.x = HB.c.getContext('2d'), (HB.x.imageSmoothingEnabled = false));
+  P.hudZoom = HZ;
   E.composer.render = flush;
   P._sprite = await import('./sprite.js');
   P.ui = makeUI(P);

@@ -1,0 +1,21 @@
+# audience: general | format: 2nd-person escalation chain (FORMATS #3), event-day hook, ~40 s at ~300 wpm
+# style: roblox | angle: follow the package BACKWARDS up the supply chain (van -> station -> plane -> factory)
+# runner: the tracking map's little truck icon | fake logic: "if the truck won't come to you, go to the truck"
+# twist: at the factory nobody is making it, so you make it yourself | cost: you spend Christmas on a factory line in China | ending echoes line 1
+hook|Amazon says your mom's Christmas gift arrives December fucking twenty-seventh.
+lie|Yesterday it said "Arriving tomorrow." The little truck hasn't moved since Thursday.
+logic|Wait. If the truck won't come to you, you go to the truck.
+drive|So you, a Prime member since 2011, chase the truck icon to a Wawa.
+driver|It's a Rivian van. The driver's asleep next to a full Gatorade bottle.
+notvan|Her gift isn't in the van. The scanner says Kentucky.
+plane|So you stow away on an Amazon Air cargo plane next to nine hundred air fryers.
+cvg|Cincinnati air hub. Two million boxes. Every one says "Arriving tomorrow."
+notcvg|Not there either. It ships from a third-party seller in Yiwu, China.
+china|So you fly to China. The factory is a guy named Kevin with a glue gun.
+kevin|Kevin hasn't made your mom's gift yet. He's made zero of anything.
+work|So you make it yourself. Then you make four thousand more for the backorders.
+promote|By Christmas Eve, you run the factory. You supply the whole fucking planet.
+leo|Amazon Leo satellites track your boxes from space.
+mom|Mom spends Christmas on FaceTime with you, in a hairnet, in Yiwu.
+ship|You hand-pack her gift and pay for Prime shipping.
+end|It arrives December twenty-seventh. On the neighbor's porch. With a photo.

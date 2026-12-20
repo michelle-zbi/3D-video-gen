@@ -6389,6 +6389,49 @@
    "procedural": true
   },
   {
+   "name": "toy_jingle_bells",
+   "path": "bells/toy_jingle_bells.wav",
+   "category": "bells",
+   "duration": 4.25,
+   "tags": [
+    "bells",
+    "christmas",
+    "jingle",
+    "karaoke",
+    "melody",
+    "music",
+    "procedural",
+    "toy"
+   ],
+   "source": "reelkit/audio/sfxgen.py",
+   "license": "own work (repo code)",
+   "credit": "procedural, made in this repo",
+   "pack": "procedural",
+   "description": "tinny toy-speaker Jingle Bells chorus, 4 s, dies at the end (public domain melody; batteries)",
+   "procedural": true
+  },
+  {
+   "name": "toy_jingle_bells_full",
+   "path": "bells/toy_jingle_bells_full.wav",
+   "category": "bells",
+   "duration": 4.25,
+   "tags": [
+    "bells",
+    "christmas",
+    "jingle",
+    "melody",
+    "music",
+    "procedural",
+    "toy"
+   ],
+   "source": "reelkit/audio/sfxgen.py",
+   "license": "own work (repo code)",
+   "credit": "procedural, made in this repo",
+   "pack": "procedural",
+   "description": "tinny toy-speaker Jingle Bells chorus, 4 s, clean ending",
+   "procedural": true
+  },
+  {
    "name": "flap_wings",
    "path": "whooshes/flap_wings.wav",
    "category": "whooshes",
@@ -8088,6 +8131,28 @@
    "procedural": true
   },
   {
+   "name": "smoke_alarm_chirp",
+   "path": "ui_pops/smoke_alarm_chirp.wav",
+   "category": "ui_pops",
+   "duration": 0.09,
+   "tags": [
+    "alarm",
+    "battery",
+    "beep",
+    "chirp",
+    "detector",
+    "procedural",
+    "smoke",
+    "ui_pops"
+   ],
+   "source": "reelkit/audio/sfxgen.py",
+   "license": "own work (repo code)",
+   "credit": "procedural, made in this repo",
+   "pack": "procedural",
+   "description": "low-battery smoke alarm chirp (batteries)",
+   "procedural": true
+  },
+  {
    "name": "space_trash_01",
    "path": "ui_pops/space_trash_01.wav",
    "category": "ui_pops",
@@ -9335,6 +9400,49 @@
    "procedural": false
   },
   {
+   "name": "electric_sparks",
+   "path": "scifi/electric_sparks.wav",
+   "category": "scifi",
+   "duration": 0.8,
+   "tags": [
+    "crackle",
+    "electric",
+    "procedural",
+    "scifi",
+    "sizzle",
+    "spark",
+    "sparks",
+    "zap"
+   ],
+   "source": "reelkit/audio/sfxgen.py",
+   "license": "own work (repo code)",
+   "credit": "procedural, made in this repo",
+   "pack": "procedural",
+   "description": "spark crackle + sizzle, 0.8 s (batteries)",
+   "procedural": true
+  },
+  {
+   "name": "electric_sparks_long",
+   "path": "scifi/electric_sparks_long.wav",
+   "category": "scifi",
+   "duration": 2.5,
+   "tags": [
+    "crackle",
+    "electric",
+    "procedural",
+    "scifi",
+    "sizzle",
+    "spark",
+    "sparks"
+   ],
+   "source": "reelkit/audio/sfxgen.py",
+   "license": "own work (repo code)",
+   "credit": "procedural, made in this repo",
+   "pack": "procedural",
+   "description": "spark crackle, 2.5 s bed (batteries)",
+   "procedural": true
+  },
+  {
    "name": "engine_circular_01",
    "path": "scifi/engine_circular_01.wav",
    "category": "scifi",
@@ -9515,6 +9623,28 @@
    "pack": "Kenney sci-fi-sounds",
    "original": "laserSmall_001.ogg",
    "procedural": false
+  },
+  {
+   "name": "power_down",
+   "path": "scifi/power_down.wav",
+   "category": "scifi",
+   "duration": 1.4,
+   "tags": [
+    "blackout",
+    "down",
+    "hum",
+    "outage",
+    "power",
+    "powerdown",
+    "procedural",
+    "scifi"
+   ],
+   "source": "reelkit/audio/sfxgen.py",
+   "license": "own work (repo code)",
+   "credit": "procedural, made in this repo",
+   "pack": "procedural",
+   "description": "mains hum sliding down and out (batteries)",
+   "procedural": true
   },
   {
    "name": "retro_laser_01",

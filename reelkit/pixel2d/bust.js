@@ -311,6 +311,13 @@ function face(g, L, o, cx, hy) {
     g.r(15, hy + 4, 4, 2, PAL.blush);
     g.r(37, hy + 4, 4, 2, PAL.blush);
   }
+  if (L.old) {
+    // v4 (skipcutscene): age lines (bags under the eyes, crow's feet, smile lines)
+    g.hl(18, 22, ey + 4, S[1]);
+    g.hl(33, 37, ey + 4, S[1]);
+    (g.p(15, ey - 1, S[1]), g.p(15, ey + 1, S[1]), g.p(40, ey - 1, S[1]), g.p(40, ey + 1, S[1]));
+    if (!L.beard) (g.vl(21, hy + 5, hy + 7, S[1]), g.vl(35, hy + 5, hy + 7, S[1]));
+  }
   if (!L.beard) mouth(g, m, cx, hy, null);
 }
 function mouth(g, m, cx, hy, B) {
@@ -421,6 +428,18 @@ function hat(g, L, cx, hy) {
     g.r(12, hy - 12, 32, 5, B[1]);
     for (let x = 13; x < 44; x += 2) g.p(x, hy - 10, B[0]);
     g.ell(cx, hy - 24, 3, 3, PAL.cream[4]);
+  } else if (L.hat === 'cap') {
+    // v4 (skipcutscene): ball cap, front view: crown, a front panel with a patch, the brim as a band over the brow
+    const B = L.hatCol || PAL.red;
+    g.ell(cx, hy - 14, 15, 9, B[2]);
+    g.r(13, hy - 14, 30, 6, B[2]);
+    g.ell(cx - 4, hy - 18, 6, 3, B[3]);
+    g.r(cx - 5, hy - 19, 10, 6, PAL.cream[4]);
+    g.hl(cx - 5, cx + 4, hy - 14, PAL.cream[2]);
+    g.r(cx - 3, hy - 18, 6, 3, B[1]);
+    g.r(11, hy - 9, 34, 3, B[1]);
+    g.hl(12, 43, hy - 9, B[3]);
+    g.hl(11, 44, hy - 6, PAL.ink);
   }
   if (L.headset) {
     const c = PAL.grey[1];

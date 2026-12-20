@@ -431,3 +431,297 @@ export const bathTowel = () =>
       {ax: 15, ay: 10, outline: true}
     )
   );
+
+// ---------------------------------------------------------------- dinner close-up props (first used by reels/skipcutscene)
+// Bust scale = world scale: they sit on tableFront() in front of bust() characters (P.screen, higher z than the bust).
+//   tableFront(w)  kidsTable(w)  shrimpRing()  gravyBoat()  beerCan()  memorialCandle()  bigChair()  btcScreen()  scope()
+
+/** the near edge of the dinner table seen straight on: cloth top in perspective, red runner, hanging cloth. w x 34 */
+export const tableFront = (w = 135, h = 34) =>
+  M('tfront' + w + 'x' + h, () =>
+    spr(
+      w,
+      h,
+      g => {
+        const C = PAL.cream;
+        g.r(0, 0, w, 14, C[4]); // top of the cloth, receding
+        g.hl(0, w - 1, 0, C[3]);
+        g.dith(0, 1, w, 2, C[3]);
+        g.r(0, 5, w, 6, PAL.red[2]); // runner
+        g.hl(0, w - 1, 5, PAL.red[3]);
+        g.hl(0, w - 1, 10, PAL.red[1]);
+        for (let x = 2; x < w; x += 5) (g.p(x, 6, PAL.gold[3]), g.p(x + 2, 9, PAL.gold[3]));
+        g.r(0, 14, w, h - 14, C[3]); // hanging front of the cloth, with folds (h > 34: it hangs to the frame's bottom)
+        g.hl(0, w - 1, 14, C[4]);
+        for (let x = 4; x < w; x += 9) (g.vl(x, 16, h - 1, C[2]), g.vl(x + 1, 18, h - 1, C[4]));
+        if (h > 40) for (let x = 0; x < w; x += 6) (g.p(x + 2, 24, PAL.red[2]), g.p(x + 3, 24, PAL.red[2]), g.p(x + 5, 27, PAL.green[3])); // printed border
+        g.hl(0, w - 1, h - 1, C[1]);
+        for (let x = 0; x < w; x += 3) g.p(x, h - 2, C[2]);
+      },
+      {ax: 0, ay: 0}
+    )
+  );
+/** the kids' table: a low card table under a paper holly tablecloth that hangs to the floor, crayons and a sippy cup. w x 40 */
+export const kidsTable = (w = 80, h = 40) =>
+  M('ktable' + w + 'x' + h, () =>
+    spr(
+      w,
+      h,
+      g => {
+        g.r(0, 2, w, 9, PAL.white); // paper cloth top
+        g.hl(0, w - 1, 2, PAL.cream[3]);
+        for (let x = 3; x < w; x += 7) (g.p(x, 5, PAL.green[3]), g.p(x + 3, 8, PAL.red[3])); // printed holly
+        g.r(0, 11, w, h - 11, PAL.cream[4]); // the cloth hanging down, folds
+        g.hl(0, w - 1, 11, PAL.white);
+        for (let x = 5; x < w; x += 10) (g.vl(x, 13, h - 1, PAL.cream[2]), g.vl(x + 1, 15, h - 1, PAL.white));
+        for (let x = 2; x < w; x += 9) (g.p(x, 22, PAL.green[3]), g.p(x + 1, 22, PAL.green[3]), g.p(x + 1, 21, PAL.red[3]));
+        for (let x = 0; x < w; x += 3) g.p(x, h - 1, PAL.cream[2]);
+        // crayons + a sippy cup
+        g.r(8, 5, 7, 2, PAL.blue[3]), g.p(15, 5, PAL.blue[1]);
+        g.r(12, 8, 6, 2, PAL.gold[3]), g.p(18, 8, PAL.gold[1]);
+        g.r(w - 16, 1, 7, 8, PAL.pink[3]);
+        g.r(w - 16, 0, 7, 2, PAL.teal[3]);
+        g.r(w - 14, 2, 2, 6, PAL.pink[2]);
+      },
+      {ax: 0, ay: 0, outline: true}
+    )
+  );
+/** Costco-style shrimp cocktail ring: black plastic tray, big curled shrimp all round, red cocktail sauce with a lemon wedge
+ *  in the middle, clear lid sheen. 46x22 (reads at bust scale) */
+export const shrimpRing = () =>
+  M('shrimp2', () =>
+    spr(
+      46,
+      22,
+      g => {
+        g.ell(23, 13, 22, 8, PAL.ink); // tray
+        g.ell(23, 12, 21, 7, PAL.grey[1]);
+        g.ell(23, 12, 9, 3.5, PAL.grey[0]);
+        const shrimp = (x, y, f) => {
+          // a curled shrimp, 7x5: orange-pink body with white bands, red tail
+          const C = ['.oooo..', 'oWoWoo.', 'oo...oT', '.o...TT', '.......'];
+          C.forEach((r, j) => {
+            for (let i = 0; i < 7; i++) {
+              const ch = r[f ? 6 - i : i];
+              if (ch === 'o') g.p(x + i, y + j, (i + j) % 3 ? PAL.red[4] : PAL.pink[3]);
+              if (ch === 'W') g.p(x + i, y + j, PAL.cream[4]);
+              if (ch === 'T') g.p(x + i, y + j, PAL.red[2]);
+            }
+          });
+        };
+        for (let k = 0; k < 12; k++) {
+          const a = (k / 12) * Math.PI * 2 + 0.2,
+            x = Math.round(23 + Math.cos(a) * 15.5 - 3.5),
+            y = Math.round(12 + Math.sin(a) * 5.2 - 2);
+          shrimp(x, y, Math.cos(a) < 0);
+        }
+        g.ell(23, 11, 6, 3, PAL.red[0]); // sauce cup
+        g.ell(23, 10.5, 5, 2, PAL.red[2]);
+        g.hl(20, 23, 9, PAL.red[3]);
+        g.r(26, 8, 3, 2, PAL.gold[4]); // lemon wedge
+        g.p(26, 10, PAL.gold[3]);
+        g.hl(8, 15, 5, PAL.white); // lid sheen
+        g.hl(30, 35, 6, PAL.snow[3]);
+        g.hl(10, 12, 4, PAL.white);
+      },
+      {ax: 23, ay: 20, outline: true}
+    )
+  );
+/** white gravy boat on its saucer, brown gravy, spout left, handle right. 26x14 */
+export const gravyBoat = () =>
+  M('gravy', () =>
+    spr(
+      26,
+      14,
+      g => {
+        g.ell(13, 11, 11, 2.5, PAL.cream[3]); // saucer
+        g.ell(13, 6, 9, 4, PAL.white); // bowl
+        g.r(5, 6, 17, 4, PAL.white);
+        g.hl(6, 20, 9, PAL.cream[3]);
+        g.r(1, 3, 5, 3, PAL.white); // spout
+        g.p(0, 3, PAL.white);
+        g.ell(13, 4, 7, 1.5, PAL.wood[2]); // gravy
+        g.hl(8, 12, 4, PAL.wood[4]);
+        g.r(22, 3, 3, 5, PAL.white); // handle
+        g.p(23, 5, PAL.cream[2]);
+        g.hl(5, 11, 5, PAL.snow[4]);
+      },
+      {ax: 13, ay: 13, outline: true}
+    )
+  );
+/** a sealed can of light beer: white can, blue band, gold crest, flat unopened tab. 10x17; big = a 20x32 close-up version */
+export const beerCan = ({big = false} = {}) =>
+  M('beer' + big, () =>
+    big
+      ? spr(
+          20,
+          32,
+          g => {
+            g.r(1, 3, 18, 28, PAL.white); // body
+            g.r(1, 3, 2, 28, PAL.cream[4]);
+            g.r(15, 3, 2, 28, PAL.grey[5]);
+            g.r(17, 3, 2, 28, PAL.grey[4]);
+            g.r(3, 5, 2, 24, PAL.snow[4]); // shine
+            g.r(2, 0, 16, 3, PAL.grey[4]); // lid + rim
+            g.hl(3, 16, 0, PAL.grey[5]);
+            g.hl(1, 18, 3, PAL.grey[3]);
+            g.r(7, 1, 6, 2, PAL.grey[3]); // the tab, lying flat: never opened
+            g.p(9, 1, PAL.grey[1]);
+            g.r(8, 6, 4, 5, PAL.gold[3]); // crest
+            g.r(9, 7, 2, 2, PAL.red[3]);
+            g.hl(8, 11, 10, PAL.gold[1]);
+            g.r(1, 13, 18, 8, PAL.blue[2]); // band with white lettering
+            g.hl(1, 18, 13, PAL.blue[3]);
+            g.hl(1, 18, 20, PAL.blue[1]);
+            g.grid(['#..#.###.###', '#..#..#..#..', '#..#..#..##.', '#..#..#..#..', '##.#..#..###'], {'#': PAL.white}, 3, 15);
+            g.hl(1, 18, 30, PAL.grey[3]);
+            g.r(3, 23, 14, 1, PAL.gold[3]);
+          },
+          {ax: 10, ay: 31, outline: true}
+        )
+      : spr(
+          10,
+          17,
+          g => {
+            g.r(1, 2, 8, 14, PAL.white);
+            g.vl(1, 2, 15, PAL.cream[4]);
+            g.vl(7, 2, 15, PAL.grey[5]);
+            g.vl(8, 2, 15, PAL.grey[4]);
+            g.r(1, 0, 8, 2, PAL.grey[4]); // lid
+            g.hl(2, 7, 0, PAL.grey[5]);
+            g.r(4, 0, 3, 1, PAL.grey[3]); // tab, flat: never opened
+            g.r(1, 7, 8, 4, PAL.blue[2]); // band
+            g.hl(1, 8, 7, PAL.blue[3]);
+            g.r(4, 3, 2, 3, PAL.gold[3]); // crest
+            g.p(4, 3, PAL.red[3]);
+            g.hl(2, 7, 15, PAL.grey[3]);
+            g.p(2, 12, PAL.blue[3]), g.p(3, 13, PAL.blue[3]);
+          },
+          {ax: 5, ay: 16, outline: true}
+        )
+  );
+/** gravy boat held up in two hands (bust scale, for a close-up): bigger boat, spout left, handle right, gravy, two hands. 44x22 */
+export const gravyHeld = (skin = PAL.skin) =>
+  M('gravyheld' + skin[2], () =>
+    spr(
+      44,
+      22,
+      g => {
+        g.ell(22, 18, 17, 3, PAL.cream[3]); // saucer
+        g.ell(22, 18, 13, 1.5, PAL.cream[4]);
+        g.ell(22, 10, 15, 7, PAL.white); // bowl
+        g.r(7, 9, 31, 7, PAL.white);
+        g.hl(9, 36, 15, PAL.cream[3]);
+        g.hl(11, 34, 16, PAL.cream[2]);
+        g.r(1, 5, 9, 4, PAL.white); // spout
+        g.r(0, 4, 3, 2, PAL.white);
+        g.hl(3, 9, 8, PAL.cream[3]);
+        g.ell(23, 7, 12, 2.5, PAL.wood[2]); // gravy
+        g.hl(15, 24, 6, PAL.wood[4]);
+        g.hl(26, 31, 7, PAL.wood[3]);
+        g.r(37, 5, 5, 8, PAL.white); // handle
+        g.r(38, 7, 2, 4, PAL.cream[2]);
+        g.hl(10, 18, 10, PAL.snow[4]);
+        for (const x of [2, 36]) {
+          // hands: four fingers over the rim
+          g.r(x, 11, 7, 7, skin[2]);
+          g.hl(x, x + 6, 17, skin[1]);
+          for (let i = 1; i < 6; i += 2) g.vl(x + i, 12, 16, skin[1]);
+          g.p(x, 11, skin[3]);
+        }
+      },
+      {ax: 22, ay: 21, outline: true}
+    )
+  );
+/** memorial candle: a short white pillar on a plate, lit (emissive flame). 16x22 */
+export const memorialCandle = () =>
+  M('memcandle', () =>
+    spr(
+      16,
+      22,
+      g => {
+        g.ell(8, 19, 7, 2.5, PAL.white); // plate
+        g.ell(8, 19, 4, 1.2, PAL.cream[3]);
+        g.r(5, 9, 6, 10, PAL.cream[4]); // pillar
+        g.vl(5, 9, 18, PAL.white);
+        g.vl(10, 9, 18, PAL.cream[2]);
+        g.ell(8, 9, 3, 1, PAL.cream[3]);
+        g.vl(8, 6, 8, PAL.ink); // wick
+        g.r(7, 2, 3, 5, PAL.warm[3]); // flame
+        g.p(8, 1, PAL.warm[2]);
+        g.E.r(7, 2, 3, 5, PAL.warm[3]);
+        g.E.vl(8, 3, 5, PAL.warm[4]);
+        g.E.p(8, 1, PAL.warm[2]);
+      },
+      {ax: 8, ay: 21, outline: true}
+    )
+  );
+/** a dining chair seen from the far side of the table, empty: tall slatted back. 36x46 (bust scale) */
+export const bigChair = () =>
+  M('bigchair', () =>
+    spr(
+      36,
+      46,
+      g => {
+        const W = PAL.wood;
+        g.r(2, 0, 32, 5, W[3]); // top rail
+        g.hl(2, 33, 0, W[4]);
+        g.r(2, 0, 4, 46, W[2]); // posts
+        g.r(30, 0, 4, 46, W[2]);
+        g.vl(2, 0, 45, W[3]);
+        g.vl(30, 0, 45, W[3]);
+        for (const x of [10, 16, 22]) (g.r(x, 5, 4, 24, W[3]), g.vl(x, 5, 28, W[4]), g.vl(x + 3, 5, 28, W[1])); // slats
+        g.r(2, 29, 32, 4, W[3]); // lower rail
+        g.hl(2, 33, 29, W[4]);
+        g.r(0, 34, 36, 4, W[2]); // seat edge
+        g.hl(0, 35, 34, W[4]);
+        g.r(9, 31, 18, 4, PAL.red[2]); // cushion tie
+      },
+      {ax: 18, ay: 45, outline: true}
+    )
+  );
+/** phone screen overlay: an orange coin and a green chart (Bitcoin talk). 8x12, emissive */
+export const btcScreen = () =>
+  M('btc', () =>
+    spr(
+      8,
+      12,
+      g => {
+        const draw = q => {
+          q.r(0, 0, 8, 12, PAL.ink);
+          q.ell(3.5, 3.5, 3, 3, PAL.gold[2]);
+          q.vl(3, 1, 6, PAL.white), q.p(4, 2, PAL.white), q.p(4, 4, PAL.white), q.p(5, 3, PAL.white);
+          q.line(0, 11, 2, 9, PAL.green[4]), q.line(2, 9, 4, 10, PAL.green[4]), q.line(4, 10, 7, 7, PAL.green[4]);
+        };
+        draw(g);
+        draw(g.E);
+      },
+      {ax: 0, ay: 0}
+    )
+  );
+/** HUD icon fn: a colonoscope (coiled black tube, a lit tip) for an item card. (q, x, y, size 12) */
+export function scopeIcon(q, x, y) {
+  const T = PAL.grey[1];
+  for (const [a, b] of [[2, 3], [3, 2], [4, 2], [5, 2], [6, 2], [7, 3], [8, 4], [8, 5], [7, 6], [6, 6], [5, 6], [4, 6], [3, 7], [3, 8], [4, 9], [5, 9], [6, 9], [7, 9], [8, 9], [9, 8], [10, 7]])
+    (q.p(x + a, y + b, T), q.p(x + a, y + b + 1, PAL.ink));
+  q.r(x + 10, y + 5, 2, 2, PAL.grey[4]);
+  q.p(x + 11, y + 5, PAL.gold[4]);
+  q.r(x + 0, y + 2, 3, 3, PAL.blue[3]);
+}
+
+/** a big gold coin with a B for "Bitcoin" talk (pops over a phone). 15x15 */
+export const btcCoin = () =>
+  M('btccoin', () =>
+    spr(
+      15,
+      15,
+      g => {
+        g.ell(7, 7, 7, 7, PAL.gold[1]);
+        g.ell(7, 7, 6, 6, PAL.gold[2]);
+        g.ell(6, 6, 5, 5, PAL.gold[3]);
+        g.grid(['.#.#.', '####.', '#...#', '####.', '#...#', '####.', '.#.#.'], {'#': PAL.white}, 5, 4);
+        g.p(4, 3, PAL.gold[4]), g.p(3, 4, PAL.gold[4]);
+      },
+      {ax: 7, ay: 14, outline: true}
+    )
+  );

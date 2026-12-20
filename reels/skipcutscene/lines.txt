@@ -1,0 +1,28 @@
+# skipcutscene (hybrid after the cold judge, 2026-12-20; pre-judge v1 kept as lines_v1_pre_judge*.txt). audience: general (adults who still go home for Christmas dinner) | format: 2nd-person escalation chain (FORMATS #3) bending into an emotional "skip the hard parts" turn (PLAYBOOK B5) | style: pixel2d+hud | ~300 wpm, ~1 s cuts, ~41 s (203 words)
+# runner object: the SKIP CUTSCENE button (hold [X], ring fills) + Grandma's blizzard story | fake logic: it's a game, so you skip the cutscenes, then turn on auto-skip like every gamer does
+# twist: auto-skip doesn't stop at dinner: it skips whole years | cost: Grandma's story, Dad, your kid's childhood; rewind is locked; total playtime nine minutes
+# echo line: you start the blizzard story and get cut off like Grandma was; "Your grandson holds skip." mirrors line 2's "So you hold it" and returns to frame 1
+# format: shot_id|spoken line|HUD on screen. On-screen HUD text is kept to <= 4 words per popup (a rewatch bonus; every spoken line works without it). lines.txt = this minus the HUD field.
+hook|Christmas dinner has a skip cutscene button.
+rick|Uncle Rick: "I'm not political, but." So you hold it.
+gas|Forty minutes on gas prices, gone in two fucking seconds.
+linda|Aunt Linda, with the Costco shrimp ring: "Seeing anyone?" Skip.
+brandon|Cousin Brandon, thirty-four, kids' table, explaining Bitcoin. Skip.
+wifi|Grandpa asks for the Wi-Fi password. Fifth time. Skip.
+blizzard|Grandma starts the blizzard of '78 story. Skip.
+wait|Wait. There's a setting. Auto-skip cutscenes.
+on|You haven't watched a cutscene since 2006. Auto-skip: on.
+year|Next Christmas. Rick, Linda, the Wi-Fi. Skip, skip, skip.
+grey|When the fuck did Dad's beard go grey?
+colonoscopy|Your first colonoscopy. Skip. Best feature in the game.
+gravy|Grandma needs both hands for the gravy boat now.
+chair|Wait. Grandma's chair is empty. A candle where her plate was.
+failed|You never heard how the blizzard ended.
+rewind|You look for rewind. There's only skip.
+kid|Then there's a kid at the kids' table. Yours.
+college|Skip. She's eighteen. You ask if she's seeing anyone.
+dad|Skip. Dad's chair. His Miller Lite, still sealed.
+off|You turn auto-skip off. Total playtime: nine minutes.
+head|Your knees crack. Head of the table, holding the shrimp ring.
+story|You lean in: "Did I ever tell you about the blizz—"
+end|Your grandson holds skip.

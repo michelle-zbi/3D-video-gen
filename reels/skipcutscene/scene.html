@@ -1,0 +1,545 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      // skipcutscene: "Christmas dinner has a skip cutscene button." (general; 2nd-person escalation with an emotional turn)
+      // Look: pixel2d big-face busts (as homeforxmas_px) + the game HUD (reelkit/pixel2d/hud.js). 270x480 buffer; every
+      // dinner shot is a zoom-2 close-up (135x240 view, 8 screen px per pixel; HUD grid u = 1, so HUD pixels = world pixels).
+      // Layout per close-up (buffer px at zoom 2): top HUD row y 29-66 | heads 69-108 | table front 120-154 (dishes on it) |
+      // skip button / hotbar 144-169 | captions from 1380/8 = 172. At most two HUD widgets at a time.
+      // One backdrop (ROOM): the dining-room wall seen straight on; the camera pans along it per seat.
+      import {createPixelReel} from '/reelkit/pixel2d/pixel2d.js';
+      import {PAL, mix} from '/reelkit/pixel2d/palette.js';
+      import {CAST} from '/reelkit/pixel2d/cast.js';
+      import {makeChar} from '/reelkit/pixel2d/chars.js';
+      import * as PR from '/reelkit/pixel2d/props.js';
+      import * as SP from '/reelkit/pixel2d/story_props.js';
+      import * as T from '/reelkit/pixel2d/tiles.js';
+      import * as HUD from '/reelkit/pixel2d/hud.js';
+      import {bust, bigEmote, popY} from '/reelkit/pixel2d/bust.js';
+      import {spr} from '/reelkit/pixel2d/sprite.js';
+      import {big, textW} from '/reelkit/pixel2d/font.js';
+
+      const HI =
+        /^(SKIP\.?|CUTSCENE|RICK|POLITICAL|FUCKING|LINDA|SHRIMP|ANYONE\??|BRANDON|34|BITCOIN|WI-FI|FIFTH|BLIZZARD|'78|SETTING|AUTO-SKIP|2006|ON|GREY\??|COLONOSCOPY|GAME|GRAVY|EMPTY|CANDLE|BLIZZARD|ENDED|REWIND|ONLY|YOURS|18|MILLER|SEALED|OFF|NINE|KNEES|BLIZZ—|GRANDSON)$/i;
+      const P = await createPixelReel({
+        story: 'skipcutscene',
+        seed: 1220,
+        captionTop: 1420,
+        hudZoom: 2, // HUD at 8 px per pixel while the world is at zoom 3 (12 px): big faces, same HUD size
+        occludeEmissive: true,
+        captions: {style: 'caps', hi: HI, css: 'left:30px;right:170px;font-size:100px;-webkit-text-stroke:14px #000'}
+      });
+      const {SK} = P;
+      const {sub, wordT} = SK;
+      SK.scriptCaptions(HI, {map: {FORTY: '40', 'THIRTY-FOUR': '34', EIGHTEEN: '18', NINE: '9'}});
+      {
+        const _l = P.light;
+        P.light = (x, y, r, c, k) => {
+          if (![x, y, r].every(Number.isFinite)) return; // the engine's warm-up pass runs shots with T = NaN
+          _l(x, y, r, c, k);
+        };
+      }
+      const cl = x => Math.min(1, Math.max(0, x));
+      const L = (a, b, t) => a + (b - a) * t;
+
+      // ---------------------------------------------------------------- cast (each look keeps its outfit colours at every age)
+      const look = (base, o) => makeChar({...(base.L || base), __id: undefined, ...o});
+      const GREYED = ['#4a3e3a', '#6e625e', '#978c88', '#bfb6b2']; // salt and pepper
+      const WHITE = ['#8a8496', '#b7b1c2', '#dcd8e3', '#f4f2f7'];
+      const YOU = CAST.you; // Santa hat, red Christmas sweater, green scarf: never changes
+      const YOU40 = look(YOU, {hair: GREYED});
+      const YOU60 = look(YOU, {hair: PAL.hairGrey, glasses: true, old: true});
+      const YOU81 = look(YOU, {hair: WHITE, glasses: true, old: true, beard: WHITE});
+      const DAD = CAST.dad; // bald, beard, navy fair-isle
+      const DADG = look(DAD, {beard: PAL.hairGrey, hair: PAL.hairGrey, old: true});
+      const GPA = CAST.grandpa;
+      const GMA = makeChar({skin: PAL.skin, hair: PAL.hairGrey, hairStyle: 'bun', glasses: true, top: PAL.purple, topStyle: 'snowflake', pants: PAL.grey, shoes: PAL.wood[0], old: true, phase: 0.7});
+      const GMA88 = look(GMA, {hair: WHITE});
+      const RICK = makeChar({skin: PAL.tan, hair: PAL.hairBlack, hairStyle: 'short', hat: 'cap', hatCol: PAL.red, beard: PAL.hairBlack, top: PAL.teal, topStyle: 'plain', pants: PAL.grey, shoes: PAL.wood[0], phase: 0.15});
+      const LINDA = makeChar({skin: PAL.skin, hair: PAL.hairBlonde, hairStyle: 'curly', top: PAL.pink, topStyle: 'stripe', stripe: PAL.white, pants: PAL.grey, shoes: PAL.wood[0], phase: 0.45});
+      const BRANDON = makeChar({skin: PAL.skin, hair: PAL.hairBrown, hairStyle: 'short', top: PAL.gold, topStyle: 'hoodie', pants: PAL.grey, shoes: PAL.grey[1], phase: 0.25});
+      const KID6 = makeChar({skin: PAL.skin, hair: PAL.hairBrown, hairStyle: 'long', top: PAL.teal, topStyle: 'xmas', pants: PAL.grey, shoes: PAL.wood[0], phase: 0.6});
+      const KID18 = look(KID6, {});
+      const GSON = makeChar({skin: PAL.skin, hair: PAL.hairBlonde, hairStyle: 'messy', headset: true, top: PAL.green, topStyle: 'hoodie', pants: PAL.grey, shoes: PAL.grey[1], phase: 0.35});
+      const LITTLE = makeChar({skin: PAL.brown, hair: PAL.hairBlack, hairStyle: 'short', top: PAL.red, topStyle: 'plain', pants: PAL.grey, shoes: PAL.wood[0]}); // a cousin's kid
+
+      // ---------------------------------------------------------------- the dining-room wall (270 x 256, seen straight on)
+      const ROOM = P.stage(270, 256, b => {
+        b.ground(g => {
+          T.wall(g, 0, 8, 270, 146, {paper: PAL.wallGreen});
+          g.r(0, 0, 270, 8, PAL.wood[1]);
+          T.wood(g, 0, 154, 270, 102, {ramp: PAL.woodLight.concat([PAL.cream[2]]), seed: 7, len: 32});
+          g.hl(0, 269, 154, mix(PAL.woodLight[0], PAL.ink, 0.3));
+          g.r(0, 155, 270, 12, mix(PAL.woodLight[0], PAL.ink, 0.45)); // shadow under the table
+        });
+        b.decal(PR.windowS({w: 34, h: 36, view: 'night'}), 46, 100);
+        b.decal(PR.windowS({w: 34, h: 36, view: 'night'}), 226, 100);
+        b.decal(PR.wreath({r: 9}), 135, 52);
+        b.decal(PR.frame('family'), 98, 62);
+        b.decal(PR.frame('snow'), 174, 62);
+        b.prop(PR.garland(270), 0, 14, {z: -1000});
+        b.prop(PR.tree({w: 40, h: 70}), 266, 154, {z: -500});
+        b.prop(PR.sconce(), 70, 60, {z: -900});
+        b.prop(PR.sconce(), 200, 60, {z: -900});
+        b.light(70, 56, 16, '#ffc070', 0.25);
+        b.light(200, 56, 16, '#ffc070', 0.25);
+      });
+      const AMB = '#d4c6d8',
+        AMB_LATE = '#b8b8d6';
+      // zoom 3: the view is 90x160 world px (12 screen px each); the HUD layer is 135x240 (8 px each), HUD x = world x * 1.5
+      const CY = 84,
+        BY = 102, // bust baseline (screen px): faces at 27-43% of the frame height, chest above the table
+        TY = 88, // table front top (52%); the cloth hangs to the bottom of the frame, under the button and captions
+        TH = 160 - 88;
+      const MID = 45,
+        HM = 67; // the centre in HUD grid px
+      // a wall clock (world sprite) whose hands show a time in minutes; memoised per minute
+      const CLK = {};
+      const clockAt = min =>
+        CLK[(min = Math.round(min) % 720)] ||
+        (CLK[min] = spr(
+          18,
+          18,
+          g => {
+            g.ell(8.5, 8.5, 8, 8, PAL.wood[2]);
+            g.ell(8.5, 8.5, 6.5, 6.5, PAL.cream[4]);
+            for (let i = 0; i < 12; i++) g.p(Math.round(8.5 + Math.sin((i / 12) * 6.283) * 5.5), Math.round(8.5 - Math.cos((i / 12) * 6.283) * 5.5), PAL.cream[1]);
+            const hand = (a, r, c) => g.line(8, 8, Math.round(8 + Math.sin(a) * r), Math.round(8 - Math.cos(a) * r), c);
+            hand(((min % 60) / 60) * 6.283, 5, PAL.ink);
+            hand((min / 720) * 6.283, 3, PAL.red[1]);
+          },
+          {ax: 9, ay: 17, outline: true}
+        ));
+
+      // ---------------------------------------------------------------- helpers
+      const kick = (lt, dx = 0, dy = 6, dur = 0.26) => ({settle: lt, from: [dx, dy], dur});
+      const rise = (t, d = 8) => (t < 0 ? d : Math.round(d * Math.pow(1 - Math.min(1, t / 0.2), 3)));
+      const breathe = (ph = 0) => Math.floor((P.E.T + ph) * 1.6) % 2;
+      const W2 = (sx, sy) => {
+        const F = P.frame;
+        return [Math.round(F.cx - P.W / F.zoom / 2) + sx, Math.round(F.cy - P.H / F.zoom / 2) + sy];
+      };
+      // the room at a pan position; o: {lt (cut settle), clock (minutes), late (cooler light after Grandma), dx, dy}
+      const room = (cx, o = {}) => {
+        if (Number.isFinite(o.drift)) cx += Math.round(Math.max(0, Math.min(1, o.drift / 1.8)) * 10) * (o.dir ?? 1); // slow pan in whole pixels
+        cx = Math.max(45, Math.min(225, cx)); // the 90-px view stays on the 270-px wall
+        P.view(ROOM, cx, CY, 3, Number.isFinite(o.lt) ? kick(o.lt, o.dx ?? 0, o.dy ?? 6) : null);
+        P.night(o.late ? AMB_LATE : AMB);
+        P.add(clockAt(o.clock ?? 370), 130, 32, {z: -800});
+      };
+      // a seated character: bust at screen x, risen in on its cut; o.low = sits lower (a small kid); o.dy extra
+      const seat = (C, x, t, o = {}) => P.screen(bust(C, o), x, BY + (o.low || 0) + (o.dy || 0) + rise(t) + (o.bob ?? breathe((C.L.phase || 0) + x / 50)), {z: o.z || 0});
+      // the table front plus dishes: items [[sprite, x, dy?]] (screen x; anchor = bottom centre on the cloth)
+      const table = (items = [], o = {}) => {
+        P.screen(SP.tableFront(90, TH), 0, o.y ?? TY, {z: 100});
+        for (const [s, x, dy = 0, z = 0] of items) P.screen(s, x, (o.y ?? TY) + 11 + dy, {z: 200 + z});
+        for (const it of items) if (it[0] === CANDLE) P.light(...W2(it[1], TY + 2), 14, '#ffb060', 0.3);
+      };
+      const CANDLE = PR.candle(),
+        HAM = PR.ham(),
+        RING = SP.shrimpRing(),
+        GRAVY = SP.gravyBoat(),
+        CAN = SP.beerCan(),
+        MEM = SP.memorialCandle(),
+        CHAIR = SP.bigChair(),
+        PLATE = PR.plate('ham'),
+        PEAS = PR.plate('peas');
+      const DISHES = [[CANDLE, 6], [PEAS, 19], [HAM, MID], [PLATE, 71], [CANDLE, 84]];
+      const emoteAt = (kind, x, y, t) => {
+        const d = popY(t);
+        if (d !== null) P.screen(bigEmote(kind), x, y + d, {z: 300});
+      };
+      // HUD shorthands (key X, as the script's "hold [X]")
+      const skipB = (t, fill, o = {}) => HUD.skipButton(P, {t, fill, key: 'X', label: 'SKIP CUTSCENE', ...o});
+      const plate = (name, o) => HUD.nameplate(P, {name, y: 38, x: HM, ...o});
+      // a big pop-in word on the HUD layer (as ui.stamp, which would draw at the world's 12-px pixel size)
+      const stampHUD = (text, t, o = {}) =>
+        P.draw(
+          g => {
+            const d = popY(t);
+            if (d === null) return;
+            const w = textW(text) * 2,
+              x = o.x ?? 8,
+              y = (o.y ?? 32) + d;
+            g.r(x - 6, y - 5, w + 12, 24, PAL.ink);
+            g.r(x - 5, y - 4, w + 10, 22, o.plate ?? PAL.blue[1]);
+            big(g, text, x, y, o.col ?? PAL.white, {shade: o.shade ?? PAL.snow[2]});
+          },
+          {ui: true, hud: true}
+        );
+      // Uncle Rick: frame 1 and his shots. talk: mouth time (frozen open when talk is a constant at a 'talk' frame)
+      const rick = (t, o = {}) => seat(RICK, o.x ?? MID, t, {mood: o.mood ?? 'angry', talk: o.talk, arm: 'up', hold: 'point', look: o.look, blink: o.blink});
+
+      const shots = {
+        // Christmas dinner has a skip cutscene button.
+        hook(lt) {
+          // frame 1: Uncle Rick mid-word over the ham, the SKIP CUTSCENE button already up, the quest in the corner
+          room(108, {lt: lt + 1, drift: lt - 0.2});
+          rick(1, {talk: lt < 0.12 ? 0 : lt * 1.4, mood: 'angry', blink: lt + 0.4});
+          table(DISHES);
+          HUD.quest(P, {title: 'SURVIVE DINNER 0/1', items: [], t: lt + 1, y: 37});
+          skipB(lt + 1, 0, {sub: 'HOLD'});
+        },
+        // Uncle Rick: "I'm not political, but." So you hold it.
+        rick(lt) {
+          const [n, sl] = sub(lt, [wordT('rick', /^SO$/i, 1.05) - 0.06]);
+          if (!n) {
+            room(108, {lt: sl, dy: 4});
+            rick(sl, {talk: sl, mood: 'talk'});
+            table(DISHES);
+            HUD.speech(P, {who: 'UNCLE RICK', text: "I'm not political, but...", t: sl - 0.05, cps: 30, tab: PAL.red[2]});
+            skipB(1, 0);
+            return;
+          }
+          // you, already reaching for the button: the ring starts filling
+          room(60, {lt: sl});
+          seat(YOU, MID, sl, {mood: 'tired', look: 'right', blink: sl + 0.5});
+          table([[CANDLE, 9], [PLATE, 45], [CANDLE, 80]]);
+          HUD.bar(P, {label: 'PATIENCE', v: 0.12, color: PAL.red[3], from: 0.3, t: sl, w: 70});
+          skipB(1, cl((sl - 0.1) / 0.9), {sub: 'HOLDING'});
+        },
+        // Forty minutes on gas prices, gone in two fucking seconds.
+        gas(lt) {
+          const [n, sl] = sub(lt, [wordT('gas', /^GONE$/i, 1.05) - 0.06]);
+          if (!n) {
+            // fast-forward: the clock spins 6:10 -> 6:50, Rick's mouth a blur
+            room(108, {lt: sl, clock: 370 + cl(sl / 0.95) * 40, dy: 4});
+            rick(sl, {talk: sl * 5, mood: 'angry', x: MID + (Math.floor(sl * 20) % 2)});
+            table(DISHES);
+            stampHUD('FFWD x40', sl - 0.05, {x: 10, y: 34, col: PAL.white, plate: PAL.red[1], shade: PAL.red[3]});
+            skipB(1, 1, {done: sl, sub: 'SKIPPING'});
+            return;
+          }
+          room(60, {lt: sl, clock: 410});
+          seat(YOU, MID, sl, {mood: 'happy'});
+          table([[CANDLE, 9], [PLATE, 45], [CANDLE, 80]]);
+          HUD.achievement(P, {title: 'No gas talk', t: sl - 0.05, dur: 3});
+        },
+        // Aunt Linda, with the Costco shrimp ring: "Seeing anyone?" Skip.
+        linda(lt) {
+          const [n, sl] = sub(lt, [wordT('linda', /^SEEING$/i, 1.3) - 0.06, wordT('linda', /^SKIP/i, 1.75) - 0.04]);
+          const lx = 160;
+          if (n === 0) {
+            room(lx, {lt: sl});
+            seat(LINDA, MID, sl, {mood: 'happy', arm: 'up', blink: sl + 0.2});
+            P.screen(RING, MID + 30, 81 + rise(sl), {z: 50}); // held up in her raised hand
+            table([[CANDLE, 8], [PEAS, 27], [PLATE, 67], [CANDLE, 83]]);
+            plate('AUNT LINDA', {t: sl - 0.15, x: HM - 9, y: 40});
+            plate('SHRIMP RING', {t: sl - 0.45, x: HM + 45, y: 123, pointer: false}); // item tooltip under the ring
+            return;
+          }
+          if (n === 1) {
+            // she leans in: closer (lower), the ring on the table now
+            room(lx, {lt: sl, dy: -4});
+            seat(LINDA, MID, sl, {mood: 'happy', talk: sl, dy: -6, look: 'right'});
+            table([[CANDLE, 8], [RING, 45], [CANDLE, 83]]);
+            HUD.speech(P, {who: 'AUNT LINDA', text: 'Seeing anyone?', t: sl + 0.12, cps: 34, tab: PAL.pink[2]});
+            HUD.prompt(P, {key: 'E', txt: 'Answer', screen: true, x: HM, y: 168, t: sl - 0.2});
+            return;
+          }
+          // skip: the ring snaps full
+          room(60, {lt: sl});
+          seat(YOU, MID, sl, {mood: 'smile', blink: sl + 0.2});
+          table([[CANDLE, 9], [PLATE, 45], [CANDLE, 80]]);
+          skipB(1, 1, {done: sl});
+        },
+        // Cousin Brandon, thirty-four, kids' table, explaining Bitcoin. Skip.
+        brandon(lt) {
+          const [n, sl] = sub(lt, [wordT('brandon', /^EXPLAINING$/i, 1.4) - 0.06]);
+          room(222, {lt: n ? undefined : sl, drift: lt, dir: -1});
+          // the kids' table: low, paper cloth; a little cousin beside him for scale (sits low)
+          seat(LITTLE, 14, sl, {mood: 'tired', low: 30, look: 'right', z: -2});
+          const talking = n === 1;
+          seat(BRANDON, 58, n ? 1 : sl, {mood: talking ? 'happy' : 'smile', talk: talking ? sl : undefined, arm: 'up', hold: 'phone', dy: 4});
+          if (talking) {
+            P.screen(SP.btcScreen(), 58 + 14, BY + 4 - 66 + 15 + breathe(58 / 50 + 0.25), {z: 60});
+            // coins pop out of the phone, one after another
+            for (let i = 0; i < 3; i++) {
+              const d = popY(sl - 0.1 - i * 0.2);
+              if (d !== null) P.screen(SP.btcCoin(), [84, 70, 88][i], [48, 34, 26][i] + d, {z: 300});
+            }
+          }
+          P.screen(SP.kidsTable(90, 64), 0, 96, {z: 100});
+          plate('BRANDON', {lv: 34, t: n ? 1 : sl - 0.15, x: 87, y: 42});
+          if (n) skipB(1, cl((sl - 0.05) / 0.75), {done: sl - 0.8});
+        },
+        // Grandpa asks for the Wi-Fi password. Fifth time. Skip.
+        wifi(lt) {
+          const [n, sl] = sub(lt, [wordT('wifi', /^FIFTH$/i, 1.1) - 0.06]);
+          room(84, {lt: n ? undefined : sl});
+          seat(GPA, MID, n ? 1 : sl, {mood: n ? 'tired' : 'talk', talk: n ? undefined : sl, arm: 'up', hold: 'phone', blink: sl + 0.7});
+          table(DISHES);
+          if (!n) HUD.speech(P, {who: 'GRANDPA', text: "What's the wifi?", t: sl - 0.05, cps: 30, tab: PAL.red[2]});
+          else {
+            stampHUD('5/5', sl - 0.04, {x: 12, y: 36, plate: PAL.red[1], shade: PAL.red[3]});
+            skipB(1, cl(sl / 0.7), {done: sl - 0.72});
+          }
+        },
+        // Grandma starts the blizzard of '78 story. Skip.
+        blizzard(lt) {
+          const tSkip = wordT('blizzard', /^SKIP/i, 1.35) - 0.04;
+          const [n, sl] = sub(lt, [tSkip]);
+          room(190, {lt: n ? undefined : lt});
+          seat(GMA, MID, n ? 1 : sl, {mood: n ? 'sad' : 'happy', talk: n ? undefined : sl, blink: sl + 0.3});
+          table([[CANDLE, 8], [GRAVY, 29], [PLATE, 64], [CANDLE, 83]]);
+          if (!n) {
+            HUD.speech(P, {who: 'GRANDMA', text: "The blizzard of '78...", t: lt - 0.05, cps: 22, cut: tSkip - 0.06, tab: PAL.purple[2]});
+            skipB(1, cl((lt - 0.55) / (tSkip - 0.6)));
+            return;
+          }
+          skipB(1, 1, {done: sl});
+          HUD.quest(P, {header: 'SIDE QUEST', title: "Hear Grandma's story", items: [], t: sl - 0.12, y: 37});
+        },
+        // Wait. There's a setting. Auto-skip cutscenes.
+        wait(lt) {
+          const [n, sl] = sub(lt, [wordT('wait', /^THERE'S$/i, 0.5) - 0.06]);
+          room(60, {lt: n ? undefined : sl});
+          seat(YOU, MID, n ? 1 : sl, {mood: n ? 'smile' : 'shock', look: n ? 'left' : undefined});
+          table([[CANDLE, 9], [PLATE, 45], [CANDLE, 80]]);
+          if (!n) return emoteAt('!', 76, 36, sl - 0.04);
+          P.fade(0.25, PAL.night[1]);
+          HUD.menu(P, {title: 'CUTSCENES', rows: [{txt: 'Auto-skip', on: false}], t: sl, y: 36});
+        },
+        // You haven't watched a cutscene since 2006. Auto-skip: on.
+        on(lt) {
+          const tOn = wordT('on', /^AUTO-SKIP$/i, 1.75) - 0.06;
+          const [n, sl] = sub(lt, [tOn]);
+          const tOnWord = wordT('on', /^ON$/i, 2.2, 0) - tOn;
+          room(60, {});
+          seat(YOU, MID, 1, {mood: n ? 'happy' : 'tired', look: n ? undefined : 'left', blink: sl + 0.4});
+          table([[CANDLE, 9], [PLATE, 45], [CANDLE, 80]]);
+          if (n) P.fade(sl < tOnWord + 0.15 ? 0.25 : L(0.25, 0, cl((sl - tOnWord - 0.15) / 0.3)), PAL.night[1]);
+          if (!n) {
+            stampHUD('SINCE 2006', sl - (wordT('on', /^SINCE$/i, 0.65) - 0.05), {x: 12, y: 36, plate: PAL.grey[1], shade: PAL.grey[4]});
+            return;
+          }
+          // the toggle flips while you say it (on stays visible ~1 s), the toast replaces the menu on "on"
+          if (sl < tOnWord - 0.05) HUD.menu(P, {title: 'CUTSCENES', rows: [{txt: 'Auto-skip', on: false, flip: Math.min(0.3, tOnWord - 0.1)}], t: sl, y: 36});
+          HUD.achievement(P, {header: 'SETTINGS', title: 'Auto-skip enabled', t: sl - tOnWord - 0.05, ramp: PAL.green, icon: 'star'});
+        },
+        // Next Christmas. Rick, Linda, the Wi-Fi. Skip, skip, skip.
+        year(lt) {
+          const ts = [wordT('year', /^RICK$/i, 0.55) - 0.05, wordT('year', /^LINDA$/i, 0.78) - 0.05, wordT('year', /^THE$/i, 0.98) - 0.05, wordT('year', /^SKIP$/i, 1.3, 0) - 0.05, wordT('year', /^SKIP$/i, 1.55, 1) - 0.04, wordT('year', /^SKIP/i, 1.8, 2) - 0.04];
+          const [n, sl] = sub(lt, ts);
+          if (n === 0) {
+            room(135, {lt: sl});
+            seat(RICK, 22, sl, {mood: 'smile', arm: 'up', hold: 'point'});
+            seat(LINDA, 68, sl - 0.06, {mood: 'happy'});
+            table(DISHES);
+            stampHUD('XMAS 2027', sl - 0.03, {x: 18, y: 34, plate: PAL.green[1], shade: PAL.green[3]});
+            return;
+          }
+          // the same faces, a year apart each, the ring filling faster every time
+          const who = [null, [RICK, 108, 'angry'], [LINDA, 160, 'happy'], [GPA, 84, 'talk'], [RICK, 108, 'talk'], [LINDA, 160, 'talk'], [GPA, 84, 'talk']][n];
+          room(who[1], {lt: sl, dy: 4});
+          seat(who[0], MID, sl, {mood: who[2], talk: sl, arm: who[0] === LINDA ? undefined : 'up', hold: who[0] === GPA ? 'phone' : 'point'});
+          table(DISHES);
+          const dur = [0, 0.22, 0.2, 0.28, 0.2, 0.16, 0.14][n];
+          skipB(1, cl(sl / dur), {done: sl - dur});
+          if (n >= 4) stampHUD(String(2027 + n - 3 + (n === 6 ? 1 : 0)), 0.2, {x: 40, y: 34, plate: PAL.green[1], shade: PAL.green[3]});
+        },
+        // When the fuck did Dad's beard go grey?
+        grey(lt) {
+          const tG = wordT('grey', /^GREY/i, 0.95) - 0.05;
+          room(150, {lt, late: false});
+          const tGrey = Math.min(0.12, tG); // he's grey almost at once: the line notices it
+          seat(lt < tGrey ? DAD : DADG, MID, lt, {mood: lt < tGrey ? 'smile' : 'shock', blink: lt + 0.5});
+          if (lt >= tGrey) emoteAt('!', 76, 54, lt - tGrey - 0.05);
+          table([[CANDLE, 8], [PLATE, 27], [HAM, 60], [CANDLE, 83]]);
+          plate('DAD', {lv: 63, from: 58, tick: tGrey, t: lt - 0.05, y: 40});
+          if (lt >= tGrey) P.shake(lt - tGrey < 0.12 ? 1 : 0);
+        },
+        // Your first colonoscopy. Skip. Best feature in the game.
+        colonoscopy(lt) {
+          const [n, sl] = sub(lt, [wordT('colonoscopy', /^SKIP/i, 0.95) - 0.04]);
+          room(60, {lt: n ? undefined : sl});
+          seat(YOU40, MID, n ? 1 : sl, {mood: n ? 'happy' : 'shock'});
+          table([[CANDLE, 9], [PLATE, 45], [CANDLE, 80]]);
+          if (!n) {
+            emoteAt('sweat', 76, 38, sl - 0.2);
+            skipB(1, cl((sl - 0.25) / 0.6));
+            return;
+          }
+          skipB(1, 1, {done: sl});
+          HUD.achievement(P, {header: 'RARE ITEM', title: 'Clean bill of health', t: sl - 0.08, ramp: PAL.blue, icon: SP.scopeIcon});
+        },
+        // Grandma needs both hands for the gravy boat now.
+        gravy(lt) {
+          room(190, {lt, drift: lt, dir: -1});
+          seat(GMA88, MID, lt, {mood: 'tired', blink: lt + 0.8, bob: 0});
+          table([[CANDLE, 8], [PLATE, 73], [CANDLE, 83]]);
+          // the gravy boat, held up in both hands, trembling
+          const sh = Math.floor(lt * 18) % 3 === 0 ? 1 : 0;
+          P.screen(SP.gravyHeld(), MID + sh, 92 - Math.round(cl(lt / 0.6) * 6), {z: 210});
+          plate('GRANDMA', {lv: 88, hp: 0.22, hpFlicker: true, t: lt - 0.15, y: 38});
+        },
+        // Wait. Grandma's chair is empty. A candle where her plate was.
+        chair(lt) {
+          const [n, sl] = sub(lt, [wordT('chair', /^A$/i, 1.25) - 0.06]);
+          if (!n) {
+            room(190, {lt: sl, late: true, drift: sl});
+            P.screen(CHAIR, MID, BY - 4, {z: 0});
+            table([[CANDLE, 8], [PLATE, 73], [CANDLE, 83]]);
+            plate('GRANDMA', {grey: true, t: sl - 0.35, y: 56});
+            return;
+          }
+          // closer on the place setting: the candle on her plate
+          room(190, {lt: sl, late: true, dy: 3, drift: sl, dir: -1});
+          P.screen(CHAIR, MID, BY - 4, {z: 0});
+          table([[MEM, MID, 2]]);
+          P.light(...W2(MID, TY - 4), 22, '#ffb060', 0.35);
+        },
+        // You never heard how the blizzard ended.
+        failed(lt) {
+          room(60, {lt, late: true});
+          seat(YOU40, MID, lt, {mood: 'sad', look: 'right', blink: lt + 0.9});
+          table([[CANDLE, 9], [PLATE, 45], [CANDLE, 80]]);
+          HUD.achievement(P, {header: 'QUEST FAILED', title: "Grandma's story", t: lt - 0.25, dur: 5, ramp: PAL.red, icon: 'heart'});
+        },
+        // You look for rewind. There's only skip.
+        rewind(lt) {
+          const [n, sl] = sub(lt, [wordT('rewind', /^THERE'S$/i, 0.85) - 0.06]);
+          room(60, {late: true, drift: lt});
+          seat(YOU40, MID, 1, {mood: 'sad', look: n ? 'right' : 'left', dy: -Math.round(cl(lt / 1.6) * 3)});
+          table([[CANDLE, 9], [PLATE, 45], [CANDLE, 80]]);
+          HUD.buttons(P, {items: [{key: 'Z', txt: 'Rewind', locked: true}, {key: 'X', txt: 'Skip', glow: n === 1}], t: lt - 0.05});
+          if (n) HUD.prompt(P, {key: 'Z', txt: 'Locked', screen: true, x: 37, y: 140, t: -1});
+        },
+        // Then there's a kid at the kids' table. Yours.
+        kid(lt) {
+          const [n, sl] = sub(lt, [wordT('kid', /^YOURS/i, 0.95) - 0.06]);
+          room(222, {lt: n ? undefined : sl, late: true, drift: lt, dir: -1});
+          seat(KID6, MID, n ? 1 : sl, {mood: n ? 'happy' : 'smile', low: 26, blink: sl + 0.3});
+          P.screen(SP.kidsTable(90, 64), 0, 96, {z: 100});
+          plate('YOUR KID', {lv: 6, t: n ? 1 : sl - 0.2, y: 76});
+          if (n) emoteAt('heart', 76, 60, sl - 0.05);
+        },
+        // Skip. She's eighteen. You ask if she's seeing anyone.
+        college(lt) {
+          const [n, sl] = sub(lt, [wordT('college', /^YOU$/i, 0.85) - 0.06]);
+          if (!n) {
+            room(222, {lt: sl, late: true});
+            seat(KID18, MID, sl, {mood: 'tired', arm: 'phone', blink: sl + 0.5});
+            table([[CANDLE, 9], [PLATE, 45], [CANDLE, 80]]);
+            plate('YOUR KID', {lv: 18, from: 6, tick: 0.12, t: 1, y: 40});
+            skipB(1, 1, {done: sl});
+            return;
+          }
+          // you have become Aunt Linda (her pink name tab)
+          room(60, {lt: sl, late: true, dy: -4});
+          seat(YOU60, MID, sl, {mood: 'happy', talk: sl, dy: -6, look: 'right'});
+          table([[CANDLE, 9], [RING, 45], [CANDLE, 80]]);
+          HUD.speech(P, {who: 'YOU', text: 'Seeing anyone?', t: sl + 0.12, cps: 34, tab: PAL.pink[2]});
+        },
+        // Skip. Dad's chair. His Miller Lite, still sealed.
+        dad(lt) {
+          const [n, sl] = sub(lt, [wordT('dad', /^HIS$/i, 0.85) - 0.06]);
+          room(150, {lt: sl, late: true, dy: n ? 3 : 6, drift: sl, dir: n ? -1 : 1});
+          P.screen(CHAIR, MID, BY - 4, {z: 0});
+          if (!n) {
+            table([[CANDLE, 8], [CAN, 33], [PLATE, 56], [CANDLE, 83]]);
+            plate('DAD', {grey: true, t: sl - 0.2, y: 56});
+            skipB(1, 1, {done: sl});
+            return;
+          }
+          table([[SP.beerCan({big: true}), MID, 2]]);
+          HUD.buttons(P, {items: [{key: 'E', txt: 'Raise glass', locked: true}], t: sl - 0.25, y: 150});
+        },
+        // You turn auto-skip off. Total playtime: nine minutes.
+        off(lt) {
+          const [n, sl] = sub(lt, [wordT('off', /^TOTAL$/i, 1.0) - 0.06]);
+          room(60, {lt: n ? undefined : sl, late: true});
+          seat(YOU60, MID, n ? 1 : sl, {mood: n ? 'sad' : 'tired', blink: sl + 0.3});
+          table([[CANDLE, 9], [PLATE, 45], [CANDLE, 80]]);
+          if (!n) {
+            P.fade(0.25, PAL.night[1]);
+            HUD.menu(P, {title: 'CUTSCENES', rows: [{txt: 'Auto-skip', on: true, flip: wordT('off', /^OFF$/i, 0.8) - 0.05}], t: sl, y: 36});
+            return;
+          }
+          HUD.achievement(P, {header: 'TOTAL PLAYTIME', title: '0h 09m', t: sl - 0.05, ramp: PAL.grey.slice(1), icon: 'heart'});
+          HUD.bar(P, {label: 'HEALTH', v: 0.2, color: PAL.red[3], from: 0.6, t: sl - 0.3, w: 70, y: 150});
+        },
+        // Your knees crack. Head of the table, holding the shrimp ring.
+        head(lt) {
+          const [n, sl] = sub(lt, [wordT('head', /^HEAD$/i, 0.7) - 0.06]);
+          room(135, {lt: sl, late: true});
+          if (!n) {
+            // sitting down: the bust drops into place, a jolt on "crack"
+            const drop = Math.round(18 * Math.pow(1 - cl(sl / 0.35), 2));
+            seat(YOU81, MID, 1, {mood: sl > 0.25 ? 'shock' : 'tired', dy: -drop, bob: 0});
+            table(DISHES);
+            if (sl > 0.3 && sl < 0.42) P.shake(1);
+            // the crack: one pop at knee height (with the nameplate: two widgets)
+            for (const [i, x] of [[0, 36]]) {
+              const d = popY(sl - 0.28 - i * 0.08);
+              if (d !== null && sl < 0.9) stampHUD('CRACK', 1, {x, y: 124 + d - i * 6, col: PAL.white, shade: PAL.grey[3], plate: PAL.red[1]});
+            }
+            plate('GRANDPA (YOU)', {lv: 81, t: sl - 0.3, y: 38});
+            return;
+          }
+          // head of the table: your kid down the side, you in the middle holding the ring
+          seat(KID18, 0, 1, {mood: 'smile', look: 'right', dy: 6, z: -2});
+          seat(YOU81, MID, 1, {mood: 'happy', arm: 'up'});
+          P.screen(RING, MID + 31, 84, {z: 50});
+          table(DISHES);
+          plate('GRANDPA (YOU)', {lv: 81, t: 1, y: 38});
+          HUD.hotbar(P, {slots: [{icon: ringIcon, label: 'Shrimp ring'}, {icon: caneIcon, label: 'Cane'}, {icon: glassesIcon, label: 'Glasses'}], sel: 0, t: sl - 0.1});
+        },
+        // You lean in: "Did I ever tell you about the blizz—"
+        story(lt) {
+          const L0 = SK.lineEnd('story');
+          room(108, {lt: lt, dy: -4, late: true});
+          seat(YOU81, MID, lt, {mood: 'happy', talk: lt, dy: -5, look: 'right'});
+          table(DISHES);
+          const tThe = wordT('story', /^THE$/i, 1.0) - 0.08; // the box shows only the story's first words, in Grandma's purple, cut mid-word
+          HUD.speech(P, {who: 'GRANDPA', text: "The blizzard of '78...", t: lt - tThe, cps: 24, cut: L0 - tThe - 0.03, tab: PAL.purple[2]});
+          skipB(1, cl((lt - 0.35) / (L0 - 0.4)));
+        },
+        // Your grandson holds skip.
+        end(lt) {
+          const [n, sl] = sub(lt, [wordT('end', /^HOLDS$/i, 0.5) - 0.06]);
+          if (!n) {
+            room(222, {lt: sl, late: true, drift: sl, dir: -1});
+            seat(GSON, MID, sl, {mood: 'tired', low: 20, look: 'left', blink: sl + 0.2});
+            P.screen(SP.kidsTable(90, 64), 0, 96, {z: 100});
+            plate('GRANDSON', {lv: 7, t: sl - 0.1, y: 68});
+            return;
+          }
+          // frame 1 again: you, mid-word over the ham; his thumb on the button
+          room(108, {lt: sl + 1, late: true, drift: sl});
+          seat(YOU81, MID, 1, {mood: 'talk', arm: 'up', hold: 'point'});
+          table(DISHES);
+          skipB(1, cl(sl / 0.8), {done: sl - 0.82, sub: 'HOLD'});
+          HUD.quest(P, {title: 'SURVIVE DINNER 0/1', items: [], t: 1, y: 37});
+        }
+      };
+      function ringIcon(q, x, y) {
+        // shrimp ring, 16-px slot: black tray, shrimp round it, red sauce in the middle
+        for (let j = 0; j < 16; j++)
+          for (let i = 0; i < 16; i++) {
+            const d = Math.hypot((i - 7.5) / 7.5, (j - 7.5) / 5.5);
+            if (d <= 1) q.p(x + i, y + j, d > 0.82 ? PAL.ink : d > 0.45 ? ((i + j) % 3 ? PAL.red[3] : PAL.cream[4]) : d > 0.3 ? PAL.grey[0] : PAL.red[1]);
+          }
+      }
+      function caneIcon(q, x, y) {
+        q.r(x + 7, y + 4, 2, 11, PAL.wood[3]);
+        q.r(x + 4, y + 2, 5, 2, PAL.wood[3]);
+        q.r(x + 3, y + 3, 2, 3, PAL.wood[3]);
+        q.vl(x + 8, y + 5, y + 14, PAL.wood[1]);
+        q.r(x + 6, y + 14, 4, 1, PAL.ink);
+      }
+      function glassesIcon(q, x, y) {
+        for (const ox of [1, 7]) (q.r(x + ox, y + 4, 4, 4, PAL.ink), q.r(x + ox + 1, y + 5, 2, 2, PAL.blue[4]));
+        q.hl(x + 5, x + 6, y + 5, PAL.ink);
+      }
+      await P.run(shots);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+# audience: general | format: F3b micro-annoyance to absurd scale (ref2 tape model) | set 3 a.m. Christmas Eve, post Thu Dec 24 | ~300-325 wpm, ~1 s cuts, ~36 s
+# judge pass 2026-12-20: v3 hybrid from judge.md with its 6 fixes, polished (logic moved to line 5, an 8-volt/9-volt chest counter as the causal engine, planet by line 13 of 20)
+# runner: the lick test + a glowing volt counter on Dad's chest | fake logic: spit conducts, whatever you lick you keep (line 5) | twist: you become the battery | cost: the town's power, the sun, you pass out on the rug | ending: next Christmas Eve, the box again, the kid hands you the wires -> straight back into line 1
+hook|It's 3 a.m. Christmas Eve. The karaoke machine says batteries not fucking included.
+drawer|Forty AAs in the junk drawer. All fucking dead. It needs a nine-volt.
+lick|So you, a loving parent, lick the smoke detector's nine-volt. Your fillings buzz.
+drained|Now it's dead. You drained it with your fucking tongue.
+logic|Wait. Spit conducts. Whatever you lick, you keep.
+chirp|The smoke detector chirps anyway. Out of fucking spite.
+neighbor|So you sneak next door and lick their smoke detector.
+dog|Their golden retriever watches. He doesn't bark. He's seen worse.
+hair|Your hair stands straight up like a fucking toilet brush.
+volts|Your chest says eight volts. The karaoke machine needs nine.
+plant|So you lick the power plant. The whole town goes dark. You glow.
+fight|Every traffic light dies. Every intersection's a four-way fucking fistfight.
+planet|Still eight. So you lick a lightning bolt. Then the fucking sun.
+night|Now it's 3 a.m. on the whole planet.
+battery|You're a hundred and ninety pounds of Duracell.
+wires|You hold the karaoke wires on your tongue.
+sing|It plays Jingle Bells for four seconds.
+out|Then you pass out face-down on the rug.
+next|Next Christmas Eve. Batteries not included.
+kid|Your kid just hands you the fucking wires.

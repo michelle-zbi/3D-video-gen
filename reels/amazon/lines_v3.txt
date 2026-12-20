@@ -1,0 +1,21 @@
+# audience: general | format: 2nd-person escalation chain (FORMATS #3), event-day hook, ~40 s at ~300 wpm
+# style: roblox | angle: customer service — you complain, the bot makes you the agent, you end up answering for all of Amazon
+# runner: "Where's my stuff?" (the help-page button) | fake logic: a five-dollar Prime credit means they admit fault
+# twist: the last complaint in the queue is your mom's, about your gift | cost: Christmas in a headset | ending echoes line 1
+hook|Amazon says your mom's Christmas gift arrives December fucking twenty-seventh.
+lie|Yesterday it said "Arriving tomorrow." Then "Running late." Then this.
+chat|So you, a Prime member since 2011, click "Where's my stuff?"
+bot|The bot says it understands your frustration. It does not.
+credit|It offers you a five-dollar credit. Wait. That means they admit it.
+human|So you type "agent" forty times until a human named Brad picks up.
+brad|Brad is eating a Whole Foods rotisserie chicken. He quits mid-sentence.
+headset|Now you're wearing his headset. Every complaint in America is yours.
+ring|Ring doorbell clips. A PS5 photographed on the wrong porch. A Rivian van in a pool.
+town|By Tuesday, you're handling the whole fucking country's "Where's my stuff."
+promote|You give everyone five dollars. They promote you. Then again.
+jassy|Christmas Eve, Andy Jassy is your intern. You run Amazon.
+leo|You reroute every box on Earth through Amazon Leo satellites.
+last|Last ticket in the queue. Name: Mom. "My kid's gift never came."
+seller|You pull it up. Third-party seller. Yiwu. Not even the CEO can touch it.
+credit2|So you give your own mom a five-dollar credit.
+end|December twenty-seventh, it arrives. On the neighbor's porch. With a photo.

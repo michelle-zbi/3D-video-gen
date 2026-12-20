@@ -387,7 +387,7 @@ sfx.place(out, cut('roof') + .2, sfx.load('creak', pick=2), gain=.3)            
 | `wind_gust_03` | 1.7 | gust, night, outside, storm, wind | OGA Wind |
 | `wind_short` | 2.4 | gust, whoosh, wind | OGA Short wind sound |
 
-### bells (10)
+### bells (12)
 
 | name | s | tags | source |
 |---|---:|---|---|
@@ -401,6 +401,8 @@ sfx.place(out, cut('roof') + .2, sfx.load('creak', pick=2), gain=.3)            
 | `ding_soft` | 0.6 | chime, ding, notification, ui | procedural |
 | `doorbell_old` | 3.6 | bell, door, doorbell, ring, visitor | OGA Doorbell ring |
 | `shimmer_sparkle` | 1.3 | magic, reveal, shimmer, sparkle | procedural |
+| `toy_jingle_bells` | 4.2 | christmas, jingle, karaoke, melody, music, toy | procedural |
+| `toy_jingle_bells_full` | 4.2 | christmas, jingle, melody, music, toy | procedural |
 
 ### whooshes (13)
 
@@ -463,7 +465,7 @@ sfx.place(out, cut('roof') + .2, sfx.load('creak', pick=2), gain=.3)            
 | `metal_pot_01` | 1.4 | kitchen, metal, pot | Kenney rpg-audio |
 | `metal_pot_02` | 0.9 | kitchen, metal, pot | Kenney rpg-audio |
 
-### ui_pops (100)
+### ui_pops (101)
 
 | name | s | tags | source |
 |---|---:|---|---|
@@ -503,6 +505,7 @@ sfx.place(out, cut('roof') + .2, sfx.load('creak', pick=2), gain=.3)            
 | `retro_powerup_01` | 0.4 | game, level, powerup, retro, upgrade, win | procedural |
 | `retro_powerup_02` | 0.4 | game, level, powerup, retro, upgrade, win | procedural |
 | `retro_powerup_03` | 0.3 | game, level, powerup, retro, upgrade, win | procedural |
+| `smoke_alarm_chirp` | 0.1 | alarm, battery, beep, chirp, detector, smoke | procedural |
 | `space_trash_01` | 1.4 | digital, glitch, noise | Kenney digital-audio |
 | `space_trash_02` | 1.4 | digital, glitch, noise | Kenney digital-audio |
 | `squeak_toy` | 0.3 | cartoon, squeak, toy | procedural |
@@ -568,13 +571,15 @@ sfx.place(out, cut('roof') + .2, sfx.load('creak', pick=2), gain=.3)            
 | `zap_digital_02` | 1.2 | electric, zap | Kenney digital-audio |
 | `zap_laser` | 0.5 | electric, laser, zap | procedural |
 
-### scifi (18)
+### scifi (21)
 
 | name | s | tags | source |
 |---|---:|---|---|
 | `computer_noise_01` | 5.0 | beep, computer, digital | Kenney sci-fi-sounds |
 | `computer_noise_02` | 5.0 | beep, computer, digital | Kenney sci-fi-sounds |
 | `computer_noise_03` | 5.0 | beep, computer, digital | Kenney sci-fi-sounds |
+| `electric_sparks` | 0.8 | crackle, electric, sizzle, spark, sparks, zap | procedural |
+| `electric_sparks_long` | 2.5 | crackle, electric, sizzle, spark, sparks | procedural |
 | `engine_circular_01` | 5.0 | engine, motor | Kenney sci-fi-sounds |
 | `engine_circular_02` | 5.0 | engine, motor | Kenney sci-fi-sounds |
 | `engine_low_hum_01` | 5.0 | drone, engine, hum | Kenney sci-fi-sounds |
@@ -585,6 +590,7 @@ sfx.place(out, cut('roof') + .2, sfx.load('creak', pick=2), gain=.3)            
 | `laser_large_02` | 0.7 | blast, laser | Kenney sci-fi-sounds |
 | `laser_small_01` | 0.2 | laser | Kenney sci-fi-sounds |
 | `laser_small_02` | 0.2 | laser | Kenney sci-fi-sounds |
+| `power_down` | 1.4 | blackout, down, hum, outage, power, powerdown | procedural |
 | `retro_laser_01` | 0.2 | game, laser, retro, shoot, zap | procedural |
 | `retro_laser_02` | 0.2 | game, laser, retro, shoot, zap | procedural |
 | `retro_laser_03` | 0.1 | game, laser, retro, shoot, zap | procedural |

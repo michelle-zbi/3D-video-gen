@@ -162,6 +162,9 @@ Demo + contact sheet: `reelkit/look/camera_moves_demo.html` (`?move=<name>`, `?f
 - legwear.js — `addLegwear(E,c,{jeans,sweats})` → `set('jeans'|'sweats'|'off')`, `button` (pops off), `front(z)`, `stretch(k)` (waistband gag);
   `addBelly(E,c)` → `set(size, rideUp)` (shirt rides up, belly button), `frontZ(y)`; `glaze(E,c,on)` roast-glaze a character. reels/foodcoma.
 
+- pixel2d game HUD (`reelkit/pixel2d/hud.js`, pixel2d reels only): `skipButton` (ring fill), `quest` (ticking tracker), `bar` (shakes when low), `hotbar` (sliding selection, 13 code-drawn icons), `prompt` (Press [E] over a character), `achievement` toast, `xp`; all driven by `t`, kept inside the phone-safe area and above the captions. Gallery: `reelkit/pixel2d/hud_gallery.html`. v2 (skipcutscene): `nameplate` (name + LV, level-up tick, greyed when gone, health strip), `speech` (typed box, cut off mid-word), `menu` (settings toggles), `buttons` (choice row, locked padlock), `achievement` `ramp` colours.
+- pixel2d dinner close-up props (`story_props.js`, skipcutscene): `tableFront` (near table edge for bust shots), `kidsTable`, `shrimpRing`, `gravyBoat`, `gravyHeld` (two hands), `beerCan({big})`, `memorialCandle`, `bigChair` (empty seat), `btcScreen`, `scopeIcon`; `bust.js` looks gain `hat: 'cap'` and `old: true` (age lines)
+
 ## Story-specific (stays in the reel's scene, not harvested)
 - creatures and one-off gag props, unless a second reel wants them
 
@@ -186,6 +189,7 @@ Demo + contact sheet: `reelkit/look/camera_moves_demo.html` (`?move=<name>`, `?f
   RD.food.slice.visible = false;   // named food objects can be hidden, moved, scaled per shot
   ```
 - props/bar_props.js — `makeSpritz(E, {drink, height})`: balloon wine glass with an orange drink, ice, orange half-wheel and straw; `userData.liq.visible = false` for an empty glass (reels/figuring).
+- `chars/work_wear.js` `hiVis(E, c, {color, stripe, back})` (reels/amazon, 2026-12-20): open-front hi-vis safety vest with reflective bands over any outfit (suit too); `c.hivis.visible` toggles it.
 - Outfit `fleecevest` (chars_detail.js): grey fleece zip vest over a button-down, for finance / Murray Hill guys. `col: {vest, shirt, pants, zip}`.
 - props/gym_props.js — `makeReformer(E, {glow, transient})`: hand-built Megaformer-style Pilates reformer (rails, platforms, sliding carriage via `userData.slide(k)`, yellow/grey springs, handlebars, blue under-glow), ~11 studs long along x (reels/figuring). Reads best from above; from the side it looks like a bed frame.
 - props/real_props.js — procedural metre-scale props where Poly Haven has no scan (reels/lastslice): `makeFork`, `makeKnife`, `makeServer` (pie

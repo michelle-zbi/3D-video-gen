@@ -1,0 +1,27 @@
+# skipcutscene v2 ("the credits", comic). Same first half as v1 through `on`; the turn is played for laughs instead of grief.
+# audience: general | format: 2nd-person escalation chain (FORMATS #3) | style: pixel2d+hud | ~300 wpm, ~1 s cuts
+# runner object: the SKIP CUTSCENE button + Uncle Rick's "I'm not political, but" | fake logic: it's a game, so you skip cutscenes, then turn on auto-skip
+# twist: you skip your whole life to the end credits, and the post-credits scene is Uncle Rick | cost: your entire life, total playtime nine minutes
+# echo line: the post-credits scene repeats line 2 ("I'm not political, but") and the button is locked: UNSKIPPABLE
+hook|Christmas dinner has a skip cutscene button.
+rick|Uncle Rick says, "I'm not political, but." So you hold it.
+gas|Forty minutes on gas prices, gone in two fucking seconds.
+linda|Aunt Linda, holding the Costco shrimp ring: "So, are you seeing anyone?" Skip.
+brandon|Cousin Brandon, thirty-four, at the kids' table, explaining Bitcoin. Skip.
+wifi|Grandpa asks for the Wi-Fi password for the fifth time. Skip.
+socks|Gift reveal: socks from Aunt Linda. Skip.
+wait|Wait. There's a setting. Auto-skip cutscenes.
+on|So you, a gamer since the Xbox 360, turn it on.
+january|Now it's January. All of it. Skipped.
+wedding|Your wedding? Forty minutes of vows. Skip.
+steps|Your kid's first steps. Skip. You'll catch the replay.
+inlaws|Thanksgiving at the in-laws'. All eleven of them. Skip.
+colonoscopy|Your first colonoscopy. Skip. Honestly, best feature in the game.
+taxes|Twenty-six tax seasons. Skip, skip, skip.
+retire|Your retirement party at the Olive Garden. Skip.
+black|Wait. The screen goes black. Credits roll.
+name|Your name's at the top. Total playtime: nine minutes.
+hold|You hold X on the credits. Nothing happens. Twenty-five minutes of names.
+bonus|Then a post-credits scene. Back at the table.
+rick2|Uncle Rick leans in: "I'm not political, but."
+end|The button says unskippable.

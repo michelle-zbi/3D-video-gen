@@ -1,0 +1,27 @@
+# skipcutscene v2 ("the credits", comic). Same first half as v1 through `on`; the turn is played for laughs instead of grief.
+# audience: general | format: 2nd-person escalation chain (FORMATS #3) | style: pixel2d+hud | ~300 wpm, ~1 s cuts
+# runner object: the SKIP CUTSCENE button + Uncle Rick's "I'm not political, but" | fake logic: it's a game, so you skip cutscenes, then turn on auto-skip
+# twist: you skip your whole life to the end credits, and the post-credits scene is Uncle Rick | cost: your entire life, total playtime nine minutes
+# echo line: the post-credits scene repeats line 2 ("I'm not political, but") and the button is locked: UNSKIPPABLE
+hook|Christmas dinner has a skip cutscene button.|HUD: big "SKIP CUTSCENE  hold [X]" button bottom-right, ring empty; Uncle Rick frozen mid-word over the ham; quest "OBJECTIVE: Survive Christmas dinner 0/1"
+rick|Uncle Rick says, "I'm not political, but." So you hold it.|HUD: speech box "I'm not political, but..."; ring fills; patience bar at 12%, red
+gas|Forty minutes on gas prices, gone in two fucking seconds.|HUD: ">> x40" tag, wall clock spins 6:10 to 6:50; toast "ACHIEVEMENT: Heard Nothing About Gas Prices"
+linda|Aunt Linda, holding the Costco shrimp ring: "So, are you seeing anyone?" Skip.|HUD: speech box; "Press [E] to answer" prompt; ring snaps full, patience bar refills to 60%
+brandon|Cousin Brandon, thirty-four, at the kids' table, explaining Bitcoin. Skip.|HUD: nameplate "BRANDON  lvl 34" over a tiny kids' chair; ring fills
+wifi|Grandpa asks for the Wi-Fi password for the fifth time. Skip.|HUD: speech box "what's the wifi" with a "5/5" counter; ring fills
+socks|Gift reveal: socks from Aunt Linda. Skip.|HUD: item pop "NEW ITEM: Socks (common)", grey rarity border
+wait|Wait. There's a setting. Auto-skip cutscenes.|HUD: pause menu "SETTINGS > Auto-skip cutscenes [OFF]"
+on|So you, a gamer since the Xbox 360, turn it on.|HUD: toggle flips ON with a chime; toast "AUTO-SKIP ENABLED"
+january|Now it's January. All of it. Skipped.|HUD: date card flips DEC 25 to FEB 1; toast "ACHIEVEMENT: Survived January (didn't)"
+wedding|Your wedding? Forty minutes of vows. Skip.|HUD: toast "ACHIEVEMENT: Married (did not watch)"; ring fills over the altar arch
+steps|Your kid's first steps. Skip. You'll catch the replay.|HUD: toast "REPLAY UNAVAILABLE" in red; nameplate "YOUR KID  lvl 1" ticks to "lvl 9"
+inlaws|Thanksgiving at the in-laws'. All eleven of them. Skip.|HUD: ring fills eleven times in a blur; counter "x11"
+colonoscopy|Your first colonoscopy. Skip. Honestly, best feature in the game.|HUD: item pop "NEW ITEM: Clean Bill of Health (rare)", blue border
+taxes|Twenty-six tax seasons. Skip, skip, skip.|HUD: ring fills three times; date card ticks 2031, 2042, 2053
+retire|Your retirement party at the Olive Garden. Skip.|HUD: nameplate "YOU  lvl 67"; ring fills over a sheet cake
+black|Wait. The screen goes black. Credits roll.|HUD: credits crawl starts: "CHRISTMAS DINNER  a family production"
+name|Your name's at the top. Total playtime: nine minutes.|HUD: stat card "PLAYTIME 0h 09m · CUTSCENES SKIPPED 41,206"
+hold|You hold X on the credits. Nothing happens. Twenty-five minutes of names.|HUD: SKIP button greyed, ring won't fill; crawl: "UNCLE RICK ... HIMSELF", "THE SHRIMP RING ... COSTCO"
+bonus|Then a post-credits scene. Back at the table.|HUD: card "POST-CREDITS SCENE", same dining room as frame 1
+rick2|Uncle Rick leans in: "I'm not political, but."|HUD: speech box "I'm not political, but..." exactly as in shot 2
+end|The button says unskippable.|HUD: SKIP button turns red with a lock: "UNSKIPPABLE"; ring empty

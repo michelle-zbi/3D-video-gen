@@ -1,0 +1,99 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+  </head>
+  <body>
+    <script type="module">
+      // hud.js gallery: every HUD widget over a real pixel2d set, mid-animation. Add ?safe for the safe-area guides.
+      // OUTDIR=reelkit/pixel2d/hud_stills reelkit/lock.sh node reelkit/stills.js reelkit/pixel2d/hud_gallery.html 0.3 1.2 2.4
+      import {createPixelReel} from '/reelkit/pixel2d/pixel2d.js';
+      import {PAL} from '/reelkit/pixel2d/palette.js';
+      import {CAST} from '/reelkit/pixel2d/cast.js';
+      import * as SETS from '/reelkit/pixel2d/sets.js';
+      import * as PR from '/reelkit/pixel2d/props.js';
+      import * as HUD from '/reelkit/pixel2d/hud.js';
+      const P = await createPixelReel({
+        timing: {
+          total: 4,
+          lines: [
+            {shot: 'a', text: '', start: 0, end: 1},
+            {shot: 'b', text: '', start: 1, end: 2},
+            {shot: 'c', text: '', start: 2, end: 3},
+            {shot: 'd', text: '', start: 3, end: 4}
+          ]
+        },
+        captions: {enabled: false}
+      });
+      const SAFE = /safe/.test(location.search);
+      const DIN = SETS.dining(P);
+      const {you: YOU, mom: MOM, dad: DAD, deb: DEB} = CAST;
+      const dinner = (zoom = 1, cy = 262) => {
+        P.view(DIN.S, 135, cy, zoom);
+        P.night(DIN.amb);
+        const [m, d] = DIN.seatFar,
+          [y, b] = DIN.seatNear;
+        P.char(MOM, m[0], m[1], {dir: 'down', pose: 'sit'});
+        P.char(DAD, d[0], d[1], {dir: 'down', pose: 'sit', mood: 'talk', talk: P.E.T});
+        P.char(YOU, y[0], y[1], {dir: 'up', pose: 'sit'});
+        P.char(DEB, b[0], b[1], {dir: 'up', pose: 'sit'});
+        P.add(PR.chair('up'), y[0], y[1] + 4, {z: 2});
+        P.add(PR.chair('up'), b[0], b[1] + 4, {z: 2});
+      };
+      await P.run({
+        // meter draining + XP + quest ticking + a prompt over Dad
+        a(lt) {
+          dinner();
+          HUD.bar(P, {label: 'PATIENCE', v: 0.18, from: 0.45, t: lt, color: PAL.red[3]});
+          HUD.xp(P, {gain: 50, t: lt - 0.05, from: 0.3, to: 0.7, lv: 3});
+          HUD.quest(P, {
+            title: 'SURVIVE DINNER',
+            items: [
+              {txt: 'Sit down', done: true},
+              {txt: 'Pass the ham', done: 0.12},
+              {txt: "Ignore Dad's takes", fail: 0.2}
+            ],
+            t: lt + 1
+          });
+          const d = DIN.seatNear[1];
+          HUD.prompt(P, {key: 'E', txt: 'Skip', x: d[0], y: d[1] - 30, t: lt, mash: true});
+          if (SAFE) HUD.guides(P);
+        },
+        // achievement mid-pop + hotbar with the frame sliding; zoom 2 (u = 1 path)
+        b(lt) {
+          dinner(2, 250);
+          HUD.achievement(P, {title: 'Survived the prayer', sub: '0.4% of players', t: lt + 0.2});
+          HUD.hotbar(P, {slots: ['gift', 'fork', {icon: 'cookie', n: 3, label: 'cookies'}, 'phone', 'remote'], sel: 2, from: 0, t: lt - 0.1});
+          if (SAFE) HUD.guides(P);
+        },
+        // skip button filling + refused skip + level up
+        c(lt) {
+          dinner();
+          const s = HUD.safe(P);
+          HUD.skipButton(P, {t: lt + 1, fill: lt / 0.6, label: 'SKIP CUTSCENE', key: 'E'});
+          HUD.skipButton(P, {t: lt + 1, fill: 1, deny: lt - 0.36, label: 'SKIP CUTSCENE', denyLabel: "CAN'T SKIP", key: 'E', y: s.y1 - 52});
+          HUD.bar(P, {label: 'HEALTH', v: 0.8, color: PAL.green[3]});
+          HUD.xp(P, {gain: 500, t: lt - 0.2, from: 0.8, to: 1, lv: 3});
+          HUD.quest(P, {title: 'GO HOME', items: [{txt: 'Find car keys', done: true}, {txt: 'Say bye x14', done: 0.2}], t: lt + 1});
+          if (SAFE) HUD.guides(P);
+        },
+        // every icon in a hotbar row + holding prompt + achievement fully settled
+        d(lt) {
+          dinner();
+          const s = HUD.safe(P);
+          const I = HUD.ICONS;
+          HUD.hotbar(P, {slots: I.slice(0, 5), sel: 1, t: 2, y: s.y1 - 66});
+          HUD.hotbar(P, {slots: I.slice(5, 10), sel: 3, t: 2, y: s.y1 - 42});
+          HUD.hotbar(P, {slots: I.slice(10), sel: 0, t: 2});
+          HUD.achievement(P, {title: 'Christmas', sub: 'Platinum', icon: 'gift', t: 1.5});
+          const [m] = DIN.seatFar;
+          HUD.prompt(P, {key: 'F', txt: 'Pass ham', x: m[0], y: m[1] - 26, t: 1, hold: 0.6});
+          if (SAFE) HUD.guides(P);
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1370 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      // amazon: "Amazon says your mom's Christmas gift arrives December fucking twenty-seventh." (general; 2nd-person escalation chain)
+      // Sets: the phone (x=-1500, a giant handset in a dark room: every app screen is a canvas, generic UI, no store logo),
+      // suburb street with snow (x=0), Christmas living room (x=660), fulfillment centre outside (x=-400) and inside (x=1200),
+      // the algorithm room (x=2000), the CEO office on Christmas Eve (x=2400), space (x=3500), the ocean (x=-2600).
+      import {createReel} from '/reelkit/engine.js';
+      import {makeShotKit} from '/reelkit/shots.js';
+      import {castOption} from '/reelkit/cast.js';
+      import {makeGround} from '/reelkit/sets/terrain.js';
+      import {makeSuburb} from '/reelkit/sets/suburb_night.js';
+      import {makeXmasLivingRoom} from '/reelkit/sets/xmas_living_room.js';
+      import {room, windowOn, nightWinTex} from '/reelkit/sets/room.js';
+      import {textPanel} from '/reelkit/sets/station.js';
+      import {makeDrivingCar} from '/reelkit/props/misc_props.js';
+      import {giftCard, hold} from '/reelkit/props/holiday_props.js';
+      import {makeParticles} from '/reelkit/look/particles.js';
+      import {makeCameraMoves} from '/reelkit/look/camera_moves.js';
+      import {snowGround, dressStreet, streetSnow, softenGlow} from '/reelkit/sets/xmas.js';
+      import {beanie, scarf, uglySweater} from '/reelkit/chars/holiday_wear.js';
+      import {hiVis} from '/reelkit/chars/work_wear.js';
+
+      const HI = /^(AMAZON|DECEMBER|27TH|TOMORROW|THURSDAY|WAREHOUSE|JFK8|4,000,000|VEST|SCANNER|HIRED|PEE|TASK|RIVIAN|300|GATORADE|PS5|WRONG|GORGEOUS|40|RING|MINIVAN|TOWN|ALGORITHM|FACE|CEO|SATELLITES|EARTH|BILLION|MOM'S|YIWU|NEVER|BOAT|CNBC|STARBUCKS|BROTHER|REPLACEMENT|FUCKING|FUCK|SHIT)$/i;
+      const E = await createReel({story: 'amazon', look: 'day', seed: 1221, camfx: {whip: 0.22}, captions: {style: 'caps', hi: HI}, post: {bloom: [0.12, 0.35, 0.95]}});
+      const {THREE, scene, V, cam, fr, put, face, box, rbox, mesh, M, mood, hp, OV, ox} = E;
+      const {walk, idle, point, crossArms, cheer} = E;
+      const SK = makeShotKit(E), {sub, wordT} = SK;
+      SK.scriptCaptions(HI, {map: {'TWENTY-SEVENTH': '27TH', 'FORTY': '40', 'EIGHT': '8'}});
+      const MV = makeCameraMoves(THREE, E);
+      const PX = makeParticles(E);
+      const PI = Math.PI, sm = x => ((x = Math.min(1, Math.max(0, x))), x * x * (3 - 2 * x));
+      const hide = (...o) => (o.forEach(x => x.parent || scene.add(x)), E.transient(...o));
+      const A = async (id, o) => {
+        const g = await E.A(id, o);
+        scene.add(g);
+        return g;
+      };
+      const pf = {keepMaterials: true};
+
+      // ================================================================= cast
+      const YOU = castOption(E, 'boyfriend', {outfit: 'tshirt', hairColor: 0x3a2414, col: {shirt: 0x2f6f4a, pants: 0x34405a}, name: 'you'});
+      hiVis(E, YOU, {back: 'PEAK'});
+      const BOSSYOU = castOption(E, 'boyfriend', {outfit: 'suit', hairColor: 0x3a2414, col: {jacket: 0x1c2230, tie: 0xc8102e, pants: 0x1c2230}, shoes: [0x111111, 'dress'], name: 'you as CEO'});
+      // the old CEO: a generic grey-haired exec (no real-person likeness), later in your hi-vis vest over his suit
+      const OLD = castOption(E, 'dad', {outfit: 'suit', hair: 'buzz', hairColor: 0xb9b9b4, skin: 'PALE', glasses: true, col: {jacket: 0x2c2f38, tie: 0x2f5a8a, pants: 0x2c2f38}, shoes: [0x111111, 'dress'], name: 'the old CEO'});
+      hiVis(E, OLD, {back: 'PEAK'});
+      const GUY = castOption(E, 'neighbor_man', {skin: 'BRN', col: {hoodie: 0x3a3a44, pants: 0x2a2a30}, name: 'warehouse guy'});
+      hiVis(E, GUY, {color: 0xff7a1a});
+      beanie(E, GUY, {color: 0x2a2a30, pom: false});
+      const MOM = castOption(E, 'mom', {skin: 'PALE', hair: 'bun', hairColor: 0xc8903a, col: {cardigan: 0xb8343a, pants: 0x2f3550}, name: 'mom'});
+      uglySweater(E, MOM, {pattern: 'tree'});
+      const BRO = castOption(E, 'boyfriend', {outfit: 'hoodie', skin: 'YEL', hairColor: 0x2a1a10, col: {hoodie: 0x8a2a3a, pants: 0x2a2f3a, strings: 0xeeeeee}, name: 'your brother'});
+      const WORKERS = [0x3d6ea8, 0x9a4a4a, 0x4a8a5a].map((shirt, i) => {
+        const c = E.makeChar({skin: [E.SKIN.TAN, E.SKIN.PALE, E.SKIN.BRN][i], hair: ['short', 'bob', 'buzz'][i], shirt, pants: 0x2b2f3a, sleeves: true});
+        hiVis(E, c, {color: i === 1 ? 0xff7a1a : 0xc8ff1e});
+        return c;
+      });
+      const CAST = [YOU, BOSSYOU, OLD, GUY, MOM, BRO, ...WORKERS];
+
+      // ================================================================= hand-built story props
+      // canvas helpers for the app screens (generic shopping-app UI: no store logo, no store colours)
+      const rr = (g, x, y, w, h, r) => {
+        g.beginPath();
+        g.moveTo(x + r, y);
+        g.arcTo(x + w, y, x + w, y + h, r);
+        g.arcTo(x + w, y + h, x, y + h, r);
+        g.arcTo(x, y + h, x, y, r);
+        g.arcTo(x, y, x + w, y, r);
+        g.closePath();
+      };
+      const T = (g, s, x, y, px, col = '#111', o = {}) => {
+        g.font = `${o.w ?? 'bold'} ${px}px ${o.f ?? 'Helvetica, Arial, sans-serif'}`;
+        g.fillStyle = col;
+        g.textAlign = o.a ?? 'left';
+        g.textBaseline = 'alphabetic';
+        g.fillText(s, x, y);
+        return g.measureText(s).width;
+      };
+      const truckIcon = (g, x, y, s, col = '#2a62c9') => {
+        // a little side-on van: cargo box + cab + two wheels
+        g.fillStyle = col;
+        rr(g, x - 60 * s, y - 50 * s, 80 * s, 50 * s, 6 * s);
+        g.fill();
+        rr(g, x + 20 * s, y - 36 * s, 34 * s, 36 * s, 8 * s);
+        g.fill();
+        g.fillStyle = '#cfe2ff';
+        g.fillRect(x + 28 * s, y - 30 * s, 18 * s, 14 * s);
+        g.fillStyle = '#1b1f2a';
+        for (const wx of [-36, 30]) {
+          g.beginPath();
+          g.arc(x + wx * s, y + 2 * s, 11 * s, 0, PI * 2);
+          g.fill();
+        }
+      };
+      const giftIcon = (g, x, y, s) => {
+        g.fillStyle = '#c8102e';
+        rr(g, x, y + 40 * s, 200 * s, 160 * s, 10 * s);
+        g.fill();
+        g.fillStyle = '#a00d24';
+        rr(g, x - 10 * s, y + 20 * s, 220 * s, 50 * s, 10 * s);
+        g.fill();
+        g.fillStyle = '#f2c94c';
+        g.fillRect(x + 88 * s, y + 20 * s, 24 * s, 180 * s);
+        g.fillRect(x - 10 * s, y + 38 * s, 220 * s, 16 * s);
+        for (const d of [-1, 1]) {
+          g.beginPath();
+          g.ellipse(x + 100 * s + d * 34 * s, y + 8 * s, 36 * s, 20 * s, d * 0.5, 0, PI * 2);
+          g.fill();
+        }
+      };
+      const statusBar = (g, w, dark = false) => {
+        T(g, '9:41', 60, 64, 44, dark ? '#fff' : '#111');
+        g.fillStyle = dark ? '#fff' : '#111';
+        rr(g, w - 150, 34, 80, 36, 8);
+        g.fill();
+        g.fillRect(w - 66, 44, 8, 16);
+      };
+      const SW = 1080, SH = 2340;
+      const HDR = (g, w, title) => {
+        g.fillStyle = '#f1f3f6';
+        g.fillRect(0, 90, w, 150);
+        T(g, '‹  ' + title, 50, 190, 60, '#2b3240');
+        g.fillStyle = '#d9dde4';
+        g.fillRect(0, 238, w, 3);
+      };
+      const tracker = (g, y, at = 1, col = '#2a62c9') => {
+        const xs = [130, 400, 680, 950], lab = ['Ordered', 'Shipped', 'Out for delivery', 'Delivered'];
+        g.fillStyle = '#d5d9e0';
+        g.fillRect(xs[0], y - 8, xs[3] - xs[0], 16);
+        g.fillStyle = col;
+        g.fillRect(xs[0], y - 8, xs[at] - xs[0], 16);
+        xs.forEach((x, i) => {
+          g.fillStyle = i <= at ? col : '#c4c9d2';
+          g.beginPath();
+          g.arc(x, y, 26, 0, PI * 2);
+          g.fill();
+          T(g, lab[i], x, y + 90, 38, '#59606e', {w: '600', a: 'center'});
+        });
+        truckIcon(g, xs[at] + 6, y - 50, 1.25, col);
+      };
+      const card = (g, top) => {
+        g.fillStyle = '#ffffff';
+        rr(g, 30, top, SW - 60, 1580, 30);
+        g.fill();
+        g.strokeStyle = '#dfe3ea';
+        g.lineWidth = 4;
+        g.stroke();
+      };
+      const product = (g, y) => {
+        g.fillStyle = '#f6efe6';
+        rr(g, 70, y, 300, 300, 24);
+        g.fill();
+        giftIcon(g, 120, y + 50, 1);
+        T(g, 'Heated Throw Blanket,', 410, y + 90, 50, '#1b2230');
+        T(g, 'Sherpa, 50" x 60"', 410, y + 160, 46, '#59606e', {w: '500'});
+        T(g, 'Gift for: Mom', 410, y + 240, 46, '#59606e', {w: '500'});
+      };
+      const screenTex = draw => {
+        const t = E.cv(SW, SH, (g, w, h) => {
+          g.fillStyle = '#e9ecf1';
+          g.fillRect(0, 0, w, h);
+          draw(g, w, h);
+        });
+        t.anisotropy = 8;
+        return t;
+      };
+      const SCR = {
+        // frame 1: the tracking card, "Arriving Dec 27" with a huge red date
+        hook: screenTex((g, w) => {
+          statusBar(g, w);
+          HDR(g, w, 'Your orders');
+          card(g, 290);
+          T(g, 'Arriving', 80, 470, 150, '#111');
+          T(g, 'Dec 27', 70, 760, 270, '#d40f1c', {w: '900'});
+          T(g, 'Ordered Sun, Dec 20', 84, 880, 52, '#59606e', {w: '500'});
+          product(g, 960);
+          tracker(g, 1420, 1);
+          g.strokeStyle = '#9aa3b2';
+          g.lineWidth = 5;
+          rr(g, 80, 1640, SW - 160, 130, 65);
+          g.stroke();
+          T(g, 'Track package', SW / 2, 1725, 56, '#2b3240', {a: 'center'});
+        }),
+        // yesterday: "Arriving tomorrow" in green
+        lie: screenTex((g, w) => {
+          statusBar(g, w);
+          HDR(g, w, 'Your orders');
+          card(g, 290);
+          g.fillStyle = '#ffb020';
+          rr(g, 80, 330, 420, 90, 20);
+          g.fill();
+          T(g, 'YESTERDAY', 290, 395, 58, '#2a1a00', {a: 'center'});
+          T(g, 'Arriving', 80, 580, 150, '#111');
+          T(g, 'tomorrow', 70, 820, 200, '#13893a', {w: '900'});
+          T(g, 'by 10 PM', 84, 920, 60, '#59606e', {w: '500'});
+          product(g, 1000);
+          tracker(g, 1450, 2, '#13893a');
+        }),
+        // the map: the little truck, last moved Thursday
+        map: screenTex((g, w, h) => {
+          g.fillStyle = '#eef0e6';
+          g.fillRect(0, 0, w, h);
+          g.strokeStyle = '#ffffff';
+          g.lineWidth = 34;
+          for (let i = 0; i < 9; i++) {
+            g.beginPath();
+            g.moveTo(-100, 200 + i * 260);
+            g.lineTo(w + 100, 120 + i * 260 + (i % 2) * 90);
+            g.stroke();
+            g.beginPath();
+            g.moveTo(80 + i * 150, -50);
+            g.lineTo(40 + i * 150 + (i % 3) * 60, h + 50);
+            g.stroke();
+          }
+          g.fillStyle = '#cfe6c2';
+          rr(g, 620, 360, 300, 240, 30);
+          g.fill();
+          g.fillStyle = '#bcd9f2';
+          rr(g, 90, 1300, 360, 200, 40);
+          g.fill();
+          g.setLineDash([30, 26]);
+          g.strokeStyle = '#2a62c9';
+          g.lineWidth = 16;
+          g.beginPath();
+          g.moveTo(540, 820);
+          g.lineTo(700, 1080);
+          g.lineTo(560, 1380);
+          g.lineTo(820, 1640);
+          g.stroke();
+          g.setLineDash([]);
+          g.fillStyle = '#c8102e';
+          g.beginPath();
+          g.arc(820, 1640, 34, 0, PI * 2);
+          g.fill();
+          T(g, 'Mom', 820, 1720, 50, '#c8102e', {a: 'center'});
+          g.fillStyle = '#fff';
+          g.beginPath();
+          g.arc(540, 800, 120, 0, PI * 2);
+          g.fill();
+          g.strokeStyle = '#2a62c9';
+          g.lineWidth = 10;
+          g.stroke();
+          truckIcon(g, 540, 836, 2.0);
+          // the speech bubble: last update Thursday
+          g.fillStyle = '#1b2230';
+          rr(g, 200, 430, 680, 200, 30);
+          g.fill();
+          T(g, 'Last update:', 540, 510, 58, '#c9d1e0', {a: 'center', w: '600'});
+          T(g, 'Thursday', 540, 600, 88, '#ffd23a', {a: 'center'});
+          statusBar(g, w);
+          g.fillStyle = '#ffffff';
+          rr(g, 0, 1900, w, 500, 40);
+          g.fill();
+          T(g, 'On the way', 70, 2010, 70, '#111');
+          T(g, 'Arriving Dec 27', 70, 2100, 60, '#d40f1c');
+        }),
+        // the product listing: ships from / sold by
+        list: screenTex((g, w) => {
+          statusBar(g, w);
+          HDR(g, w, 'Heated Throw Blanket');
+          g.fillStyle = '#f6efe6';
+          g.fillRect(0, 241, w, 640);
+          giftIcon(g, 360, 380, 1.8);
+          T(g, 'Heated Throw Blanket, Sherpa,', 60, 970, 52, '#1b2230');
+          T(g, 'Gift for Mom, 50" x 60"', 60, 1040, 52, '#1b2230');
+          T(g, '★★★★☆  1,204', 60, 1130, 50, '#e0a000');
+          T(g, '$34.99', 60, 1250, 90, '#1b2230');
+          g.fillStyle = '#fff';
+          rr(g, 40, 1340, w - 80, 420, 26);
+          g.fill();
+          T(g, 'Ships from', 80, 1440, 48, '#59606e', {w: '600'});
+          T(g, 'YIWU HAPPY', 80, 1530, 82, '#111', {w: '900'});
+          T(g, 'HOME STORE', 80, 1620, 82, '#111', {w: '900'});
+          T(g, 'Sold by  YIWU HAPPY HOME STORE', 80, 1710, 40, '#59606e', {w: '600'});
+          g.strokeStyle = '#e01b2a';
+          g.lineWidth = 12;
+          rr(g, 54, 1370, w - 108, 290, 30);
+          g.stroke();
+          T(g, 'Arrives Dec 27', 60, 1880, 70, '#d40f1c');
+        }),
+        // Dec 27: delivered, with the photo (the photo itself is a separate plane: a live render of the wrong porch)
+        deliv: screenTex((g, w) => {
+          statusBar(g, w);
+          HDR(g, w, 'Your orders');
+          card(g, 290);
+          T(g, 'Delivered', 80, 470, 150, '#13893a');
+          T(g, 'Dec 27', 80, 640, 130, '#111', {w: '900'});
+          g.fillStyle = '#d5d9e0';
+          rr(g, 76, 700, SW - 152, 1000, 20);
+          g.fill();
+          T(g, 'Left at: front porch', 84, 1800, 56, '#59606e', {w: '600'});
+          T(g, 'Photo on delivery', 84, 1880, 46, '#8a93a3', {w: '500'});
+        })
+      };
+      // the phone: a giant handset in a dark room
+      const PHX = -1500, PHY = 13;
+      const PHONEG = new THREE.Group();
+      PHONEG.position.set(PHX, PHY, 0);
+      scene.add(PHONEG);
+      rbox(10.5, 21.8, 0.9, M(0x15161a, {roughness: 0.35, metalness: 0.4}), PHONEG, 0, 0, -0.1, 0.9);
+      const SCRM = new THREE.MeshBasicMaterial({map: SCR.hook, toneMapped: false, color: 0xededed});
+      const SCREEN = mesh(new THREE.PlaneGeometry(9.6, 20.8), SCRM, PHONEG, 0, 0, 0.37, false);
+      rbox(2.6, 0.55, 0.1, M(0x050505), PHONEG, 0, 9.9, 0.4, 0.27); // camera notch
+      const PHOTO_RT = new THREE.WebGLRenderTarget(864, 900, {samples: 4});
+      PHOTO_RT.texture.colorSpace = THREE.LinearSRGBColorSpace;
+      const PHOTO = mesh(new THREE.PlaneGeometry(9.6 * 864 / 1080, 9.6 * 864 / 1080 * 900 / 864), new THREE.MeshBasicMaterial({map: PHOTO_RT.texture, toneMapped: false}), PHONEG, 0, 20.8 * (0.5 - 1200 / SH), 0.38, false);
+      hide(PHOTO);
+      {
+        // the room behind: a dark wall with blurry Christmas lights
+        box(120, 70, 1, M(0x141a2a, {roughness: 0.9}), PHONEG, 0, 10, -14);
+        const cols = [0xff4040, 0x40ff70, 0xffd040, 0x4090ff];
+        for (let i = 0; i < 26; i++) {
+          const b = mesh(new THREE.SphereGeometry(0.45, 10, 8), new THREE.MeshBasicMaterial({color: cols[i % 4], toneMapped: false}), PHONEG, -30 + i * 2.4, 4 + Math.sin(i * 0.9) * 3 + (i % 3) * 5, -13);
+          b.scale.setScalar(1 + (i % 3) * 0.3);
+        }
+      }
+      E.handmade(PHONEG, 'phone with tracking screen');
+      const phoneLight = () => {
+        mood('inside');
+        E.hemi.intensity = 0.6;
+        E.lights({p: V(PHX - 8, PHY + 10, 18), i: 40, c: 0xfff0dc, d: 80}, {p: V(PHX + 12, PHY - 4, 10), i: 20, c: 0x8fb0ff, d: 60});
+      };
+      const rowY = py => 20.8 * (0.5 - py / SH);
+      const phoneCam = (k, f, {y = 4.2, d0 = 26.5, d1 = 24.5, dx = 0, roll = 0} = {}) => {
+        // k: which screen; y: the screen height looked at (screen-local); camera square-on, pushing from d0 to d1
+        SCRM.map = SCR[k];
+        const d = d0 + (d1 - d0) * sm(f);
+        cam(V(PHX + dx, PHY + y, d), V(PHX + dx, PHY + y, 0), 40);
+        E.camera.rotation.z += roll;
+      };
+
+      // scanner gun (Polyfork handheld barcode scanner) and its "time off task" screen
+      const SCAN = await A('polyfork/handheld-barcode-scanner-495f95', {height: 1.4, ...pf});
+      hide(SCAN);
+      // the empty Gatorade-style bottle: clear plastic, orange cap, orange label band, no logo (hand-built)
+      const mkBottle = fill => {
+        const g = new THREE.Group();
+        const clear = new THREE.MeshStandardMaterial({color: 0xf4fbff, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.22, depthWrite: false, emissive: 0x6a7a80, emissiveIntensity: 0.15});
+        mesh(new THREE.CylinderGeometry(0.42, 0.42, 1.5, 20), clear, g, 0, 0.75, 0);
+        mesh(new THREE.CylinderGeometry(0.26, 0.42, 0.35, 20), clear, g, 0, 1.68, 0);
+        mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.28, 16), M(0xff7a00, {roughness: 0.4}), g, 0, 1.98, 0);
+        mesh(new THREE.CylinderGeometry(0.435, 0.435, 0.55, 20, 1, true), M(0xff8a10, {roughness: 0.5, side: THREE.DoubleSide}), g, 0, 0.85, 0);
+        const bolt = E.cv(256, 128, (x, w, h) => {
+          x.fillStyle = '#ff8a10';
+          x.fillRect(0, 0, w, h);
+          x.fillStyle = '#1b1b1b';
+          x.beginPath();
+          x.moveTo(140, 10);
+          x.lineTo(96, 70);
+          x.lineTo(128, 70);
+          x.lineTo(110, 120);
+          x.lineTo(166, 52);
+          x.lineTo(134, 52);
+          x.closePath();
+          x.fill();
+        });
+        const lb = mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.5, 20, 1, true, -0.6, 1.2), new THREE.MeshStandardMaterial({map: bolt, roughness: 0.5}), g, 0, 0.85, 0);
+        if (fill) {
+          const liq = mesh(new THREE.CylinderGeometry(0.38, 0.38, 1.1, 18), new THREE.MeshStandardMaterial({color: 0xf2d22a, roughness: 0.2, transparent: true, opacity: 0.85}), g, 0, 0.6, 0);
+          g.userData.liq = liq;
+        }
+        hide(g);
+        return g;
+      };
+      const BOTTLE = mkBottle(false), BOTTLE2 = mkBottle(true);
+      E.handmade(BOTTLE, 'Gatorade bottle');
+      E.outline(BOTTLE);
+      // shipping boxes with labels (Kenney cardboard box + a label panel)
+      const shipBox = async (label, sub, {h = 2.2, col = '#f4f1e8'} = {}) => {
+        const g = new THREE.Group();
+        const b = await E.A('kenney/furniture-kit/cardboardBoxClosed', {height: h});
+        g.add(b);
+        const bb = new THREE.Box3().setFromObject(b);
+        const W = bb.max.x - bb.min.x, D = bb.max.z - bb.min.z;
+        if (label) {
+          textPanel(E, g, sub ? [label, sub] : [label], {w: W * 0.9, h: h * 0.62, y: h * 0.5, z: D / 2 + 0.02, bg: col, fg: '#1b1b1b', font: 'bold 170px Arial'});
+          textPanel(E, g, sub ? [label, sub] : [label], {w: D * 0.9, h: h * 0.62, y: h * 0.5, x: W / 2 + 0.02, ry: PI / 2, bg: col, fg: '#1b1b1b', font: 'bold 170px Arial'});
+        }
+        hide(g);
+        return g;
+      };
+      const PS5 = await shipBox('PS5', '', {h: 2.6});
+      E.handmade(PS5, 'PS5 box');
+      E.outline(PS5);
+      const GIFT = await shipBox('YIWU HAPPY', 'HOME STORE', {h: 2.4, col: '#ffe9a8'});
+      E.handmade(GIFT, "mom's gift box");
+      E.outline(GIFT);
+      // Ring-style doorbell: black rounded body, glowing blue ring, lens (generic, no logo)
+      const mkBell = () => {
+        const g = new THREE.Group();
+        rbox(0.7, 1.7, 0.3, M(0x16171b, {roughness: 0.3, metalness: 0.3}), g, 0, 0, 0, 0.14);
+        const ring = mesh(new THREE.TorusGeometry(0.22, 0.06, 10, 28), new THREE.MeshBasicMaterial({color: 0x4fb8ff, toneMapped: false}), g, 0, -0.45, 0.17);
+        mesh(new THREE.CircleGeometry(0.17, 20), M(0x2a2d33, {roughness: 0.4}), g, 0, -0.45, 0.165);
+        mesh(new THREE.CircleGeometry(0.13, 20), M(0x050608, {roughness: 0.1, metalness: 0.6}), g, 0, 0.45, 0.165);
+        mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({color: 0x4fb8ff, toneMapped: false}), g, 0.18, 0.62, 0.16);
+        g.userData.ring = ring;
+        return g;
+      };
+      // delivery photo frame / doorbell-cam overlays (2D)
+      const photoFrame = (lt, label = 'Delivered') => {
+        const g = ox();
+        g.save();
+        g.fillStyle = '#f7f7f4';
+        g.fillRect(0, 0, 1080, 150);
+        g.fillRect(0, 1640, 1080, 280);
+        g.fillRect(0, 0, 70, 1920);
+        g.fillRect(1010, 0, 70, 1920);
+        g.fillStyle = '#13893a';
+        g.font = 'bold 74px Helvetica, Arial';
+        g.textAlign = 'left';
+        g.fillText('✓ ' + label, 80, 1745);
+        g.fillStyle = '#59606e';
+        g.font = '600 46px Helvetica, Arial';
+        g.fillText('Photo on delivery', 84, 1815);
+        g.restore();
+        E.whiteIn(lt, 0.18);
+      };
+      const bellCam = (lt, T) => {
+        const g = ox();
+        g.save();
+        const rg = g.createRadialGradient(540, 960, 380, 540, 960, 1050);
+        rg.addColorStop(0, 'rgba(0,0,0,0)');
+        rg.addColorStop(1, 'rgba(0,0,0,.92)');
+        g.fillStyle = rg;
+        g.fillRect(0, 0, 1080, 1920);
+        g.fillStyle = Math.floor(T * 2) % 2 ? '#ff2b3a' : '#7a1a20';
+        g.beginPath();
+        g.arc(110, 210, 20, 0, PI * 2);
+        g.fill();
+        g.fillStyle = '#fff';
+        g.font = 'bold 50px Menlo, monospace';
+        g.textAlign = 'left';
+        g.fillText('LIVE  Front Door', 150, 228);
+        g.font = '40px Menlo, monospace';
+        g.fillText('12/21  12:4' + (Math.floor(T) % 10) + ' PM', 150, 290);
+        g.restore();
+      };
+
+      // ================================================================= suburb street (x=0) with snow
+      snowGround(E, makeGround(E, {style: 'day'}));
+      const SUB = await makeSuburb(E, {hollis: false, tower: false});
+      const H0 = SUB.HERO; // the wrong porch (left side, z=0)
+      const porchP = h => V(h.fx - h.side * 2.6, 0.5, h.z + 2.6); // the doormat in front of the door
+      const HW = SUB.HOUSES.find(h => h.side > 0 && h.z === 37) || SUB.HOUSES.find(h => h.side > 0); // the end-shot porch (right side)
+      await dressStreet(E, SUB, {keepClear: [H0, HW], hero: true});
+      softenGlow(E, SUB, 0.3);
+      for (const t of [...SUB.STREET.children]) {
+        if (t.isMesh || !t.children.length) continue;
+        for (const h of [H0, HW]) {
+          const p = porchP(h);
+          const dz = t.position.z - p.z, lo = h === HW ? -30 : -12;
+          if (dz > lo && dz < 12 && Math.abs(t.position.x - p.x) < 9 && t.position.y === 0) t.visible = false;
+        }
+      }
+      SUB.lampsAll(0);
+      SUB.allPorch(false);
+      const FALL = streetSnow(E, PX, V(0, 0, 0), 140);
+      // a doorbell next to every front door
+      const BELLS = SUB.HOUSES.map(h => {
+        const b = mkBell();
+        b.position.set(h.fx - h.side * 0.2, 4.6, h.z + 4.3);
+        b.rotation.y = h.side < 0 ? PI / 2 : -PI / 2;
+        scene.add(b);
+        return b;
+      });
+      E.handmade(BELLS[0], 'Ring doorbell');
+      const MINIVAN = await A('polyfork/family-minivan-924de0', {height: 6.1, ...pf});
+      MINIVAN.position.set(-6.2, 0, -16);
+      // the route vans (aerial) + your van
+      const VAN = await A('polyfork/delivery-van-84f155', {height: 8.6, ...pf});
+      const vanStripe = textPanel(E, VAN, ['DELIVERY'], {w: 8, h: 1.1, x: VAN.position.x, y: 4.2, bg: '#2a62c9', fg: '#ffffff', font: 'bold 120px Arial'});
+      vanStripe.visible = false;
+      const ROUTEVANS = [];
+      for (let i = 0; i < 7; i++) ROUTEVANS.push(await A('polyfork/delivery-van-84f155', {height: 8.6, ...pf}));
+      hide(...ROUTEVANS);
+      // your car (driving shot)
+      const CAR = makeDrivingCar(E, {body: 0x7d8a99, stripe: 0x6a7686, signText: '', keys: false});
+      hide(CAR.MYCAR);
+      const outLight = () => {
+        mood('day');
+        E.sun.intensity = 2.2;
+        E.hemi.intensity = 1.15;
+      };
+
+      // ================================================================= living room (x=660)
+      const XR = await makeXmasLivingRoom(E, {mood: 'day', tree: 'big', stockingNames: ['MOM', 'YOU', 'BRO']});
+      const TV = await E.at(XR.XR, 'kenney/furniture-kit/televisionModern', {width: 9}, -XR.W / 2 + 1.2, 3.2, 1);
+      TV.rotation.y = PI / 2;
+      await E.at(XR.XR, 'kenney/furniture-kit/cabinetTelevision', {width: 9}, -XR.W / 2 + 1.6, 0.1, 1).then(o => (o.rotation.y = PI / 2));
+      const TV_RT = new THREE.WebGLRenderTarget(960, 540, {samples: 4});
+      TV_RT.texture.colorSpace = THREE.LinearSRGBColorSpace;
+      const TVS = mesh(new THREE.PlaneGeometry(8.4, 4.72), new THREE.MeshBasicMaterial({map: TV_RT.texture, toneMapped: false}), scene, 0, 0, 0, false);
+      const TVL3 = textPanel(E, scene, ['NEW CEO: ASSOCIATE #A-11482'], {w: 8.4, h: 0.8, bg: '#0d2a5c', fg: '#ffffff', font: 'bold 90px Arial'});
+      hide(TVS, TVL3);
+      const CARD = await giftCard(E, {amount: '$25', brand: 'COFFEE GIFT CARD', note: 'from your son ♥', color: '#1e7a46', color2: '#0b3d22', width: 2.6});
+      hide(CARD);
+      const roomLight = () => XR.light({mood: 'day'});
+
+      // ================================================================= fulfillment centre, outside (x=-400)
+      const WX = -400;
+      const WOUT = new THREE.Group();
+      let JFKSIGN;
+      WOUT.position.set(WX, 0, 0);
+      scene.add(WOUT);
+      {
+        const lot = mesh(new THREE.PlaneGeometry(500, 300), E.PM('asphalt', 0x55585e, {repeat: [30, 18]}), WOUT, 0, 0.06, 40, false);
+        lot.rotation.x = -PI / 2;
+        for (let i = 0; i < 3; i++) await E.at(WOUT, 'polyfork/light-industrial-shed-4e2349', {width: 120, ...pf}, (i - 1) * 118, 0, -60);
+        for (let i = 0; i < 10; i++) {
+          const s = mesh(new THREE.PlaneGeometry(0.4, 14), M(0xf2f2ee), WOUT, -50 + i * 11, 0.08, 10, false);
+          s.rotation.x = -PI / 2;
+        }
+        JFKSIGN = textPanel(E, WOUT, ['JFK8'], {w: 40, h: 11, y: 30, z: -19.5, bg: '#1b2230', fg: '#ffffff', font: 'bold 300px Arial', glow: 1.2});
+        textPanel(E, WOUT, ['FULFILLMENT CENTER · STATEN ISLAND'], {w: 46, h: 3.2, y: 22.5, z: -19.5, bg: '#1b2230', fg: '#ffd23a', font: 'bold 110px Arial'});
+        for (let i = 0; i < 5; i++) (await E.at(WOUT, 'polyfork/delivery-van-84f155', {height: 8.6, ...pf}, -60 + i * 12, 0, 30)).rotation.y = PI;
+      }
+
+      // ================================================================= fulfillment centre, inside (x=1200)
+      const IX = 1200;
+      const WIN = room(E, IX, {w: 130, d: 110, h: 34, wall: 0xc9ccd2, floor: 'concrete', floorC: 0x9a9da3});
+      {
+        const ceil = mesh(new THREE.PlaneGeometry(130, 110), M(0x5a5f68, {roughness: 1}), WIN, 0, 34, 0, false);
+        ceil.rotation.x = PI / 2;
+        // racks: rows along z, three bays high, every shelf full of boxes (instanced)
+        const bay = await E.A('polyfork/pallet-racking-bay-bf8fc7', {width: 10, ...pf});
+        const bb = new THREE.Box3().setFromObject(bay), BH = bb.max.y - bb.min.y;
+        const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+        const boxCols = [0xc8a06a, 0xbf9459, 0xd2ae78, 0xb98a50];
+        const IM = boxCols.map(c => new THREE.InstancedMesh(boxGeo, M(c, {roughness: 0.9}), 9000));
+        const cnt = [0, 0, 0, 0];
+        const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s3 = new THREE.Vector3(), p3 = new THREE.Vector3();
+        let k = 0;
+        const RACKX = [-48, -30, -12, 12, 30, 48];
+        for (const rx of RACKX)
+          for (let zi = 0; zi < 9; zi++)
+            for (let lv = 0; lv < 3; lv++) {
+              const z = -48 + zi * 10.2;
+              const b = bay.clone();
+              b.position.set(rx, lv * BH, z);
+              b.rotation.y = PI / 2;
+              WIN.add(b);
+              const empty = rx === -12 && zi === 8 && lv === 0; // SLOT A-11482: the shelf that never had her gift
+              for (let sh = 0; sh < 3; sh++)
+                for (let n = 0; n < 4; n++) {
+                  if (empty) continue;
+                  const h = E.hash(k * 1.7) * 0.8 + 1.0;
+                  const w = E.hash(k * 2.3) * 0.6 + 1.3;
+                  p3.set(IX + rx + (E.hash(k * 3.1) - 0.5) * 0.6, lv * BH + 0.35 + sh * (BH / 3) + h / 2, z - 3.6 + n * 2.4);
+                  q.setFromAxisAngle(V(0, 1, 0), (E.hash(k) - 0.5) * 0.3);
+                  s3.set(w, h, w * 0.9);
+                  m4.compose(p3, q, s3);
+                  const c = k % 4;
+                  IM[c].setMatrixAt(cnt[c]++, m4);
+                  k++;
+                }
+            }
+        IM.forEach((im, i) => ((im.count = cnt[i]), (im.instanceMatrix.needsUpdate = true), (im.castShadow = false), scene.add(im)));
+        // conveyor along the back + lights
+        for (let i = 0; i < 12; i++) await E.at(WIN, 'polyfork/roller-conveyor-run-738ae2', {width: 8, ...pf}, -48 + i * 8, 0, 44);
+        for (let i = 0; i < 6; i++) await E.at(WIN, 'polyfork/timber-eur-pallet-a1f655', {width: 4, ...pf}, -6 + (i % 2) * 5, 0.1, 30 - Math.floor(i / 2) * 5);
+        const FL = await E.at(WIN, 'polyfork/cargo-forklift-91f591', {height: 7.7, ...pf}, 4, 0, 22);
+        FL.rotation.y = -0.6;
+        for (let i = 0; i < 4; i++)
+          for (let j = 0; j < 4; j++) box(8, 0.4, 1.4, new THREE.MeshStandardMaterial({color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.4}), WIN, -45 + i * 30, 33.5, -40 + j * 26).castShadow = false;
+        textPanel(E, WIN, ['PEAK SEASON', 'NOW HIRING · START TODAY'], {w: 20, h: 4.7, y: 22, z: -54.5, bg: '#c8102e', fg: '#ffffff', font: 'bold 150px Arial'});
+        // restroom door on the right wall
+        const door = box(0.4, 9, 5, M(0x3a5a8a), WIN, 64.6, 4.5, 30);
+        textPanel(E, WIN, ['RESTROOM'], {w: 5, h: 1.3, x: 64.3, y: 10.4, z: 30, ry: -PI / 2, bg: '#1b2230', fg: '#ffffff', font: 'bold 150px Arial'});
+        // the empty slot: one bay with an empty shelf and a label
+        textPanel(E, WIN, ['SLOT A-11482', 'EMPTY'], {w: 4.2, h: 1.6, x: -12 + 2.2, y: 0.9, z: 33.6, ry: PI / 2, bg: '#ffe9a8', fg: '#1b1b1b', font: 'bold 120px Arial'});
+      }
+      const AISLE = V(IX, 0, 0); // aisle centre between the racks at x=-12 and 12
+      const whLight = (k = 1) => {
+        mood('inside');
+        E.hemi.intensity = 0.9 * k;
+        E.hemi.color.setHex(0xe8eef8);
+        E.sun.intensity = 0.4;
+        E.lights({p: V(IX, 30, 10), i: 140 * k, c: 0xf4f6ff, d: 140}, {p: V(IX - 20, 28, 30), i: 90 * k, c: 0xfff0dc, d: 110}, {p: V(IX + 30, 26, -20), i: 90 * k, c: 0xf4f6ff, d: 110});
+        scene.fog.color.setHex(0xb8bcc4);
+        scene.fog.near = 60;
+        scene.fog.far = 220;
+      };
+
+      // ================================================================= the algorithm room (x=2000): a big screen in the dark
+      const AX = 2000;
+      const AROOM = new THREE.Group();
+      AROOM.position.set(AX, 0, 0);
+      scene.add(AROOM);
+      box(120, 60, 1, M(0x0a0d14), AROOM, 0, 25, -8);
+      const algoTex = E.cv(1600, 1000, (g, w, h) => {
+        g.fillStyle = '#0b1322';
+        g.fillRect(0, 0, w, h);
+        g.fillStyle = '#16233a';
+        g.fillRect(0, 0, w, 110);
+        T(g, 'ALGORITHM  ·  PEAK MODE', 40, 78, 58, '#7fd0ff');
+        T(g, 'AUTO-APPROVED', w - 40, 78, 46, '#5dff7a', {a: 'right'});
+        // the photo slot: nobody has ever seen your face
+        g.fillStyle = '#1e2a40';
+        rr(g, 60, 170, 420, 520, 20);
+        g.fill();
+        g.fillStyle = '#3a4a66';
+        g.beginPath();
+        g.arc(270, 360, 100, 0, PI * 2);
+        g.fill();
+        rr(g, 130, 480, 280, 210, 80);
+        g.fill();
+        T(g, '?', 270, 400, 150, '#c9d6ee', {a: 'center'});
+        T(g, 'PHOTO: NONE', 270, 760, 44, '#ff5a66', {a: 'center'});
+        T(g, 'HUMAN REVIEWS: 0', 270, 830, 44, '#ff5a66', {a: 'center'});
+        T(g, 'ASSOCIATE #A-11482', 560, 230, 58, '#ffffff');
+        T(g, 'RATE  1,412%', 560, 340, 96, '#5dff7a', {w: '900'});
+        const ladder = ['Tier 1 Associate', 'Area Manager', 'Senior Ops Manager', 'Regional Director', 'VP, Worldwide Ops'];
+        ladder.forEach((s, i) => {
+          T(g, '✓', 570, 450 + i * 100, 64, '#5dff7a');
+          T(g, s, 650, 450 + i * 100, 56, '#e6edf8', {w: '600'});
+          T(g, 'PROMOTED', w - 50, 450 + i * 100, 44, '#ffd23a', {a: 'right'});
+        });
+      });
+      const ASCREEN = mesh(new THREE.PlaneGeometry(24, 15), new THREE.MeshBasicMaterial({map: algoTex, toneMapped: false, color: 0xe8e8e8}), AROOM, 0, 14, -7, false);
+      E.handmade(ASCREEN, 'algorithm screen');
+      const algoLight = () => {
+        mood('inside');
+        E.hemi.intensity = 0.35;
+        E.lights({p: V(AX, 14, 8), i: 60, c: 0x7fb0ff, d: 60});
+      };
+
+      // ================================================================= the CEO office, Christmas Eve (x=2400)
+      const CX = 2400;
+      const CEO = room(E, CX, {w: 44, d: 28, h: 16, wall: 0x2a2e36, floor: 'wood_floor', floorC: 0x5a3a26});
+      {
+        const ceil = mesh(new THREE.PlaneGeometry(44, 28), M(0x1a1d22, {roughness: 1}), CEO, 0, 16, 0, false);
+        ceil.rotation.x = PI / 2;
+        const night = nightWinTex(E);
+        for (const x of [-14, 0, 14]) windowOn(E, CEO, x, 8.5, -13.7, 0, 12.5, 11, night);
+        await E.at(CEO, 'polyfork/office-desk-021eb3', {width: 12, ...pf}, 0, 0.1, -3);
+        (await E.at(CEO, 'polyfork/office-chair-7c9874', {height: 5.2, ...pf}, 0, 0.1, -6.4)).rotation.y = 0;
+        textPanel(E, CEO, ['CEO'], {w: 3.4, h: 1.2, y: 3.75, z: -0.7, bg: '#1b1b1b', fg: '#e8c36a', font: 'bold 200px Georgia', border: '#e8c36a'});
+        await E.at(CEO, 'kenney/holiday-kit/tree-decorated-snow', {height: 10}, -9, 0.1, -9);
+        await E.at(CEO, 'kenney/furniture-kit/pottedPlant', {height: 6}, -18, 0.1, -10);
+        await E.at(CEO, 'kenney/furniture-kit/pottedPlant', {height: 6}, 18, 0.1, -10);
+        // the earth monitor (later: search results)
+      }
+      const searchTex = E.cv(1200, 700, (g, w, h) => {
+        g.fillStyle = '#0b1322';
+        g.fillRect(0, 0, w, h);
+        T(g, 'SEARCH: MOM\'S GIFT', 50, 110, 70, '#7fd0ff');
+        T(g, '8,000,000,000 boxes scanned', 50, 230, 56, '#c9d6ee', {w: '600'});
+        T(g, '0 RESULTS', w / 2, 470, 190, '#ff3b4a', {a: 'center', w: '900'});
+      });
+      const SEARCH = mesh(new THREE.PlaneGeometry(8.6, 5.0), new THREE.MeshBasicMaterial({map: searchTex, toneMapped: false, color: 0xe8e8e8}), CEO, 15, 8.5, -6, false);
+      SEARCH.rotation.y = -0.6;
+      E.handmade(SEARCH, 'search results screen');
+      const ceoLight = () => {
+        mood('night');
+        scene.fog.far = 400;
+        E.hemi.intensity = 0.85;
+        E.lights({p: V(CX - 4, 13, 9), i: 110, c: 0xffd9a8, d: 70}, {p: V(CX + 12, 12, 2), i: 40, c: 0xffd9a8, d: 60}, {p: V(CX, 10, -12), i: 30, c: 0x7f9fff, d: 50});
+      };
+      const DESKT = V(CX, 3.6, -3); // desk top
+
+      // ================================================================= space (x=3500): Earth, satellites, boxes
+      const SX = 3500, ER = 40;
+      const SPACE = new THREE.Group();
+      SPACE.position.set(SX, 0, 0);
+      scene.add(SPACE);
+      const earthTex = E.cv(1024, 512, (g, w, h) => {
+        g.fillStyle = '#1d4f9a';
+        g.fillRect(0, 0, w, h);
+        // blobby continents (seeded)
+        for (let i = 0; i < 26; i++) {
+          const cx = E.hash(i * 3.7) * w, cy = h * 0.2 + E.hash(i * 5.3) * h * 0.6, r = 30 + E.hash(i * 7.1) * 70;
+          g.fillStyle = i % 5 === 0 ? '#c9b47a' : '#3f8f3a';
+          for (let j = 0; j < 7; j++) {
+            g.beginPath();
+            g.arc(cx + (E.hash(i * 11 + j) - 0.5) * r * 1.6, cy + (E.hash(i * 13 + j) - 0.5) * r, r * (0.5 + E.hash(i + j * 3) * 0.5), 0, PI * 2);
+            g.fill();
+          }
+        }
+        g.fillStyle = '#f4f6fa';
+        g.fillRect(0, 0, w, 26);
+        g.fillRect(0, h - 26, w, 26);
+      });
+      const EARTH = mesh(new THREE.SphereGeometry(ER, 64, 48), new THREE.MeshStandardMaterial({map: earthTex, roughness: 0.7}), SPACE, 0, 0, 0, false);
+      const ATM = mesh(new THREE.SphereGeometry(ER * 1.04, 48, 32), new THREE.MeshBasicMaterial({color: 0x6fb8ff, transparent: true, opacity: 0.16, side: THREE.BackSide, depthWrite: false}), SPACE, 0, 0, 0, false);
+      E.handmade(EARTH, 'planet Earth');
+      // boxes all over the planet (instanced; grow in with EBOX.userData.k)
+      const EBOX = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), M(0xc8a06a, {roughness: 0.85}), 2600);
+      {
+        const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = V(0, 0, 0);
+        for (let i = 0; i < 2600; i++) {
+          const u = E.hash(i * 1.31) * 2 - 1, a = E.hash(i * 2.77) * PI * 2, r = Math.sqrt(1 - u * u);
+          const n = V(r * Math.cos(a), u, r * Math.sin(a));
+          p.copy(n).multiplyScalar(ER + 0.5);
+          q.setFromUnitVectors(V(0, 1, 0), n);
+          m4.compose(p.clone().add(V(SX, 0, 0)), q, V(1.5, 1.2, 1.5).multiplyScalar(0.7 + E.hash(i) * 0.6));
+          EBOX.setMatrixAt(i, m4);
+        }
+        EBOX.castShadow = false;
+        scene.add(EBOX);
+      }
+      const SATS = [];
+      for (let i = 0; i < 3; i++) SATS.push(await A('polyfork/comm-satellite-fdc2cd', {width: 12, ...pf}));
+      const STARS = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({color: 0xffffff, size: 1.6, sizeAttenuation: false}));
+      {
+        const pos = new Float32Array(3000 * 3);
+        for (let i = 0; i < 3000; i++) {
+          const u = E.hash(i * 0.91) * 2 - 1, a = E.hash(i * 1.93) * PI * 2, r = Math.sqrt(1 - u * u), R = 420;
+          pos.set([SX + R * r * Math.cos(a), R * u, R * r * Math.sin(a)], i * 3);
+        }
+        STARS.geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        scene.add(STARS);
+      }
+      const spaceLight = () => {
+        mood('night');
+        scene.background = new THREE.Color(0x02030a);
+        scene.fog.near = 2000;
+        scene.fog.far = 4000;
+        E.hemi.intensity = 0.25;
+        E.sun.intensity = 0;
+        E.lights({p: V(SX - 160, 90, 140), i: 9000, c: 0xfff4e0, d: 600});
+      };
+      const satPose = T => {
+        SATS.forEach((s, i) => {
+          const a = T * 0.08 + i * 2.1, r = ER + 14 + i * 3, tilt = 0.4 + i * 0.3;
+          s.position.set(SX + Math.cos(a) * r, Math.sin(a) * r * Math.sin(tilt) * 0.6 + 8 * (i - 1), Math.sin(a) * r * Math.cos(tilt));
+          s.lookAt(SX, 0, 0);
+          s.rotateY(PI / 2);
+        });
+      };
+
+      // ================================================================= the ocean (x=-2600): the container ship, a pier
+      const OX = -2600;
+      const SEA = new THREE.Group();
+      const SHIPG = new THREE.Group();
+      let SHIPTAG;
+      SEA.position.set(OX, 0, 0);
+      scene.add(SEA);
+      {
+        const w = mesh(new THREE.PlaneGeometry(1400, 1400, 1, 1), new THREE.MeshStandardMaterial({color: 0x1f5f8a, roughness: 0.25, metalness: 0.1}), SEA, 0, 0, 0, false);
+        w.rotation.x = -PI / 2;
+        w.receiveShadow = true;
+        // the freighter + Mom's gift crate as one group (SHIPG), so `never` can sail it away
+        SHIPG.position.set(0, 0, -120);
+        SEA.add(SHIPG);
+        const ship = await E.at(SHIPG, 'polyfork/cargo-freighter-d89fdc', {width: 30, ...pf}, 0, -1.5, 0);
+        ship.rotation.y = PI / 2 + 0.25;
+        SHIPG.updateMatrixWorld(true);
+        const sb = new THREE.Box3().setFromObject(ship);
+        const ctr = await E.at(SHIPG, 'kenney/watercraft-kit/cargo-container-a', {width: 12}, 0, sb.max.y - 2.5, 4);
+        ctr.rotation.y = 0.25;
+        const cb = new THREE.Box3().setFromObject(ctr), ci = 1 / ctr.scale.x;
+        // a big shipping tag on the crate, readable from the pier: whose it is and when it lands
+        SHIPTAG = textPanel(E, SHIPG, ['MOM\'S GIFT', 'ETA: DEC 27'], {w: 11, h: 5, x: 0, y: cb.max.y + 3, z: 4, ry: 0.25, bg: '#ffe9a8', fg: '#1b1b1b', font: 'bold 150px Arial', border: '#c8102e'});
+        E.handmade(SHIPTAG, 'shipping tag');
+        // the pier you stand on
+        for (let i = 0; i < 8; i++) box(14, 0.6, 2.2, M(0x7a5a3a, {roughness: 0.9}), SEA, 0, 2.4, 20 - i * 2.4);
+        for (const x of [-6.5, 6.5]) for (let i = 0; i < 4; i++) mesh(new THREE.CylinderGeometry(0.5, 0.5, 6, 10), M(0x5a4030), SEA, x, 0, 20 - i * 6);
+      }
+      const seaLight = () => {
+        mood('day');
+        scene.fog.color.setHex(0xcfe6f5);
+        scene.fog.near = 120;
+        scene.fog.far = 700;
+      };
+
+      // ================================================================= render-to-texture: the TV, the delivery photo
+      const cam2 = new THREE.PerspectiveCamera(40, 16 / 9, 0.3, 2000);
+      const renderTo = (rt, pos, look, fov, aspect) => {
+        cam2.fov = fov;
+        cam2.aspect = aspect;
+        cam2.position.copy(pos);
+        cam2.lookAt(look);
+        cam2.updateProjectionMatrix();
+        const R = E.renderer, prev = R.getRenderTarget(), tm = R.toneMapping;
+        R.setRenderTarget(rt);
+        R.clear();
+        R.render(scene, cam2);
+        R.setRenderTarget(prev);
+      };
+
+      // ================================================================= shot helpers
+      const holdScan = (c, arm = 'RA', up = 1.25) => {
+        c[arm].rotation.set(-up, 0, arm === 'RA' ? -0.2 : 0.2);
+        c.g.updateMatrixWorld(true);
+        SCAN.position.copy(c[arm].localToWorld(V(0, -2.1, 0.25)));
+        SCAN.quaternion.copy(c.g.quaternion);
+        SCAN.rotateY(PI / 2);
+        SCAN.visible = true;
+      };
+      const holdBottle = (c, b = BOTTLE, arm = 'RA', lift = 0) => {
+        c[arm].rotation.set(-1.6 - lift, 0, arm === 'RA' ? -0.35 : 0.35);
+        c.g.updateMatrixWorld(true);
+        b.position.copy(c[arm].localToWorld(V(0, -2.2, 0.1)));
+        b.quaternion.copy(c.g.quaternion);
+        b.visible = true;
+      };
+      const porchCam = (h, f, o = {}) => {
+        const p = porchP(h), s = h.side;
+        cam(V(p.x - s * (o.d ?? 13), (o.y ?? 7.5), p.z + (o.dz ?? 7) - 2 * sm(f)), V(p.x, 2, p.z), o.fov ?? 52);
+      };
+
+      const shots = {
+        // 1. the tracking card: Arriving Dec 27 (frame 1 reads with no context)
+        hook(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('hook', /^DECEMBER$/i, 1.72) - 0.08]);
+          phoneLight();
+          if (!n) {
+            phoneCam('hook', lt / 1.7, {y: rowY(1050), d0: 33, d1: 27});
+          } else {
+            phoneCam('hook', sl / 1.2, {y: rowY(680), d0: 23, d1: 21.5, dx: -0.9});
+            const t27 = wordT('hook', /^27TH$/i, 2.27);
+            if (lt > t27) E.shake = 0.25 * Math.max(0, 1 - (lt - t27) / 0.3);
+          }
+          E.subject(SCREEN, 'tracking screen: Arriving Dec 27');
+        },
+        // 2. yesterday it said "arriving tomorrow"; the little truck hasn't moved since Thursday
+        lie(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('lie', /^THE$/i, 1.26) - 0.08]);
+          phoneLight();
+          if (!n) phoneCam('lie', lt / 1.2, {y: rowY(900), d0: 22, d1: 20.5});
+          else phoneCam('map', sl / 1.3, {y: rowY(900), d0: 19, d1: 16.5});
+          E.subject(SCREEN, n ? 'map with the little truck' : 'screen: Arriving tomorrow');
+        },
+        // 3. so you, a certified problem solver and Prime member since 2011, drive to the warehouse yourself
+        drive(lt, f, T) {
+          const t1 = wordT('drive', /^AND$/i, 1.28) - 0.08, t2 = wordT('drive', /^DRIVE$/i, 2.58) - 0.08;
+          const [n, sl] = sub(lt, [t1, t2]);
+          if (n < 2) {
+            roomLight();
+            const sp = XR.w(XR.SPOTS.center.x - 1, 0, XR.SPOTS.center.z + 2);
+            put(YOU, sp.x, sp.z, 0.3);
+            YOU.hivis.visible = false;
+            if (!n) {
+              face(YOU, 'intense');
+              crossArms(YOU);
+              MV.pushIn(E.camera, sl / 1.3, {target: YOU, from: 0.25, size: 'med'});
+              OV.statPop({text: 'CERTIFIED', x: 540, y: 380, lt: wordT('drive', /^CERTIFIED$/i, 0.57) - lt + sl - 0.05, color: '#ffd23a', size: 120, dur: 9, rise: 20});
+              OV.statPop({text: 'PROBLEM SOLVER', x: 540, y: 500, lt: wordT('drive', /^PROBLEM$/i, 0.78) - lt + sl - 0.05, color: '#ffffff', size: 96, dur: 9, rise: 20});
+            } else {
+              face(YOU, 'grin');
+              YOU.RA.rotation.set(-2.9, 0, -0.2); // one finger up: since 2011
+              fr(YOU, 'close', -0.35 + 0.35 * sm(sl / 1.3), {push: 0.25, f: sl / 1.3, dy: -0.2});
+              OV.statPop({text: 'PRIME SINCE 2011', x: 540, y: 420, lt: sl - 0.1, color: '#4fb8ff', size: 88, dur: 9, rise: 20});
+            }
+            E.subject(YOU, 'you, determined');
+          } else {
+            outLight();
+            FALL.update(T);
+            CAR.MYCAR.visible = true;
+            const z = 60 - sl * 22;
+            CAR.carAt(-3.6, z, PI);
+            CAR.inCar(T, {driver: YOU, drive: true});
+            YOU.hivis.visible = false;
+            face(YOU, 'intense');
+            cam(V(8 - 1.5 * sm(sl), 5.5, z - 20 + 2 * sm(sl)), V(-3.6, 3.5, z), 50);
+            E.subject(CAR.MYCAR, 'your car driving');
+          }
+        },
+        // 4. JFK8, Staten Island. Four million boxes. Hers is in here somewhere.
+        jfk8(lt, f, T) {
+          const t1 = wordT('jfk8', /^4,000,000$/i, 1.07) - 0.08, t2 = wordT('jfk8', /^HERS$/i, 2.12) - 0.08;
+          const [n, sl] = sub(lt, [t1, t2]);
+          if (n === 0) {
+            outLight();
+            E.sun.intensity = 1.6;
+            put(YOU, WX - 2, 16, PI);
+            YOU.hivis.visible = false;
+            walk(YOU, T, 0.6, 7);
+            YOU.g.position.z -= sl * 2;
+            cam(V(WX + 6 - 3 * sm(sl), 6 + 6 * sm(sl / 1.1), 52), V(WX, 18 + 6 * sm(sl / 1.1), -20), 58);
+            E.subject(JFKSIGN, 'JFK8 sign');
+          } else if (n === 1) {
+            whLight();
+            cam(V(IX + 2, 26 - 3 * sm(sl), 52), V(IX, 8, -40), 62);
+            OV.statPop({text: '4,000,000', x: 540, y: 420, lt: sl - 0.05, color: '#ffd23a', size: 150, dur: 9, rise: 30});
+            E.subject(WIN, 'racks of boxes');
+          } else {
+            whLight();
+            put(YOU, IX, 6, PI);
+            YOU.hivis.visible = false;
+            face(YOU, 'intense');
+            YOU.headPivot.rotation.x = -0.5;
+            MV.pullBack(E.camera, sl / 1.0, {target: YOU, from: 0.4, size: 'med'});
+            E.subject(YOU, 'you in the aisle');
+          }
+        },
+        // 5. a guy throws you a safety vest and a scanner gun
+        vest(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('vest', /^SCANNER$/i, 1.32) - 0.14]);
+          whLight();
+          if (!n) {
+            put(GUY, IX - 1.5, 0, 0.15);
+            put(YOU, IX + 3.4, 14, PI - 0.35);
+            face(GUY, 'grin');
+            YOU.hivis.visible = false;
+            face(YOU, 'shock');
+            const k = sm(sl / 0.9);
+            GUY.RA.rotation.set(-2.6 + 1.8 * k, 0, -0.3); // throwing arm
+            // the vest flies across (a spare vest, FLYV)
+            YOU.RA.rotation.set(-1.4, 0, -0.4);
+            YOU.LA.rotation.set(-1.4, 0, 0.4);
+            cam(V(IX - 2, 6.2, 24 - 2 * sm(sl)), V(IX - 0.3, 4.6, 3), 50);
+            FLYV.visible = true;
+            FLYV.position.set(IX - 1.2 + 4.2 * k, 6 + 3 * Math.sin(k * PI) - 2 * k, 1.5 + 11 * k);
+            FLYV.rotation.set(0.3, k * 3, 0.2);
+            FLYV.scale.setScalar(1.5);
+            E.subject(FLYV, 'flying safety vest');
+          } else {
+            put(YOU, IX + 1, 12, 0.2);
+            face(YOU, 'grin');
+            holdScan(YOU);
+            SCAN.scale.setScalar(1.5);
+            YOU.headPivot.rotation.y = -0.3;
+            const sp = SCAN.position.clone();
+            cam(sp.clone().add(V(-2.6 + 0.5 * sm(sl / 0.6), 1.4, 6.5 - 1.2 * sm(sl / 0.6))), sp.clone().add(V(0.4, 0.9, 0)), 50);
+            E.subject(SCAN, 'scanner gun');
+            E.subject(YOU, 'you in the vest');
+          }
+        },
+        // 6. wait. it's peak season. nobody checks shit. you're fucking hired.
+        hired(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('hired', /^NOBODY$/i, 0.84) - 0.08]);
+          whLight();
+          put(YOU, IX, n ? -36 : -27, 0);
+          holdScan(YOU, 'RA', 0.7);
+          if (!n) {
+            face(YOU, 'shock');
+            YOU.headPivot.rotation.x = 0.35;
+            cam(V(IX + 2.5, 4.5 + 1.5 * sm(sl / 0.8), -17 + 1.5 * sm(sl / 0.8)), V(IX, 12 + 2 * sm(sl / 0.8), -54), 64);
+            E.subject(YOU, 'you looking down at the vest');
+          } else {
+            face(YOU, 'grin');
+            cheer(YOU, T);
+            holdScan(YOU, 'RA', 0.7);
+            fr(YOU, 'full', 0.2, {push: 0.1, f: sl / 1.2});
+            E.stampPass(sl - (wordT('hired', /^HIRED$/i, 1.68) - wordT('hired', /^NOBODY$/i, 0.84) + 0.08), 'HIRED ✓', '#1fa84f');
+            E.subject(YOU, 'you, hired');
+          }
+        },
+        // 7. every time you pee, the scanner logs it as time off task
+        tot(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('tot', /^THE$/i, 0.7) - 0.08]);
+          whLight();
+          if (!n) {
+            put(YOU, IX + 60 - sl * 2.5, 30, PI / 2);
+            walk(YOU, T, 0.8, 10);
+            face(YOU, 'tired');
+            cam(V(IX + 54, 6.5, 46), V(IX + 62, 5.5, 31), 50);
+            E.subject(YOU, 'you walking to the restroom');
+          } else {
+            put(YOU, IX + 55, 30, -PI / 2 - 0.4);
+            face(YOU, 'sad');
+            holdScan(YOU, 'RA');
+            SCAN.scale.setScalar(1.6);
+            E.lights({p: SCAN.position.clone().add(V(-2, 1, 3)), i: 20, c: 0xff4040, d: 12});
+            cam(SCAN.position.clone().add(V(-3.4 + 0.6 * sm(sl), 0.8, 2.6 - 0.6 * sm(sl))), SCAN.position.clone().add(V(0, 0.2, 0)), 44);
+            OV.statPop({text: 'TIME OFF TASK', x: 540, y: 400, lt: sl - 0.55, color: '#ff3b4a', size: 120, dur: 9, rise: 20});
+            OV.statPop({text: '+0:04:12', x: 540, y: 540, lt: sl - 0.75, color: '#ffffff', size: 96, dur: 9, rise: 20});
+            E.subject(SCAN, 'scanner gun');
+          }
+        },
+        // 8. by noon: a Rivian van, three hundred boxes, one empty Gatorade bottle
+        van(lt, f, T) {
+          const t1 = wordT('van', /^300$/i, 1.23) - 0.08, t2 = wordT('van', /^ONE$/i, 1.93) - 0.08;
+          const [n, sl] = sub(lt, [t1, t2]);
+          outLight();
+          FALL.update(T);
+          VAN.position.set(-3.6, 0, -60);
+          VAN.rotation.y = 0;
+          vanStripe.visible = true;
+          if (n === 0) {
+            MV.arcRise(E.camera, sl / 1.2, {target: VAN, from: 0.6, size: 'full'});
+            E.subject(VAN, 'delivery van');
+          } else if (n === 1) {
+            // boxes stacked to the roof behind the van, more on top
+            BOXWALL.visible = true;
+            BOXWALL.position.set(-3.6, 0, -60 - 7.5);
+            put(YOU, 2.5, -70, -0.6);
+            face(YOU, 'tired');
+            YOU.RA.rotation.set(-1.2, 0, 0);
+            YOU.LA.rotation.set(-1.2, 0, 0);
+            cam(V(10, 7 + 2 * sm(sl), -84 + 2 * sm(sl)), V(-2, 6, -66), 56);
+            OV.statPop({text: '300', x: 540, y: 420, lt: sl - 0.05, color: '#ffd23a', size: 190, dur: 9, rise: 30});
+            E.subject(BOXWALL, 'boxes');
+          } else {
+            put(YOU, 2.8, -54, 0.3);
+            YOU.hivis.visible = true;
+            face(YOU, 'grin');
+            holdBottle(YOU, BOTTLE, 'RA', 0.4);
+            const p = BOTTLE.position.clone().add(V(0, 1, 0));
+            cam(p.clone().add(V(2.2 - 0.6 * sm(sl), 0.6, 5.4 - 1.2 * sm(sl))), p.clone().add(V(-0.6, 0, 0)), 42);
+            E.subject(BOTTLE, 'empty Gatorade bottle');
+          }
+        },
+        // 9. you throw a PS5 on the wrong porch. gorgeous photo.
+        porch(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('porch', /^GORGEOUS$/i, 1.67) - 0.08]);
+          outLight();
+          FALL.update(T);
+          const p = porchP(H0), s = H0.side;
+          if (!n) {
+            put(YOU, p.x - s * 11, p.z + 1, s < 0 ? -PI / 2 : PI / 2);
+            YOU.hivis.visible = true;
+            face(YOU, 'grin');
+            const k = sm((sl - 0.25) / 0.75);
+            YOU.RA.rotation.set(-2.6 + 2.2 * sm(sl / 0.4), 0, -0.2);
+            PS5.visible = true;
+            PS5.position.set(p.x - s * 9.5 + s * 9.5 * k, 3.5 + 5 * Math.sin(k * PI) - 3 * k, p.z + 1 - 1 * k);
+            PS5.rotation.set(k * 2.4, k * 1.3, 0.3 * k);
+            if (k >= 1) PS5.rotation.set(0.15, 0.9, 0.35);
+            cam(V(p.x - s * (18 - 5 * sm(sl / 1.6)), 6.5 - 1.5 * sm(sl / 1.6), p.z + 16 - 6 * sm(sl / 1.6)), V(p.x - s * (6 - 4 * sm(sl / 1.6)), 3.5 - 1.5 * sm(sl / 1.6), p.z), 54);
+            OV.statPop({text: 'WRONG HOUSE', x: 540, y: 330, lt: sl - 1.05, color: '#ff3b4a', size: 110, dur: 9, rise: 10});
+            E.subject(PS5, 'PS5 box flying to the porch');
+          } else {
+            PS5.visible = true;
+            PS5.position.set(p.x, 0.5, p.z + 0.4);
+            PS5.rotation.set(0.15, 0.9, 0.35);
+            cam(V(p.x - s * 6.5, 7.5, p.z + 3.2), V(p.x - s * 0.2, 0.9, p.z + 0.2), 62);
+            E.camera.rotation.z += 0.18;
+            photoFrame(sl);
+            E.subject(PS5, 'PS5 box on the wrong porch');
+          }
+        },
+        // 10. then forty Ring doorbells watch you fill the Gatorade bottle behind a minivan
+        ring(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('ring', /^WATCH$/i, 0.95) - 0.08]);
+          outLight();
+          FALL.update(T);
+          if (!n) {
+            // dolly past three front doors on the left side, doorbells pulsing
+            BELLS.forEach((b, i) => (b.userData.ring.material.color.setHex(Math.sin(T * 8 + i) > 0 ? 0x7fd0ff : 0x2a7fd0)));
+            const hs = SUB.HOUSES.filter(h => h.side < 0).sort((a, b) => a.z - b.z);
+            const h = hs[3];
+            const bz = h.z + 4.3;
+            cam(V(h.fx + 5.2 - 1.2 * sm(sl / 0.9), 5.0, bz + 4.5 - 1.5 * sm(sl / 0.9)), V(h.fx + 0.2, 4.5, bz - 0.3), 48);
+            OV.statPop({text: '👁 x40', x: 540, y: 380, lt: sl - 0.2, color: '#4fb8ff', size: 130, dur: 9, rise: 20});
+            E.subject(BELLS[SUB.HOUSES.indexOf(h)], 'Ring doorbell');
+          } else {
+            // the doorbell's view: you, crouched behind the minivan, with the bottle
+            put(YOU, -11.5, -18.5, -0.15, -0.6);
+            YOU.hivis.visible = true;
+            YOU.root.rotation.x = 0.25;
+            YOU.RL.rotation.x = YOU.LL.rotation.x = -0.9;
+            face(YOU, 'tired');
+            YOU.headPivot.rotation.y = 0.9;
+            BOTTLE2.scale.setScalar(2);
+            holdBottle(YOU, BOTTLE2, 'RA', -0.2);
+            cam(V(-17.5 + 0.05 * Math.sin(T * 23), 4.6, -4), V(-10.5 + 0.6 * sm(sl / 1.8), 2.6, -18), 108 - 22 * sm(sl / 1.8));
+            E.grade('bleach', 0.5);
+            bellCam(sl, T);
+            E.subject(YOU, 'you behind the minivan');
+            E.subject(MINIVAN, 'minivan');
+          }
+        },
+        // 11. still no gift. so you take every route in the whole fucking town.
+        town(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('town', /^SO$/i, 0.69) - 0.08]);
+          outLight();
+          FALL.update(T);
+          VAN.position.set(-3.6, 0, 20);
+          VAN.rotation.y = PI;
+          vanStripe.visible = true;
+          if (!n) {
+            put(YOU, 3, 12, -0.4);
+            YOU.hivis.visible = true;
+            face(YOU, 'angry');
+            YOU.RA.rotation.set(-0.3, 0, -1.2);
+            YOU.LA.rotation.set(-0.3, 0, 1.2); // empty hands, arms out
+            fr(YOU, 'med', 0.25, {push: 0.15, f: sl / 0.7});
+            OV.statPop({text: 'MOM\'S GIFT: 0', x: 540, y: 400, lt: sl - 0.1, color: '#ff3b4a', size: 100, dur: 9, rise: 20});
+            E.subject(YOU, 'you, empty-handed');
+          } else {
+            ROUTEVANS.forEach((v, i) => {
+              v.visible = true;
+              const lane = i % 2 ? 3.6 : -3.6;
+              v.position.set(lane, 0, ((i * 47 + sl * (i % 2 ? -40 : 40) + 400) % 300) - 150);
+              v.rotation.y = i % 2 ? PI : 0;
+            });
+            VAN.visible = false;
+            const h = 110 - 20 * sm(sl / 1.4);
+            E.camera.up.set(0, 0, -1);
+            cam(V(0.5, h, 0.001 + 30), V(0, 0, 0), 60);
+            OV.statPop({text: 'EVERY ROUTE', x: 540, y: 400, lt: sl - 0.3, color: '#ffd23a', size: 120, dur: 9, rise: 20});
+            E.subject(ROUTEVANS, 'delivery vans on every road');
+          }
+        },
+        // 12. your rate is so high the algorithm promotes you. no human has ever seen your face.
+        promote(lt, f, T) {
+          const t1 = wordT('promote', /^THE$/i, 0.68) - 0.08, t2 = wordT('promote', /^NO$/i, 1.37) - 0.08;
+          const [n, sl] = sub(lt, [t1, t2]);
+          if (n === 0) {
+            whLight();
+            put(YOU, IX, 18, 0.2);
+            YOU.hivis.visible = true;
+            face(YOU, 'intense');
+            holdScan(YOU);
+            YOU.RA.rotation.x = -1.25 + Math.sin(T * 40) * 0.35; // scanning at a blur
+            YOU.LA.rotation.set(-1.0 + Math.sin(T * 40 + 1) * 0.4, 0, 0.3);
+            fr(YOU, 'med', -0.3, {push: 0.1, f: sl / 0.6});
+            OV.statPop({text: 'RATE 1,412%', x: 540, y: 400, lt: sl - 0.05, color: '#5dff7a', size: 130, dur: 9, rise: 20});
+            E.subject(YOU, 'you scanning fast');
+          } else if (n === 1) {
+            algoLight();
+            cam(V(AX + 3 - 2 * sm(sl), 13, 24 - 3 * sm(sl)), V(AX + 2.5, 12.2, -7), 50);
+            E.subject(ASCREEN, 'algorithm screen');
+          } else {
+            algoLight();
+            cam(V(AX - 5 - 1.5 * sm(sl / 1.3), 15, 15 - 4 * sm(sl / 1.3)), V(AX - 5.5 - 1.5 * sm(sl / 1.3), 15, -7), 50);
+            E.subject(ASCREEN, 'photo: none');
+          }
+        },
+        // 13. Christmas Eve, the algorithm makes you CEO. The old CEO gets your vest.
+        jassy(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('jassy', /^THE$/i, 1.8, 1) - 0.08]);
+          if (!n) {
+            ceoLight();
+            put(BOSSYOU, CX, 3.2, 0);
+            face(BOSSYOU, 'grin');
+            BOSSYOU.RA.rotation.set(0.15, 0, -0.55);
+            BOSSYOU.LA.rotation.set(0.15, 0, 0.55);
+            OV.statPop({text: 'DEC 24', x: 540, y: 250, lt: sl - 0.05, color: '#ff3b4a', size: 100, dur: 9, rise: 10});
+            MV.heroRise(E.camera, sl / 1.7, {target: BOSSYOU, from: 0.15, size: 'full'});
+            OV.statPop({text: 'CEO', x: 540, y: 400, lt: wordT('jassy', /^CEO$/i, 1.12) - lt + sl - 0.05, color: '#e8c36a', size: 200, dur: 9, rise: 20});
+            E.subject(BOSSYOU, 'you as CEO');
+          } else {
+            whLight();
+            put(OLD, IX + 1, 4, 0.3);
+            face(OLD, 'sad');
+            holdScan(OLD, 'RA', 0.55);
+            OLD.headPivot.rotation.x = 0.2;
+            fr(OLD, 'med', 0.35, {push: 0.15, f: sl / 1.1});
+            E.subject(OLD, 'the old CEO in the vest');
+          }
+        },
+        // 14. from Amazon's satellites, you can see every box on Earth
+        leo(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('leo', /^YOU$/i, 1.25) - 0.08]);
+          spaceLight();
+          satPose(T);
+          EBOX.visible = n === 1;
+          if (!n) {
+            const s = SATS[0];
+            s.position.set(SX + 26, 22, 62);
+            s.lookAt(SX, 0, 0);
+            s.rotateY(PI / 2 + 0.3 * sl);
+            cam(V(SX + 40 - 4 * sm(sl / 1.2), 30 - 2 * sm(sl / 1.2), 92 - 8 * sm(sl / 1.2)), V(SX + 18, 12, 40), 50);
+            E.subject(s, 'satellite');
+          } else {
+            cam(V(SX + 30, 25, 95 - 20 * sm(sl / 1.2)), V(SX, 0, 0), 50);
+            E.subject(EARTH, 'Earth covered in boxes');
+          }
+        },
+        // 15. eight billion boxes. not one of them is Mom's.
+        earth(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('earth', /^NOT$/i, 0.95) - 0.08]);
+          if (!n) {
+            spaceLight();
+            satPose(T);
+            cam(V(SX - 20, 10, 75 + 30 * sm(sl / 0.9)), V(SX, 0, 0), 50);
+            OV.statPop({text: '8,000,000,000', x: 540, y: 380, lt: sl - 0.05, color: '#ffd23a', size: 120, dur: 9, rise: 20});
+            E.subject(EARTH, 'Earth covered in boxes');
+          } else {
+            ceoLight();
+            put(BOSSYOU, CX + 8.8, 3.2, 2.53);
+            face(BOSSYOU, 'sad');
+            cam(V(CX + 4.4 + 1.2 * sm(sl), 8.4, 10.5 - 2 * sm(sl)), V(CX + 15, 8.0, -6), 50);
+            E.subject(SEARCH, 'search: 0 results');
+          }
+        },
+        // 16. wait. fuck. Mom's gift.
+        wait(lt, f, T) {
+          ceoLight();
+          put(BOSSYOU, CX, 2, 0.15);
+          face(BOSSYOU, 'shock');
+          BOSSYOU.headPivot.rotation.x = -0.1;
+          MV.dollyZoom(E.camera, lt / 1.1, {target: BOSSYOU, from: 0.1, size: 'close'});
+          E.subject(BOSSYOU, 'you, realising');
+        },
+        // 17. "Ships from YIWU HAPPY HOME STORE." It was never at Amazon.
+        seller(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('seller', /^IT$/i, 1.67) - 0.08]);
+          if (!n) {
+            phoneLight();
+            phoneCam('list', sl / 1.6, {y: rowY(1760), d0: 22, d1: 19.5, dx: -1.2});
+            E.subject(SCREEN, 'listing: ships from Yiwu Happy Home Store');
+          } else {
+            whLight(0.8);
+            E.lights({p: V(IX - 9, 8, 34), i: 50, c: 0xfff0c0, d: 20});
+            cam(V(IX - 1 - 1.5 * sm(sl), 3.0, 40 - 1.5 * sm(sl)), V(IX - 12, 0.2, 33), 48);
+            E.subject(WIN, 'empty shelf slot');
+          }
+        },
+        // 18. it's on a boat. not even the fucking CEO can touch it.
+        never(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('never', /^NOT$/i, 0.66) - 0.08]);
+          seaLight();
+          const tC = wordT('never', /^CEO$/i, 1.13) - 0.08;
+          SHIPG.position.z = -120 - 6 * lt; // sailing away the whole line
+          if (!n) {
+            cam(V(OX + 95 - 25 * sm(sl / 0.6), 20 - 4 * sm(sl / 0.6), 30), V(OX + 2, 8, -118), 38);
+            E.subject(SEA, 'container ship');
+          } else if (lt < tC) {
+            // you, the CEO in a suit, at the very end of the pier: 3/4 front, furious, both arms out toward the ship
+            put(BOSSYOU, OX + 0.5, 3.6, PI + 0.55, 2.7);
+            face(BOSSYOU, 'angry');
+            BOSSYOU.RA.rotation.set(-1.55, 0, 0.55 + 0.1 * Math.sin(T * 9)); // one arm stretched out toward the ship
+            BOSSYOU.LA.rotation.set(-2.5, 0, -0.75); // the other hand up by his head
+            BOSSYOU.root.rotation.x = 0.12;
+            BOSSYOU.headPivot.rotation.y = -0.45; // looking back at us
+            fr(BOSSYOU, 'med', -0.8, {push: 0.15, f: sl / 0.6, dy: 0.35});
+            E.subject(BOSSYOU, 'you, the CEO, reaching for the ship');
+          } else {
+            // over your reaching hand: the ship and its DEC 27 tag sailing away
+            const s2 = lt - tC;
+            put(BOSSYOU, OX + 0.5, 3.6, PI + 0.15, 2.7);
+            face(BOSSYOU, 'angry');
+            BOSSYOU.RA.rotation.set(-1.75, 0, 0.1);
+            BOSSYOU.LA.rotation.set(-1.75, 0, -0.1);
+            BOSSYOU.root.rotation.x = 0.18;
+            cam(V(OX + 3.4, 10.6, 7.2 + 0.8 * sm(s2 / 0.9)), V(OX - 1, 12, -100 - 6 * lt), 30 - 3 * sm(s2 / 0.9));
+            E.subject(SHIPTAG, "ship tag: Mom's gift, ETA Dec 27");
+          }
+        },
+        // 19. Mom watches you on CNBC, holding a Starbucks gift card from your brother
+        mom(lt, f, T) {
+          const tOn = wordT('mom', /^ON$/i, 0.52) - 0.08;
+          let [n, sl] = sub(lt, [tOn, wordT('mom', /^HOLDING$/i, 1.4) - 0.08]);
+          const a1 = n === 0;
+          n = Math.max(0, n - 1);
+          if (!n && !a1) sl = lt - tOn;
+          // you on TV: a live render of the CEO office
+          put(BOSSYOU, CX, -1.5, 0);
+          face(BOSSYOU, 'grin');
+          crossArms(BOSSYOU);
+          ceoLight();
+          renderTo(TV_RT, V(CX + 0.5, 6.2, 11.5), V(CX, 5.6, 3.2), 32, 16 / 9);
+          roomLight();
+          TV.updateMatrixWorld(true);
+          const tb = new THREE.Box3().setFromObject(TV), tc = tb.getCenter(V(0, 0, 0));
+          TVS.position.set(tb.max.x + 0.05, tc.y + 0.15, tc.z);
+          TVS.rotation.y = PI / 2;
+          TVS.visible = true;
+          TVL3.position.set(tb.max.x + 0.08, tc.y + 0.15 - 2.36 + 0.5, tc.z);
+          TVL3.rotation.y = PI / 2;
+          TVL3.visible = true;
+          XR.sit(MOM, 1);
+          XR.sit(BRO, 0);
+          face(BRO, 'grin');
+          crossArms(BRO);
+          if (a1) {
+            // Mom on the sofa, lit by the TV
+            face(MOM, 'bliss');
+            const sp = XR.seatW(1);
+            E.lights({p: V(tb.max.x + 2, tc.y, tc.z), i: 60, c: 0x8fb0ff, d: 40});
+            cam(V(sp.x - 9 + 1.5 * sm(lt / 0.6), 6.4, sp.z + 0.4), V(sp.x, 5.6, sp.z - 0.2), 44);
+            E.subject(MOM, 'mom watching TV');
+          } else if (!n) {
+            face(MOM, 'smile');
+            const sp = XR.seatW(1);
+            cam(XR.w(14.7, 6.6, 2.4 - 0.3 * sm(sl)), V(tb.max.x, tc.y - 0.9, tc.z - 0.2), 40 - 4 * sm(sl));
+            E.subject(TVS, 'you on TV');
+          } else {
+            face(MOM, 'bliss');
+            const sp = XR.seatW(1), hm = hp(MOM);
+            MOM.RA.rotation.set(-1.7, 0, -0.35);
+            MOM.LA.rotation.set(-1.7, 0, 0.35);
+            CARD.visible = true;
+            CARD.position.set(hm.x - 2.0, hm.y - 2.3, hm.z + 0.2);
+            CARD.rotation.set(0, -PI / 2, 0.08);
+            cam(V(sp.x - 13 + 1.5 * sm(sl), 6.2, sp.z - 1.4), V(sp.x - 1.5, 4.9, sp.z - 1.3), 46);
+            E.subject(CARD, 'coffee gift card');
+            E.subject(BRO, 'your brother');
+          }
+        },
+        // 20. December twenty-seventh, your replacement throws it on the wrong porch. Gorgeous photo.
+        end(lt, f, T) {
+          const t1 = wordT('end', /^YOUR$/i, 0.88) - 0.08, t2 = wordT('end', /^GORGEOUS$/i, 2.56) - 0.08;
+          const [n, sl] = sub(lt, [t1, t2]);
+          outLight();
+          FALL.update(T);
+          const p = porchP(HW), s = HW.side;
+          if (n === 0) {
+            VAN.position.set(3.6, 0, HW.z + 14 - 10 * sm(sl / 0.8));
+            VAN.rotation.y = PI;
+            vanStripe.visible = true;
+            cam(V(-4, 5, HW.z - 16), V(3.6, 3.5, HW.z + 4), 54);
+            OV.statPop({text: 'DEC 27', x: 540, y: 400, lt: sl - 0.05, color: '#ff3b4a', size: 170, dur: 9, rise: 20});
+            E.subject(VAN, 'delivery van arriving');
+          } else if (n === 1) {
+            put(OLD, p.x - s * 10, p.z + 2, s < 0 ? -PI / 2 - 0.5 : PI / 2 + 0.5);
+            face(OLD, 'tired');
+            // he winds up with the box over his shoulder (0-.45 s), then lobs it; the camera stays on him, box leaves frame right
+            const k = sm((sl - 0.45) / 1.3);
+            const wind = sm(sl / 0.45);
+            OLD.RA.rotation.set(-2.7 * wind + 2.0 * k, 0, -0.35);
+            OLD.headPivot.rotation.y = -0.25 * k;
+            OLD.g.updateMatrixWorld(true);
+            const hand = OLD.RA.localToWorld(V(0, -2.4, 0.3));
+            GIFT.visible = true;
+            if (sl < 0.45) GIFT.position.copy(hand).add(V(0, -0.6, 0));
+            else GIFT.position.set(hand.x + s * 4.5 * k, hand.y - 0.6 + 1.2 * Math.sin(k * PI) - 1.2 * k, hand.z - 1.0 * k);
+            GIFT.rotation.set(k * 2.6, k * 1.1, 0.2 * k);
+            GIFT.scale.setScalar(1);
+            fr(OLD, 'full', -0.75, {push: 0.2, f: sl / 1.6, dy: 1.6});
+            OV.statPop({text: 'WRONG HOUSE', x: 540, y: 330, lt: sl - 1.2, color: '#ff3b4a', size: 110, dur: 9, rise: 10});
+            E.subject(OLD, 'the old CEO, now the driver');
+            E.subject(GIFT, "mom's gift flying to the porch");
+          } else {
+            // the phone again (frame 1's framing): Delivered Dec 27, the photo of the wrong porch
+            GIFT.visible = true;
+            GIFT.position.set(p.x, 0.5, p.z + 0.4);
+            GIFT.rotation.set(0.12, -0.7, 0.3);
+            renderTo(PHOTO_RT, V(p.x - s * 6, 7.8, p.z - 3), V(p.x, 0.9, p.z + 0.3), 60, 864 / 900);
+            phoneLight();
+            PHOTO.visible = true;
+            phoneCam('deliv', sl / 1.1, {y: rowY(1100), d0: 28, d1: 22, roll: 0.03 * sm(sl / 1.1)});
+            E.subject(PHOTO, 'delivery photo of the box on the wrong porch');
+          }
+        }
+      };
+      // spare vest for the throw, and the wall of 300 boxes
+      const FLYV = new THREE.Group();
+      {
+        const tmp = castOption(E, 'boyfriend');
+        const v = hiVis(E, tmp);
+        tmp.root.remove(v);
+        v.position.y = -3;
+        FLYV.add(v);
+        tmp.g.visible = false;
+        tmp.g.position.y = -500;
+        hide(FLYV);
+      }
+      const BOXWALL = new THREE.Group();
+      {
+        const cols = [0xc8a06a, 0xbf9459, 0xd2ae78];
+        let i = 0;
+        for (let y = 0; y < 5; y++)
+          for (let x = -3; x <= 3; x++)
+            for (let z = 0; z < 3; z++) {
+              const s = 1.3 + E.hash(i) * 0.5;
+              const b = box(s, s * 0.8, s, M(cols[i % 3], {roughness: 0.9}), BOXWALL, x * 1.6 + (E.hash(i * 2) - 0.5) * 0.3, y * 1.6 + s * 0.4, -z * 1.7);
+              b.rotation.y = (E.hash(i * 3) - 0.5) * 0.4;
+              i++;
+            }
+        hide(BOXWALL);
+      }
+      await E.run(shots, {
+        reset() {
+          E.camera.up.set(0, 1, 0);
+          SCAN.scale.setScalar(SCAN.userData.s0 ?? (SCAN.userData.s0 = SCAN.scale.x));
+          for (const c of CAST) c.hivis && (c.hivis.visible = true);
+          EBOX.visible = true;
+          VAN.visible = true;
+          vanStripe.visible = false;
+          VAN.position.set(-3.6, 0, -60);
+          VAN.rotation.y = 0;
+          SCRM.map = SCR.hook;
+        }
+      });
+    </script>
+  </body>
+</html>

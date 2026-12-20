@@ -1,0 +1,28 @@
+# skipcutscene (hybrid after the cold judge, 2026-12-20; pre-judge v1 kept as lines_v1_pre_judge*.txt). audience: general (adults who still go home for Christmas dinner) | format: 2nd-person escalation chain (FORMATS #3) bending into an emotional "skip the hard parts" turn (PLAYBOOK B5) | style: pixel2d+hud | ~300 wpm, ~1 s cuts, ~41 s (203 words)
+# runner object: the SKIP CUTSCENE button (hold [X], ring fills) + Grandma's blizzard story | fake logic: it's a game, so you skip the cutscenes, then turn on auto-skip like every gamer does
+# twist: auto-skip doesn't stop at dinner: it skips whole years | cost: Grandma's story, Dad, your kid's childhood; rewind is locked; total playtime nine minutes
+# echo line: you start the blizzard story and get cut off like Grandma was; "Your grandson holds skip." mirrors line 2's "So you hold it" and returns to frame 1
+# format: shot_id|spoken line|HUD on screen. On-screen HUD text is kept to <= 4 words per popup (a rewatch bonus; every spoken line works without it). lines.txt = this minus the HUD field.
+hook|Christmas dinner has a skip cutscene button.|HUD: big "SKIP CUTSCENE  hold [X]" button bottom-right, ring empty; Uncle Rick frozen mid-word over the ham; quest top-left "Survive dinner 0/1"
+rick|Uncle Rick: "I'm not political, but." So you hold it.|HUD: speech box "I'm not political, but..."; ring fills with a tick; patience bar at 12%, red
+gas|Forty minutes on gas prices, gone in two fucking seconds.|HUD: ">> x40" tag, wall clock spins 6:10 to 6:50; toast "ACHIEVEMENT: No Gas Talk"
+linda|Aunt Linda, with the Costco shrimp ring: "Seeing anyone?" Skip.|HUD: speech box "Seeing anyone?"; prompt "Press [E]: answer"; ring snaps full, patience bar refills to 60%
+brandon|Cousin Brandon, thirty-four, kids' table, explaining Bitcoin. Skip.|HUD: nameplate "BRANDON lvl 34" over a tiny kids' chair; ring fills
+wifi|Grandpa asks for the Wi-Fi password. Fifth time. Skip.|HUD: speech box "what's the wifi"; counter "5/5"; ring fills
+blizzard|Grandma starts the blizzard of '78 story. Skip.|HUD: speech box "The blizzard of '78..." cut off mid-word by the ring; side quest "Hear Grandma's story" appears, then greys
+wait|Wait. There's a setting. Auto-skip cutscenes.|HUD: pause menu slides in: "Auto-skip cutscenes [OFF]", cursor on it
+on|You haven't watched a cutscene since 2006. Auto-skip: on.|HUD: toggle flips ON with a chime; toast "AUTO-SKIP ENABLED"
+year|Next Christmas. Rick, Linda, the Wi-Fi. Skip, skip, skip.|HUD: date card ticks 2027, 2028, 2030; ring fills three times, faster each time
+grey|When the fuck did Dad's beard go grey?|HUD: nameplate "DAD lvl 58" ticks to "lvl 63"
+colonoscopy|Your first colonoscopy. Skip. Best feature in the game.|HUD: item pop "Clean Bill of Health", blue "RARE" border
+gravy|Grandma needs both hands for the gravy boat now.|HUD: nameplate "GRANDMA lvl 88", her health bar flickering
+chair|Wait. Grandma's chair is empty. A candle where her plate was.|HUD: grey nameplate "GRANDMA", no portrait, over the empty chair
+failed|You never heard how the blizzard ended.|HUD: red toast "QUEST FAILED"
+rewind|You look for rewind. There's only skip.|HUD: button wheel: "REWIND" greyed with a lock icon, "SKIP" glowing
+kid|Then there's a kid at the kids' table. Yours.|HUD: new nameplate "YOUR KID lvl 6" over the tiny chair Brandon sat in
+college|Skip. She's eighteen. You ask if she's seeing anyone.|HUD: nameplate ticks "lvl 6" to "lvl 18"; your speech box "Seeing anyone?" in Linda's box style
+dad|Skip. Dad's chair. His Miller Lite, still sealed.|HUD: grey nameplate "DAD"; prompt "[E] RAISE GLASS" greyed out
+off|You turn auto-skip off. Total playtime: nine minutes.|HUD: toggle flips OFF; stat card "PLAYTIME 0h 09m"; patience bar gone, red health bar at 20% in its place
+head|Your knees crack. Head of the table, holding the shrimp ring.|HUD: nameplate "GRANDPA (you) lvl 81"; hotbar: shrimp ring, cane, glasses
+story|You lean in: "Did I ever tell you about the blizz—"|HUD: your speech box "The blizz—", Grandma's box style, cut off by the ring
+end|Your grandson holds skip.|HUD: SKIP CUTSCENE ring filling, seen from his side of the table (frame 1 again)

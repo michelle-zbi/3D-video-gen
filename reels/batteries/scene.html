@@ -1,0 +1,1095 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      // batteries: "It's 3 a.m. Christmas Eve. The karaoke machine says batteries not fucking included." (audience: general; F3b
+      // micro-annoyance to planet scale, ~320 wpm, ~1 s cuts). Runner: the glowing volt meter on Dad's chest (6V -> 8V -> 9V -> 0V).
+      // Sets: our Christmas living room (sets/xmas_living_room.js), a kitchen counter, the snowy street (suburb_night + xmas
+      // dressing), the neighbours' living room (living_room.js), a power plant at the end of the street, an intersection, space.
+      import {createReel} from '/reelkit/engine.js';
+      import {makeShotKit} from '/reelkit/shots.js';
+      import {castOption} from '/reelkit/cast.js';
+      import {room} from '/reelkit/sets/room.js';
+      import {textPanel} from '/reelkit/sets/station.js';
+      import {makeXmasLivingRoom} from '/reelkit/sets/xmas_living_room.js';
+      import {makeLivingRoom} from '/reelkit/sets/living_room.js';
+      import {makeGround} from '/reelkit/sets/terrain.js';
+      import {makeSuburb} from '/reelkit/sets/suburb_night.js';
+      import {snowGround, dressStreet, streetSnow, softenGlow, litBulbs} from '/reelkit/sets/xmas.js';
+      import {makeParticles} from '/reelkit/look/particles.js';
+      import {loadMocap} from '/reelkit/chars/mocap.js';
+      import {makeCameraMoves} from '/reelkit/look/camera_moves.js';
+      import {makeStormCloud, makeBolt} from '/reelkit/props/home_props.js';
+      import {makeNineVolt, makeAA, makeSmokeDetector, makeCoolingTower, makeEarth, makeSun, makeWirePair, makeChestMeter} from '/reelkit/props/battery_props.js';
+
+      const HI = /^(3|A\.M\.|KARAOKE|BATTERIES|FORTY|DEAD\.?|NINE-VOLT\.?|LICK|BUZZ\.?|TONGUE\.?|SPIT|KEEP\.?|CHIRPS|SPITE\.?|NEXT|GOLDEN|WORSE\.?|TOILET|EIGHT|NINE\.?|POWER|DARK\.?|GLOW\.?|FISTFIGHT\.?|LIGHTNING|SUN\.?|PLANET\.?|DURACELL\.?|WIRES|JINGLE|FOUR|RUG\.?|INCLUDED\.?|FUCKING|FUCK\.?)$/i;
+      const E = await createReel({story: 'batteries', look: 'night', seed: 1224, camfx: {whip: 0.22}, captions: {style: 'caps', hi: HI}});
+      const {THREE, scene, V, cam, fr, put, face, box, rbox, mesh, M, mood, hp, OV} = E;
+      const {walk, idle} = E;
+      const SK = makeShotKit(E), {sub, wordT} = SK;
+      SK.scriptCaptions(HI, {map: {}});
+      const PI = Math.PI, sm = x => ((x = Math.min(1, Math.max(0, x))), x * x * (3 - 2 * x));
+      const hide = (...o) => (o.forEach(x => x.parent || scene.add(x)), E.transient(...o));
+      const A = async (id, o) => {
+        const g = await E.A(id, o);
+        scene.add(g);
+        return g;
+      };
+      const PX = makeParticles(E);
+      const MO = await loadMocap(E);
+      const CM = makeCameraMoves(THREE, E);
+
+      // ---------- cast
+      const DAD = castOption(E, 'dad', {hair: 'messy', hairColor: 0x3a2616, outfit: 'tshirt', col: {shirt: 0x7d8794, pants: 0xa8323a}, shoes: [0x6a4a3a, 'sneaker'], name: 'dad'});
+      const KID = castOption(E, 'kid', {outfit: 'tshirt', col: {shirt: 0x2f8a4a, pants: 0x2f8a4a}, shoes: [0xe8e0d0, 'sneaker'], name: 'kid'});
+      const FIGHT = [
+        castOption(E, 'neighbor_man', {col: {hoodie: 0x3a5a8a, pants: 0x2a2a33}}),
+        castOption(E, 'grandma', {col: {cardigan: 0xd86aa0, pants: 0xe8d8e8}}),
+        castOption(E, 'boyfriend', {outfit: 'tshirt', col: {shirt: 0xe8c23a, pants: 0x3a3a48}}),
+        castOption(E, 'neighbor_woman', {col: {cardigan: 0x8a4a2a, pants: 0x4a3a2a}})
+      ];
+      const CHAR = [DAD, KID, ...FIGHT];
+      // dad's pyjama plaid
+      {
+        const t = E.cv(128, 128, (g, w, h) => {
+          g.fillStyle = '#a8323a';
+          g.fillRect(0, 0, w, h);
+          g.fillStyle = 'rgba(20,40,30,.45)';
+          for (let i = 0; i < 4; i++) g.fillRect(i * 32 + 4, 0, 10, h), g.fillRect(0, i * 32 + 4, w, 10);
+          g.fillStyle = 'rgba(255,255,255,.25)';
+          for (let i = 0; i < 4; i++) g.fillRect(i * 32 + 22, 0, 3, h), g.fillRect(0, i * 32 + 22, w, 3);
+        });
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        DAD.pantsM.map = t;
+        DAD.pantsM.color.setHex(0xffffff);
+      }
+      // tongue (pink block out of the mouth), shown per shot
+      const TONGUE = rbox(0.42, 0.14, 0.55, M(0xe86a7a, {roughness: 0.4}), DAD.headGroup, 0, -0.36, 0.78, 0.06);
+      E.transient(TONGUE);
+      // toilet-brush hair: stiff spikes straight up, replaces the messy hair when charged
+      const HAIRN = DAD.headGroup.children.find(o => o.name && o.name.startsWith('hair:'));
+      const BRUSH = new THREE.Group();
+      DAD.headGroup.add(BRUSH);
+      {
+        const hm = M(0x3a2616, {roughness: 0.8});
+        for (let i = 0; i < 90; i++) {
+          const a = E.hash(i * 3.1) * PI * 2, r = Math.sqrt(E.hash(i * 7.7)) * 0.7, L = 0.7 + E.hash(i * 1.3) * 0.45;
+          const s = box(0.07, L, 0.07, hm, BRUSH, Math.cos(a) * r, 0.5 + L / 2, Math.sin(a) * r);
+          s.rotation.set(Math.sin(a) * r * 0.35, 0, -Math.cos(a) * r * 0.35);
+        }
+      }
+      E.transient(BRUSH);
+      E.handmade(BRUSH, 'toilet-brush hair');
+      // Duracell look for the twist: copper top + nub on the head, black wrap on the body
+      const CELL = new THREE.Group();
+      DAD.root.add(CELL);
+      mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.5, 24), M(0xc8742a, {metalness: 0.55, roughness: 0.3}), CELL, 0, 5.55, 0);
+      mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.35, 20), M(0xd8d8dc, {metalness: 0.9, roughness: 0.25}), CELL, 0, 5.95, 0);
+      E.transient(CELL);
+      E.handmade(CELL, 'battery top hat');
+      const METER = makeChestMeter(E, DAD);
+      const AMBER = '#ffb52a', GREEN = '#46ff6a', RED = '#ff3b3b';
+      const meter = (txt, T, o = {}) => METER.set(txt, {color: txt === '9V' ? GREEN : txt === '0V' || txt === '1V' ? RED : AMBER, pulse: 0.25 + 0.25 * Math.sin(T * 9), ...o});
+      // electric charge on dad: skin glow + sparks + a cyan point light (PL[2])
+      const skinM = DAD.head.material[0];
+      const SPARK = PX.add('sparks', {rate: 70, burst: 0, life: [0.15, 0.4], velJit: [6, 6, 6], g: [0, -6, 0], scale: 0.6});
+      const charge = (T, k = 1, light = true) => {
+        skinM.emissive.setHex(0x3ad8ff);
+        skinM.emissiveIntensity = Math.min(0.22, k * (0.09 + 0.04 * Math.sin(T * 23) + 0.03 * Math.sin(T * 61)));
+        if (k > 0.05) SPARK.update(T % 3, {at: () => hp(DAD).add(V(0, 0.3, 0))});
+        if (light && k > 0.05) {
+          E.PL[2].position.copy(hp(DAD).add(V(0, 2.5, 0)));
+          E.PL[2].color.setHex(0x7ae4ff);
+          E.PL[2].intensity = 9 * Math.min(k, 1.5);
+          E.PL[2].distance = 22;
+        }
+      };
+      const brushHair = (k = 1) => {
+        if (HAIRN) HAIRN.visible = k < 0.5;
+        BRUSH.visible = k > 0;
+        BRUSH.scale.set(1, Math.max(0.05, k), 1);
+      };
+      // camera in front of a character's face: dist from the head along its facing (+yaw), dy up, looking at the head (+ldy)
+      const faceCam = (c, {dist = 4, yaw = 0, dy = 0, ldy = 0, fov = 50, push = 0, f = 0} = {}) => {
+        const h = hp(c), a = c.g.rotation.y + yaw, d = dist * (1 - push * sm(f));
+        cam(h.clone().add(V(Math.sin(a) * d, dy, Math.cos(a) * d)), h.clone().add(V(0, ldy, 0)), fov);
+      };
+      const lick = (c = DAD) => {
+        face(c, 'shout');
+        TONGUE.visible = true;
+      };
+
+      // ---------- props
+      const NV = makeNineVolt(E); // the smoke detector's 9-volt
+      const NV2 = makeNineVolt(E, {label: 'LONG LIFE'}); // the neighbours'
+      hide(NV, NV2);
+      E.outline(NV);
+      const SPARKS9 = PX.add('sparks', {rate: 90, burst: 0, life: [0.12, 0.35], velJit: [5, 5, 5], g: [0, -8, 0], scale: 0.45});
+      const WIRES = makeWirePair(E, {r: 0.12});
+      hide(WIRES);
+      // the karaoke machine (Polyfork party speaker) + a hand mic on top + its battery bay on the back
+      const KM = await A('polyfork/portable-party-speaker-92cdc1', {height: 4.2, keepMaterials: true});
+      const LEDS = [];
+      KM.traverse(o => {
+        if (o.isMesh && o.material && o.material.emissive && o.material.emissive.getHex() !== 0) {
+          o.material = o.material.clone();
+          LEDS.push(o.material);
+        }
+      });
+      const KMB = new THREE.Box3().setFromObject(KM);
+      const KMH = KMB.max.y - KMB.min.y, KMD = KMB.max.z - KMB.min.z, KMW = KMB.max.x - KMB.min.x;
+      const MIC = new THREE.Group();
+      mesh(new THREE.CylinderGeometry(0.13, 0.09, 1.0, 12), M(0x1a1a1a, {roughness: 0.4}), MIC, 0, 0.5, 0);
+      mesh(new THREE.SphereGeometry(0.24, 14, 10), M(0xb8bcc4, {metalness: 0.8, roughness: 0.35}), MIC, 0, 1.12, 0);
+      E.handmade(MIC, 'microphone');
+      const BAY = textPanel(E, KM, ['9V', 'battery'], {w: 1.5, h: 1.0, bg: '#1a1a1a', fg: '#ffd23a', font: 'bold 150px Arial', border: '#666'});
+      KM.add(MIC);
+      MIC.position.set(KMW * -0.05 / KM.scale.x, (KMH * 0.72) / KM.scale.y, (KMD * 0.1) / KM.scale.z);
+      MIC.rotation.z = 0.5;
+      MIC.scale.setScalar(1 / KM.scale.x);
+      BAY.position.set((KMW * 0.51) / KM.scale.x, (KMH * 0.36) / KM.scale.y, 0);
+      BAY.rotation.y = PI / 2;
+      BAY.scale.setScalar(1 / KM.scale.x);
+      E.handmade(BAY, '9V battery bay label');
+      hide(KM);
+      // the retail box: BATTERIES NOT INCLUDED (custom print)
+      const boxArt = E.cv(1024, 1180, (x, W, H) => {
+        const gr = x.createLinearGradient(0, 0, 0, H);
+        gr.addColorStop(0, '#6a1fb8');
+        gr.addColorStop(0.6, '#e2338f');
+        gr.addColorStop(1, '#ff7a3a');
+        x.fillStyle = gr;
+        x.fillRect(0, 0, W, H);
+        x.fillStyle = 'rgba(255,255,255,.18)';
+        for (let i = 0; i < 14; i++) {
+          x.beginPath();
+          x.arc(E.hash(i) * W, E.hash(i * 3.3) * H * 0.7, 10 + E.hash(i * 5) * 26, 0, 7);
+          x.fill();
+        }
+        x.textAlign = 'center';
+        x.lineJoin = 'round';
+        const out = (s, y, size, fill, st = '#2a0a3a', lw = 18) => {
+          x.font = `900 ${size}px "Arial Black", Arial`;
+          x.lineWidth = lw;
+          x.strokeStyle = st;
+          x.strokeText(s, W / 2, y);
+          x.fillStyle = fill;
+          x.fillText(s, W / 2, y);
+        };
+        out('SING-ALONG', 130, 112, '#ffe23a');
+        out('SUPERSTAR', 250, 120, '#ffffff');
+        out('KARAOKE MACHINE', 330, 62, '#7ff0ff', '#2a0a3a', 12);
+        // the machine drawing
+        x.fillStyle = '#3a3f4a';
+        x.fillRect(W / 2 - 150, 380, 300, 380);
+        x.strokeStyle = '#111';
+        x.lineWidth = 10;
+        x.strokeRect(W / 2 - 150, 380, 300, 380);
+        for (const y of [490, 650]) {
+          x.fillStyle = '#16181c';
+          x.beginPath();
+          x.arc(W / 2, y, 95, 0, 7);
+          x.fill();
+          x.strokeStyle = '#4af0ff';
+          x.lineWidth = 12;
+          x.stroke();
+        }
+        x.fillStyle = '#ffe23a';
+        for (let i = 0; i < 5; i++) {
+          const sx = [150, 860, 120, 900, 790][i], sy = [470, 440, 700, 690, 380][i];
+          x.save();
+          x.translate(sx, sy);
+          x.rotate(i);
+          x.beginPath();
+          for (let k = 0; k < 10; k++) x.lineTo(Math.cos((k * PI) / 5) * (k % 2 ? 22 : 52), Math.sin((k * PI) / 5) * (k % 2 ? 22 : 52));
+          x.fill();
+          x.restore();
+        }
+        out('AGES 6+', 830, 54, '#ffffff', '#2a0a3a', 10);
+        // the label that matters
+        x.fillStyle = '#ffe23a';
+        x.fillRect(0, 880, W, 300);
+        x.fillStyle = '#111';
+        x.fillRect(0, 880, W, 12);
+        x.font = '900 128px "Arial Black", Arial';
+        x.fillStyle = '#d81e1e';
+        x.fillText('BATTERIES', W / 2, 1010);
+        x.fillStyle = '#111';
+        x.font = '900 104px "Arial Black", Arial';
+        x.fillText('NOT INCLUDED', W / 2, 1130);
+      });
+      const RBOX = new THREE.Group();
+      {
+        const bw = 3.5, bh = 4.4, bd = 2.4;
+        const side = E.cv(256, 256, (x, W, H) => {
+          const gr = x.createLinearGradient(0, 0, 0, H);
+          gr.addColorStop(0, '#6a1fb8');
+          gr.addColorStop(1, '#e2338f');
+          x.fillStyle = gr;
+          x.fillRect(0, 0, W, H);
+        });
+        const sm_ = new THREE.MeshStandardMaterial({map: side, roughness: 0.55});
+        const fm = new THREE.MeshStandardMaterial({map: boxArt, roughness: 0.45});
+        mesh(new THREE.BoxGeometry(bw, bh, bd), [sm_, sm_, M(0xd8c8a0), sm_, fm, sm_], RBOX, 0, bh / 2, 0);
+        // open top flaps
+        RBOX.userData.front = V(0, bh * 0.2, bd / 2);
+      }
+      E.handmade(RBOX, 'karaoke retail box');
+      E.outline(RBOX);
+      hide(RBOX);
+      // digital clock (3:00 AM)
+      const CLOCK = new THREE.Group();
+      rbox(2.0, 0.8, 0.7, M(0x15151a, {roughness: 0.5}), CLOCK, 0, 0.4, 0, 0.08);
+      textPanel(E, CLOCK, ['3:00 AM'], {w: 1.8, h: 0.62, y: 0.42, z: 0.36, bg: '#090909', fg: '#ff2a2a', font: 'bold 170px "Courier New", monospace', glow: 2.2});
+      E.handmade(CLOCK, 'digital clock 3:00 AM');
+      hide(CLOCK);
+
+      // ---------- our living room (x=660), night, fire down to embers
+      const XR = await makeXmasLivingRoom(E, {mood: 'night', tree: 'big', stockingNames: ['DAD', 'MOM', 'MAX']});
+      const XL = (x, y, z) => XR.w(x, y, z);
+      const homeLight = (k = 1) => {
+        XR.light({mood: 'night', fire: 0.45 * k, tree: 1.0 * k, lamp: 0.6 * k});
+        XR.flicker && XR.flicker(0);
+      };
+      // where things stand (local)
+      const BOXP = [0, 0.1, 0.2], KMP = [-4.4, 0.1, -0.6], DADP = [-6.0, 6.8];
+      const SDW = XL(-14.6, 9.6, 1.5); // smoke detector on the left wall
+      const SD = makeSmokeDetector(E, {r: 0.85});
+      SD.position.copy(SDW);
+      SD.rotation.z = PI / 2;
+      scene.add(SD);
+      E.outline(SD);
+      const CHAIR = await E.at(XR.XR, 'kenney/furniture-kit/chairCushion', {height: 3.4}, -12.4, 0.1, 1.5, PI / 2);
+      CHAIR.visible = false;
+      E.transient(CHAIR);
+      const TOPY = 2.5; // coffee table top (local, approx.)
+      const homeProps = () => {
+        RBOX.position.copy(XL(...BOXP));
+        RBOX.rotation.set(0, 0.05, 0);
+        RBOX.visible = true;
+        KM.position.copy(XL(...KMP));
+        KM.rotation.set(0, 0.3, 0);
+        KM.visible = true;
+        CLOCK.position.copy(XL(2.6, XR.MANTEL_Y + 0.05, XR.MANTEL_Z - 0.55));
+        CLOCK.rotation.set(0, 0, 0);
+        CLOCK.scale.setScalar(2.4);
+        CLOCK.visible = true;
+      };
+
+      // ---------- kitchen counter + the junk drawer (x=1000)
+      const KX = 1000, KIT = room(E, KX, {w: 22, d: 16, h: 12, wall: 0xdfe6d8, floorC: 0x8a7a66});
+      for (let i = 0; i < 4; i++) await E.at(KIT, i === 1 ? 'kenney/furniture-kit/kitchenCabinetDrawer' : 'kenney/furniture-kit/kitchenCabinet', {width: 4}, -6 + i * 4, 0.1, -5.8);
+      await E.at(KIT, 'kenney/furniture-kit/kitchenFridgeLarge', {height: 9}, 9, 0.1, -5.6);
+      await E.at(KIT, 'kenney/furniture-kit/kitchenMicrowave', {width: 2.6}, 4.5, 4.4, -6.4).catch(() => 0);
+      const DRAW = new THREE.Group();
+      {
+        const wd = M(0xe8e2d2, {roughness: 0.6}), inner = M(0xb8ab92, {roughness: 0.9});
+        box(3.6, 0.12, 2.8, inner, DRAW, 0, 0, 0);
+        for (const s of [-1, 1]) box(3.6, 0.8, 0.12, wd, DRAW, 0, 0.4, s * 1.4), box(0.12, 0.8, 2.8, wd, DRAW, s * 1.8, 0.4, 0);
+        box(3.9, 1.1, 0.16, wd, DRAW, 0, 0.45, 1.5);
+        // 40 AAs, a few 9-volt-less junk items
+        const rnd = i => E.hash(i * 9.13 + 1);
+        for (let i = 0; i < 40; i++) {
+          const a = makeAA(E, {len: 0.62, color: [0x1d1d1d, 0x2a4ab8, 0x1d1d1d, 0xd8d8d0][i % 4], top: [0xc8742a, 0xc8c8c8, 0xd8b030, 0x2a8a4a][i % 4]});
+          a.rotation.set(PI / 2, 0, rnd(i) * PI * 2);
+          a.position.set(-1.45 + rnd(i + 50) * 2.4, 0.18 + rnd(i + 90) * 0.12, -1.15 + rnd(i + 130) * 2.2);
+          DRAW.add(a);
+        }
+        for (let i = 0; i < 6; i++) {
+          const p = box(0.5, 0.03, 0.32, i % 2 ? 0x5a2a14 : 0x8a1a14, DRAW, 1.2 + (rnd(i + 300) - 0.5) * 0.6, 0.2 + i * 0.01, (rnd(i + 310) - 0.5) * 2.2);
+          p.rotation.y = rnd(i + 320) * 3;
+        }
+        for (let i = 0; i < 5; i++) {
+          const rb = mesh(new THREE.TorusGeometry(0.22, 0.025, 6, 18), M([0xd8a03a, 0x3a8ad8, 0xd83a3a][i % 3]), DRAW, -0.6 + rnd(i + 400) * 1.8, 0.26, (rnd(i + 410) - 0.5) * 2);
+          rb.rotation.x = PI / 2;
+        }
+        const menu = textPanel(E, DRAW, ['GOLDEN DRAGON', 'menu'], {w: 1.1, h: 1.4, bg: '#fff6e0', fg: '#b01e1e', font: 'bold 70px Arial', glow: 0.45});
+        menu.position.set(1.15, 0.3, 0.55);
+        menu.rotation.set(-PI / 2, 0, 0.3);
+        DRAW.position.set(KX - 2, 4.1, -2.6);
+      }
+      scene.add(DRAW);
+      E.handmade(DRAW, 'junk drawer');
+      const kitLight = () => {
+        mood('inside');
+        E.hemi.intensity = 0.3;
+        E.sun.intensity = 0.05;
+        E.lights({p: V(KX - 4, 11, -1), i: 9, c: 0xfff0d8, d: 30}, {p: V(KX + 6, 6, 4), i: 8, c: 0x6f8fff, d: 30}, {p: V(KX - 8, 6, 3), i: 4, c: 0xffb070, d: 20});
+      };
+
+      // ---------- street (x=0, along z): snow, Christmas dressing; intersection at z=-150, power plant at z=-330
+      snowGround(E, makeGround(E, {style: 'night'}));
+      const SUB = await makeSuburb(E, {hollis: false, tower: false, HZ: [-104, -78, -52, -26, 0, 26, 52, 78]});
+      const H0 = SUB.HERO, FX = H0.fx;
+      const HN = SUB.HOUSES.find(h => h.side === H0.side && h.z === 26); // the neighbours (next door)
+      const XS = await dressStreet(E, SUB, {keepClear: [H0, HN]});
+      softenGlow(E, SUB, 0.35);
+      const FALL = streetSnow(E, PX, V(0, 0, -20), 140);
+      const IZ = -150;
+      {
+        const r = mesh(new THREE.PlaneGeometry(220, 14), E.PM('asphalt', 0x3a3d44, {repeat: [30, 2]}), scene, 0, 0.05, IZ, false);
+        r.rotation.x = -PI / 2;
+        const zm = M(0xf0f0ea, {roughness: 0.7});
+        for (const [x, z, ry] of [[0, IZ - 9.5, 0], [0, IZ + 9.5, 0], [-9.5, IZ, PI / 2], [9.5, IZ, PI / 2]])
+          for (let i = -3; i <= 3; i++) {
+            const s = mesh(new THREE.PlaneGeometry(0.9, 3.2), zm, scene, x + (ry ? 0 : i * 1.7), 0.07, z + (ry ? i * 1.7 : 0), false);
+            s.rotation.set(-PI / 2, 0, ry);
+          }
+      }
+      const TL = [];
+      for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+        const t = await A('polyfork/traffic-light-5e5ae6', {height: 11, keepMaterials: true});
+        t.position.set(sx * 9.8, 0, IZ + sz * 9.8);
+        t.rotation.y = sz > 0 ? 0 : PI;
+        TL.push(t);
+      }
+      // lamp discs over the model's lamps (lit / dead), measured on the 11-unit model
+      const lampM = {r: new THREE.MeshBasicMaterial({color: 0xff2a1a, toneMapped: false}), y: new THREE.MeshBasicMaterial({color: 0xffb21a, toneMapped: false}), g: new THREE.MeshBasicMaterial({color: 0x2aff6a, toneMapped: false}), off: M(0x151515, {roughness: 0.4})};
+      const LAMPS = TL.map((t, i) => {
+        const g = new THREE.Group();
+        t.add(g);
+        g.scale.setScalar(1 / t.scale.x);
+        const on = i % 2 ? 'g' : 'r';
+        return ['r', 'y', 'g'].map((c, k) => {
+          const d = mesh(new THREE.CircleGeometry(0.44, 20), c === on ? lampM[c] : lampM.off, g, 0, 9.55 - k * 1.08, 1.05, false);
+          d.userData.on = c === on ? lampM[c] : lampM.off;
+          return d;
+        });
+      });
+      LAMPS.forEach(L => L.forEach(d => (d.visible = false)));
+      const TLM = [];
+      TL.forEach(t => t.traverse(o => o.isMesh && ((o.material = o.material.clone()), TLM.push(o.material))));
+      const lampsOn = on => TLM.forEach(m => m.color.setScalar(on ? 1 : 0.18));
+      const CARS = [];
+      for (const [id, x, z, ry] of [['kenney/car-kit/sedan', -3.5, IZ + 13, PI], ['kenney/car-kit/suv', 3.5, IZ - 13, 0], ['kenney/car-kit/taxi', -13, IZ - 3.5, PI / 2], ['kenney/car-kit/van', 13, IZ + 3.5, -PI / 2], ['kenney/car-kit/hatchback-sports', -2, IZ + 3, PI * 0.8]]) {
+        const c = await A(id, {width: 5.2});
+        c.position.set(x, 0, z);
+        c.rotation.y = ry;
+        CARS.push(c);
+      }
+      // power plant at the end of the street
+      const PZ = -330;
+      const PLANT = new THREE.Group();
+      scene.add(PLANT);
+      const TOWERS = [];
+      for (const [x, z] of [[-26, PZ], [24, PZ - 14]]) {
+        const t = makeCoolingTower(E, {h: 46, r: 15});
+        t.position.set(x, 0, z);
+        PLANT.add(t);
+        TOWERS.push(t);
+      }
+      await E.at(PLANT, 'kenney/city-kit-industrial/building-l', {width: 34}, 48, 0, PZ + 10);
+      await E.at(PLANT, 'kenney/city-kit-industrial/building-r', {width: 30}, 86, 0, PZ + 4);
+      for (const x of [56, 64]) await E.at(PLANT, 'kenney/city-kit-industrial/chimney-medium', {height: 40}, x, 0, PZ + 4);
+      const PLANTW = [];
+      for (let i = 0; i < 10; i++) {
+        const w = mesh(new THREE.PlaneGeometry(2.4, 1.4), new THREE.MeshBasicMaterial({color: 0xffd890, toneMapped: false}), PLANT, 35 + i * 2.9, 5 + (i % 2) * 3.2, PZ + 10 + 9.4, false);
+        PLANTW.push(w);
+      }
+      const PSIGN = textPanel(E, PLANT, ['MAPLE COUNTY', 'POWER & LIGHT'], {w: 18, h: 4.6, x: 48, y: 17.5, z: PZ + 10 + 9.6, bg: '#1d3a6a', fg: '#fff', font: 'bold 120px Arial', border: '#ffd23a', glow: 0.5});
+      E.handmade(TOWERS[0], 'cooling tower');
+      const plantLit = k => {
+        PLANTW.forEach(w => w.material.color.setRGB(k, 0.85 * k, 0.56 * k));
+      };
+      // street lights off in a wave (z0 = where the dark front is)
+      const allLit = on => {
+        SUB.lampsAll(on ? 1 : 0);
+        SUB.allPorch(on);
+        for (const o of XS.lights) litBulbs(o, on ? 0.45 : 0);
+        for (const o of XS.icicles) litBulbs(o, on ? 0.45 : 0);
+        lampsOn(on);
+        plantLit(on ? 1 : 0);
+      };
+      const darkWave = zf => {
+        // zf: world z of the dark front, moving from the plant (-330) toward +z
+        for (const h of SUB.HOUSES) SUB.setPorch(h, h.z > zf);
+        for (const L of SUB.LAMPS) SUB.setLamp(L, L.z > zf ? 1 : 0);
+        for (const o of [...XS.lights, ...XS.icicles]) {
+          o.getWorldPosition(_v);
+          litBulbs(o, _v.z > zf ? 0.45 : 0);
+        }
+        lampsOn(IZ > zf);
+        plantLit(zf < PZ ? 1 : 0);
+      };
+      const _v = V(0, 0, 0);
+      const streetNight = (k = 1) => {
+        mood('night');
+        E.hemi.intensity *= 0.6 + 0.4 * k;
+      };
+
+      // ---------- the neighbours' living room (x=300) + their dog + their smoke detector
+      const LR = await makeLivingRoom(E, {x: 300, pizza: false, chain: false});
+      const SD2 = makeSmokeDetector(E, {r: 0.85});
+      SD2.position.set(300 - 17.6, 9.4, 4);
+      SD2.rotation.z = PI / 2;
+      scene.add(SD2);
+      const CHAIR2 = await E.at(LR.LIV, 'kenney/furniture-kit/chairCushion', {height: 3.4}, -15.2, 0.1, 4, -PI / 2);
+      const DOG = await A('polyfork/dog-base', {height: 3.2, keepMaterials: true});
+      DOG.traverse(o => {
+        if (!o.isMesh) return;
+        o.material = o.material.clone();
+        const col = o.geometry.attributes.color, t = new THREE.Color(), hsl = {};
+        if (col) {
+          o.geometry = o.geometry.clone();
+          const cc = o.geometry.attributes.color, pos = o.geometry.attributes.position;
+          o.geometry.computeBoundingBox();
+          const bb = o.geometry.boundingBox;
+          for (let i = 0; i < cc.count; i++) {
+            t.setRGB(cc.getX(i), cc.getY(i), cc.getZ(i));
+            t.getHSL(hsl);
+            const head = pos.getZ(i) > bb.max.z - 0.16 * (bb.max.z - bb.min.z) && pos.getY(i) > bb.min.y + 0.55 * (bb.max.y - bb.min.y);
+            if (head && hsl.l < 0.08) continue; // eyes, nose
+            const L = Math.min(1, hsl.l * 1.1);
+            t.setHSL(0.085, 0.62, 0.4 + 0.14 * L);
+            cc.setXYZ(i, t.r, t.g, t.b);
+          }
+          cc.needsUpdate = true;
+        } else if (o.material.map) {
+          o.material.color.setHex(0xe0a24a);
+        } else o.material.color.setHex(0xd8963c);
+      });
+      E.outline(DOG);
+      const EARS = [];
+      DOG.traverse(o => o.isBone && /Ear$/.test(o.name) && EARS.push(o));
+      const DOGP = V(300 - 9, 0.1, 3.5);
+      const nbrLight = (k = 1) => {
+        mood('inside');
+        E.hemi.intensity = 0.22;
+        E.sun.intensity = 0.06;
+        E.lights({p: V(300 - 3, 8, 9), i: 10 * k, c: 0x8fa8ff, d: 30}, {p: V(300 - 12, 6, -6), i: 6, c: 0xffb070, d: 20}, {p: V(300, 6, 6), i: 0, c: 0xffffff, d: 1});
+      };
+
+      // ---------- space (y=4000): stars, Earth, Sun
+      const SPC = V(0, 4000, 0);
+      const SKY = mesh(
+        new THREE.SphereGeometry(700, 32, 20),
+        new THREE.MeshBasicMaterial({
+          side: THREE.BackSide,
+          toneMapped: false,
+          map: E.cv(2048, 1024, (x, W, H) => {
+            x.fillStyle = '#02030a';
+            x.fillRect(0, 0, W, H);
+            for (let i = 0; i < 1400; i++) {
+              const b = E.hash(i * 1.7);
+              x.fillStyle = `rgba(255,255,${200 + b * 55},${0.3 + b * 0.7})`;
+              const s = b > 0.97 ? 3 : b > 0.85 ? 2 : 1;
+              x.fillRect(E.hash(i * 3.1) * W, E.hash(i * 7.9) * H, s, s);
+            }
+          })
+        }),
+        scene, SPC.x, SPC.y, SPC.z, false
+      );
+      E.transient(SKY);
+      const EARTH = makeEarth(E, {r: 10});
+      EARTH.position.copy(SPC);
+      scene.add(EARTH);
+      const SUN = makeSun(E, {r: 16});
+      SUN.position.copy(SPC).add(V(60, 6, -40));
+      scene.add(SUN);
+      hide(EARTH, SUN);
+      const space = () => {
+        mood('night');
+        SKY.visible = EARTH.visible = SUN.visible = true;
+        scene.fog = null;
+        E.hemi.intensity = 0.35;
+        E.sun.intensity = 0;
+        E.lights({p: SUN.position, i: 500, c: 0xffe0a0, d: 400}, {p: SPC.clone().add(V(-30, 10, 40)), i: 0, c: 0, d: 1}, {p: SPC, i: 0, c: 0, d: 1});
+      };
+      const FOG = scene.fog;
+      // storm cloud + bolt over the street
+      const CLOUD = makeStormCloud(E, {r: 9});
+      const BOLT = makeBolt(E, {len: 34, seed: 11});
+      hide(CLOUD.g, BOLT);
+
+      // dad at home in a given spot (local x, z), facing ry
+      const atHome = (c, x, z, ry = 0, y = 0) => {
+        const p = XL(x, 0, z);
+        put(c, p.x, p.z, ry, y);
+        return c;
+      };
+      const sitFloor = c => {
+        c.RL.rotation.x = c.LL.rotation.x = -PI / 2;
+        c.root.position.y = -1.9;
+      };
+      const tired = (c, T) => {
+        face(c, 'tired');
+        c.headPivot.rotation.x = 0.15 + Math.sin(T * 1.4) * 0.04;
+      };
+      // 9V held at the mouth (tongue on the terminals)
+      const ninevAtMouth = (nv, c = DAD) => {
+        c.RA.rotation.set(-2.25, 0, -0.55);
+        c.g.updateMatrixWorld(true);
+        const m = c.headGroup.localToWorld(V(0, -0.38, 1.05));
+        nv.position.copy(m).add(V(0, -0.72, 0));
+        nv.rotation.set(0.25, c.g.rotation.y, 0);
+        nv.visible = true;
+        return m;
+      };
+
+      const shots = {
+        // 1. 3 a.m. Christmas Eve: the box, the clock, dad on the floor. Then the label.
+        hook(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('hook', /^THE$/i, 1.36) - 0.08]);
+          homeLight();
+          homeProps();
+          atHome(DAD, -3.9, 1.6, 0.45);
+          sitFloor(DAD);
+          tired(DAD, T);
+          if (!n) {
+            const b = RBOX.position;
+            cam(V(b.x - 0.1 - 0.2 * sm(lt / 1.4), 4.5, b.z + 11.2 - 1.2 * sm(lt / 1.4)), V(b.x - 0.1, 3.9, b.z - 6), 60);
+            E.subject(RBOX, 'karaoke box');
+            E.subject(CLOCK, 'clock 3:00');
+          } else {
+            const b = RBOX.position;
+            cam(V(b.x, 2.2 - 0.2 * sm(sl / 1.6), b.z + 9.2 - 1.0 * sm(sl / 1.6)), V(b.x, 1.2, b.z), 54);
+            E.subject(RBOX, 'batteries not included label');
+          }
+        },
+        // 2. forty AAs in the junk drawer, all dead; it needs a 9-volt
+        drawer(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('drawer', /^ALL$/i, 1.28) - 0.08, wordT('drawer', /^IT$/i, 2.08) - 0.08]);
+          if (n < 2) {
+            kitLight();
+            const d = DRAW.position;
+            cam(V(d.x + 0.9 - 1.2 * sm(lt / 2.1), d.y + 6.8 - 2.0 * sm(lt / 2.1), d.z + 2.0 - 0.6 * sm(lt / 2.1)), V(d.x, d.y, d.z - 0.1), 52);
+            if (n) OV.statPop({text: '0 / 40', x: 540, y: 360, lt: sl - 0.05, color: RED, size: 170, dur: 9, rise: 30});
+            E.subject(DRAW, 'junk drawer of batteries');
+          } else {
+            homeLight();
+            homeProps();
+            KM.rotation.y = -0.75;
+            const k = KM.position;
+            cam(V(k.x + 1.0 - 0.4 * sm(sl / 0.8), 3.2, k.z + 7.6 - 1.2 * sm(sl / 0.8)), V(k.x, 2.0, k.z), 50);
+            OV.statPop({text: '9V', x: 700, y: 520, lt: sl - 0.25, color: AMBER, size: 190, dur: 9, rise: 30});
+            E.subject(BAY, '9V battery bay');
+          }
+        },
+        // 3. you lick the smoke detector's 9-volt; your fillings buzz
+        lick(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('lick', /^LICK$/i, 0.88) - 0.08, wordT('lick', /^YOUR$/i, 2.08) - 0.08]);
+          homeLight();
+          homeProps();
+          SD.userData.open(1);
+          if (!n) {
+            CHAIR.visible = true;
+            atHome(DAD, -12.4, 1.5, -0.55, 1.75);
+            face(DAD, 'intense');
+            DAD.LA.rotation.set(-3.0, 0, -0.15);
+            DAD.headPivot.rotation.x = -0.45;
+            NV.position.copy(SD.position).add(V(1.0, -1.1 - 0.5 * sm(lt / 0.7), 0.6));
+            NV.rotation.set(0, 0, 0.3);
+            NV.visible = true;
+            cam(V(SD.position.x + 3.0, 5.8 - 0.3 * sm(lt / 0.9), SD.position.z + 7.0), V(SD.position.x + 1.4, 8.0, SD.position.z + 0.6), 50);
+            E.subject(SD, 'smoke detector');
+            E.subject(DAD, 'dad reaching');
+          } else {
+            atHome(DAD, -10.5, 2.5, PI / 2 - 0.3);
+            lick();
+            const m = ninevAtMouth(NV);
+            SPARKS9.update(sl, {at: () => m});
+            const shk = n === 2 ? 0.06 : 0.02;
+            DAD.headPivot.rotation.z = Math.sin(T * 60) * shk;
+            if (n === 2) {
+              face(DAD, 'shout');
+              E.shake = 0.12;
+              OV.sfxWord({text: 'BZZZT!', x: 760, y: 560, lt: sl - 0.05, color: '#7ae4ff', size: 150, dur: 1.2});
+            }
+            faceCam(DAD, {dist: 6.2, yaw: -0.25, dy: -0.2, ldy: -0.5, push: 0.15, f: sl / 1.2});
+            E.subject(NV, '9-volt at the tongue');
+            E.subject(DAD, 'dad licking');
+          }
+        },
+        // 4. now it's dead: you drained it with your tongue
+        drained(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('drained', /^YOU$/i, 0.78) - 0.08]);
+          homeLight();
+          homeProps();
+          atHome(DAD, -10.5, 2.5, PI / 2 - 0.3);
+          if (!n) {
+            const k = 1 - sm(lt / 0.55);
+            NV.userData.level(k);
+            DAD.RA.rotation.set(-1.4, 0, -0.2);
+            DAD.g.updateMatrixWorld(true);
+            NV.position.copy(DAD.RA.localToWorld(V(0, -2.3, 0.4)));
+            NV.rotation.set(0, DAD.g.rotation.y, 0);
+            NV.visible = true;
+            face(DAD, 'shock');
+            const p = NV.position;
+            const a = DAD.g.rotation.y - 0.9;
+            cam(V(p.x + Math.sin(a) * (2.4 - 0.5 * sm(lt / 0.8)), p.y + 0.5, p.z + Math.cos(a) * (2.4 - 0.5 * sm(lt / 0.8))), V(p.x, p.y + 0.3, p.z), 42);
+            OV.statPop({text: 'DEAD', x: 540, y: 330, lt: lt - 0.15, color: RED, size: 170, dur: 9, rise: 30});
+            NV.userData.body.material[4].color.setScalar(1 - 0.6 * sm(lt / 0.5));
+            SM.update(lt, {at: () => NV.position.clone().add(V(0, 0.75, 0))});
+            E.subject(NV, 'dead 9-volt');
+          } else {
+            NV.userData.level(0);
+            lick();
+            ninevAtMouth(NV);
+            face(DAD, 'shock');
+            DAD.headPivot.rotation.z = Math.sin(T * 40) * 0.02;
+                        faceCam(DAD, {dist: 6.0, yaw: -0.25, dy: -0.1, ldy: -0.4, push: 0.12, f: sl / 1.0});
+            E.subject(DAD, 'dad, tongue out');
+          }
+        },
+        // 5. wait. spit conducts. whatever you lick, you keep.  (the chest meter appears: 6V)
+        logic(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('logic', /^SPIT$/i, 0.4) - 0.08, wordT('logic', /^WHATEVER$/i, 0.95) - 0.08]);
+          homeLight();
+          homeProps();
+          atHome(DAD, -10.5, 2.5, PI / 2 - 0.5);
+          if (n < 2) {
+            face(DAD, n ? 'intense' : 'shock');
+            if (n) {
+              lick();
+              charge(T, 0.5, false);
+            }
+            fr(DAD, 'close', 0.3, {push: 0.2, f: (n ? sl : lt) / 0.6});
+            E.subject(DAD, 'dad realising');
+          } else {
+            face(DAD, 'grin');
+            charge(T, 0.6);
+            meter('6V', T, {pulse: 0.6 * Math.max(0, 1 - sl / 0.4)});
+            DAD.RA.rotation.set(-0.5, 0, 0.5);
+            DAD.LA.rotation.set(-0.5, 0, -0.5);
+            fr(DAD, 'med', 0.15, {push: 0.15, f: sl / 0.8, dy: -0.6});
+            OV.statPop({text: '+6V', x: 760, y: 700, lt: sl - 0.1, color: AMBER, size: 140, dur: 9, rise: 60});
+            E.subject(METER.mesh, 'chest volt meter');
+          }
+        },
+        // 6. the smoke detector chirps anyway. out of spite.
+        chirp(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('chirp', /^OUT$/i, 0.95) - 0.08]);
+          homeLight();
+          homeProps();
+          SD.userData.open(1);
+          const tc = wordT('chirp', /^CHIRPS$/i, 0.5);
+          SD.userData.led((lt > tc - 0.05 && lt < tc + 0.25) || (n && sl > 0.35 && sl < 0.6));
+          if (!n) {
+            const p = SD.position;
+            cam(V(p.x + 5.2 - 0.8 * sm(lt / 1), p.y - 1.2, p.z + 2.8), V(p.x, p.y - 0.2, p.z), 46);
+            OV.sfxWord({text: 'CHIRP', x: 620, y: 600, lt: lt - tc, color: '#ffffff', size: 150, dur: 0.8});
+            E.subject(SD, 'smoke detector');
+          } else {
+            atHome(DAD, -10.5, 2.5, -0.9);
+            face(DAD, 'angry');
+            charge(T, 0.4);
+            meter('6V', T);
+            DAD.headPivot.rotation.x = -0.45;
+            faceCam(DAD, {dist: 6.5, yaw: 0.9, dy: -1.2, ldy: 0.2, fov: 56, push: 0.1, f: sl / 0.8});
+            OV.sfxWord({text: 'CHIRP', x: 300, y: 420, lt: sl - 0.35, color: '#ffffff', size: 120, dur: 0.7});
+            E.subject(DAD, 'dad glaring');
+          }
+        },
+        // 7. so you sneak next door and lick their smoke detector
+        neighbor(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('neighbor', /^AND$/i, 0.85) - 0.08]);
+          if (!n) {
+            streetNight();
+            SUB.lampsAll(1);
+            SUB.allPorch(true);
+            FALL.update(T);
+            const x = FX + 10 - 1.5 * sm(lt / 0.9), z = 8 + 6.5 * (lt / 0.9);
+            put(DAD, x, z, 0.15);
+            face(DAD, 'intense');
+            walk(DAD, T, 0.35, 5);
+            DAD.root.rotation.x = 0.25;
+            DAD.RA.rotation.set(-1.1, 0, 0.3);
+            DAD.LA.rotation.set(-1.1, 0, -0.3);
+            meter('6V', T);
+            charge(T, 0.3, false);
+            cam(V(x + 8.5, 4.6, z + 10.5), V(x, 3.6, z + 1), 56);
+            E.subject(DAD, 'dad sneaking');
+          } else {
+            nbrLight();
+            const tl = 0.35;
+            put(DAD, SD2.position.x + 2.4, SD2.position.z, -PI / 2, 2.1);
+            lick();
+            DAD.headPivot.rotation.x = -0.35;
+            SD2.userData.open(1);
+            NV2.position.copy(SD2.position).add(V(0.9, -0.4, 0.4));
+            NV2.visible = true;
+            const m = SD2.position.clone().add(V(0.7, -0.2, 0.3));
+            SPARKS9.update(sl, {at: () => m});
+            charge(T, 0.5);
+            meter(sl > tl + 0.3 ? '8V' : '6V', T, {pulse: sl > tl + 0.3 && sl < tl + 0.7 ? 1 : 0.2});
+            cam(V(SD2.position.x + 1.6, 6.0, SD2.position.z + 5.8 - 0.5 * sm(sl / 1)), V(SD2.position.x + 1.3, 8.0, SD2.position.z), 62);
+            E.lights({p: V(SD2.position.x + 1.4, 7, SD2.position.z + 2.5), i: 8, c: 0xbfd0ff, d: 10}, {p: V(300 - 12, 6, -6), i: 6, c: 0xffb070, d: 20}, {p: m, i: 8, c: 0x7ae4ff, d: 8});
+            E.subject(DAD, 'dad licking their detector');
+            E.subject(SD2, 'their smoke detector');
+          }
+        },
+        // 8. their golden retriever watches. he doesn't bark. he's seen worse.
+        dog(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('dog', /^HE$/i, 0.95) - 0.08, wordT('dog', /^HE'S$/i, 1.55) - 0.08]);
+          nbrLight();
+          DOG.position.copy(DOGP);
+          DOG.rotation.y = -0.6 + 0.25 * sm(lt / 0.5);
+          DOG.visible = true;
+          EARS.forEach(b => (b.rotation.x = 2.2));
+          // dad in the background, still on the coffee table, sparking
+          put(DAD, SD2.position.x + 2.4, SD2.position.z, -PI / 2, 2.1);
+          lick();
+          DAD.headPivot.rotation.x = -0.35;
+          charge(T, 0.5);
+          meter('8V', T);
+          const d = DOGP;
+          const ry = DOG.rotation.y, fd = V(Math.sin(ry), 0, Math.cos(ry)), head = d.clone().addScaledVector(fd, 1.3).add(V(0, 2.5, 0));
+          const at = (dist, yaw, dy) => head.clone().add(V(Math.sin(ry + yaw) * dist, dy, Math.cos(ry + yaw) * dist));
+          if (!n) {
+            const mid = head.clone().lerp(hp(DAD), 0.45);
+            cam(mid.clone().add(V(3.5, -1.5, 15 - 1.5 * sm(lt / 0.9))), mid, 60);
+          }
+          else if (n === 1) cam(at(4.2 - 0.4 * sm(sl / 0.6), 0.35, 0.1), head, 44);
+          else cam(at(3.2 - 0.3 * sm(sl / 0.6), -0.2, 0.2), head, 40);
+          E.subject(DOG, 'golden retriever');
+        },
+        // 9. your hair stands straight up like a toilet brush
+        hair(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('hair', /^LIKE$/i, 0.85) - 0.08]);
+          homeLight(0.8);
+          homeProps();
+          atHome(DAD, -4.5, 9, 0.3);
+          const k = Math.min(1, Math.max(0, (lt - 0.35) / 0.18));
+          brushHair(k > 0 ? 0.3 + 0.7 * k + 0.12 * Math.sin(lt * 40) * Math.exp(-(lt - 0.53) * 6) : 0);
+          face(DAD, k > 0 ? 'shock' : 'tired');
+          charge(T, 0.7);
+          meter('8V', T);
+          fr(DAD, n ? 'close' : 'med', 0.25, {push: 0.15, f: (n ? sl : lt) / 0.8, dy: n ? 0.7 : 0.3});
+          E.subject(DAD, 'dad, hair standing up');
+        },
+        // 10. your chest says eight volts; the karaoke machine needs nine
+        volts(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('volts', /^THE$/i, 1.05) - 0.08]);
+          homeLight(0.8);
+          homeProps();
+          if (!n) {
+            atHome(DAD, -4.5, 9, 0.3);
+            brushHair(1);
+            face(DAD, 'intense');
+            DAD.headPivot.rotation.x = 0.4;
+            charge(T, 0.7);
+            meter('8V', T, {pulse: 0.4 + 0.4 * Math.sin(T * 12)});
+            DAD.g.updateMatrixWorld(true);
+            const c = METER.mesh.getWorldPosition(V());
+            cam(V(c.x + 0.6, c.y + 0.6, c.z + 3.6 - 0.6 * sm(lt / 1)), c, 46);
+            E.subject(METER.mesh, 'chest says 8V');
+          } else {
+            KM.rotation.y = -0.75;
+            const k = KM.position;
+            cam(V(k.x + 0.9 - 0.3 * sm(sl / 1), 3.0, k.z + 7.0 - 0.8 * sm(sl / 1)), V(k.x, 2.0, k.z), 50);
+            OV.statPop({text: 'NEEDS 9V', x: 540, y: 420, lt: sl - 0.3, color: GREEN, size: 130, dur: 9, rise: 30});
+            E.subject(BAY, '9V battery bay');
+          }
+        },
+        // 11. you lick the power plant; the whole town goes dark; you glow
+        plant(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('plant', /^THE$/i, 0.75, 1) - 0.08, wordT('plant', /^YOU$/i, 1.65, 1) - 0.08]);
+          streetNight(n ? 0.5 : 1);
+          if (n !== 1) FALL.update(T);
+          if (!n) {
+            allLit(true);
+            const t = TOWERS[0], tp = t.position;
+            put(DAD, tp.x + 0.5, tp.z + 15.9, PI);
+            lick();
+            brushHair(1);
+            DAD.RA.rotation.set(0, 0, 1.2);
+            DAD.LA.rotation.set(0, 0, -1.2);
+            DAD.root.rotation.x = -0.1;
+            charge(T, 1);
+            meter('8V', T);
+            const m = hp(DAD).add(V(-0.7, -0.4, -0.6));
+            SPARKS9.update(lt, {at: () => m});
+            E.lights({p: V(tp.x + 6, 6, tp.z + 24), i: 60, c: 0xffd8a0, d: 60}, {p: V(tp.x - 10, 30, tp.z + 30), i: 40, c: 0x8fa8ff, d: 120}, {p: m, i: 30, c: 0x7ae4ff, d: 20});
+            const k = sm(lt / 0.75);
+            cam(V(tp.x + 9 - 5 * k, 3.5, tp.z + 62 - 34 * k), V(tp.x + 0.5, 26 - 17 * k, tp.z + 15 * k), 62);
+            OV.sfxWord({text: 'ZZZT!', x: 540, y: 640, lt: lt - 0.25, color: '#7ae4ff', size: 130, dur: 9, angle: -6});
+            E.subject(DAD, 'dad licking the power plant', {share: [0.008, 0.015]});
+            E.subject(t, 'cooling tower');
+          } else if (n === 1) {
+            const zf = -250 + 320 * sm((sl - 0.05) / 0.7);
+            E.hemi.intensity = Math.max(E.hemi.intensity, 0.32);
+            darkWave(zf);
+            cam(V(16, 48, 40), V(-4, 0, -150), 60);
+            E.subject(TOWERS[0], 'power plant');
+          } else {
+            allLit(false);
+            E.hemi.intensity = 0.06;
+            E.sun.intensity = 0.02;
+            put(DAD, 0, 14, 0.35);
+            brushHair(1);
+            face(DAD, 'bliss');
+            DAD.RA.rotation.set(0, 0, 2.6);
+            DAD.LA.rotation.set(0, 0, -2.6);
+            charge(T, 1.4);
+            skinM.emissiveIntensity = 0.35;
+            meter('8V', T);
+            E.lights({p: hp(DAD).add(V(0, 3, 3)), i: 70, c: 0x7ae4ff, d: 40}, {p: V(0, -50, 0), i: 0, c: 0, d: 1}, {p: V(0, -50, 0), i: 0, c: 0, d: 1});
+            fr(DAD, 'full', 0.3, {push: 0.15, f: sl / 0.8});
+            E.subject(DAD, 'dad glowing in the dark');
+          }
+        },
+        // 12. every traffic light dies; every intersection's a four-way fistfight
+        fight(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('fight', /^EVERY$/i, 1.2, 1) - 0.08]);
+          streetNight(0.4);
+          allLit(false);
+          FALL.update(T);
+          if (!n) {
+            lampsOn(lt < 0.45 || (lt > 0.6 && lt < 0.7));
+            for (const c of CARS) c.visible = true;
+            const t = TL[3].position;
+            cam(V(t.x + 5, 8.5, t.z + 9 - 1.5 * sm(lt / 1.1)), V(t.x, 9.5, t.z), 56);
+            E.lights({p: V(t.x, 10, t.z + 2), i: lt < 0.45 ? 30 : 0, c: 0xff3a2a, d: 20}, {p: V(0, 14, IZ), i: 8, c: 0x8fa8ff, d: 60}, {p: V(0, -50, 0), i: 0, c: 0, d: 1});
+            E.subject(TL[3], 'traffic light');
+          } else {
+            lampsOn(false);
+            const P = [[-2.2, -2.2], [2.2, -2.2], [-2.2, 2.2], [2.2, 2.2]];
+            FIGHT.forEach((c, i) => {
+              const [x, z] = P[i];
+              put(c, x, IZ + z, Math.atan2(-x, -z) + (i % 2 ? 0.6 : -0.6));
+              MO.play(c, i % 2 ? 'punch' : 'jab', T + i * 0.37, {speed: 1.3});
+              face(c, ['angry', 'shout', 'angry', 'shout'][i]);
+            });
+            E.lights({p: V(-6, 6, IZ + 10), i: 40, c: 0xfff0d0, d: 30}, {p: V(6, 6, IZ - 10), i: 30, c: 0xfff0d0, d: 30}, {p: V(0, 12, IZ), i: 10, c: 0x8fa8ff, d: 40});
+            CM.orbit(E.camera, sl / 1.5, {target: V(0, 3.2, IZ), size: 'wide', a0: 0.3, a1: 0.8, dist: 11, height: 4.5});
+            OV.sfxWord({text: 'POW!', x: 300, y: 560, lt: sl - 0.3, color: '#ffd23a', size: 140, dur: 0.6});
+            OV.sfxWord({text: 'HONK', x: 780, y: 820, lt: sl - 0.8, color: '#ffffff', size: 110, dur: 0.6, angle: 8});
+            E.subject(FIGHT, 'neighbours fighting');
+          }
+        },
+        // 13. still eight. so you lick a lightning bolt. then the sun.
+        planet(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('planet', /^SO$/i, 0.6) - 0.08, wordT('planet', /^THEN$/i, 1.5) - 0.08]);
+          if (n === 0) {
+            homeLight(0.5);
+            atHome(DAD, -4.5, 9, 0.3);
+            brushHair(1);
+            face(DAD, 'angry');
+            DAD.headPivot.rotation.x = 0.4;
+            charge(T, 1);
+            meter('8V', T, {color: RED});
+            DAD.g.updateMatrixWorld(true);
+            const c = METER.mesh.getWorldPosition(V());
+            cam(V(c.x + 0.4, c.y + 0.4, c.z + 2.9 - 0.4 * sm(lt / 0.6)), c, 46);
+            E.subject(METER.mesh, 'still 8V');
+          } else if (n === 1) {
+            streetNight(0.3);
+            allLit(false);
+            put(DAD, 2, -60, 0);
+            brushHair(1);
+            lick();
+            DAD.headPivot.rotation.x = -0.7;
+            DAD.RA.rotation.set(0, 0, 2.9);
+            DAD.LA.rotation.set(0, 0, -2.9);
+            const hit = sl > 0.12 && (sl - 0.12) % 0.34 < 0.22;
+            CLOUD.g.position.set(2, 44, -62);
+            CLOUD.g.visible = true;
+            CLOUD.flash(hit ? 1 : 0.2);
+            BOLT.position.set(2.2, 40, -59.7);
+            BOLT.visible = hit;
+            charge(T, hit ? 2.2 : 1);
+            meter('8V', T, {pulse: hit ? 1.4 : 0.3});
+            if (hit) E.shake = 0.18;
+            E.lights({p: V(2, 30, -58), i: hit ? 260 : 10, c: 0xcfe2ff, d: 90}, {p: hp(DAD), i: 30, c: 0x7ae4ff, d: 20}, {p: V(0, -50, 0), i: 0, c: 0, d: 1});
+            cam(V(10, 3.2, -45 + 1.5 * sm(sl / 0.9)), V(2, 13, -60), 66);
+            E.subject(DAD, 'dad licking lightning');
+            E.subject(CLOUD.g, 'storm cloud');
+          } else {
+            space();
+            const sp = SUN.position;
+            SUN.userData.dim(0);
+            put(DAD, sp.x - 22, sp.z + 2, PI / 2 - 0.15, sp.y - 7);
+            DAD.g.scale.setScalar(2.2);
+            brushHair(1);
+            lick();
+            DAD.RA.rotation.set(-1.4, 0, 0.3);
+            DAD.LA.rotation.set(-1.4, 0, -0.3);
+            charge(T, 0.0, false);
+            skinM.emissiveIntensity = 0;
+            const tg = 0.45;
+            meter(sl > tg ? '9V' : '8V', T, {pulse: sl > tg && sl < tg + 0.5 ? 1.5 : 0.3});
+            if (sl > tg) OV.statPop({text: '9V!', x: 760, y: 1000, lt: sl - tg, color: GREEN, size: 150, dur: 9, rise: 40});
+            cam(V(sp.x - 18 + 1.5 * sm(sl / 1), sp.y - 1, sp.z + 64), V(sp.x - 16, sp.y - 1, sp.z), 50);
+            E.subject(DAD, 'dad licking the sun');
+            E.subject(SUN, 'sun');
+          }
+        },
+        // 14. now it's 3 a.m. on the whole planet
+        night(lt, f, T) {
+          space();
+          const k = sm((lt - 0.15) / 0.6);
+          EARTH.userData.night(k);
+          EARTH.userData.spin(T * 0.15);
+          SUN.userData.dim(1);
+          SUN.visible = false;
+          const e = EARTH.position;
+          put(DAD, e.x + 10, e.z + 6.5, -0.5, e.y - 3.2);
+          brushHair(1);
+          face(DAD, 'grin');
+          charge(T, 1.8);
+          meter('9V', T);
+          E.lights({p: e.clone().add(V(-40, 10, 30)), i: 2500 * (1 - k) + 200, c: 0xffe0a0, d: 200}, {p: hp(DAD), i: 60, c: 0x7ae4ff, d: 30}, {p: e, i: 0, c: 0, d: 1});
+          cam(V(e.x + 6, e.y + 4, e.z + 34 - 4 * sm(lt / 1.2)), V(e.x + 4, e.y, e.z), 50);
+          OV.statPop({text: '3:00 AM', x: 540, y: 330, lt: lt - 0.35, color: '#ff4a4a', size: 150, dur: 9, rise: 30});
+          E.subject(EARTH, 'dark earth');
+          E.subject(DAD, 'glowing dad');
+        },
+        // 15. you're a hundred and ninety pounds of Duracell
+        battery(lt, f, T) {
+          homeLight(0.6);
+          homeProps();
+          atHome(DAD, -4.5, 9, 0.35);
+          brushHair(0);
+          CELL.visible = true;
+          face(DAD, 'grin');
+          DAD.RA.rotation.set(0, 0, 0.35);
+          DAD.LA.rotation.set(0, 0, -0.35);
+          charge(T, 1.3);
+          meter('9V', T);
+          CM.heroRise(E.camera, f, {target: DAD, from: 0.35});
+          OV.statPop({text: '190 LBS', x: 540, y: 330, lt: lt - 0.55, color: '#c8742a', size: 160, dur: 9, rise: 30});
+          E.subject(DAD, 'dad as a battery');
+        },
+        // 16. you hold the karaoke wires on your tongue
+        wires(lt, f, T) {
+          homeLight(0.6);
+          homeProps();
+          atHome(DAD, -0.6, 6.8, 0.2);
+          CELL.visible = true;
+          lick();
+          charge(T, 1.3);
+          meter('9V', T);
+          DAD.RA.rotation.set(-2.2, 0, -0.6);
+          DAD.g.updateMatrixWorld(true);
+          const tip = DAD.headGroup.localToWorld(V(0, -0.4, 1.15));
+          const k = KM.position;
+          WIRES.userData.set(V(k.x - 0.6, k.y + 1.6, k.z - 0.6), tip, 1.0, 0.22);
+          WIRES.visible = true;
+          SPARKS9.update(lt, {at: () => tip});
+          faceCam(DAD, {dist: 8.5, yaw: -0.6, dy: 0.2, ldy: -1.0, push: 0.12, f: lt / 1.2});
+          E.subject(DAD, 'dad, wires on his tongue');
+          E.subject(WIRES, 'wires', {occl: 0.75, off: [0.9, 0.8]});
+        },
+        // 17. it plays Jingle Bells for four seconds (2.5 s of music after the line)
+        sing(lt, f, T) {
+          const [n, sl] = sub(lt, [1.45, 2.55]);
+          homeLight(0.35);
+          homeProps();
+          atHome(DAD, -0.6, 6.8, 0.2);
+          CELL.visible = true;
+          lick();
+          DAD.RA.rotation.set(-2.2, 0, -0.6);
+          DAD.g.updateMatrixWorld(true);
+          const tip = DAD.headGroup.localToWorld(V(0, -0.4, 1.15));
+          const k = KM.position;
+          WIRES.userData.set(V(k.x - 0.6, k.y + 1.6, k.z - 0.6), tip, 1.0, 0.22);
+          WIRES.visible = true;
+          const v = Math.max(0, 9 - Math.floor((lt / 3.45) * 10));
+          meter(v + 'V', T, {color: v > 5 ? GREEN : v > 2 ? AMBER : RED});
+          charge(T, 1.3 * (v / 9) + 0.2);
+          // disco: LED rings cycle colours, three coloured lights sweep the room
+          const hue = (T * 1.7) % 1;
+          LEDS.forEach(m => (m.emissive.setHSL(hue, 1, 0.5), (m.emissiveIntensity = 3)));
+          const c = new THREE.Color().setHSL(hue, 1, 0.55), c2 = new THREE.Color().setHSL((hue + 0.33) % 1, 1, 0.55);
+          E.lights({p: XL(1.4 + 4 * Math.sin(T * 3), 8, 6), i: 40, c: c.getHex(), d: 30}, {p: XL(-4 + 4 * Math.cos(T * 2.3), 8, 8), i: 40, c: c2.getHex(), d: 30}, {p: hp(DAD), i: 14 * (v / 9), c: 0x7ae4ff, d: 16});
+          DAD.headPivot.rotation.z = Math.sin(T * 9) * 0.12;
+          for (let i = 0; i < 3; i++) OV.sfxWord({text: '♪', x: 300 + i * 220 + 40 * Math.sin(T * 3 + i), y: 520 - ((lt * 160 + i * 120) % 300), lt: 0.5, color: ['#ff5ad8', '#5ae0ff', '#ffe23a'][i], size: 120, dur: 9, angle: 10 * Math.sin(T * 4 + i)});
+          if (n === 0) CM.orbit(E.camera, lt / 1.6, {target: V((k.x + DAD.g.position.x) / 2, 3.2, (k.z + DAD.g.position.z) / 2), size: 'wide', a0: -0.4, a1: 0.05, dist: 14, height: 5});
+          else if (n === 1) cam(V(k.x + 1.2, 2.6, k.z + 5.2 - 0.6 * sm(sl / 1.1)), V(k.x, 2.4, k.z), 50);
+          else faceCam(DAD, {dist: 6.5, yaw: -0.45, dy: 0, ldy: -1.2, push: 0.15, f: sl / 0.9});
+          if (n === 2) OV.statPop({text: v + 'V', x: 760, y: 820, lt: 0.5, color: RED, size: 120, dur: 9, rise: 0});
+          E.subject(n === 1 ? KM : DAD, n === 1 ? 'karaoke machine playing' : 'dad powering the karaoke');
+        },
+        // 18. then you pass out face-down on the rug
+        out(lt, f, T) {
+          homeLight(0.5);
+          homeProps();
+          const kf = sm(lt / 0.35);
+          atHome(DAD, -1.5, 3.6, 0);
+          CELL.visible = true;
+          brushHair(1);
+          face(DAD, 'sleep');
+          DAD.g.rotation.order = 'YXZ';
+          DAD.g.rotation.x = (PI / 2) * kf;
+          DAD.g.position.y = 0.6 * kf;
+          DAD.RA.rotation.set(0, 0, 0.3);
+          DAD.LA.rotation.set(0, 0, -0.3);
+          OV.statPop({text: '0V', x: 540, y: 330, lt: lt - 0.4, color: RED, size: 170, dur: 9, rise: 30});
+          SM.update(lt, {at: () => hp(DAD).add(V(0, 0.5, 0))});
+          if (lt > 0.35) E.shake = 0.1 * Math.max(0, 1 - (lt - 0.35) / 0.25);
+          CM.topDown(E.camera, f, {target: XL(-1.5, 0, 5.3), h0: 9.5, h1: 7.5, rot0: 0.0, rot1: 0.25});
+          E.subject(DAD, 'dad face-down on the rug');
+        },
+        // 19. next Christmas Eve. batteries not included.  (the hook's frame, a year on)
+        next(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('next', /^BATTERIES$/i, 0.85) - 0.08]);
+          homeLight();
+          homeProps();
+          atHome(DAD, -3.9, 1.6, 0.45);
+          sitFloor(DAD);
+          tired(DAD, T);
+          const b = RBOX.position;
+          if (!n) {
+            cam(V(b.x - 0.1 - 0.2 * sm(lt / 1.4), 4.5, b.z + 11.2 - 1.2 * sm(lt / 1.4)), V(b.x - 0.1, 3.9, b.z - 6), 60);
+            OV.statPop({text: 'DEC 24, 2027', x: 540, y: 300, lt: lt - 0.1, color: '#ffffff', size: 110, dur: 9, rise: 30});
+            E.subject(RBOX, 'karaoke box again');
+          } else {
+            cam(V(b.x, 2.2 - 0.2 * sm(sl / 1.6), b.z + 9.2 - 1.0 * sm(sl / 1.6)), V(b.x, 1.2, b.z), 54);
+            E.subject(RBOX, 'batteries not included label');
+          }
+        },
+        // 20. your kid just hands you the wires
+        kid(lt, f, T) {
+          homeLight();
+          homeProps();
+          // dad standing by the box, wrecked; the kid (half his height) holds the wires up to him
+          atHome(DAD, -2.9, 3.4, -PI / 2 + 0.35);
+          face(DAD, 'sad');
+          DAD.headPivot.rotation.x = 0.35;
+          const kp = XL(-6.5 + 0.5 * sm(lt / 0.5), 0, 3.8);
+          put(KID, kp.x, kp.z, PI / 2 - 0.25);
+          face(KID, 'tired');
+          KID.headPivot.rotation.x = -0.3;
+          KID.RA.rotation.set(-2.3, 0, -0.1);
+          KID.g.updateMatrixWorld(true);
+          const hand = KID.RA.localToWorld(V(0, -2.3, 0.4));
+          WIRES.userData.set(KM.position.clone().add(V(0.4, 1.6, 0.4)), hand, 1.2, 0.16);
+          WIRES.visible = true;
+          const c = XL(-4.5, 0, 3.6), k = sm(lt / 1.4);
+          cam(V(c.x + 0.6 - 0.4 * k, 4.6, c.z + 8.2 - 1.2 * k), V(c.x, 3.9, c.z), 72);
+          E.subject(KID, 'kid holding the wires');
+          E.subject(DAD, 'dad');
+        }
+      };
+      const SM = PX.add('smoke', {rate: 14, scale: 0.35, at: V(0, 0, 0)});
+      await E.run(shots, {
+        reset() {
+          scene.fog = FOG;
+          skinM.emissiveIntensity = 0;
+          brushHair(0);
+          SD.userData.open(0);
+          SD2.userData.open(0);
+          SD.userData.led(false);
+          SD2.userData.led(false);
+          NV.userData.level(1);
+          NV.userData.body.material[4].color.setScalar(1);
+          LEDS.forEach(m => ((m.emissiveIntensity = 1.2), m.emissive.setHex(0x40c8ff)));
+          EARTH.userData.night(0);
+          SUN.userData.dim(0);
+          allLit(true);
+          for (const c of CARS) c.visible = true;
+          CLOUD.flash(0);
+          for (const c of CHAR) c.g.rotation.order = 'YXZ';
+          DAD.g.scale.setScalar(DAD.baseScale);
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,29 @@
+# skipcutscene v1 ("auto-skip", emotional). audience: general (adults who still go home for Christmas dinner) | format: 2nd-person escalation chain (FORMATS #3) bending into an emotional "skip the hard parts" turn (PLAYBOOK B5) | style: pixel2d+hud | ~300 wpm, ~1 s cuts
+# runner object: the SKIP CUTSCENE button (hold [X], ring fills) + Grandma's blizzard-of-'78 story | fake logic: it's a game, so you skip the cutscenes, then turn on auto-skip like every gamer does
+# twist: auto-skip doesn't stop at dinner: it skips whole years, one Christmas dinner per hold | cost: Grandma's last story, Dad, your kid's childhood; rewind is locked
+# echo line: the last two lines are you telling the blizzard story you never heard the end of, and your grandson already holding the button (frame 1 again, from the other side)
+# format of this file: shot_id|spoken line|HUD on screen. lines.txt is the same with the HUD field cut off (grade_script reads 2 fields).
+hook|Christmas dinner has a skip cutscene button.|HUD: big "SKIP CUTSCENE  hold [X]" button bottom-right, ring empty; Uncle Rick frozen mid-word over the ham; quest top-left "OBJECTIVE: Survive Christmas dinner 0/1"
+rick|Uncle Rick says, "I'm not political, but." So you hold it.|HUD: speech box "I'm not political, but..."; ring fills with a tick; patience bar top-centre at 12%, red
+gas|Forty minutes on gas prices, gone in two fucking seconds.|HUD: ">> x40" fast-forward tag, wall clock spins 6:10 to 6:50; toast "ACHIEVEMENT: Heard Nothing About Gas Prices"
+linda|Aunt Linda, holding the Costco shrimp ring: "So, are you seeing anyone?" Skip.|HUD: speech box; "Press [E] to answer" prompt blinking, patience bar at 5%; then the ring snaps full and the bar refills to 60% with a chime
+brandon|Cousin Brandon, thirty-four, at the kids' table, explaining Bitcoin. Skip.|HUD: nameplate "BRANDON  lvl 34" over a tiny kids' chair; ring fills
+wifi|Grandpa asks for the Wi-Fi password for the fifth time. Skip.|HUD: speech box "what's the wifi" with a "5/5" counter; ring fills
+blizzard|Grandma starts the blizzard of '78 story. Skip.|HUD: speech box "Did I ever tell you about the blizzard of '78..." cut off mid-word by the ring; side quest "Hear Grandma's story" appears, then greys
+socks|Gift reveal: socks from Aunt Linda. Skip.|HUD: item pop "NEW ITEM: Socks (common)", grey rarity border; ring fills
+wait|Wait. There's a setting. Auto-skip cutscenes.|HUD: pause menu slides in: "SETTINGS > Auto-skip cutscenes [OFF]", cursor on it
+on|So you, a gamer since the Xbox 360, turn it on.|HUD: toggle flips to ON with a chime; toast "AUTO-SKIP ENABLED"
+year|Now it's Christmas dinner again. You skipped the whole year.|HUD: date card flips DEC 25 2026 to DEC 25 2027; quest resets "Survive Christmas dinner 0/1"
+again|Rick, Linda, the Wi-Fi. Skip, skip, skip.|HUD: ring fills three times, each faster; date card ticks 2028, 2029, 2030
+grey|When the fuck did Dad's beard go grey?|HUD: nameplate "DAD  lvl 58" ticks to "lvl 63"
+casserole|Mom's green bean casserole is store-bought now. Nobody says anything.|HUD: item tooltip over the dish "Green Bean Casserole (store-bought)", grey border
+chair|Wait. Grandma's chair is empty. A candle sits where her plate was.|HUD: grey nameplate "GRANDMA" with no portrait over the empty chair
+failed|You never heard how the blizzard ended.|HUD: red toast "QUEST FAILED: Hear Grandma's story"
+rewind|You look for a rewind button. There's only skip.|HUD: button wheel: "REWIND" greyed with a lock icon, "SKIP" glowing
+kid|Then there's a kid at the kids' table. Yours.|HUD: new nameplate "YOUR KID  lvl 6" over the tiny chair Brandon sat in
+college|Skip. She's packing for college.|HUD: ring fills; nameplate lvl 6 ticks to lvl 18; suitcase on the bed
+dad|Skip. Dad's chair is empty. His Miller Lite is still sealed.|HUD: grey nameplate "DAD"; "Press [E] to RAISE GLASS" prompt greyed out
+off|You turn auto-skip off. Your knees crack when you stand.|HUD: toggle flips OFF; patience bar is gone, a red health bar at 20% in its place
+head|You're at the head of the table now, holding the shrimp ring.|HUD: nameplate "GRANDPA (you)  lvl 81"; hotbar: shrimp ring, cane, reading glasses
+story|You say, "Did I ever tell you about the blizzard of '78?"|HUD: your speech box, same font as Grandma's
+end|Your grandson's thumb is already on the button.|HUD: SKIP CUTSCENE ring starts filling, seen from his side of the table (frame 1 again)

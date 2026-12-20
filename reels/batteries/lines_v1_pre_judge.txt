@@ -1,0 +1,34 @@
+# audience: general | format: F3b micro-annoyance to absurd scale (ref2 tape model), Christmas morning, post Dec 24 or 25 | ~300-325 wpm, ~1 s cuts, ~37-40 s
+# runner: the four-foot singing T-rex and its six empty C slots (plus the lick test) | fake logic: two AAs wrapped in toilet paper "is basically a C" | twist: you black out the town and the sky for four seconds of Jingle Bells; Grandma's gift is the batteries | cost: the car, the town's traffic lights, GPS, the space station | ending echoes the hook's own words, flipped ("toy not fucking included"), so it loops into line 1
+hook|Christmas morning. Your kid's big present says batteries not fucking included.
+trex|A four-foot singing T-rex.
+six|Six C batteries.
+nobody|Nobody owns a fucking C battery.
+drawer|So you, a grown-ass adult, hit the junk drawer.
+junk|Soy sauce. Rubber bands. One warm AAA.
+lick|You lick a nine-volt.
+watch|Nothing. Your kid watches.
+remote|So you gut the TV remote.
+logic|Two AAs in toilet paper is basically a C.
+screw|The battery door screw is the size of an eyelash.
+teeth|You open it with your fucking teeth.
+xbox|Then the Xbox controller.
+smoke|The smoke detector.
+chirp|It chirps anyway. Out of spite.
+honda|So you gut the Honda.
+cables|Jumper cables, T-rex.
+half|It roars for half a fucking second.
+stuck|Now you can't even drive to CVS.
+tesla|So you jump it off the neighbor's Tesla.
+lights|Then every traffic light in town.
+fight|Every intersection's a four-way fucking fistfight.
+wait|Wait. Fuck. More.
+lasso|You lasso a satellite with the Christmas lights.
+gps|GPS dies. Every Uber on Earth drives into a lake.
+station|Then the space station. Astronauts swearing in Russian.
+tape|You Scotch-tape all of it to the T-rex.
+sing|It sings Jingle Bells for four seconds.
+dies|Then it fucking dies.
+kid|Your kid opens Grandma's present.
+grandma|Forty-eight Duracells.
+card|The card says toy not fucking included.

@@ -1,0 +1,23 @@
+# audience: general | format: F3b micro-annoyance to absurd scale, Christmas morning | ~300 wpm, ~1 s cuts | alt chain: coin cells -> a penny battery -> all the money
+# runner: the penny-and-vinegar battery (the change jar, the nail file) | fake logic: pennies + vinegar really make a battery, so more pennies = more battery; "that's why they stopped making pennies" | twist: you crash the economy for one backflip | cost: the parking meters, the bank, the dollar | ending echoes: the dumb fix repeats on Grandma's lucky penny, back into the hook's object
+hook|Christmas morning. Your kid's big present says batteries not fucking included.
+pup|A robot puppy that does backflips. One CR2032.
+fob|The car key fob has a CR1632. Wrong fucking battery.
+logic|But pennies and vinegar make a battery. Fourth-grade science fair.
+sand|So you, a fucking scientist, sand the change jar with a nail file.
+stack|Two hundred pennies. A cup of salad vinegar.
+twitch|The puppy's ear twitches. It smells like a salad.
+meters|So you gut every parking meter on the street.
+fountain|Then the mall fountain. Forty years of wishes.
+vault|Then the bank vault.
+mint|They stopped making pennies last year. Now you know fucking why.
+wait|Wait. Fuck. More.
+dollar|You melt every coin in America. The dollar collapses.
+bigmac|A Big Mac costs a three-bedroom house.
+tower|You stack every penny on Earth. It's taller than the space station.
+wave|An astronaut waves at it.
+cables|You clip the jumper cables to the top.
+flip|The puppy does one backflip. Four seconds.
+dies|Then it fucking dies.
+card|Your kid opens Grandma's card. One lucky penny.
+file|You reach for the nail file.

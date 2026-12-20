@@ -265,6 +265,47 @@ def light_flicker():
     return seq(parts)
 
 
+# electric / toy electronics (reels/batteries, 2026-12-20)
+def smoke_chirp():
+    """Low-battery smoke-alarm chirp: one short ~3.3 kHz piezo beep with a hard edge."""
+    t = t_(.09); x = np.sign(np.sin(2 * np.pi * 3300 * t)) * .5 + np.sin(2 * np.pi * 6600 * t) * .15
+    return x * env(len(t), .002, .02) * .5
+def sparks(d=.8, rate=38):
+    """Electric spark crackle: random sharp ticks + a thin sizzle bed (tongue on a battery, a charged dad)."""
+    n = int(d * SR); out = noise(d) * .04; out = out - lp(out, 3000)
+    k = 0.
+    while k < d:
+        i = int(k * SR); L = int(R.uniform(.003, .012) * SR); b = R.standard_normal(L) * np.exp(-np.arange(L) / (L / 3))
+        out[i:i + L] += b[:max(0, n - i)] * R.uniform(.3, .9)
+        k += R.exponential(1 / rate)
+    return out * env(n, .005, .08)
+def power_down(d=1.4):
+    """Mains hum sliding down and out (a town's power going dark)."""
+    t = t_(d); f = 120 * np.exp(-t * 1.6) + 18; ph = 2 * np.pi * np.cumsum(f) / SR
+    x = (np.sin(ph) + .4 * np.sign(np.sin(ph * 2))) * np.exp(-t * 1.2) * .35
+    return x + lpf(noise(d), 300) * .3 * np.exp(-t * 3)
+def toy_jingle(d=4.0, droop=True):
+    """Tinny lyric-free Jingle Bells chorus (public-domain melody, Pierpont 1857) from a cheap toy speaker:
+    25% pulse wave, band-limited to a small speaker, slight clipping. droop: the last note sags in pitch and dies (battery out)."""
+    N = {'C': 1046.5, 'D': 1174.7, 'E': 1318.5, 'F': 1396.9, 'G': 1568.0}
+    q = d / 16
+    mel = [('E', 1), ('E', 1), ('E', 2), ('E', 1), ('E', 1), ('E', 2), ('E', 1), ('G', 1), ('C', 1.5), ('D', .5), ('E', 4)]
+    out = np.zeros(int(d * SR) + SR // 4); t0 = 0.
+    for i, (n, b) in enumerate(mel):
+        L = b * q; t = t_(L); f = np.full(len(t), N[n])
+        last = i == len(mel) - 1
+        if last and droop:
+            f = f * (1 - .55 * np.clip((t - .25) / (L - .25), 0, 1) ** 1.6)
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        x = np.where((ph / (2 * np.pi)) % 1 < .25, 1., -.35) + .3 * np.sin(ph * .5)
+        e = env(len(t), .004, min(.06, L * .3))
+        if last and droop: e = e * np.clip(1 - (t - L * .55) / (L * .45), 0, 1) ** .7
+        i0 = int(t0 * SR); out[i0:i0 + len(x)] += x * e * .4; t0 += L
+    out = out - lpf(out, 700, 2)
+    out = lpf(out, 4200, 2)
+    return np.tanh(out * 2.2) * .5
+
+
 # name -> (category, tags, description, fn)
 LIBRARY = {
     # bells
@@ -315,6 +356,12 @@ LIBRARY = {
     'breath_soft': ('horror', ['breath', 'breathing', 'horror'], 'one filtered breath', lambda: breath(1.2)),
     'light_flicker': ('horror', ['light', 'flicker', 'electric', 'buzz', 'click'], 'light switching on/off with buzz (toybox)', light_flicker),
     'electric_buzz': ('horror', ['electric', 'buzz', 'hum', 'light'], 'mains buzz', lambda: ebuzz(1.0)),
+    'smoke_alarm_chirp': ('ui_pops', ['smoke', 'alarm', 'detector', 'chirp', 'beep', 'battery'], 'low-battery smoke alarm chirp (batteries)', smoke_chirp),
+    'electric_sparks': ('scifi', ['electric', 'spark', 'sparks', 'crackle', 'sizzle', 'zap'], 'spark crackle + sizzle, 0.8 s (batteries)', sparks),
+    'electric_sparks_long': ('scifi', ['electric', 'spark', 'sparks', 'crackle', 'sizzle'], 'spark crackle, 2.5 s bed (batteries)', lambda: sparks(2.5, 30)),
+    'power_down': ('scifi', ['power', 'down', 'powerdown', 'blackout', 'outage', 'hum'], 'mains hum sliding down and out (batteries)', power_down),
+    'toy_jingle_bells': ('bells', ['jingle', 'bells', 'christmas', 'toy', 'music', 'melody', 'karaoke'], 'tinny toy-speaker Jingle Bells chorus, 4 s, dies at the end (public domain melody; batteries)', toy_jingle),
+    'toy_jingle_bells_full': ('bells', ['jingle', 'bells', 'christmas', 'toy', 'music', 'melody'], 'tinny toy-speaker Jingle Bells chorus, 4 s, clean ending', lambda: toy_jingle(4.0, False)),
     'static_burst': ('horror', ['static', 'noise', 'radio', 'tv'], 'white-noise static burst', lambda: static(.8)),
     # ambience
     'wind_night': ('ambience', ['wind', 'night', 'outside', 'loop', 'bed'], 'low wind bed, 8 s', lambda: wind(8.0)),

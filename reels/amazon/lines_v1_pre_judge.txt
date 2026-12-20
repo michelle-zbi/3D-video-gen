@@ -1,0 +1,24 @@
+# audience: general | format: 2nd-person escalation chain (FORMATS #3), event-day hook (last shipping weekend, posts Mon Dec 21), ~40 s at ~300 wpm, cut every ~1 s
+# style: roblox | runner: the delivery photo of a box on the wrong porch (planted in `porch`, closes the reel) + the date "December twenty-seventh"
+# fake logic: peak season hires anyone in a vest | twist: the gift was never at Amazon (third-party seller), so not even the CEO can touch it
+# cost: you spend Christmas running Amazon; mom watches you on CNBC holding your brother's Starbucks gift card | ending echoes line 1 (December twenty-seventh) and the `porch` photo
+hook|Amazon says your mom's Christmas gift arrives December fucking twenty-seventh.
+lie|Yesterday it said "Arriving tomorrow." Then "Running late." Then this.
+drive|So you, a Prime member since 2011, drive to the warehouse yourself.
+jfk8|JFK8, Staten Island. Four million boxes. Hers is in here somewhere.
+vest|A guy throws you a safety vest and a scanner gun.
+hired|Wait. It's peak season. Nobody checks shit. You're hired.
+tot|Every time you pee, the scanner logs it as "time off task."
+van|By noon: a Rivian van, three hundred boxes, one empty Gatorade bottle.
+porch|You throw a PS5 on the wrong porch. Gorgeous photo.
+ring|Then forty Ring doorbells watch you fill the Gatorade bottle behind a minivan.
+town|By Tuesday, you're delivering for the whole fucking town.
+promote|You're so fast they promote you. Then again. Then again.
+jassy|Christmas Eve, Andy Jassy is wearing your old vest. You run Amazon now.
+leo|You point the Amazon Leo satellites at every box on Earth.
+earth|Eight billion boxes on eight billion porches by morning.
+wait|Wait. Fuck. Mom's gift.
+seller|You pull it up. "Ships from YIWU HAPPY HOME STORE." Third-party seller.
+never|It was never at Amazon. Not even the CEO can touch it.
+mom|Mom watches you on CNBC, holding a Starbucks gift card from your brother.
+end|December twenty-seventh, it arrives. On the neighbor's porch. With a photo.

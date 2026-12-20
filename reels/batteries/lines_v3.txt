@@ -1,0 +1,22 @@
+# audience: general | format: F3b micro-annoyance to absurd scale, 3 a.m. Christmas Eve assembly | ~300 wpm, ~1 s cuts | alt chain: the 9-volt lick test escalates until you are the battery
+# runner: the lick test (tongue on the terminals) | fake logic: saliva conducts, so your tongue is basically a wire, so you're basically a battery | twist: you become the battery | cost: your hair, the town's power, you pass out on the rug | ending echoes the hook's words a year later, and the kid looks at you
+hook|It's 3 a.m. Christmas Eve. The box says batteries not fucking included.
+toy|A karaoke machine. One nine-volt.
+drawer|The junk drawer has forty AAs. Every single one is dead.
+smoke|So you, a loving parent, rob the smoke detector.
+lick|You lick the nine-volt. Your fillings buzz.
+dead|Dead as shit.
+chirp|The smoke detector starts chirping. Every forty seconds. Forever.
+neighbor|So you sneak into the neighbor's house and lick their smoke detector.
+dog|Their golden retriever watches. He doesn't bark. He's seen worse.
+street|You lick every smoke detector on the street.
+hair|Your hair stands straight up like a fucking toilet brush.
+logic|Wait. Spit conducts. Your tongue is basically a wire.
+battery|You're basically a battery.
+plant|So you lick the power plant. The whole town goes dark. You glow.
+storm|You lick a lightning bolt. Then the fucking sun.
+wires|You hold the karaoke wires on your tongue.
+sing|It plays All I Want for Christmas for four seconds.
+out|Then you pass out on the rug.
+next|Next Christmas Eve, the box says batteries not included.
+kid|Your kid hands you the wires.

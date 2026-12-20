@@ -1,0 +1,29 @@
+# skipcutscene v1 ("auto-skip", emotional). audience: general (adults who still go home for Christmas dinner) | format: 2nd-person escalation chain (FORMATS #3) bending into an emotional "skip the hard parts" turn (PLAYBOOK B5) | style: pixel2d+hud | ~300 wpm, ~1 s cuts
+# runner object: the SKIP CUTSCENE button (hold [X], ring fills) + Grandma's blizzard-of-'78 story | fake logic: it's a game, so you skip the cutscenes, then turn on auto-skip like every gamer does
+# twist: auto-skip doesn't stop at dinner: it skips whole years, one Christmas dinner per hold | cost: Grandma's last story, Dad, your kid's childhood; rewind is locked
+# echo line: the last two lines are you telling the blizzard story you never heard the end of, and your grandson already holding the button (frame 1 again, from the other side)
+# format of this file: shot_id|spoken line|HUD on screen. lines.txt is the same with the HUD field cut off (grade_script reads 2 fields).
+hook|Christmas dinner has a skip cutscene button.
+rick|Uncle Rick says, "I'm not political, but." So you hold it.
+gas|Forty minutes on gas prices, gone in two fucking seconds.
+linda|Aunt Linda, holding the Costco shrimp ring: "So, are you seeing anyone?" Skip.
+brandon|Cousin Brandon, thirty-four, at the kids' table, explaining Bitcoin. Skip.
+wifi|Grandpa asks for the Wi-Fi password for the fifth time. Skip.
+blizzard|Grandma starts the blizzard of '78 story. Skip.
+socks|Gift reveal: socks from Aunt Linda. Skip.
+wait|Wait. There's a setting. Auto-skip cutscenes.
+on|So you, a gamer since the Xbox 360, turn it on.
+year|Now it's Christmas dinner again. You skipped the whole year.
+again|Rick, Linda, the Wi-Fi. Skip, skip, skip.
+grey|When the fuck did Dad's beard go grey?
+casserole|Mom's green bean casserole is store-bought now. Nobody says anything.
+chair|Wait. Grandma's chair is empty. A candle sits where her plate was.
+failed|You never heard how the blizzard ended.
+rewind|You look for a rewind button. There's only skip.
+kid|Then there's a kid at the kids' table. Yours.
+college|Skip. She's packing for college.
+dad|Skip. Dad's chair is empty. His Miller Lite is still sealed.
+off|You turn auto-skip off. Your knees crack when you stand.
+head|You're at the head of the table now, holding the shrimp ring.
+story|You say, "Did I ever tell you about the blizzard of '78?"
+end|Your grandson's thumb is already on the button.

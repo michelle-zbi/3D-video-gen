@@ -1,0 +1,22 @@
+# audience: general | format: F3b micro-annoyance to absurd scale | Christmas morning, post Fri Dec 25 | ~300-325 wpm, ~1 s cuts, ~38 s
+# owner's chain (remote -> smoke detector -> car -> traffic lights -> satellites) rewritten with judge.md's notes: fake logic by line 3, each rung causes the next, town by ~45%, planet by ~60%, ending flows back into line 1
+# runner: the four-foot singing T-rex (six C cells = nine volts) | fake logic: two AAs in toilet paper is basically a C | twist: you take down the sky for four seconds of Jingle Bells, then Grandma gave her the same T-rex | cost: the car, the town's lights, GPS, the space station | ending loops: the second T-rex box -> "batteries not fucking included"
+hook|Christmas morning. Your kid's big present says batteries not fucking included.
+trex|A four-foot singing T-rex. Six C batteries. Nobody owns a fucking C battery.
+remote|So you, a grown-ass adult, gut the TV remote. Two AAs in toilet paper is basically a C.
+twitch|The T-rex twitches. Four slots still empty.
+smoke|So you rob the smoke detector. It chirps anyway. Out of fucking spite.
+dad|The chirp wakes Grandpa. He grabs his keys to buy batteries.
+honda|You beat him to the Honda and rip out the car battery.
+cables|Jumper cables to the T-rex. It roars so hard it blows every fuse on the block.
+backup|Every traffic light in town switches to its backup battery.
+lights|So you steal those too. Every intersection's a four-way fucking fistfight.
+gps|Now the whole town's lost on GPS. GPS runs on satellites.
+lasso|Satellites run on batteries. You lasso one with the Christmas lights.
+uber|Every Uber on Earth drives into a fucking lake.
+station|Then you lasso the whole fucking space station. Astronauts swearing in Russian.
+tape|You Scotch-tape all of it to the T-rex.
+sing|It sings Jingle Bells for four seconds.
+dies|Then it fucking dies.
+grandma|Your kid opens Grandma's present.
+same|It's the same fucking T-rex.

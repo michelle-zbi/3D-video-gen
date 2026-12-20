@@ -29,6 +29,7 @@ Evidence first: each line names the reels and numbers behind it. Small samples; 
 | Premise kind: micro-annoyance to absurd scale (F3b) vs place/event specifics (F3) | next F3b reel vs the holiday slate | open, 2026-12-19 |
 | Pace: ~300 wpm voice + ~1 s cuts vs our usual ~255 wpm / 1.5–2 s | the next 2 reels at the faster pace | open, 2026-12-19 |
 | Look: 2D pixel big-face (homeforxmas) vs 3D blocky | homeforxmas vs the next 3D reels | open, 2026-12-19 |
+| Look: game HUD overlay (pixel2d + `hud.js`: SKIP button, quest, nameplates with levels, toasts, menus; ≤ 2 widgets on screen, popups ≤ 4 words) vs plain pixel big-face | skipcutscene vs homeforxmas | open, 2026-12-20 |
 
 ## Log
 - 2026-12-13 — `santacon` (general, escalation chain, posted on the event day): 94,242 views, 72,638 reach, 3,929
@@ -48,3 +49,7 @@ Evidence first: each line names the reels and numbers behind it. Small samples; 
   but 41.9% skip and ~34% watched. Same recipe as santacon/figuring, ~50x fewer views. Read: fandom-gated hook (Dunesday +
   Lincoln Square + 70mm) and a static dark opening failed the first test batch; the payoff came after the average
   viewer left. Belief (1 reel): the hook's situation must be readable with zero prior knowledge, and visible in frame 1.
+- 2026-12-20 — `homeforxmas` postmortem at 5.3 h (2D pixel big-face look, suburban family, no profanity): 2,203 views,
+  0 shares, 27.5% skip, 57.6% watched (account best, just above figuring's 56.9%). YouTube 612 views. Hint: the pixel
+  look holds attention; the topic, not the look, drives sends. Re-read at 72 h.
+
