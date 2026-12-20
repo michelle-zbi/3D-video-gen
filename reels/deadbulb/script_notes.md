@@ -161,3 +161,53 @@ instead ("Fourteen billion years later, / one bulb is out") but that drops the G
 
 ## Judge pass (2026-12-20)
 Applied judge.md fixes 1-6 + hybrid ending (lead session). Pre-judge kept as lines_v1_pre_judge.txt.
+
+## Build (2026-12-20 overnight, cutout style experiment; not posted, not committed)
+
+Voice: Kokoro am_michael (local), batteries' voice.py approach: speed 1.55 + atempo 1.2, 39.95 s, ~200 words (~305 wpm).
+SAY fixes: "HOA" -> "H.O.A." (Kokoro said "hoa"/whisper heard "itch away"), "reindeer" -> "rain deer", "all fifty" -> "all fiftee"
+(was heard as "five"), "Orion's", "duct-tape", "Home Depot". Captions use the script's own words (fix_words.py, as batteries).
+No music bed (MUSIC=none), like batteries; the tester-gun click + FINE ding is the runner sound.
+
+### Build plan (find before build)
+| piece | searched | found | used |
+|---|---|---|---|
+| mini-light strand (one dark bulb) | find.mjs "string lights\|christmas lights\|light strand"; Polyfork "christmas lights", "light bulb" | polyfork roofline/string/icicle light runs (single meshes, no per-bulb control) | hand-built `reelkit/props/minilights.js` makeStrand (per-bulb lit/dead/burnt/hole) — the gag needs one specific bulb dark |
+| attic knot / Milky Way knot | find.mjs "attic"; Polyfork "attic" | nothing | hand-built `makeKnot` (same seed for both = the visual rhyme) |
+| bulb tester gun | find.mjs "tester\|gun\|drill"; Polyfork "glue gun", "cordless drill" | sci-fi/pirate guns, a tape gun | hand-drawn paper prop `reelkit/cutout/paper_props.js` PAPER.testerGun (cutout style; window light off/green/red) |
+| ladders | find.mjs "ladder"; Polyfork "ladder", "step ladder", "extension ladder" | polyfork rustic-wooden-ladder, access-ladder (+ kenney platformer ladders) | Polyfork rustic-wooden-ladder (your ladder), access-ladder (aisle stock + the taped mega-ladder) |
+| gutter | find.mjs "gutter" | kenney building-kit gutters | the Kenney suburban house's own eave (no extra gutter needed) |
+| suburban street | reelkit/sets | suburb_night + xmas.js dressStreet | used (your house = HERO, Greg = next door) |
+| ladder aisle (generic) | find.mjs "shelf\|rack"; Polyfork "pallet rack", "hardware store", "warehouse shelf" | polyfork pallet-racking-bay; no store interior | room.js + pallet racking + ladders + an orange "AISLE 14 LADDERS" textPanel (no logo) |
+| moon / Mars / Saturn | find.mjs moon, "mars\|planet", saturn; Polyfork moon/mars/saturn/planet; web "CC0 low poly planet saturn moon glb" | Polyfork crescent-moon (flat); itch.io low-poly planet packs (manual download only) | hand-built `reelkit/props/space_props.js` makePlanet (painted sphere; the toon look wants flat paint anyway) |
+| Earth | kit | battery_props makeEarth | used + a hand-built screw base (Earth as a bulb) |
+| Milky Way, Orion's Belt, stars | find.mjs "galaxy\|milky", "star"; Polyfork galaxy | nothing usable | makeKnot scaled 40x + makeStarDome; Orion = 5 sprite stars + a 3-bulb strand as the belt |
+| spare-bulb baggie | find.mjs "bag\|baggie" | food bags, coin bags | paper prop PAPER.baggie on the Kenney cardboardBoxOpen |
+| robe | find.mjs "robe\|bathrobe"; Polyfork bathrobe, dressing gown | nothing | cutout look (maroon cardigan top) + paper shawl-collar/belt motif on Greg |
+| reindeer sweater, clipboard, phone, duct tape | find.mjs "duct tape\|tape" (kit makeTapeRoll, 3D) | — | paper props (flat, match the cutout characters; 3D props would foreshorten on a billboard) |
+| characters | reelkit/cutout looks | dad, mom, neighbour | you = dad; wife = mom (+ white "bride" variant); Greg = neighbour (+ robe variant); HOA lady = mom base, grey bob, round glasses, green sweater + reindeer motif; you at 11 years later = grey messy hair |
+
+Hand-built props are wrapped in E.handmade and listed in handmade.png (`prop_preview.mjs`). The paper props are hidden by
+default so the preview rows for them are blank; they were checked in the shot stills instead.
+asset_check BUILT lines "dead", "gutter", "christmas" are matches on the caption keyword regex line, not built props.
+
+### New reusable pieces (harvest candidates)
+- `reelkit/props/minilights.js` makeStrand / makeKnot
+- `reelkit/props/space_props.js` makePlanet / makeStarDome
+- `reelkit/cutout/paper_props.js` paperProp, hold, onTorso, PAPER.{testerGun, phone, clipboard, tape, bulb, baggie, reindeer}
+  (paper props set `userData.cutout` so look/cutout.js's prepass alpha-cuts them: otherwise the ink draws the plane's rectangle)
+
+### QA (final render, 2026-12-20)
+- `renders/deadbulb.mp4`: 40.0 s, 1080x1920, no music bed. Full render 75 s cold; after that 48–73 s with the shot cache.
+- check.sh: 89/100. Every check passes (cuts avg 1.08 s, motion 92, loop seam 18 vs typical cut 58, -14.1 LUFS / -1.4 dBTP)
+  except "camera inside geometry". That one is a false positive on the black space frames: the flagged times were pulled
+  and looked at, and no camera is inside a mesh.
+- Subject check: 0 FAIL. The WARNs are almost all "edge contrast", which reads low on cutouts (README: the measurement
+  doesn't fit flat puppets).
+- critic --runs 3, four rounds: 14 → 16 → 12 → 15/18. Fixed between rounds: the hook B face (screaming read as laughing,
+  now angry, and the wife is set up on the lawn); house-as-bulb (a real strand over the roofs with yours burnt + a YOU tag);
+  the gun-shot label being cut off; the tester gun leaving frame; the spare-bulb framing + a NOPE badge; the Milky Way
+  (spiral galaxy behind the knot, you close-up crying); the ladder carried over her head; the robe (shawl collar + belt);
+  the Orion establishing shot; the duct tape (facing right); the down-ladder occluder.
+- Still open (minority or repeating): no attic is ever shown; the knot reads as a heap more than a beanbag; "doesn't fit" is
+  shown by a badge, not a physical miss; there is no Home Depot branding (on purpose, generic); the wedding shot is short.

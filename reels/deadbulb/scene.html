@@ -1,0 +1,1058 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
+    </script>
+    <script type="module">
+      // deadbulb: "One bulb is out, so the whole fucking strand is dead." (audience: general; F3b micro-annoyance to cosmic scale,
+      // ~305 wpm, ~1 s cuts). STYLE: paper-cutout 2.5D (reelkit/cutout + look/cutout.js): flat puppets with big faces in toon 3D sets.
+      // Runners: the tester gun's click + a FINE/DEAD paper badge; the attic knot = the Milky Way knot; your strand's one dark bulb
+      // (frame 1) = the hole you leave in it at the end.
+      // Sets: the snowy street (suburb_night + xmas dressing, x=0), our Christmas living room (x=660), a ladder aisle (x=1400),
+      // space (y=4000).
+      import {createReel} from '/reelkit/engine.js';
+      import {makeShotKit} from '/reelkit/shots.js';
+      import {room} from '/reelkit/sets/room.js';
+      import {textPanel} from '/reelkit/sets/station.js';
+      import {makeXmasLivingRoom} from '/reelkit/sets/xmas_living_room.js';
+      import {makeGround} from '/reelkit/sets/terrain.js';
+      import {makeSuburb} from '/reelkit/sets/suburb_night.js';
+      import {snowGround, dressStreet, softenGlow, litBulbs} from '/reelkit/sets/xmas.js';
+      import {makeEarth} from '/reelkit/props/battery_props.js';
+      import {makeStrand, makeKnot} from '/reelkit/props/minilights.js';
+      import {makePlanet, makeStarDome} from '/reelkit/props/space_props.js';
+      import {cutoutCast} from '/reelkit/cutout/chars.js';
+      import {applyCutout} from '/reelkit/look/cutout.js';
+      import {PAPER, hold, onTorso, paperProp} from '/reelkit/cutout/paper_props.js';
+
+      const HI = /^(BULB|DEAD\.?|ATTIC|KNOT|BEANBAG\.?|TESTER|FIFTY|FINE\.?|WAIT\.?|HOUSE|STRAND\.?|GUTTER|STREET\.?|GREG\.?|HOA\.?|REINDEER|LADDER\.?|EARTH|DEPOT|MOON\.?|MARS\.?|SATURN\.?|MILKY|ELEVEN|CHRISTMASES|MARRIES|ORION'S|MIDDLE|OUT\.?|SPARE|FIT\.?|TWIST|JAM|CLICK\.?|STAR|UNIVERSE|ROBE\.?|FUCKING)$/i;
+      const E = await createReel({story: 'deadbulb', look: 'night', seed: 2212, camfx: {whip: 0.2}, captions: {style: 'caps', hi: HI}});
+      const {THREE, scene, V, cam, put, box, mesh, M, mood} = E;
+      const SK = makeShotKit(E), {sub, wordT} = SK;
+      SK.scriptCaptions(HI, {map: {}});
+      const PI = Math.PI, sm = x => ((x = Math.min(1, Math.max(0, x))), x * x * (3 - 2 * x));
+      const W = (shot, re, d, nth) => wordT(shot, re, d, nth) - 0.08; // sub-cut a hair before the word
+
+      // ---------- cast (cutout puppets)
+      const CUT = cutoutCast(E);
+      const DAD = CUT.make('dad', {name: 'you'});
+      const OLD = CUT.make({base: 'dad', hair: '#cfc9bf', hairStyle: 'messy'}, {name: 'you, eleven years later'});
+      const WIFE = CUT.make('mom', {name: 'wife'});
+      const BRIDE = CUT.make({base: 'mom', top: '#f3efe6', inner: '#ffffff', pants: '#f3efe6', shoes: '#f3efe6'}, {name: 'bride'});
+      const GREG = CUT.make('neighbour', {name: 'greg'});
+      const GREGR = CUT.make({base: 'neighbour', hairStyle: 'short', topStyle: 'cardigan', top: '#8a2f3c', inner: '#c58c62', pants: '#9c6b48', shoes: '#c9b8a0'}, {name: 'greg in your robe'});
+      const HOA = CUT.make({base: 'mom', hair: '#d9d3c8', hairStyle: 'bob', top: '#2f6a3a', topStyle: 'sweater', accent: '#f4efe2', accent2: '#c4343c', glasses: 'round', pants: '#5a4a3a', lips: '#b03a4a', earrings: '#c4343c', build: 1.12}, {name: 'hoa lady'});
+      const LOOK = await applyCutout(E);
+
+      // ---------- paper props (flat, held)
+      const GUN = PAPER.testerGun(E);
+      const PHONE = PAPER.phone(E);
+      const CLIP = PAPER.clipboard(E);
+      const TAPE = PAPER.tape(E);
+      const SPARE = PAPER.bulb(E, '#2fae4a', 'spare bulb');
+      const MYBULB = PAPER.bulb(E, '#e8312a', 'your bulb');
+      const BAG = PAPER.baggie(E);
+      const DEER = PAPER.reindeer(E);
+      const PLUG = PAPER.bulb(E, '#2a6a32', 'plug');
+      E.handmade(GUN, 'gun');
+      E.handmade(DEER, 'reindeer'); // re-used shape as the plug end in your hand (only ever tiny)
+      const gun = (c = DAD, st = 'off', how = 'fwd') => {
+        if (how !== null) c.point(how);
+        hold(c, GUN);
+        GUN.state(st);
+        return GUN;
+      };
+      const reindeer = () => onTorso(HOA, DEER, 0, 2.55, 0.95);
+      // your bathrobe on Greg: shawl collar + tie belt over the maroon top
+      const ROBE = paperProp(E, {
+        rect: [-1.4, -0.9, 1.4, 1.4],
+        label: 'bathrobe front',
+        draw(g) {
+          g.lineJoin = 'round';
+          const ink = (fill, w = 0.06) => {
+            g.fillStyle = fill;
+            g.fill();
+            g.strokeStyle = '#1c1622';
+            g.lineWidth = w;
+            g.stroke();
+          };
+          // shawl collar (two lapels in a V)
+          for (const s of [-1, 1]) {
+            g.beginPath();
+            g.moveTo(s * 0.55, 1.3);
+            g.quadraticCurveTo(s * 0.75, 0.3, 0, -0.35);
+            g.lineTo(s * 0.12, -0.35);
+            g.quadraticCurveTo(s * 0.45, 0.5, s * 0.25, 1.3);
+            g.closePath();
+            ink('#6a1f2c');
+          }
+          // belt + knot + loose ends
+          g.beginPath();
+          g.rect(-1.25, -0.55, 2.5, 0.3);
+          ink('#6a1f2c', 0.05);
+          g.beginPath();
+          g.ellipse(0.25, -0.4, 0.22, 0.17, 0, 0, Math.PI * 2);
+          ink('#6a1f2c', 0.05);
+          for (const [a, b] of [[0.15, -0.3], [0.38, 0.2]]) {
+            g.beginPath();
+            g.moveTo(0.18 + a, -0.5);
+            g.lineTo(0.12 + a + b * 0.3, -0.85);
+            g.lineTo(0.3 + a + b * 0.3, -0.85);
+            g.lineTo(0.3 + a, -0.5);
+            g.closePath();
+            ink('#6a1f2c', 0.045);
+          }
+        }
+      });
+      const robe = () => onTorso(GREGR, ROBE, 0, 2.15, 1);
+
+      // ---------- 2D paper badge (FINE / DEAD) at a world point, pops on the word
+      const badge = (txt, world, lt, {col = '#2fb84f', size = 1, dx = 0, dy = -150, rot = -0.12, x, y} = {}) => {
+        if (lt < 0 || lt > 1.6) return;
+        let px = x, py = y;
+        if (world) {
+          const p = E.OV.project(world, E.camera);
+          px = p.x + dx;
+          py = p.y + dy;
+        }
+        px = Math.max(230, Math.min(850, px));
+        py = Math.max(260, Math.min(1180, py));
+        const s = size * (lt < 0.12 ? 0.4 + (lt / 0.12) * 0.85 : lt < 0.22 ? 1.25 - ((lt - 0.12) / 0.1) * 0.25 : 1);
+        const g = E.ox();
+        g.save();
+        g.translate(px, py);
+        g.rotate(rot + Math.sin(Math.floor(lt * 8) * 2.1) * 0.02);
+        g.scale(s, s);
+        g.font = '900 92px "Arial Black", Arial';
+        const w = g.measureText(txt).width + 70;
+        const r = (a, b, c, d, e) => {
+          g.beginPath();
+          g.roundRect(a, b, c, d, e);
+        };
+        r(-w / 2 - 10, -72, w + 20, 144, 26);
+        g.fillStyle = '#f7f1e3';
+        g.fill();
+        r(-w / 2, -62, w, 124, 20);
+        g.fillStyle = col;
+        g.fill();
+        g.lineWidth = 9;
+        g.strokeStyle = '#1c1622';
+        g.stroke();
+        g.fillStyle = '#fff';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.lineWidth = 10;
+        g.strokeText(txt, 0, 4);
+        g.fillText(txt, 0, 4);
+        g.restore();
+      };
+      const FINE = (w, lt, o) => badge('FINE', w, lt, o);
+      const DEAD = (w, lt, o) => badge('DEAD', w, lt, {col: '#e23a3a', ...o});
+      // a paper calendar page (untangle): year flips
+      const calendar = (year, lt) => {
+        const g = E.ox();
+        g.save();
+        g.translate(540, 520);
+        g.rotate(0.06);
+        const s = lt < 0.15 ? 0.5 + lt * 3.3 : 1;
+        g.scale(s, s);
+        g.fillStyle = '#f7f1e3';
+        g.fillRect(-230, -170, 460, 330);
+        g.fillStyle = '#d8323a';
+        g.fillRect(-220, -160, 440, 90);
+        g.strokeStyle = '#1c1622';
+        g.lineWidth = 9;
+        g.strokeRect(-220, -160, 440, 310);
+        g.font = '900 54px "Arial Black", Arial';
+        g.textAlign = 'center';
+        g.fillStyle = '#fff';
+        g.fillText('DECEMBER', 0, -98);
+        g.font = '900 150px "Arial Black", Arial';
+        g.fillStyle = '#1c1622';
+        g.fillText(String(year), 0, 100);
+        g.restore();
+      };
+      // hearts (wedding)
+      const hearts = lt => {
+        const g = E.ox();
+        for (let i = 0; i < 9; i++) {
+          const t = lt * 0.9 + E.hash(i) * 2;
+          const x = 140 + E.hash(i * 3.1) * 800, y = 1250 - ((t * 260) % 1100);
+          g.save();
+          g.translate(x, y);
+          g.scale(1 + E.hash(i * 7) * 0.8, 1 + E.hash(i * 7) * 0.8);
+          g.beginPath();
+          g.moveTo(0, 18);
+          g.bezierCurveTo(-34, -6, -18, -36, 0, -18);
+          g.bezierCurveTo(18, -36, 34, -6, 0, 18);
+          g.fillStyle = '#ff5a7a';
+          g.fill();
+          g.lineWidth = 5;
+          g.strokeStyle = '#1c1622';
+          g.stroke();
+          g.restore();
+        }
+      };
+
+      // ---------- street (x=0): snow, Christmas dressing; your house = HERO (left, z=0), Greg = next door (z=26)
+      snowGround(E, makeGround(E, {style: 'night'}));
+      const SUB = await makeSuburb(E, {hollis: false, tower: false, HZ: [-104, -78, -52, -26, 0, 26, 52, 78]});
+      const H0 = SUB.HERO, HG = SUB.HOUSES.find(h => h.side === H0.side && h.z === 26);
+      const XS = await dressStreet(E, SUB, {keepClear: [H0], hero: true});
+      softenGlow(E, SUB, 0.4);
+      const FX = H0.fx; // front face x of your house (faces +x)
+      // the round tree on your front lawn blocks every lawn angle: move it behind the driveway
+      for (const o of SUB.STREET.children) if (o.position.x < -12 && o.position.x > -18 && Math.abs(o.position.z - 7) < 0.01) o.position.z = -15;
+      // your strand: along the eave, down the corner, across the lawn to your feet (the plug)
+      const EAVE = makeStrand(E, {
+        points: [V(FX + 0.5, 8.1, -8.5), V(FX + 0.6, 7.6, -5.6), V(FX + 0.5, 8.1, -2.8), V(FX + 0.6, 7.6, 0), V(FX + 0.5, 8.1, 2.8), V(FX + 0.6, 7.6, 5.6), V(FX + 0.5, 8.1, 8.5)],
+        n: 26,
+        bulb: 0.62
+      });
+      scene.add(EAVE.g);
+      E.handmade(EAVE.g, 'mini-light strand');
+      // the lawn run: from the house corner across the snow (the burnt bulb sits near the lens in frame 1)
+      const LAWN = makeStrand(E, {
+        points: [V(FX + 0.6, 7.6, 8.6), V(FX + 0.8, 3, 9.2), V(FX + 1.4, 0.25, 9.6), V(FX + 5, 0.25, 10), V(FX + 8.4, 0.3, 8.8), V(FX + 10, 0.3, 6.2), V(FX + 10.3, 0.3, 3.2), V(FX + 9.8, 0.3, 0)],
+        n: 24,
+        bulb: 0.7,
+        outward: (p, i) => (p.y < 1 ? V(Math.sin(i * 2.3) * 0.6, 1, Math.cos(i * 1.7) * 0.8) : V(1, 0, 0))
+      });
+      scene.add(LAWN.g);
+      // the burnt bulb = the one nearest the lens in frame 1; the one you take at the end sits next to it
+      const BURNT = LAWN.bulbs.map((b, i) => [i, LAWN.world(i, V())]).filter(([, p]) => p.x > FX + 9.2).sort((a, b) => Math.abs(a[1].z - 4.6) - Math.abs(b[1].z - 4.6))[0][0];
+      const TAKEN = BURNT - 1;
+      E.outline(LAWN.bulbs[BURNT].glass, {px: 4, color: 0xf7f1e3});
+      const DADP = V(FX + 7.6, 0, 5.6); // where you stand in the hook
+      const hookCam = k => cam(V(FX + 16.6 - 0.6 * k, 1.4 + 0.15 * k, 4.2 - 0.2 * k), V(FX + 6, 3.8, 4.8), 64);
+
+      // Greg's synced light show: his house is dressed by dressStreet; extra strands so it blazes
+      const GSTR = [];
+      for (const [y, n] of [[2.2, 22], [4.6, 22]]) {
+        const s = makeStrand(E, {points: [V(HG.fx + 1.2, y, HG.z - 8), V(HG.fx + 1.5, y - 0.3, HG.z - 3), V(HG.fx + 1.2, y, HG.z + 2), V(HG.fx + 1.5, y - 0.3, HG.z + 7)], n, bulb: 0.5});
+        scene.add(s.g);
+        GSTR.push(s);
+      }
+      // your ladder (leans on the gutter) — Polyfork rustic wooden ladder
+      const LADDER = await E.A('polyfork/rustic-wooden-ladder-a40b5f', {height: 10, keepMaterials: true});
+      scene.add(LADDER);
+      E.transient(LADDER);
+      const ladderLean = () => {
+        LADDER.position.set(FX + 2.2, 0, -5);
+        LADDER.rotation.set(0, PI / 2, -0.22);
+        LADDER.rotation.order = 'YXZ';
+        LADDER.rotation.set(-0.22, PI / 2, 0);
+        LADDER.visible = true;
+      };
+      const streetNight = () => {
+        mood('night');
+        CUT.tint('#dfe2ff');
+        E.hemi.intensity *= 1.25;
+      };
+      // per frame: your strand dead (burnt bulb dark), Greg's lit and chasing (synced show)
+      const strands = (T, {mine = false, hole = false, gregLit = true} = {}) => {
+        EAVE.set({lit: mine});
+        LAWN.set({lit: mine, out: [BURNT], hole: hole ? [TAKEN] : []});
+        const ph = Math.floor(T * 4) % 3;
+        GSTR.forEach((s, j) => s.set({lit: gregLit, only: i => (i + j + ph) % 3 !== 0}));
+      };
+
+      // ---------- our living room (x=660): the attic knot on the rug
+      const XR = await makeXmasLivingRoom(E, {mood: 'night', tree: 'big', stockingNames: ['DAD', 'MOM']});
+      const XL = (x, y, z) => XR.w(x, y, z);
+      // the toy train sits where the knot lands: move it to the hearth side
+      for (const o of XR.XR.children) if (Math.abs(o.position.x + 1.5) < 0.01 && Math.abs(o.position.z - 5.5) < 0.01) o.position.set(5.5, 0.12, 1.5);
+      const KNOT = makeKnot(E, {r: 2.1, n: 90, seed: 4, bulb: 0.4, turns: 16, wireR: 0.06});
+      KNOT.g.position.copy(XL(-2.5, 1.85, 5));
+      scene.add(KNOT.g);
+      E.handmade(KNOT.g, 'attic knot of lights');
+      E.outline(KNOT.tube, {px: 3});
+      const LBOX = await E.A('kenney/furniture-kit/cardboardBoxOpen', {width: 3.4});
+      LBOX.position.copy(XL(2.4, 0.1, 4.2));
+      LBOX.rotation.y = -0.3;
+      scene.add(LBOX);
+      const BOXLBL = textPanel(E, scene, ['XMAS', 'LIGHTS'], {w: 2.2, h: 1.1, bg: '#c9a46a', fg: '#1c1622', font: 'bold 150px Arial'});
+      BOXLBL.position.copy(XL(2.55, 1.2, 5.85));
+      BOXLBL.rotation.y = -0.3;
+      E.handmade(BOXLBL, 'box label');
+      const home = () => {
+        XR.light({mood: 'night', fire: 0.6, tree: 1, lamp: 0.7});
+        CUT.tint('#fff1e0');
+      };
+
+      // ---------- the ladder aisle (x=1400): racks, ladders, an orange aisle sign (generic, no logo)
+      const SX = 1400;
+      const STORE = room(E, SX, {w: 34, d: 70, h: 26, floor: 'concrete', floorC: 0xb8b4aa, wall: 0xd8d8d0});
+      const RACK = [];
+      for (const s of [-1, 1])
+        for (let k = 0; k < 5; k++) {
+          const r = await E.at(STORE, 'polyfork/pallet-racking-bay-bf8fc7', {width: 12, keepMaterials: true}, s * 12.5, 0, -28 + k * 12, s < 0 ? PI / 2 : -PI / 2);
+          RACK.push(r);
+        }
+      const STOCK = [];
+      for (const s of [-1, 1])
+        for (let k = 0; k < 16; k++) {
+          const id = k % 3 === 1 ? 'polyfork/rustic-wooden-ladder-a40b5f' : 'polyfork/access-ladder-dcc590';
+          const l = await E.at(STORE, id, {height: k % 3 === 1 ? 10 : 8.5, keepMaterials: true}, s * 8.6, 0, -30 + k * 3.6, s < 0 ? PI / 2 : -PI / 2);
+          l.rotation.z = s * 0.06;
+          STOCK.push(l);
+        }
+      const SIGN = textPanel(E, STORE, ['AISLE 14', 'LADDERS'], {w: 9, h: 4.2, x: 0, y: 19, z: -6, bg: '#f26a1b', fg: '#ffffff', font: 'bold 150px Arial', border: '#1c1622'});
+      E.handmade(SIGN, 'aisle sign');
+      for (let k = 0; k < 6; k++) box(1.2, 0.3, 14, M(0xffffff, {emissive: 0xffffff, emissiveIntensity: 1}), STORE, 0, 25.4, -28 + k * 12);
+      const storeLight = () => {
+        mood('inside');
+        E.hemi.intensity = 0.9;
+        E.sun.intensity = 0.15;
+        E.lights({p: V(SX, 22, -6), i: 30, c: 0xfff6e8, d: 80}, {p: V(SX, 22, 18), i: 26, c: 0xfff6e8, d: 70}, {p: V(SX + 8, 8, 20), i: 6, c: 0xffb070, d: 30});
+        CUT.tint('#ffffff');
+      };
+      // the mega-ladder: every ladder taped into one (access ladders stacked, grey tape bands)
+      const MEGA = new THREE.Group();
+      scene.add(MEGA);
+      {
+        const base = await E.A('polyfork/access-ladder-dcc590', {height: 9, keepMaterials: true});
+        const tapeM = M(0x9aa0a8, {roughness: 0.5});
+        for (let i = 0; i < 40; i++) {
+          const l = i ? base.clone() : base;
+          l.position.set(0, i * 8.4, 0);
+          l.rotation.y = (i % 2) * 0.12 - 0.06;
+          MEGA.add(l);
+          if (i) box(3.6, 0.7, 3.6, tapeM, MEGA, 0, i * 8.4 + 0.2, 0);
+        }
+      }
+      E.handmade(MEGA, 'mega ladder (taped)');
+      E.transient(MEGA);
+
+      // ---------- space (y=4000): star dome, Earth as a bulb on a cosmic strand, moon / Mars / Saturn, Milky Way knot, Orion
+      const SP = V(0, 4000, 0);
+      const DOME = makeStarDome(E, {r: 900, n: 1800});
+      DOME.position.copy(SP);
+      scene.add(DOME);
+      E.transient(DOME);
+      const EARTH = makeEarth(E, {r: 14});
+      EARTH.position.copy(SP).add(V(0, -60, -40));
+      scene.add(EARTH);
+      E.transient(EARTH);
+      // screw base on the Earth (it's a bulb)
+      const SCREW = new THREE.Group();
+      {
+        const mm = M(0xb8b8bc, {metalness: 0.8, roughness: 0.3});
+        for (let i = 0; i < 4; i++) mesh(new THREE.CylinderGeometry(4.6 - i * 0.15, 4.6 - i * 0.15, 1.1, 24), mm, SCREW, 0, -i * 1.3, 0);
+        mesh(new THREE.CylinderGeometry(2, 1.2, 1.5, 16), M(0x222222), SCREW, 0, -5.6, 0);
+        SCREW.position.set(0, 13.5, 0);
+        SCREW.rotation.x = PI;
+        EARTH.add(SCREW);
+      }
+      E.handmade(SCREW, 'bulb screw base on Earth');
+      const MOON = makePlanet(E, {kind: 'moon', r: 7}), MARS = makePlanet(E, {kind: 'mars', r: 8}), SAT = makePlanet(E, {kind: 'saturn', r: 10});
+      const PLAN = [MOON, MARS, SAT];
+      PLAN.forEach(p => (scene.add(p), E.transient(p)));
+      // the cosmic strand: a wire from Earth through the moon, Mars, Saturn and on out of frame
+      const COS_P = [V(-160, -60, -120), V(-60, -30, -80), V(0, -46, -40), V(40, 0, -30), V(90, 30, -60), V(140, 50, -40), V(220, 70, -80)].map(v => v.add(SP));
+      const COSMIC = makeStrand(E, {points: COS_P, n: 9, bulb: 6, wireR: 0.7});
+      scene.add(COSMIC.g);
+      E.transient(COSMIC.g);
+      // Milky Way: the attic knot, galaxy-sized, lit
+      const MILKY = makeKnot(E, {r: 2.1, n: 90, seed: 4, bulb: 0.4, turns: 16, wireR: 0.06});
+      MILKY.g.scale.setScalar(40);
+      MILKY.g.position.copy(SP).add(V(0, 40, -220));
+      scene.add(MILKY.g);
+      E.transient(MILKY.g);
+      // a spiral galaxy painted behind the knot, so the knot reads as the Milky Way
+      const GAL = (() => {
+        const t = E.cv(1024, 1024, (x, W, H) => {
+          x.fillStyle = 'rgba(0,0,0,0)';
+          x.clearRect(0, 0, W, H);
+          const gr = x.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W / 2);
+          gr.addColorStop(0, 'rgba(255,240,210,.95)');
+          gr.addColorStop(0.12, 'rgba(230,200,255,.55)');
+          gr.addColorStop(0.5, 'rgba(120,100,200,.18)');
+          gr.addColorStop(1, 'rgba(40,30,90,0)');
+          x.fillStyle = gr;
+          x.fillRect(0, 0, W, H);
+          for (let arm = 0; arm < 2; arm++)
+            for (let i = 0; i < 900; i++) {
+              const u = i / 900, a = arm * Math.PI + u * 9.5 + (E.hash(i + arm * 999) - 0.5) * 0.5, r = 30 + u * 470 + (E.hash(i * 3 + arm) - 0.5) * 50;
+              x.fillStyle = `rgba(${220 + 35 * E.hash(i)},${210 + 40 * E.hash(i * 2)},255,${0.25 + 0.5 * (1 - u)})`;
+              x.beginPath();
+              x.arc(W / 2 + Math.cos(a) * r, H / 2 + Math.sin(a) * r * 0.62, 1.5 + 3 * E.hash(i * 7), 0, 7);
+              x.fill();
+            }
+        });
+        const m = new THREE.MeshBasicMaterial({map: t, transparent: true, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending, fog: false});
+        const p = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), m);
+        p.rotation.z = 0.35;
+        return p;
+      })();
+      GAL.position.copy(SP).add(V(0, 50, -330));
+      scene.add(GAL);
+      E.transient(GAL);
+      E.handmade(GAL, 'spiral galaxy backdrop');
+      // Orion: shoulders, feet, the belt (three stars as three big bulbs on a wire); constellation lines on a plane
+      const OR = new THREE.Group();
+      OR.position.copy(SP).add(V(0, 30, -120));
+      scene.add(OR);
+      E.transient(OR);
+      const BELT = makeStrand(E, {points: [V(-15, 3, 0), V(-5, 1, 0), V(5, -1, 0), V(15, -3, 0)], n: 3, bulb: 8, wireR: 0.3, outward: () => V(0, 1, 0.15)});
+      const GREYB = M(0x56505e, {roughness: 0.4});
+      E.outline(BELT.bulbs[1].glass, {px: 4, color: 0x9aa0c0});
+      const belt = ({out = false, hole = false}) => {
+        BELT.set({lit: true, hole: hole ? [1] : []});
+        if (out) BELT.bulbs[1].glass.material = GREYB;
+      };
+      const sock = () => BELT.bulbs[1].g.getWorldPosition(V());
+      const stand = s => s.clone().add(V(-7.5, -5.5, 3));
+      OR.add(BELT.g);
+      const ORS = [V(-22, 40, 0), V(24, 36, 0), V(-20, -38, 0), V(26, -34, 0), V(0, 56, 0)];
+      {
+        const tex = E.cv(128, 128, (g, w, h) => {
+          const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+          gr.addColorStop(0, 'rgba(255,255,255,1)');
+          gr.addColorStop(0.2, 'rgba(220,235,255,.9)');
+          gr.addColorStop(1, 'rgba(160,190,255,0)');
+          g.fillStyle = gr;
+          g.fillRect(0, 0, w, h);
+        });
+        for (const p of ORS) {
+          const s = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, toneMapped: false, depthWrite: false, fog: false}));
+          s.position.copy(p);
+          s.scale.setScalar(16);
+          OR.add(s);
+        }
+        const lm = new THREE.LineBasicMaterial({color: 0x8aa8ff, transparent: true, opacity: 0.55, fog: false});
+        const seg = (a, b) => OR.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), lm));
+        const bl = BELT.world(0, V()).sub(OR.position), br = BELT.world(2, V()).sub(OR.position);
+        seg(ORS[0], ORS[4]);
+        seg(ORS[1], ORS[4]);
+        seg(ORS[0], bl);
+        seg(ORS[1], br);
+        seg(ORS[2], bl);
+        seg(ORS[3], br);
+      }
+      E.handmade(OR, 'Orion constellation (belt as bulbs)');
+      // your strand coil in space (you brought it): a short strand to twist a bulb out of
+      const COIL = makeStrand(E, {points: [V(-3, 0, 0), V(-1, -0.6, 0.3), V(1, 0, 0), V(3, -0.6, 0.3)], n: 5, bulb: 0.9});
+      scene.add(COIL.g);
+      E.transient(COIL.g);
+      const COIL0 = COIL.bulbs.map(b => [b.g.position.clone(), b.g.quaternion.clone()]);
+      const space = (k = 0) => {
+        mood('night');
+        scene.fog = null;
+        DOME.visible = EARTH.visible = true;
+        DOME.set(k);
+        E.hemi.intensity = 0.5;
+        E.sun.intensity = 0.6;
+        E.lights({p: SP.clone().add(V(80, 60, 80)), i: 600, c: 0xfff0d8, d: 600}, {p: SP.clone().add(V(-60, 20, 40)), i: 120, c: 0x8aa8ff, d: 300}, {p: SP, i: 0, c: 0, d: 1});
+        CUT.tint('#eceaff');
+        LOOK.set({fade: [400, 1400]});
+      };
+      const FOG = scene.fog;
+      // you on top of the mega-ladder at a point in space
+      const onTop = (c, p, ry = PI / 2) => {
+        MEGA.visible = true;
+        MEGA.position.set(p.x, p.y - 40 * 8.4 - 0.2, p.z);
+        put(c, p.x, p.z, ry, p.y);
+        return c;
+      };
+      const planetsAt = () => {
+        COSMIC.g.visible = true;
+        COSMIC.set({lit: true, hole: [4, 5, 6]});
+        EARTH.position.copy(COSMIC.world(2, V())).add(V(0, -12, 0));
+        PLAN.forEach((p, i) => {
+          p.visible = true;
+          p.position.copy(COSMIC.world(4 + i, V())).add(V(0, -6 - i * 2, 0));
+        });
+      };
+
+      // ---------- shots
+      const shots = {
+        // 1. frame 1: you, furious, plug in hand; your dead strand across the snow, one bulb black; Greg's house blazing behind
+        hook(lt, f, T) {
+          const [n, sl] = sub(lt, [W('hook', /^THE$/i, 0.64)]);
+          streetNight();
+          strands(T);
+          put(DAD, DADP.x, DADP.z, -PI / 2 - 0.3);
+          if (!n) {
+            DAD.setFace('angry').blink(false).idle(T);
+            DAD.point(0.55);
+            hold(DAD, PLUG, {scale: 0.8});
+            hookCam(sm(lt / 0.7));
+            E.subject(LAWN.bulbs[BURNT].g, 'the one dark bulb');
+            E.subject(DAD, 'you, furious');
+          } else {
+            DAD.setFace('angry').blink(false).talk(sl);
+            DAD.point('down');
+            DAD.LA.rotation.z = -0.9;
+            put(WIFE, FX + 3.5, 8.4, PI / 2);
+            WIFE.setFace('dead').idle(T).cross();
+            cam(V(FX + 17.5 - 1.5 * sm(sl / 1), 4.6, 15), V(FX + 4, 5.4, 5.6), 70);
+            E.subject([EAVE.g, LAWN.g], 'your dead strand', {occl: 0.6});
+            E.subject(DAD, 'you');
+          }
+        },
+        // 2. the attic knot lands on the rug; push into it
+        attic(lt, f, T) {
+          const [n, sl] = sub(lt, [W('attic', /^KNOT$/i, 0.85)]);
+          home();
+          KNOT.set({lit: false});
+          LBOX.visible = BOXLBL.visible = true;
+          const kp = XL(-2.5, 1.85, 5);
+          put(DAD, XL(2.2, 0, 6.8).x, XL(0, 0, 6.8).z, -0.4);
+          if (!n) {
+            const drop = 1 - sm(lt / 0.35);
+            KNOT.g.position.copy(kp).add(V(0, drop * 7 + Math.abs(Math.sin(sm(lt / 0.6) * PI * 2)) * 0.3 * (1 - sm(lt / 0.6)), 0));
+            DAD.setFace(lt < 0.3 ? 'neutral' : 'shocked').idle(T);
+            cam(XL(-0.4, 4.6, 18.5), XL(-0.4, 3, 5), 60);
+            E.subject(KNOT.g, 'tangled knot of lights');
+          } else {
+            KNOT.g.position.copy(kp);
+            DAD.setFace('sweating').slump(0.6);
+            const k = sm(sl / 1.0);
+            cam(XL(-2.2 + 1.2 * k, 4.6, 17.5 - 2.5 * k), XL(-1.6, 2, 5), 58);
+            E.subject(KNOT.g, 'knot the size of a beanbag');
+          }
+          KNOT.g.rotation.y = 0.3;
+        },
+        // 3. a grown man with a tester gun (hero), click all fifty bulbs (truck along the strand), FINE FINE FINE
+        gun(lt, f, T) {
+          const tF = [W('gun', /^FINE\.?$/i, 2.1, 0), W('gun', /^FINE\.?$/i, 2.46, 1), W('gun', /^FINE\.?$/i, 2.8, 2)].map(x => x + 0.08);
+          const [n, sl] = sub(lt, [W('gun', /^CLICK$/i, 1.1), tF[0] - 0.12, tF[1] - 0.12, tF[2] - 0.12]);
+          home();
+          LBOX.visible = BOXLBL.visible = true;
+          // the strand laid out straight across the rug (the knot, untangled for the test)
+          KNOT.g.visible = false;
+          if (n === 0) {
+            LBOX.visible = BOXLBL.visible = false;
+            put(DAD, XL(0, 0, 5).x, XL(0, 0, 5).z, 0.2);
+            DAD.setFace('determined').blink(false);
+            gun(DAD, 'off', 2.2);
+            DAD.LA.rotation.z = -0.3;
+            const k = sm(lt / 1.1);
+            cam(XL(-0.6 + 2 * k, 0.9 + 0.8 * k, 12.5 - 1.5 * k), XL(0.9, 4.6, 5), 64);
+            E.subject(DAD, 'grown man');
+            E.subject(GUN, 'tester gun');
+          } else if (n === 1) {
+            // trucking along the bulbs on the floor while you click
+            const z = 7.5;
+            const x = -8 + sl * 9;
+            put(DAD, XL(x, 0, z - 1.8).x, XL(0, 0, z - 1.8).z, PI / 2);
+            DAD.setFace('determined').walk(T, 0.8, 0.6);
+            gun(DAD, Math.floor(sl * 7) % 2 ? 'fine' : 'off', 0.9);
+            LAYOUT.visible = true;
+            LAYOUT.position.copy(XL(-6, 0.25, z));
+            LAYOUT.userData.s.set({lit: false});
+            cam(XL(x + 1.5, 3.2, z + 9), XL(x + 1.5, 1.8, z - 1), 62);
+            E.subject(LAYOUT, 'fifty bulbs', {off: [0.9, 0.8]});
+            E.subject(GUN, 'tester gun');
+          } else {
+            // three FINEs: three inserts, each a different bulb, your face getting worse
+            const i = n - 2;
+            const z = 7.5;
+            LAYOUT.visible = true;
+            LAYOUT.position.copy(XL(-6, 0.25, z));
+            LAYOUT.userData.s.set({lit: false});
+            const bi = [3, 9, 14][i];
+            const bp = LAYOUT.userData.s.world(bi, V());
+            put(DAD, bp.x - 3.2, bp.z - 1.6, PI / 2);
+            DAD.setFace(['sweating', 'angry', 'screaming'][i]).blink(i === 2 ? false : null);
+            gun(DAD, 'fine', 0.95 - i * 0.1);
+            const yaw = [0.5, -0.4, 0.1][i];
+            cam(bp.clone().add(V(Math.sin(yaw) * 6.5 - 1.2, 2.6, Math.cos(yaw) * 6.5)), bp.clone().add(V(-1.6, 1.6, -0.8)), 58);
+            DAD.frame(E.camera, T);
+            FINE(GUN.tip(V()), sl + 0.06, {size: 1 + i * 0.12, rot: [-0.12, 0.1, -0.05][i]});
+            E.subject(GUN, 'tester gun on a bulb');
+            E.subject(DAD, 'your face');
+          }
+        },
+        // 4. still fucking dead: plugged in, nothing; crash in on your face
+        fine(lt, f, T) {
+          home();
+          LAYOUT.visible = true;
+          LAYOUT.position.copy(XL(-6, 0.25, 7.5));
+          LAYOUT.userData.s.set({lit: false});
+          put(DAD, XL(-1, 0, 6).x, XL(0, 0, 6).z, 0.3);
+          DAD.setFace(lt < 0.25 ? 'neutral' : 'dead').blink(false);
+          DAD.slump(sm((lt - 0.2) / 0.4));
+          hold(DAD, PLUG, {scale: 0.8});
+          DAD.RA.rotation.z = 1.2;
+          const k = sm(lt / 0.35);
+          CUT.fr(DAD, 'close', 0.15, {push: 0.25, f: k});
+          DEAD(null, lt - 0.45, {x: 760, y: 560, size: 1.1, rot: 0.12});
+          E.subject(DAD, 'still dead face');
+        },
+        // 5. Wait. If every bulb's fine, your house is one bulb on a bigger strand: crane up, every house a bulb on one wire
+        logic(lt, f, T) {
+          const [n, sl] = sub(lt, [W('logic', /^YOUR$/i, 1.15)]);
+          streetNight();
+          strands(T);
+          if (!n) {
+            put(DAD, DADP.x, DADP.z, -PI / 2);
+            DAD.setFace('shocked').blink(false).lookAt(0.5, 0.8);
+            DAD.RA.rotation.z = 2.2;
+            CUT.fr(DAD, 'close', 0.1, {push: 0.15, f: sm(lt / 1.2)});
+            E.subject(DAD, 'wait face');
+          } else {
+            HWIRE.visible = true;
+            HSTR.set({lit: true, out: [HERO_I]});
+            const k = sm(sl / 1.4);
+            cam(V(30 - 6 * k, 62 + 12 * k, 24 + 4 * k), V(FX - 4, 18, -14 - 4 * k), 66);
+            badge('YOU', HSTR.world(HERO_I, V()), sl - 0.25, {col: '#3a3d48', dy: -120, size: 0.8});
+            E.subject([HSTR.bulbs[HERO_I].g, HSTR.bulbs[HERO_I + 1].g], 'houses on one big strand');
+            E.subject(H0.m, 'your house (the dark one)');
+          }
+        },
+        // 6. climb the gutter, click every house on the street
+        gutter(lt, f, T) {
+          const [n, sl] = sub(lt, [W('gutter', /^CLICK$/i, 0.85)]);
+          streetNight();
+          strands(T);
+          if (!n) {
+            ladderLean();
+            const y = 4 + sm(lt / 0.9) * 2.4;
+            put(DAD, FX + 2.6, -5, PI / 2, y);
+            DAD.setFace('determined').armsUp(T * 0.6, 0.85);
+            DAD.LL.rotation.z = 0.5 * Math.sin(T * 9);
+            DAD.RL.rotation.z = -0.5 * Math.sin(T * 9);
+            cam(V(FX + 13, 3 + sm(lt) * 1.5, -0.5), V(FX + 1.5, 7.2, -5), 62);
+            E.subject(DAD, 'you on the gutter');
+          } else {
+            // hop along the roofs: each house a FINE
+            const hs = SUB.HOUSES.filter(h => h.side < 0).sort((a, b) => a.z - b.z);
+            const i = Math.min(hs.length - 1, 4 + Math.floor(sl / 0.28));
+            const h = hs[i], k = (sl % 0.28) / 0.28;
+            put(DAD, h.fx - 3, h.z, PI, 9.6 + Math.sin(k * PI) * 2.2);
+            DAD.setFace('determined');
+            gun(DAD, 'fine', 0.6);
+            DAD.walk(T, 1.2, 0.8);
+            DAD.point(0.6);
+            cam(V(h.fx + 16, 19, h.z + 13), V(h.fx - 4, 10.5, h.z - 2), 62);
+            for (let j = 4; j <= i; j++) {
+              const hp = V(hs[j].fx - 2, 12, hs[j].z);
+              FINE(hp, sl - (j - 4) * 0.28, {size: 0.62, dy: -60, rot: (j % 2 ? 0.1 : -0.1)});
+            }
+            E.subject(DAD, 'you on the roofs');
+          }
+        },
+        // 7. click Greg; Greg tests fine; Greg calls the fucking HOA
+        greg(lt, f, T) {
+          const [n, sl] = sub(lt, [W('greg', /^GREG\.?$/i, 0.5, 1), W('greg', /^GREG$/i, 1.1, 2)]);
+          streetNight();
+          strands(T);
+          const gp = V(HG.fx + 7, 0, HG.z - 1);
+          put(GREG, gp.x, gp.z, PI / 2);
+          put(DAD, gp.x + 1, gp.z - 4.6, 0);
+          if (n < 2) {
+            GREG.setFace(n ? 'shocked' : 'neutral').idle(T);
+            DAD.setFace('determined');
+            gun(DAD, n ? 'fine' : 'off', 1.75);
+            cam(V(gp.x + 13, 4.6, gp.z - 2.5), V(gp.x, 4.5, gp.z - 2.3), 60);
+            if (n) {
+              DAD.frame(E.camera, T);
+              FINE(GUN.tip(V()), sl, {dy: -170, size: 1.05});
+            }
+            E.subject(GREG, 'Greg');
+            E.subject(GUN, 'tester gun on Greg');
+          } else {
+            GREG.setFace('angry').talk(sl).idle(T);
+            GREG.RA.rotation.z = 2.75;
+            hold(GREG, PHONE, {ang: PI / 2 - 0.3, dy: -1.55, scale: 1.3});
+            DAD.setFace('sweating');
+            CUT.fr(GREG, 'close', 0.25, {push: 0.2, f: sm(sl / 1.2)});
+            E.subject(GREG, 'Greg on the phone');
+          }
+        },
+        // 8. the HOA lady in a reindeer sweater; she confiscates your ladder
+        seize(lt, f, T) {
+          const [n, sl] = sub(lt, [W('seize', /^CONFISCATES$/i, 1.6)]);
+          streetNight();
+          strands(T);
+          const hp = V(FX + 9, 0, -3);
+          if (!n) {
+            const x = hp.x + 6 - 6 * sm(lt / 0.9);
+            put(HOA, x, hp.z, -PI / 2);
+            HOA.setFace('smug').blink(false);
+            if (lt < 0.9) HOA.walk(T, 0.9, 0.7);
+            else HOA.idle(T);
+            reindeer();
+            hold(HOA, CLIP, {ang: PI / 2, scale: 1.25});
+            HOA.RA.rotation.z = 0.9;
+            ladderLean();
+            CUT.fr(HOA, 'med', 0.05, {push: 0.25, f: sm(lt / 1.5), dx: 0});
+            E.subject(HOA, 'HOA lady');
+            E.subject(DEER, 'reindeer sweater');
+          } else {
+            // she walks off with your ladder; you, screaming, in the foreground
+            const z = hp.z - 3.5 - sl * 3.2;
+            put(HOA, hp.x + 1.5, z, PI);
+            HOA.setFace('smug').blink(false).walk(T, 0.8, 0.6);
+            HOA.armsUp(T * 0.3, 0.95);
+            reindeer();
+            LADDER.visible = true;
+            LADDER.rotation.order = 'ZYX';
+            LADDER.rotation.set(PI / 2 - 0.08, 0, PI / 2);
+            LADDER.position.set(hp.x + 1.9, 7.3, z - 0.3);
+            put(DAD, hp.x + 4.5, hp.z + 0.6, -PI / 2);
+            DAD.setFace('crying').talk(sl).point(1.4);
+            cam(V(hp.x + 16, 4.8, hp.z - 1), V(hp.x + 2.5, 4.6, hp.z - 2.6), 64);
+            E.subject(LADDER, 'your ladder');
+            E.subject(HOA, 'HOA lady');
+            E.subject(DAD, 'you');
+          }
+        },
+        // 9. Wait. Every house tests fine. So Earth is one bulb on a bigger strand (pull out to space)
+        earth(lt, f, T) {
+          const [n, sl] = sub(lt, [W('earth', /^EVERY$/i, 0.16), W('earth', /^SO$/i, 1.1)]);
+          if (n === 0) {
+            streetNight();
+            strands(T);
+            put(DAD, DADP.x, DADP.z, -PI / 2);
+            DAD.setFace('shocked').blink(false).lookAt(-0.5, 0.8);
+            DAD.LA.rotation.z = -2.2;
+            CUT.fr(DAD, 'xclose', -0.1);
+            E.subject(DAD, 'wait face');
+          } else if (n === 1) {
+            streetNight();
+            strands(T);
+            SK.topDown(V(-10, 0, -10), {h: 120, f: sm(sl / 0.9), push: 0.25, rot: 0.2});
+            const hs = SUB.HOUSES;
+            hs.forEach((h, j) => FINE(V(h.fx - h.side * 2, 12, h.z + h.side * 2), sl - 0.05 - (j % 8) * 0.05, {size: 0.5, dy: 0, rot: (j % 2 ? 0.12 : -0.12)}));
+            E.subject(H0.m, 'every house');
+          } else {
+            space(0);
+            planetsAt();
+            const e = EARTH.position;
+            const k = sm(sl / 1.5);
+            cam(e.clone().add(V(4 + 26 * k, 4 + 10 * k, 26 + 44 * k)), e.clone().add(V(10 * k, 6, 0)), 60);
+            EARTH.rotation.y = T * 0.6;
+            E.subject(EARTH, 'Earth as a bulb');
+          }
+        },
+        // 10. duct-tape every ladder at the store into one: tape it, then tilt up the tower
+        depot(lt, f, T) {
+          const [n, sl] = sub(lt, [W('depot', /^INTO$/i, 1.1)]);
+          storeLight();
+          if (!n) {
+            const p = V(SX, 0, 8 - lt * 2);
+            put(DAD, p.x + 2, p.z, -PI / 2);
+            DAD.setFace('determined').run(T).face(1);
+            hold(DAD, TAPE, {scale: 2.4});
+            DAD.RA.rotation.z = 1.4 + Math.sin(T * 14) * 0.3;
+            cam(V(SX + 7, 3.4, p.z + 10), V(SX + 1, 5.6, p.z - 6), 66);
+            E.subject(SIGN, 'ladder aisle');
+            E.subject(DAD, 'you with duct tape');
+          } else {
+            MEGA.visible = true;
+            MEGA.position.set(SX, 0, 2);
+            const k = sm(sl / 0.95);
+            cam(V(SX + 4, 2.2, 17), V(SX, 7 + 70 * k, 2), 72);
+            E.subject(MEGA, 'mega ladder');
+          }
+        },
+        // 11. at the top: click the moon, Mars, Saturn: FINE FINE FINE
+        moon(lt, f, T) {
+          const t1 = W('moon', /^MARS\.?$/i, 1.4), t2 = W('moon', /^SATURN\.?$/i, 1.9);
+          const [n, sl] = sub(lt, [t1, t2]);
+          space(0);
+          planetsAt();
+          const P = PLAN[n];
+          const pp = P.position;
+          const top = pp.clone().add([V(-11, -2, 6), V(-12, -2, 6), V(-14, -5, 17)][n]);
+          onTop(DAD, top, PI / 2);
+          DAD.setFace(['determined', 'sweating', 'angry'][n]);
+          gun(DAD, 'fine', 1.3);
+          P.rotation.y = T * 0.3;
+          const fw = [W('moon', /^FINE\.?$/i, 0.98, 0), W('moon', /^FINE\.?$/i, 1.52, 1), W('moon', /^FINE\.?$/i, 2.01, 2)][n] - [0, t1, t2][n] + 0.08;
+          const yaw = [0.3, -0.25, 0.15][n];
+          const mid = top.clone().lerp(pp, 0.36);
+          const dist = [26, 26, 36][n];
+          const pk = 1 - 0.14 * sm(sl / 0.6);
+          cam(mid.clone().add(V(Math.sin(yaw + 0.15 * sl) * dist * pk, 4, Math.cos(yaw + 0.15 * sl) * dist * pk)), mid.clone().add(V(0, 2, 0)), 62);
+          DAD.frame(E.camera, T);
+          if (sl > fw - 0.3) GUN.state('fine');
+          else GUN.state('off');
+          FINE(GUN.tip(V()), sl - fw, {dy: -160, size: 1.05, rot: [-0.1, 0.1, -0.06][n]});
+          E.subject(P, ['the moon', 'Mars', 'Saturn'][n]);
+          E.subject(DAD, 'you on the ladder');
+        },
+        // 12. the Milky Way: a knot of lights the size of the sky; match-cut to the attic knot on "attic"
+        milky(lt, f, T) {
+          const [n, sl] = sub(lt, [W('milky', /^LIKE$/i, 1.5)]);
+          if (!n) {
+            space(0.3);
+            MILKY.g.visible = GAL.visible = true;
+            MILKY.set({lit: true, halo: false});
+            MILKY.g.rotation.y = 0.3 + T * 0.02;
+            const top = SP.clone().add(V(-8, -6, -40));
+            onTop(DAD, top, 0);
+            DAD.setFace(lt < 0.5 ? 'shocked' : 'crying').blink(false);
+            const k = sm(lt / 1.6);
+            cam(top.clone().add(V(2.5, 1 + 1.5 * k, 11 - 2 * k)), top.clone().add(V(-0.5, 7 + 3 * k, -20)), 66);
+            E.subject(MILKY.g, 'the Milky Way in a knot');
+          } else {
+            // same angle on the attic knot (visual rhyme)
+            home();
+            KNOT.g.position.copy(XL(-2.5, 1.85, 5));
+            KNOT.set({lit: false});
+            KNOT.g.rotation.y = 0.3 + T * 0.02;
+            const kp = KNOT.g.position;
+            cam(kp.clone().add(V(-0.4, 2.6 - 0.3 * sm(sl), 5.4)), kp.clone().add(V(0, -0.1, 0)), 64);
+            E.subject(KNOT.g, 'the attic knot');
+          }
+        },
+        // 13. eleven Christmases to untangle (calendar flips, you go grey) / your wife marries Greg / fucking Greg
+        untangle(lt, f, T) {
+          const [n, sl] = sub(lt, [W('untangle', /^YOUR$/i, 1.4), W('untangle', /^FUCKING$/i, 2.3)]);
+          if (n === 0) {
+            space(0.3);
+            MILKY.g.visible = true;
+            MILKY.set({lit: true, halo: false});
+            const k = sm(sl / 1.3);
+            const who = k > 0.7 ? OLD : DAD;
+            const top = SP.clone().add(V(-8, -6, -40));
+            onTop(who, top, PI / 2);
+            who.setFace(k > 0.7 ? 'dead' : 'determined');
+            who.RA.rotation.z = 1.6 + Math.sin(T * 22) * 0.6;
+            who.LA.rotation.z = -1.4 - Math.sin(T * 22 + 1) * 0.6;
+            MILKY.g.rotation.y = 0.3 + k * 2.4;
+            MILKY.g.scale.setScalar(40 * (1 - 0.35 * k));
+            cam(top.clone().add(V(4, 3.5, 13)), top.clone().add(V(0, 4, 0)), 64);
+            calendar(2026 + Math.min(11, Math.floor(k * 11.99)), sl);
+            E.subject(who, 'you untangling for years');
+          } else if (n === 1) {
+            streetNight();
+            strands(T);
+            const gp = V(HG.fx + 7, 0, HG.z - 1);
+            put(BRIDE, gp.x, gp.z + 1.6, PI / 2);
+            put(GREG, gp.x, gp.z + 4.4, PI / 2);
+            BRIDE.setFace('happy').blink(false).idle(T);
+            BRIDE.RA.rotation.z = 0.7;
+            GREG.setFace('smug').idle(T);
+            GREG.RA.rotation.z = 0.7;
+            BANNER.visible = true;
+            cam(V(gp.x + 17.5 - 1.5 * sm(sl / 1), 5.2, gp.z + 3), V(gp.x, 6.4, gp.z + 3), 60);
+            hearts(sl);
+            E.subject(BRIDE, 'your wife');
+            E.subject(GREG, 'Greg');
+          } else {
+            streetNight();
+            strands(T);
+            const gp = V(HG.fx + 7, 0, HG.z - 1);
+            put(GREG, gp.x, gp.z + 1.4, PI / 2);
+            GREG.setFace('smug').blink(false).lookAt(0.5, 0);
+            GREG.wave(T);
+            CUT.fr(GREG, 'close', 0.2, {push: 0.15, f: sm(sl / 0.5), dy: -0.9});
+            E.subject(GREG, 'Greg, smug');
+          }
+        },
+        // 14. Orion's Belt: three stars (three bulbs), the middle one's out
+        orion(lt, f, T) {
+          const [n, sl] = sub(lt, [W('orion', /^THE$/i, 1.1)]);
+          space(0.3);
+          OR.visible = true;
+          belt({out: true});
+          const s = sock();
+          if (!n) {
+            const k = sm(lt / 1.1);
+            cam(OR.position.clone().add(V(-2 + 4 * k, -1 + 3 * k, 45 + 60 * k)), OR.position.clone().add(V(0, 4 * k, 0)), 62);
+            E.subject(OR, 'Orion');
+          } else {
+            onTop(DAD, stand(s), PI / 2);
+            DAD.setFace('angry').blink(false).talk(sl);
+            DAD.point(2.1);
+            const k = sm(sl / 0.7);
+            cam(s.clone().add(V(-2, 3, 32 - 6 * k)), s.clone().add(V(-3, 2, 0)), 62);
+            DEAD(s.clone().add(V(0, 8, 0)), sl - 0.35, {dy: -120, size: 1.1});
+            E.subject(BELT.bulbs[1].g, 'the middle star out');
+            E.subject(DAD, 'you');
+          }
+        },
+        // 15. the spare bulbs taped to the box don't fit; they never fucking fit
+        spare(lt, f, T) {
+          const [n, sl] = sub(lt, [W('spare', /^DON'T$/i, 0.92), W('spare', /^THEY$/i, 1.32)]);
+          space(0.3);
+          OR.visible = true;
+          belt({out: true});
+          const s = sock(), st = stand(s);
+          onTop(DAD, st, PI / 2);
+          if (n === 0) {
+            // insert: the baggie taped to the lights box (taped to the ladder top)
+            BOX2.visible = BAG2.visible = true;
+            BOX2.position.copy(st).add(V(3.2, 0.8, 2.6));
+            BAG2.position.copy(BOX2.position).add(V(0, 1.3, 1.75));
+            DAD.setFace('determined').lookAt(0.5, -1);
+            const b = BAG2.position;
+            const k = sm(lt / 0.9);
+            cam(b.clone().add(V(0.9 - 0.4 * k, 1.2, 9.5 - 2 * k)), b.clone().add(V(-1.4, -0.2, 0)), 58);
+            E.subject(BAG2, 'spare bulb baggie on the box');
+          } else if (n === 1) {
+            // the tiny spare at the huge socket: wobbles, doesn't fit
+            DAD.setFace('sweating');
+            DAD.point(1.95);
+            hold(DAD, SPARE, {ang: PI / 2 + Math.sin(T * 30) * 0.25, scale: 1.4});
+            cam(s.clone().add(V(-6.2, 1.5, 21)), s.clone().add(V(-5.2, -0.2, 0)), 60);
+            badge('NOPE', s.clone().add(V(0, 3, 0)), sl - 0.25, {col: '#e23a3a', dy: -60, size: 0.9, rot: 0.1});
+            E.subject(BELT.bulbs[1].g, 'empty star socket', {off: [0.95, 0.9]});
+            E.subject(DAD, 'you with the spare');
+          } else {
+            DAD.setFace('angry').blink(false).talk(sl);
+            DAD.armsUp(T, 1);
+            CUT.fr(DAD, 'close', -0.15, {push: 0.3, f: sm(sl / 0.6)});
+            E.subject(DAD, 'never fit');
+          }
+        },
+        // 16. twist one out of your own strand and jam it in
+        steal(lt, f, T) {
+          const [n, sl] = sub(lt, [W('steal', /^AND$/i, 1.0)]);
+          space(0.3);
+          OR.visible = true;
+          const s = sock(), st = stand(s);
+          onTop(DAD, st, PI / 2);
+          if (!n) {
+            belt({out: true});
+            COIL.g.visible = true;
+            COIL.g.position.copy(st).add(V(3.2, 3.6, 7));
+            const k = sm(lt / 0.9);
+            COIL.set({lit: false});
+            const b = COIL.bulbs[2].g;
+            b.position.copy(COIL0[2][0]).add(V(0, k * 1.4, 0.5 * k));
+            b.quaternion.copy(COIL0[2][1]);
+            b.rotateY(k * 9);
+            DAD.setFace('determined').blink(false).lookAt(1, -0.5);
+            DAD.point(0.9);
+            cam(COIL.g.position.clone().add(V(-1.2, 0.8, 6.5)), COIL.g.position.clone().add(V(-1.6, -0.8, -2)), 58);
+            E.subject(COIL.bulbs[2].g, 'your own bulb');
+            E.subject(DAD, 'you');
+          } else {
+            belt({hole: true});
+            DAD.setFace('determined').talk(sl);
+            DAD.point(1.95 + Math.sin(sl * 18) * 0.06);
+            hold(DAD, MYBULB, {ang: PI / 2, scale: 3.2});
+            cam(s.clone().add(V(-5.6, 2, 18 - 3 * sm(sl / 0.6))), s.clone().add(V(-4.8, 0.8, 0)), 60);
+            E.subject(MYBULB, 'your bulb into the star');
+          }
+        },
+        // 17. Click. Every star in the universe comes on at once
+        sky(lt, f, T) {
+          const [n, sl] = sub(lt, [W('sky', /^EVERY$/i, 0.12)]);
+          const on = n > 0;
+          space(on ? Math.min(1, 0.5 + sl * 2) : 0.3);
+          OR.visible = true;
+          MILKY.g.visible = true;
+          MILKY.set({lit: on, halo: on});
+          planetsAt();
+          belt({});
+          const s = sock(), st = stand(s);
+          onTop(DAD, st, PI / 2);
+          if (!n) {
+            gun(DAD, 'fine', 1.95);
+            DAD.setFace('determined').blink(false);
+            cam(s.clone().add(V(-6.2, 1.5, 21)), s.clone().add(V(-5.2, -0.2, 0)), 60);
+            E.subject(BELT.bulbs[1].g, 'click');
+          } else {
+            DAD.setFace('happy').armsUp(T, 1);
+            if (sl < 0.12) (E.ox().fillStyle = `rgba(255,255,240,${0.7 - sl * 5.5})`), E.ox().fillRect(0, 0, 1080, 1920);
+            const k = sm(sl / 1.4);
+            cam(st.clone().add(V(8 + 16 * k, 2 + 8 * k, 26 + 60 * k)), st.clone().add(V(0, 8 + 16 * k, -60)), 66);
+            E.subject(DAD, 'you');
+            E.subject(MILKY.g, 'the universe lit');
+          }
+        },
+        // 18. you climb down; Greg's in your robe; your strand has one bulb out (= frame 1, one hole)
+        down(lt, f, T) {
+          const [n, sl] = sub(lt, [W('down', /^GREG'S$/i, 0.55), W('down', /^YOUR$/i, 1.13, 1)]);
+          streetNight();
+          strands(T, {hole: true});
+          if (n === 0) {
+            MEGA.visible = true;
+            MEGA.position.set(FX + 9, -330 + 0, -4);
+            const y = 7 - sm(lt / 0.6) * 5.5;
+            put(DAD, FX + 9.8, -4, PI / 2, y);
+            DAD.setFace('dead').walk(T, 0.6, 0.5);
+            DAD.armsUp(T * 0.4, 0.6);
+            cam(V(FX + 20, 3, -10), V(FX + 9.4, 5.5, -4), 64);
+            E.subject(DAD, 'you climbing down');
+          } else if (n === 1) {
+            put(GREGR, FX + 4.2, 3.4, PI / 2);
+            GREGR.setFace('smug').blink(false).idle(T);
+            robe();
+            GREGR.RA.rotation.z = 0.5;
+            put(WIFE, FX + 4.2, 6.2, -PI / 2);
+            WIFE.setFace('happy').idle(T);
+            put(DAD, FX + 9, -0.5, -PI / 2);
+            DAD.setFace('shocked').blink(false);
+            cam(V(FX + 15.5, 4.2, 5.6), V(FX + 5, 4, 4.4), 62);
+            E.subject(GREGR, 'Greg in your robe');
+          } else {
+            // frame 1 again: your face, the strand across the snow, now with a hole (and the burnt one)
+            put(DAD, DADP.x, DADP.z, -PI / 2 - 0.3);
+            DAD.setFace('angry').blink(false).idle(T);
+            DAD.point(0.55);
+            hold(DAD, PLUG, {scale: 0.8});
+            hookCam(sm(sl / 0.9));
+            E.subject([LAWN.bulbs[TAKEN].g, LAWN.bulbs[BURNT].g], 'the gap in your strand');
+            E.subject(DAD, 'you');
+          }
+        }
+      };
+
+      // ---------- shot-specific builds that the shots reference (defined after for readability)
+      // the strand laid straight on the rug for the test (fifty bulbs, drawn as 18 big ones)
+      var LAYOUT = new THREE.Group();
+      {
+        const s = makeStrand(E, {points: [V(0, 0, 0), V(4, 0, 0.6), V(8, 0, -0.3), V(12, 0, 0.5), V(16, 0, 0)], n: 18, bulb: 0.55, outward: (p, i) => V(Math.sin(i * 1.9) * 0.4, 1, 0.5)});
+        LAYOUT.add(s.g);
+        LAYOUT.userData.s = s;
+      }
+      scene.add(LAYOUT);
+      E.transient(LAYOUT);
+      // the big wire through the rooftops: every house a bulb (yours dark)
+      var HWIRE = new THREE.Group();
+      // one giant strand over the street: a bulb hanging over every house on your side, yours burnt out
+      const hsL = SUB.HOUSES.filter(h => h.side < 0).sort((a, b) => a.z - b.z);
+      const hpts = [];
+      for (const h of hsL) hpts.push(V(FX - 4, 27, h.z - 13), V(FX - 4, 25.4, h.z));
+      hpts.push(V(FX - 4, 27, hsL[hsL.length - 1].z + 13));
+      const HSTR = makeStrand(E, {points: hpts, n: hsL.length, bulb: 7, wireR: 0.45});
+      HWIRE.add(HSTR.g);
+      const HERO_I = hsL.indexOf(H0);
+      E.outline(HSTR.bulbs[HERO_I].glass, {px: 4, color: 0xf7f1e3});
+      scene.add(HWIRE);
+      E.transient(HWIRE);
+      E.handmade(HWIRE, 'street-sized strand');
+      // the lights box + its spare-bulb baggie, again, in space (taped to the ladder top)
+      var BOX2 = LBOX.clone();
+      scene.add(BOX2);
+      E.transient(BOX2);
+      var BAG2 = PAPER.baggie(E);
+      BAG2.mesh.position.z = 0;
+      BAG2.scale.setScalar(1.6);
+      scene.add(BAG2);
+      // wedding banner over Greg's lawn
+      var BANNER = textPanel(E, scene, ['JUST MARRIED'], {w: 8, h: 1.8, bg: '#f7f1e3', fg: '#d8323a', font: 'bold 120px Arial', border: '#1c1622'});
+      BANNER.position.set(HG.fx + 5.5, 9.4, HG.z + 2);
+      BANNER.rotation.y = PI / 2;
+      E.transient(BANNER);
+      E.handmade(BANNER, 'wedding banner');
+
+      await E.run(shots, {
+        reset() {
+          scene.fog = FOG;
+          EARTH.rotation.set(0, 0, 0);
+          MILKY.g.scale.setScalar(40);
+          KNOT.g.visible = true;
+          KNOT.g.position.copy(XL(-2.5, 1.85, 5));
+          COIL.bulbs.forEach((b, i) => {
+            b.g.position.copy(COIL0[i][0]);
+            b.g.quaternion.copy(COIL0[i][1]);
+          });
+          LBOX.visible = BOXLBL.visible = true;
+        }
+      });
+    </script>
+  </body>
+</html>

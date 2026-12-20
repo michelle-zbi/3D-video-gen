@@ -30,6 +30,7 @@ Evidence first: each line names the reels and numbers behind it. Small samples; 
 | Pace: ~300 wpm voice + ~1 s cuts vs our usual ~255 wpm / 1.5–2 s | the next 2 reels at the faster pace | open, 2026-12-19 |
 | Look: 2D pixel big-face (homeforxmas) vs 3D blocky | homeforxmas vs the next 3D reels | open, 2026-12-19 |
 | Look: game HUD overlay (pixel2d + `hud.js`: SKIP button, quest, nameplates with levels, toasts, menus; ≤ 2 widgets on screen, popups ≤ 4 words) vs plain pixel big-face | skipcutscene vs homeforxmas | open, 2026-12-20 |
+| Look: paper-cutout 2.5D (flat code-drawn puppets with big faces + toon/ink 3D sets, camera never still; `reelkit/cutout`, `look/cutout.js`) vs 3D blocky R6, everything else at the house F3b recipe | deadbulb vs batteries | open, 2026-12-20 |
 
 ## Log
 - 2026-12-13 — `santacon` (general, escalation chain, posted on the event day): 94,242 views, 72,638 reach, 3,929
