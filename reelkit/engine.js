@@ -1336,6 +1336,7 @@ export async function createReel(opts = {}) {
     hp,
     ...P,
     P,
+    runPose: P.run, // the running pose: E.run below starts the reel and hides P.run
     cam,
     fr,
     SIZES,
