@@ -1285,6 +1285,26 @@
    "procedural": false
   },
   {
+   "name": "pigeon_coo",
+   "path": "voices_nonverbal/pigeon_coo.wav",
+   "category": "voices_nonverbal",
+   "duration": 1.05,
+   "tags": [
+    "bird",
+    "cartoon",
+    "coo",
+    "pigeon",
+    "procedural",
+    "voices_nonverbal"
+   ],
+   "source": "reelkit/audio/sfxgen.py",
+   "license": "own work (repo code)",
+   "credit": "procedural, made in this repo",
+   "pack": "procedural",
+   "description": "cartoon pigeon coo-coo-roo",
+   "procedural": true
+  },
+  {
    "name": "scream_horror",
    "path": "voices_nonverbal/scream_horror.wav",
    "category": "voices_nonverbal",
@@ -1562,6 +1582,27 @@
    "credit": "procedural, made in this repo",
    "pack": "procedural",
    "description": "lock/mechanism clunk",
+   "procedural": true
+  },
+  {
+   "name": "drum_roll",
+   "path": "impacts/drum_roll.wav",
+   "category": "impacts",
+   "duration": 1.3,
+   "tags": [
+    "build",
+    "drum",
+    "impacts",
+    "procedural",
+    "roll",
+    "snare",
+    "suspense"
+   ],
+   "source": "reelkit/audio/sfxgen.py",
+   "license": "own work (repo code)",
+   "credit": "procedural, made in this repo",
+   "pack": "procedural",
+   "description": "accelerating snare roll",
    "procedural": true
   },
   {
@@ -6369,6 +6410,28 @@
    "procedural": false
   },
   {
+   "name": "kungfu_gong",
+   "path": "bells/kungfu_gong.wav",
+   "category": "bells",
+   "duration": 2.344,
+   "tags": [
+    "bells",
+    "fu",
+    "gong",
+    "hit",
+    "kung",
+    "martial",
+    "procedural",
+    "stab"
+   ],
+   "source": "reelkit/audio/sfxgen.py",
+   "license": "own work (repo code)",
+   "credit": "procedural, made in this repo",
+   "pack": "procedural",
+   "description": "kung-fu gong stab",
+   "procedural": true
+  },
+  {
    "name": "shimmer_sparkle",
    "path": "bells/shimmer_sparkle.wav",
    "category": "bells",
@@ -7503,6 +7566,28 @@
    "procedural": true
   },
   {
+   "name": "hero_horn",
+   "path": "ui_pops/hero_horn.wav",
+   "category": "ui_pops",
+   "duration": 1.5,
+   "tags": [
+    "brass",
+    "fanfare",
+    "hero",
+    "horn",
+    "procedural",
+    "triumph",
+    "ui_pops",
+    "win"
+   ],
+   "source": "reelkit/audio/sfxgen.py",
+   "license": "own work (repo code)",
+   "credit": "procedural, made in this repo",
+   "pack": "procedural",
+   "description": "heroic brass stab da-DAAA",
+   "procedural": true
+  },
+  {
    "name": "honk_horn",
    "path": "ui_pops/honk_horn.wav",
    "category": "ui_pops",
@@ -7827,6 +7912,28 @@
    "pack": "Kenney digital-audio",
    "original": "powerUp12.ogg",
    "procedural": false
+  },
+  {
+   "name": "record_scratch",
+   "path": "ui_pops/record_scratch.wav",
+   "category": "ui_pops",
+   "duration": 0.42,
+   "tags": [
+    "cartoon",
+    "freeze",
+    "procedural",
+    "record",
+    "scratch",
+    "stop",
+    "ui_pops",
+    "vinyl"
+   ],
+   "source": "reelkit/audio/sfxgen.py",
+   "license": "own work (repo code)",
+   "credit": "procedural, made in this repo",
+   "pack": "procedural",
+   "description": "vinyl record scratch (freeze-frame / twist)",
+   "procedural": true
   },
   {
    "name": "retro_blip_01",

@@ -58,7 +58,7 @@ Shots with internal sub-cuts call `E.FX.sub(lt - t0)` so the sub-cut also settle
 - Camera: `cam(pos, look, fov)`, `fr(charOrSpot, 'wide'|'full'|'med'|'close'|'xclose', yaw, {push,f,dx,dy,dz,up,fov,H})`, `E.shake = v`
 - Light: `mood('day'|'dusk'|'night'|'dead'|'inside'|'indoorday')` (also clears practicals), `lights({p,i,c,d}, ...)` (3 fixed point lights)
 - Characters: `makeChar({skin,shirt,pants,sleeves,hair,scale,...})`, `makeShadow()` (glowing-face figure), `SKIN.{YEL,PALE,TAN,BRN}`, `face(c,'smile'|'grin'|'shock'|'tired'|'angry'|'sad'|'intense'|'shout'|'sleep'|'closed'|'bliss'|'creepy'|'creepy2')`, `put(c,x,z,ry,y)`, `hp(c)` (head world pos), `D` (chars_detail: addHair/addOutfit/addShoes/addGlasses/addHeadset/sync), `setShirtMap/shirtTex`
-- Poses: `walk run idle sit seat(c,p,ry) type cheer pushup lieBack crossArms point wave knockA holdPhone phoneEar sixSeven`. `PHONE` / `PHS` (screen mesh)
+- Poses: `walk runPose idle sit seat(c,p,ry) type cheer pushup lieBack crossArms point wave knockA holdPhone phoneEar sixSeven`. `runPose(c, t)` is the running pose (`E.run` starts the reel). `PHONE` / `PHS` (screen mesh)
 - Overlay: `OV` (overlay.js: nameTag, statPop, sfxWord, glitch, type, news…), `ox()` (2D ctx), `txt sc panel clockOV stamp stampPass bigCard phoneUI peephole sweat endCard sirenTint notes zzz whiteIn`, `S.PHT/S.AMPM` (phone and clock texts)
 - Timing: `timing, SH[shot], shotAt(T), idxOf(name), WORDS, LEAD`
 - DOM: `title, gl, flashEl, black, wordEl`; `transient(...objs)` (hidden at the start of every frame)

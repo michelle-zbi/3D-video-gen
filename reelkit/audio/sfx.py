@@ -211,7 +211,7 @@ class Track:
         import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../reelkit/lib')); import sfx
         A = sfx.Track(__file__)                       # story dir = the folder of this file
         A.add(A.wt('hook', 'SHOT', 1.9) - .05, A.get('button_ping', gen='A small metal jeans button popping off...', dur=1.5), .75, .2)
-        A.bed(A.get('room_tone'), 0, A.total, .24)
+        A.bed(A.get('room_tone'), 0, A.total, .03)
         A.write()                                     # -> <story>/audio/sfx.wav (tamed, peak -6 dBFS)
     """
     def __init__(self, story, sr=48000):

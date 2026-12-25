@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 A = sfx.Track(__file__)
 cut, end, wt, add, S = A.cut, A.end, A.wt, A.add, A.get     # cut('shot') = cut time; wt('shot', 'WORD') = when the word is spoken
 
-A.bed(S('room_tone'), 0, A.total, .24)                      # never silent: room tone under everything
+A.bed(S('room_tone'), 0, A.total, .03)                      # never silent: a faint room tone (at .24 it reads as hiss)
 A.whooshes()                                                # soft whoosh on every cut
 add(cut('hook') + .1, S('pop_cartoon'), .4)                 # example cue
 # add(wt('beat', 'CAR'), S('car_horn', gen='A small car horn, two short honks, outdoors', dur=1.2), .6)
