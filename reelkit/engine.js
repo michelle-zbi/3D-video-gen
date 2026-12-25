@@ -66,7 +66,7 @@ function injectDOM(titleHTML = '') {
  #ui{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none}
  #word{position:absolute;text-align:center;color:#fff;paint-order:stroke fill}
  #vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 46%,rgba(0,0,0,.62) 100%)}
- #grain{position:absolute;inset:0;width:1080px;height:1920px;opacity:.13;mix-blend-mode:overlay}
+ #grain{position:absolute;inset:0;width:1080px;height:1920px;opacity:.07;mix-blend-mode:overlay}
  #black{position:absolute;inset:0;background:#000;opacity:0}
  #flash{position:absolute;inset:0;background:#c00010;opacity:0;mix-blend-mode:multiply}
  #title{position:absolute;left:0;right:0;top:230px;text-align:center;font:900 76px/1.08 "Arial Black",Arial;color:#fff;-webkit-text-stroke:12px #000;paint-order:stroke fill;opacity:0}
@@ -77,7 +77,7 @@ function injectDOM(titleHTML = '') {
   document.body.insertAdjacentHTML(
     'afterbegin',
     `<canvas id="gl" width="1080" height="1920"></canvas>
-<div id="ui"><canvas id="grain" width="540" height="960"></canvas><div id="vig"></div><div id="flash"></div><div id="wflash" style="position:absolute;inset:0;background:#dfe8ff;opacity:0"></div>
+<div id="ui"><canvas id="grain" width="1080" height="1920"></canvas><div id="vig"></div><div id="flash"></div><div id="wflash" style="position:absolute;inset:0;background:#dfe8ff;opacity:0"></div>
 <div id="title">${titleHTML}</div>
 <div id="word"></div><div id="black"></div></div>`
   );
@@ -1186,11 +1186,11 @@ export async function createReel(opts = {}) {
     }
   }
   const grainC = $('grain').getContext('2d');
-  const GID = grainC.createImageData(540, 960);
+  const GID = grainC.createImageData(1080, 1920);   // full-res grain (was 540x960 stretched 2x = blocky)
   function grain(T) {
     const d = GID.data,
       s = Math.floor(T * 30) * 7919;
-    for (let i = 0; i < 540 * 960; i++) {
+    for (let i = 0; i < 1080 * 1920; i++) {
       const v = hash(i * 0.0137 + s) * 255;
       d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v;
       d[i * 4 + 3] = 255;
