@@ -85,7 +85,7 @@ sfx.place(out, cut('roof') + .2, sfx.load('creak', pick=2), gain=.3)            
 | `stinger_vibrato_boom` | 2.2 | boom, reveal, sting, stinger | procedural |
 | `voice_i_see_you` | 6.3 | creepy, i see you, voice, whisper | OGA "I see you" Voice |
 
-### voices_nonverbal (20)
+### voices_nonverbal (21)
 
 | name | s | tags | source |
 |---|---:|---|---|
@@ -106,11 +106,12 @@ sfx.place(out, cut('roof') + .2, sfx.load('creak', pick=2), gain=.3)            
 | `hurt_01` | 0.4 | hurt, ouch, pain, voice | OGA 80 CC0 creature SFX |
 | `hurt_02` | 0.4 | hurt, ouch, pain, voice | OGA 80 CC0 creature SFX |
 | `ooh` | 0.3 | ooh, surprise, voice | OGA 80 CC0 creature SFX |
+| `pigeon_coo` | 1.1 | bird, cartoon, coo, pigeon | procedural |
 | `scream_horror` | 10.8 | horror, scream, voice, woman | OGA Horror scream1 |
 | `snore` | 0.4 | sleep, snore, voice | OGA 80 CC0 creature SFX |
 | `witch_cackle` | 1.2 | cackle, horror, laugh, witch | OGA Witch Cackle |
 
-### impacts (127)
+### impacts (128)
 
 | name | s | tags | source |
 |---|---:|---|---|
@@ -126,6 +127,7 @@ sfx.place(out, cut('roof') + .2, sfx.load('creak', pick=2), gain=.3)            
 | `cannon_boom_02` | 1.3 | boom, cannon, explosion | OGA 25 CC0 bang / firework SFX |
 | `cave_in_rumble` | 4.0 | collapse, earthquake, rocks, rumble | OGA Cave In |
 | `clunk` | 0.2 | clunk, lock, mechanism | procedural |
+| `drum_roll` | 1.3 | build, drum, roll, snare, suspense | procedural |
 | `explosion_crunch_01` | 0.8 | boom, crunch, explosion | Kenney sci-fi-sounds |
 | `explosion_crunch_02` | 1.4 | boom, crunch, explosion | Kenney sci-fi-sounds |
 | `explosion_crunch_03` | 1.3 | boom, crunch, explosion | Kenney sci-fi-sounds |
@@ -387,7 +389,7 @@ sfx.place(out, cut('roof') + .2, sfx.load('creak', pick=2), gain=.3)            
 | `wind_gust_03` | 1.7 | gust, night, outside, storm, wind | OGA Wind |
 | `wind_short` | 2.4 | gust, whoosh, wind | OGA Short wind sound |
 
-### bells (12)
+### bells (13)
 
 | name | s | tags | source |
 |---|---:|---|---|
@@ -400,6 +402,7 @@ sfx.place(out, cut('roof') + .2, sfx.load('creak', pick=2), gain=.3)            
 | `clink_glass` | 0.3 | cheers, clink, cup, glass | procedural |
 | `ding_soft` | 0.6 | chime, ding, notification, ui | procedural |
 | `doorbell_old` | 3.6 | bell, door, doorbell, ring, visitor | OGA Doorbell ring |
+| `kungfu_gong` | 2.3 | fu, gong, hit, kung, martial, stab | procedural |
 | `shimmer_sparkle` | 1.3 | magic, reveal, shimmer, sparkle | procedural |
 | `toy_jingle_bells` | 4.2 | christmas, jingle, karaoke, melody, music, toy | procedural |
 | `toy_jingle_bells_full` | 4.2 | christmas, jingle, melody, music, toy | procedural |
@@ -465,7 +468,7 @@ sfx.place(out, cut('roof') + .2, sfx.load('creak', pick=2), gain=.3)            
 | `metal_pot_01` | 1.4 | kitchen, metal, pot | Kenney rpg-audio |
 | `metal_pot_02` | 0.9 | kitchen, metal, pot | Kenney rpg-audio |
 
-### ui_pops (101)
+### ui_pops (103)
 
 | name | s | tags | source |
 |---|---:|---|---|
@@ -474,6 +477,7 @@ sfx.place(out, cut('roof') + .2, sfx.load('creak', pick=2), gain=.3)            
 | `buzz_wrong` | 0.5 | buzz, error, ui, wrong | procedural |
 | `camera_shutter` | 0.1 | camera, click, photo, shutter | procedural |
 | `chirp_ui` | 0.1 | chirp, ui, up | procedural |
+| `hero_horn` | 1.5 | brass, fanfare, hero, horn, triumph, win | procedural |
 | `honk_horn` | 0.6 | car, honk, horn | procedural |
 | `laser_retro_01` | 0.8 | laser, retro | Kenney digital-audio |
 | `laser_retro_02` | 0.8 | laser, retro | Kenney digital-audio |
@@ -491,6 +495,7 @@ sfx.place(out, cut('roof') + .2, sfx.load('creak', pick=2), gain=.3)            
 | `power_up_02` | 0.4 | game, level, power, up | Kenney digital-audio |
 | `power_up_03` | 0.5 | game, level, power, up | Kenney digital-audio |
 | `power_up_04` | 0.7 | game, level, power, up | Kenney digital-audio |
+| `record_scratch` | 0.4 | cartoon, freeze, record, scratch, stop, vinyl | procedural |
 | `retro_blip_01` | 0.1 | blip, game, menu, retro, select, ui | procedural |
 | `retro_blip_02` | 0.0 | blip, game, menu, retro, select, ui | procedural |
 | `retro_blip_03` | 0.1 | blip, game, menu, retro, select, ui | procedural |
