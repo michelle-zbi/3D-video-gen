@@ -1,0 +1,23 @@
+# audience: general | event: New Year's Eve, post Thu Dec 31 | format: 2nd-person escalation chain | v2: owner asked for the ball to be shaped like a ballsack "for some reason"
+# runner: the ball (nobody explains it) + the diaper | fake logic: it's too cold for it to drop, so warm it up | ending pays off the diaper
+# look: a crystal New Year's ball with a suggestive two-lobed silhouette, sparkly, not anatomical
+hook|You're in Times Square in an adult diaper, and the ball looks like a fucking ballsack.
+nobody|It's covered in crystals. It has a seam. Nobody will say anything.
+news|Channel Five calls it "a bold new shape."
+pen|It's 3 p.m. You're in a metal pen with two thousand people from Ohio.
+doug|A dad named Doug looks up for a long time. "Huh."
+rule|There's no bathroom. And nobody leaves until it drops.
+coffee|At noon, you had a large Dunkin' iced coffee.
+cold|By seven, it's freezing. The ball shrivels up and climbs back up the pole.
+logic|Wait. It's never dropping in this fucking cold.
+climb|So you, a certified problem solver, climb the pole with a hair dryer.
+drop|Seven-oh-four. It relaxes. It drops. All of New York's voice gets deeper.
+olive|A million people run for one bathroom. It's in the Olive Garden. Seven hundred dollars a head.
+jersey|Wait. It only dropped in New York. In New Jersey, it's still 2026.
+tunnel|So a million people walk through the Lincoln Tunnel, back into last year, to pee.
+vince|Every one of them is headed for the Vince Lombardi rest stop.
+line|Doug takes a number. It's eight hundred thousand and six.
+hours|Five hours. You can see the door. You can see the fucking hand dryer.
+front|Eleven fifty-nine. You're next.
+count|Across the river, it starts dropping again. Ten. Nine. Eight.
+end|You don't need the bathroom anymore. Happy fucking New Year.
