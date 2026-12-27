@@ -1,126 +1,125 @@
 {
- "total": 68.317,
+ "total": 50.27,
  "lines": [
   {
    "shot": "hook",
    "text": "You're in Times Square in an adult diaper, and the ball looks like a fucking ballsack.",
-   "start": 0.25,
-   "end": 4.694
+   "start": 0.018,
+   "end": 3.135
   },
   {
    "shot": "nobody",
    "text": "It's covered in crystals. It has a seam. Nobody will say anything.",
-   "start": 4.814,
-   "end": 8.148
+   "start": 3.275,
+   "end": 5.788
   },
   {
    "shot": "news",
    "text": "Channel Five calls it \"a bold new shape.\"",
-   "start": 8.268,
-   "end": 10.49
+   "start": 5.893,
+   "end": 7.221
   },
   {
    "shot": "pen",
    "text": "It's 3 p.m. You're in a metal pen with two thousand people from Ohio.",
-   "start": 10.61,
-   "end": 14.499
+   "start": 7.265,
+   "end": 9.965
   },
   {
    "shot": "doug",
    "text": "A dad named Doug looks up for a long time. \"Huh.\"",
-   "start": 14.619,
-   "end": 17.674
+   "start": 10.009,
+   "end": 11.864
   },
   {
    "shot": "rule",
    "text": "There's no bathroom. And nobody leaves until it drops.",
-   "start": 17.794,
-   "end": 20.294
+   "start": 12.04,
+   "end": 14.134
   },
   {
    "shot": "coffee",
    "text": "At noon, you had a large Dunkin' iced coffee.",
-   "start": 20.414,
-   "end": 22.914
+   "start": 14.221,
+   "end": 15.851
   },
   {
    "shot": "cold",
    "text": "By seven, it's freezing. The ball shrivels up and climbs back up the pole.",
-   "start": 23.034,
-   "end": 26.923
+   "start": 15.894,
+   "end": 18.579
   },
   {
    "shot": "logic",
    "text": "Wait. It's never dropping in this fucking cold.",
-   "start": 27.043,
-   "end": 29.266
+   "start": 18.701,
+   "end": 20.422
   },
   {
    "shot": "climb",
-   "text": "So you, a certified problem solver, climb the pole with a hair dryer.",
-   "start": 29.386,
-   "end": 32.997
+   "text": "Easy fix. You climb the pole with a hair dryer.",
+   "start": 20.545,
+   "end": 23.098
   },
   {
    "shot": "drop",
    "text": "Seven-oh-four. It relaxes. It drops. All of New York's voice gets deeper.",
-   "start": 33.117,
-   "end": 36.45
+   "start": 23.203,
+   "end": 26.203
   },
   {
    "shot": "olive",
    "text": "A million people run for one bathroom. It's in the Olive Garden. Seven hundred dollars a head.",
-   "start": 36.57,
-   "end": 41.292
+   "start": 26.396,
+   "end": 29.782
   },
   {
    "shot": "jersey",
    "text": "Wait. It only dropped in New York. In New Jersey, it's still 2026.",
-   "start": 41.412,
-   "end": 45.023
+   "start": 29.887,
+   "end": 32.747
   },
   {
    "shot": "tunnel",
    "text": "So a million people walk through the Lincoln Tunnel, back into last year, to pee.",
-   "start": 45.143,
-   "end": 49.31
+   "start": 32.87,
+   "end": 35.638
   },
   {
    "shot": "vince",
    "text": "Every one of them is headed for the Vince Lombardi rest stop.",
-   "start": 49.43,
-   "end": 52.763
+   "start": 35.682,
+   "end": 37.802
   },
   {
    "shot": "line",
    "text": "Doug takes a number. It's eight hundred thousand and six.",
-   "start": 52.883,
-   "end": 55.661
+   "start": 37.846,
+   "end": 39.728
   },
   {
    "shot": "hours",
    "text": "Five hours. You can see the door. You can see the fucking hand dryer.",
-   "start": 55.781,
-   "end": 59.67
+   "start": 39.851,
+   "end": 42.411
   },
   {
    "shot": "front",
    "text": "Eleven fifty-nine. You're next.",
-   "start": 59.79,
-   "end": 60.901
+   "start": 42.551,
+   "end": 43.947
   },
   {
    "shot": "count",
    "text": "Across the river, it starts dropping again. Ten. Nine. Eight.",
-   "start": 61.021,
-   "end": 63.799
+   "start": 44.123,
+   "end": 46.752
   },
   {
    "shot": "end",
    "text": "You don't need the bathroom anymore. Happy fucking New Year.",
-   "start": 63.919,
-   "end": 66.697
+   "start": 47.016,
+   "end": 49.351
   }
- ],
- "estimated": true
+ ]
 }

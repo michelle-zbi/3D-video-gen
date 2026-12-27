@@ -1,7 +1,8 @@
 # timessquare: notes (2026-12-27)
 
 audience: general | event: New Year's Eve, post Thu Dec 31 | format: 2nd-person escalation chain
-status: **script v2 not approved yet.** Set, ball and characters are being built first because they survive line edits. No voice yet.
+status: script v2 approved by the owner 2026-12-27 ("Sure cowboy"), then the catchphrase "certified problem solver" was replaced with "Easy fix." on request.
+voice: local Kokoro (am_michael), as in santacon and figuring. Word timings: `reelkit/audio/align_words.py` (Whisper's model host is blocked in the cloud).
 
 ## Where the script came from
 - Owner (2026-12-27): "okay yes, time square one and dec 31, but can we make it humorous like the ball is shaped like a ballsack for some reason".

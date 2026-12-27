@@ -1,0 +1,1515 @@
+{
+"text": "You're in Times Square in an adult diaper, and the ball looks like a fucking ballsack. It's covered in crystals. It has a seam. Nobody will say anything. Channel Five calls it \"a bold new shape.\" It's 3 p.m. You're in a metal pen with two thousand people from Ohio. A dad named Doug looks up for a long time. \"Huh.\" There's no bathroom. And nobody leaves until it drops. At noon, you had a large Dunkin' iced coffee. By seven, it's freezing. The ball shrivels up and climbs back up the pole. Wait. It's never dropping in this fucking cold. Easy fix. You climb the pole with a hair dryer. Seven-oh-four. It relaxes. It drops. All of New York's voice gets deeper. A million people run for one bathroom. It's in the Olive Garden. Seven hundred dollars a head. Wait. It only dropped in New York. In New Jersey, it's still 2026. So a million people walk through the Lincoln Tunnel, back into last year, to pee. Every one of them is headed for the Vince Lombardi rest stop. Doug takes a number. It's eight hundred thousand and six. Five hours. You can see the door. You can see the fucking hand dryer. Eleven fifty-nine. You're next. Across the river, it starts dropping again. Ten. Nine. Eight. You don't need the bathroom anymore. Happy fucking New Year.",
+"segments": [
+{
+"start": 0.018,
+"end": 3.135,
+"text": " You're in Times Square in an adult diaper, and the ball looks like a fucking ballsack.",
+"words": [
+{
+"word": " You're",
+"start": 0.0,
+"end": 0.06,
+"probability": 1.0
+},
+{
+"word": " in",
+"start": 0.06,
+"end": 0.13,
+"probability": 1.0
+},
+{
+"word": " Times",
+"start": 0.13,
+"end": 0.42,
+"probability": 1.0
+},
+{
+"word": " Square",
+"start": 0.42,
+"end": 0.69,
+"probability": 1.0
+},
+{
+"word": " in",
+"start": 0.69,
+"end": 0.76,
+"probability": 1.0
+},
+{
+"word": " an",
+"start": 0.76,
+"end": 0.83,
+"probability": 1.0
+},
+{
+"word": " adult",
+"start": 0.83,
+"end": 1.03,
+"probability": 1.0
+},
+{
+"word": " diaper,",
+"start": 1.03,
+"end": 1.55,
+"probability": 1.0
+},
+{
+"word": " and",
+"start": 1.55,
+"end": 1.71,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 1.71,
+"end": 1.77,
+"probability": 1.0
+},
+{
+"word": " ball",
+"start": 1.77,
+"end": 2.0,
+"probability": 1.0
+},
+{
+"word": " looks",
+"start": 2.0,
+"end": 2.17,
+"probability": 1.0
+},
+{
+"word": " like",
+"start": 2.17,
+"end": 2.28,
+"probability": 1.0
+},
+{
+"word": " a",
+"start": 2.28,
+"end": 2.31,
+"probability": 1.0
+},
+{
+"word": " fucking",
+"start": 2.31,
+"end": 2.6,
+"probability": 1.0
+},
+{
+"word": " ballsack.",
+"start": 2.6,
+"end": 3.12,
+"probability": 1.0
+}
+]
+},
+{
+"start": 3.275,
+"end": 5.788,
+"text": " It's covered in crystals. It has a seam. Nobody will say anything.",
+"words": [
+{
+"word": " It's",
+"start": 3.26,
+"end": 3.35,
+"probability": 1.0
+},
+{
+"word": " covered",
+"start": 3.35,
+"end": 3.52,
+"probability": 1.0
+},
+{
+"word": " in",
+"start": 3.52,
+"end": 3.58,
+"probability": 1.0
+},
+{
+"word": " crystals.",
+"start": 3.58,
+"end": 4.08,
+"probability": 1.0
+},
+{
+"word": " It",
+"start": 4.08,
+"end": 4.18,
+"probability": 1.0
+},
+{
+"word": " has",
+"start": 4.18,
+"end": 4.3,
+"probability": 1.0
+},
+{
+"word": " a",
+"start": 4.3,
+"end": 4.33,
+"probability": 1.0
+},
+{
+"word": " seam.",
+"start": 4.33,
+"end": 4.92,
+"probability": 1.0
+},
+{
+"word": " Nobody",
+"start": 4.92,
+"end": 5.19,
+"probability": 1.0
+},
+{
+"word": " will",
+"start": 5.19,
+"end": 5.28,
+"probability": 1.0
+},
+{
+"word": " say",
+"start": 5.28,
+"end": 5.45,
+"probability": 1.0
+},
+{
+"word": " anything.",
+"start": 5.45,
+"end": 5.77,
+"probability": 1.0
+}
+]
+},
+{
+"start": 5.893,
+"end": 7.221,
+"text": " Channel Five calls it \"a bold new shape.\"",
+"words": [
+{
+"word": " Channel",
+"start": 5.88,
+"end": 6.05,
+"probability": 1.0
+},
+{
+"word": " Five",
+"start": 6.05,
+"end": 6.31,
+"probability": 1.0
+},
+{
+"word": " calls",
+"start": 6.31,
+"end": 6.5,
+"probability": 1.0
+},
+{
+"word": " it",
+"start": 6.5,
+"end": 6.56,
+"probability": 1.0
+},
+{
+"word": " a",
+"start": 6.56,
+"end": 6.59,
+"probability": 1.0
+},
+{
+"word": " bold",
+"start": 6.59,
+"end": 6.79,
+"probability": 1.0
+},
+{
+"word": " new",
+"start": 6.79,
+"end": 6.9,
+"probability": 1.0
+},
+{
+"word": " shape.",
+"start": 6.9,
+"end": 7.2,
+"probability": 1.0
+}
+]
+},
+{
+"start": 7.265,
+"end": 9.965,
+"text": " It's 3 p.m. You're in a metal pen with two thousand people from Ohio.",
+"words": [
+{
+"word": " It's",
+"start": 7.21,
+"end": 7.32,
+"probability": 1.0
+},
+{
+"word": " 3",
+"start": 7.32,
+"end": 7.51,
+"probability": 1.0
+},
+{
+"word": " p.m.",
+"start": 7.51,
+"end": 7.96,
+"probability": 1.0
+},
+{
+"word": " You're",
+"start": 8.2,
+"end": 8.29,
+"probability": 1.0
+},
+{
+"word": " in",
+"start": 8.29,
+"end": 8.34,
+"probability": 1.0
+},
+{
+"word": " a",
+"start": 8.34,
+"end": 8.38,
+"probability": 1.0
+},
+{
+"word": " metal",
+"start": 8.38,
+"end": 8.55,
+"probability": 1.0
+},
+{
+"word": " pen",
+"start": 8.55,
+"end": 8.79,
+"probability": 1.0
+},
+{
+"word": " with",
+"start": 8.79,
+"end": 8.89,
+"probability": 1.0
+},
+{
+"word": " two",
+"start": 8.89,
+"end": 9.02,
+"probability": 1.0
+},
+{
+"word": " thousand",
+"start": 9.02,
+"end": 9.27,
+"probability": 1.0
+},
+{
+"word": " people",
+"start": 9.27,
+"end": 9.46,
+"probability": 1.0
+},
+{
+"word": " from",
+"start": 9.46,
+"end": 9.58,
+"probability": 1.0
+},
+{
+"word": " Ohio.",
+"start": 9.58,
+"end": 9.96,
+"probability": 1.0
+}
+]
+},
+{
+"start": 10.009,
+"end": 11.864,
+"text": " A dad named Doug looks up for a long time. \"Huh.\"",
+"words": [
+{
+"word": " A",
+"start": 10.01,
+"end": 10.1,
+"probability": 1.0
+},
+{
+"word": " dad",
+"start": 10.1,
+"end": 10.26,
+"probability": 1.0
+},
+{
+"word": " named",
+"start": 10.26,
+"end": 10.48,
+"probability": 1.0
+},
+{
+"word": " Doug",
+"start": 10.48,
+"end": 10.67,
+"probability": 1.0
+},
+{
+"word": " looks",
+"start": 10.67,
+"end": 10.89,
+"probability": 1.0
+},
+{
+"word": " up",
+"start": 10.89,
+"end": 11.02,
+"probability": 1.0
+},
+{
+"word": " for",
+"start": 11.02,
+"end": 11.17,
+"probability": 1.0
+},
+{
+"word": " a",
+"start": 11.17,
+"end": 11.27,
+"probability": 1.0
+},
+{
+"word": " long",
+"start": 11.27,
+"end": 11.46,
+"probability": 1.0
+},
+{
+"word": " time.",
+"start": 11.46,
+"end": 11.68,
+"probability": 1.0
+},
+{
+"word": " Huh.",
+"start": 11.68,
+"end": 11.86,
+"probability": 1.0
+}
+]
+},
+{
+"start": 12.04,
+"end": 14.134,
+"text": " There's no bathroom. And nobody leaves until it drops.",
+"words": [
+{
+"word": " There's",
+"start": 12.0,
+"end": 12.15,
+"probability": 1.0
+},
+{
+"word": " no",
+"start": 12.15,
+"end": 12.25,
+"probability": 1.0
+},
+{
+"word": " bathroom.",
+"start": 12.25,
+"end": 12.7,
+"probability": 1.0
+},
+{
+"word": " And",
+"start": 12.7,
+"end": 12.97,
+"probability": 1.0
+},
+{
+"word": " nobody",
+"start": 12.97,
+"end": 13.25,
+"probability": 1.0
+},
+{
+"word": " leaves",
+"start": 13.25,
+"end": 13.49,
+"probability": 1.0
+},
+{
+"word": " until",
+"start": 13.49,
+"end": 13.68,
+"probability": 1.0
+},
+{
+"word": " it",
+"start": 13.68,
+"end": 13.74,
+"probability": 1.0
+},
+{
+"word": " drops.",
+"start": 13.74,
+"end": 14.1,
+"probability": 1.0
+}
+]
+},
+{
+"start": 14.221,
+"end": 15.851,
+"text": " At noon, you had a large Dunkin' iced coffee.",
+"words": [
+{
+"word": " At",
+"start": 14.2,
+"end": 14.27,
+"probability": 1.0
+},
+{
+"word": " noon,",
+"start": 14.27,
+"end": 14.57,
+"probability": 1.0
+},
+{
+"word": " you",
+"start": 14.57,
+"end": 14.67,
+"probability": 1.0
+},
+{
+"word": " had",
+"start": 14.67,
+"end": 14.76,
+"probability": 1.0
+},
+{
+"word": " a",
+"start": 14.76,
+"end": 14.79,
+"probability": 1.0
+},
+{
+"word": " large",
+"start": 14.79,
+"end": 15.09,
+"probability": 1.0
+},
+{
+"word": " Dunkin'",
+"start": 15.09,
+"end": 15.35,
+"probability": 1.0
+},
+{
+"word": " iced",
+"start": 15.35,
+"end": 15.53,
+"probability": 1.0
+},
+{
+"word": " coffee.",
+"start": 15.53,
+"end": 15.79,
+"probability": 1.0
+}
+]
+},
+{
+"start": 15.894,
+"end": 18.579,
+"text": " By seven, it's freezing. The ball shrivels up and climbs back up the pole.",
+"words": [
+{
+"word": " By",
+"start": 15.88,
+"end": 15.98,
+"probability": 1.0
+},
+{
+"word": " seven,",
+"start": 15.98,
+"end": 16.26,
+"probability": 1.0
+},
+{
+"word": " it's",
+"start": 16.26,
+"end": 16.38,
+"probability": 1.0
+},
+{
+"word": " freezing.",
+"start": 16.38,
+"end": 16.77,
+"probability": 1.0
+},
+{
+"word": " The",
+"start": 17.01,
+"end": 17.08,
+"probability": 1.0
+},
+{
+"word": " ball",
+"start": 17.08,
+"end": 17.24,
+"probability": 1.0
+},
+{
+"word": " shrivels",
+"start": 17.24,
+"end": 17.55,
+"probability": 1.0
+},
+{
+"word": " up",
+"start": 17.55,
+"end": 17.63,
+"probability": 1.0
+},
+{
+"word": " and",
+"start": 17.63,
+"end": 17.73,
+"probability": 1.0
+},
+{
+"word": " climbs",
+"start": 17.73,
+"end": 17.97,
+"probability": 1.0
+},
+{
+"word": " back",
+"start": 17.97,
+"end": 18.11,
+"probability": 1.0
+},
+{
+"word": " up",
+"start": 18.11,
+"end": 18.19,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 18.19,
+"end": 18.25,
+"probability": 1.0
+},
+{
+"word": " pole.",
+"start": 18.25,
+"end": 18.56,
+"probability": 1.0
+}
+]
+},
+{
+"start": 18.701,
+"end": 20.422,
+"text": " Wait. It's never dropping in this fucking cold.",
+"words": [
+{
+"word": " Wait.",
+"start": 18.69,
+"end": 18.97,
+"probability": 1.0
+},
+{
+"word": " It's",
+"start": 18.97,
+"end": 19.11,
+"probability": 1.0
+},
+{
+"word": " never",
+"start": 19.11,
+"end": 19.29,
+"probability": 1.0
+},
+{
+"word": " dropping",
+"start": 19.29,
+"end": 19.6,
+"probability": 1.0
+},
+{
+"word": " in",
+"start": 19.6,
+"end": 19.66,
+"probability": 1.0
+},
+{
+"word": " this",
+"start": 19.66,
+"end": 19.78,
+"probability": 1.0
+},
+{
+"word": " fucking",
+"start": 19.78,
+"end": 20.04,
+"probability": 1.0
+},
+{
+"word": " cold.",
+"start": 20.04,
+"end": 20.39,
+"probability": 1.0
+}
+]
+},
+{
+"start": 20.545,
+"end": 23.098,
+"text": " Easy fix. You climb the pole with a hair dryer.",
+"words": [
+{
+"word": " Easy",
+"start": 20.7,
+"end": 21.23,
+"probability": 1.0
+},
+{
+"word": " fix.",
+"start": 21.33,
+"end": 21.65,
+"probability": 1.0
+},
+{
+"word": " You",
+"start": 21.91,
+"end": 21.97,
+"probability": 1.0
+},
+{
+"word": " climb",
+"start": 21.97,
+"end": 22.16,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 22.16,
+"end": 22.22,
+"probability": 1.0
+},
+{
+"word": " pole",
+"start": 22.22,
+"end": 22.45,
+"probability": 1.0
+},
+{
+"word": " with",
+"start": 22.45,
+"end": 22.55,
+"probability": 1.0
+},
+{
+"word": " a",
+"start": 22.55,
+"end": 22.59,
+"probability": 1.0
+},
+{
+"word": " hair",
+"start": 22.59,
+"end": 22.76,
+"probability": 1.0
+},
+{
+"word": " dryer.",
+"start": 22.76,
+"end": 23.05,
+"probability": 1.0
+}
+]
+},
+{
+"start": 23.203,
+"end": 26.203,
+"text": " Seven-oh-four. It relaxes. It drops. All of New York's voice gets deeper.",
+"words": [
+{
+"word": " Seven-oh-four.",
+"start": 23.19,
+"end": 23.73,
+"probability": 1.0
+},
+{
+"word": " It",
+"start": 23.73,
+"end": 23.79,
+"probability": 1.0
+},
+{
+"word": " relaxes.",
+"start": 23.79,
+"end": 24.32,
+"probability": 1.0
+},
+{
+"word": " It",
+"start": 24.32,
+"end": 24.44,
+"probability": 1.0
+},
+{
+"word": " drops.",
+"start": 24.44,
+"end": 24.81,
+"probability": 1.0
+},
+{
+"word": " All",
+"start": 24.92,
+"end": 25.02,
+"probability": 1.0
+},
+{
+"word": " of",
+"start": 25.02,
+"end": 25.09,
+"probability": 1.0
+},
+{
+"word": " New",
+"start": 25.09,
+"end": 25.18,
+"probability": 1.0
+},
+{
+"word": " York's",
+"start": 25.18,
+"end": 25.43,
+"probability": 1.0
+},
+{
+"word": " voice",
+"start": 25.43,
+"end": 25.66,
+"probability": 1.0
+},
+{
+"word": " gets",
+"start": 25.66,
+"end": 25.83,
+"probability": 1.0
+},
+{
+"word": " deeper.",
+"start": 25.83,
+"end": 26.08,
+"probability": 1.0
+}
+]
+},
+{
+"start": 26.396,
+"end": 29.782,
+"text": " A million people run for one bathroom. It's in the Olive Garden. Seven hundred dollars a head.",
+"words": [
+{
+"word": " A",
+"start": 26.4,
+"end": 26.43,
+"probability": 1.0
+},
+{
+"word": " million",
+"start": 26.43,
+"end": 26.66,
+"probability": 1.0
+},
+{
+"word": " people",
+"start": 26.66,
+"end": 26.89,
+"probability": 1.0
+},
+{
+"word": " run",
+"start": 26.89,
+"end": 27.02,
+"probability": 1.0
+},
+{
+"word": " for",
+"start": 27.02,
+"end": 27.13,
+"probability": 1.0
+},
+{
+"word": " one",
+"start": 27.13,
+"end": 27.26,
+"probability": 1.0
+},
+{
+"word": " bathroom.",
+"start": 27.26,
+"end": 27.64,
+"probability": 1.0
+},
+{
+"word": " It's",
+"start": 27.86,
+"end": 27.95,
+"probability": 1.0
+},
+{
+"word": " in",
+"start": 27.95,
+"end": 28.01,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 28.01,
+"end": 28.1,
+"probability": 1.0
+},
+{
+"word": " Olive",
+"start": 28.1,
+"end": 28.32,
+"probability": 1.0
+},
+{
+"word": " Garden.",
+"start": 28.32,
+"end": 28.66,
+"probability": 1.0
+},
+{
+"word": " Seven",
+"start": 28.82,
+"end": 29.04,
+"probability": 1.0
+},
+{
+"word": " hundred",
+"start": 29.04,
+"end": 29.22,
+"probability": 1.0
+},
+{
+"word": " dollars",
+"start": 29.22,
+"end": 29.47,
+"probability": 1.0
+},
+{
+"word": " a",
+"start": 29.47,
+"end": 29.51,
+"probability": 1.0
+},
+{
+"word": " head.",
+"start": 29.51,
+"end": 29.75,
+"probability": 1.0
+}
+]
+},
+{
+"start": 29.887,
+"end": 32.747,
+"text": " Wait. It only dropped in New York. In New Jersey, it's still 2026.",
+"words": [
+{
+"word": " Wait.",
+"start": 29.87,
+"end": 30.07,
+"probability": 1.0
+},
+{
+"word": " It",
+"start": 30.07,
+"end": 30.16,
+"probability": 1.0
+},
+{
+"word": " only",
+"start": 30.16,
+"end": 30.31,
+"probability": 1.0
+},
+{
+"word": " dropped",
+"start": 30.31,
+"end": 30.53,
+"probability": 1.0
+},
+{
+"word": " in",
+"start": 30.53,
+"end": 30.59,
+"probability": 1.0
+},
+{
+"word": " New",
+"start": 30.59,
+"end": 30.7,
+"probability": 1.0
+},
+{
+"word": " York.",
+"start": 30.7,
+"end": 31.23,
+"probability": 1.0
+},
+{
+"word": " In",
+"start": 31.23,
+"end": 31.3,
+"probability": 1.0
+},
+{
+"word": " New",
+"start": 31.3,
+"end": 31.39,
+"probability": 1.0
+},
+{
+"word": " Jersey,",
+"start": 31.39,
+"end": 31.72,
+"probability": 1.0
+},
+{
+"word": " it's",
+"start": 31.72,
+"end": 31.82,
+"probability": 1.0
+},
+{
+"word": " still",
+"start": 31.82,
+"end": 31.99,
+"probability": 1.0
+},
+{
+"word": " 2026.",
+"start": 31.99,
+"end": 32.72,
+"probability": 1.0
+}
+]
+},
+{
+"start": 32.87,
+"end": 35.638,
+"text": " So a million people walk through the Lincoln Tunnel, back into last year, to pee.",
+"words": [
+{
+"word": " So",
+"start": 32.86,
+"end": 32.99,
+"probability": 1.0
+},
+{
+"word": " a",
+"start": 32.99,
+"end": 33.02,
+"probability": 1.0
+},
+{
+"word": " million",
+"start": 33.02,
+"end": 33.27,
+"probability": 1.0
+},
+{
+"word": " people",
+"start": 33.27,
+"end": 33.53,
+"probability": 1.0
+},
+{
+"word": " walk",
+"start": 33.53,
+"end": 33.73,
+"probability": 1.0
+},
+{
+"word": " through",
+"start": 33.73,
+"end": 33.86,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 33.86,
+"end": 33.92,
+"probability": 1.0
+},
+{
+"word": " Lincoln",
+"start": 33.92,
+"end": 34.17,
+"probability": 1.0
+},
+{
+"word": " Tunnel,",
+"start": 34.17,
+"end": 34.66,
+"probability": 1.0
+},
+{
+"word": " back",
+"start": 34.66,
+"end": 34.83,
+"probability": 1.0
+},
+{
+"word": " into",
+"start": 34.83,
+"end": 34.95,
+"probability": 1.0
+},
+{
+"word": " last",
+"start": 34.95,
+"end": 35.18,
+"probability": 1.0
+},
+{
+"word": " year,",
+"start": 35.18,
+"end": 35.29,
+"probability": 1.0
+},
+{
+"word": " to",
+"start": 35.29,
+"end": 35.35,
+"probability": 1.0
+},
+{
+"word": " pee.",
+"start": 35.35,
+"end": 35.58,
+"probability": 1.0
+}
+]
+},
+{
+"start": 35.682,
+"end": 37.802,
+"text": " Every one of them is headed for the Vince Lombardi rest stop.",
+"words": [
+{
+"word": " Every",
+"start": 35.65,
+"end": 35.77,
+"probability": 1.0
+},
+{
+"word": " one",
+"start": 35.77,
+"end": 35.88,
+"probability": 1.0
+},
+{
+"word": " of",
+"start": 35.88,
+"end": 35.94,
+"probability": 1.0
+},
+{
+"word": " them",
+"start": 35.94,
+"end": 36.15,
+"probability": 1.0
+},
+{
+"word": " is",
+"start": 36.15,
+"end": 36.32,
+"probability": 1.0
+},
+{
+"word": " headed",
+"start": 36.32,
+"end": 36.6,
+"probability": 1.0
+},
+{
+"word": " for",
+"start": 36.6,
+"end": 36.67,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 36.67,
+"end": 36.79,
+"probability": 1.0
+},
+{
+"word": " Vince",
+"start": 36.79,
+"end": 36.99,
+"probability": 1.0
+},
+{
+"word": " Lombardi",
+"start": 36.99,
+"end": 37.32,
+"probability": 1.0
+},
+{
+"word": " rest",
+"start": 37.32,
+"end": 37.53,
+"probability": 1.0
+},
+{
+"word": " stop.",
+"start": 37.53,
+"end": 37.75,
+"probability": 1.0
+}
+]
+},
+{
+"start": 37.846,
+"end": 39.728,
+"text": " Doug takes a number. It's eight hundred thousand and six.",
+"words": [
+{
+"word": " Doug",
+"start": 37.81,
+"end": 37.98,
+"probability": 1.0
+},
+{
+"word": " takes",
+"start": 37.98,
+"end": 38.13,
+"probability": 1.0
+},
+{
+"word": " a",
+"start": 38.13,
+"end": 38.16,
+"probability": 1.0
+},
+{
+"word": " number.",
+"start": 38.16,
+"end": 38.58,
+"probability": 1.0
+},
+{
+"word": " It's",
+"start": 38.58,
+"end": 38.69,
+"probability": 1.0
+},
+{
+"word": " eight",
+"start": 38.69,
+"end": 38.79,
+"probability": 1.0
+},
+{
+"word": " hundred",
+"start": 38.79,
+"end": 38.98,
+"probability": 1.0
+},
+{
+"word": " thousand",
+"start": 38.98,
+"end": 39.3,
+"probability": 1.0
+},
+{
+"word": " and",
+"start": 39.3,
+"end": 39.4,
+"probability": 1.0
+},
+{
+"word": " six.",
+"start": 39.4,
+"end": 39.7,
+"probability": 1.0
+}
+]
+},
+{
+"start": 39.851,
+"end": 42.411,
+"text": " Five hours. You can see the door. You can see the fucking hand dryer.",
+"words": [
+{
+"word": " Five",
+"start": 39.83,
+"end": 40.03,
+"probability": 1.0
+},
+{
+"word": " hours.",
+"start": 40.03,
+"end": 40.39,
+"probability": 1.0
+},
+{
+"word": " You",
+"start": 40.54,
+"end": 40.64,
+"probability": 1.0
+},
+{
+"word": " can",
+"start": 40.64,
+"end": 40.73,
+"probability": 1.0
+},
+{
+"word": " see",
+"start": 40.73,
+"end": 40.85,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 40.85,
+"end": 40.92,
+"probability": 1.0
+},
+{
+"word": " door.",
+"start": 40.92,
+"end": 41.22,
+"probability": 1.0
+},
+{
+"word": " You",
+"start": 41.22,
+"end": 41.33,
+"probability": 1.0
+},
+{
+"word": " can",
+"start": 41.33,
+"end": 41.43,
+"probability": 1.0
+},
+{
+"word": " see",
+"start": 41.43,
+"end": 41.56,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 41.56,
+"end": 41.62,
+"probability": 1.0
+},
+{
+"word": " fucking",
+"start": 41.62,
+"end": 41.87,
+"probability": 1.0
+},
+{
+"word": " hand",
+"start": 41.87,
+"end": 42.07,
+"probability": 1.0
+},
+{
+"word": " dryer.",
+"start": 42.07,
+"end": 42.36,
+"probability": 1.0
+}
+]
+},
+{
+"start": 42.551,
+"end": 43.947,
+"text": " Eleven fifty-nine. You're next.",
+"words": [
+{
+"word": " Eleven",
+"start": 42.53,
+"end": 42.8,
+"probability": 1.0
+},
+{
+"word": " fifty-nine.",
+"start": 42.8,
+"end": 43.44,
+"probability": 1.0
+},
+{
+"word": " You're",
+"start": 43.44,
+"end": 43.56,
+"probability": 1.0
+},
+{
+"word": " next.",
+"start": 43.56,
+"end": 43.92,
+"probability": 1.0
+}
+]
+},
+{
+"start": 44.123,
+"end": 46.752,
+"text": " Across the river, it starts dropping again. Ten. Nine. Eight.",
+"words": [
+{
+"word": " Across",
+"start": 44.08,
+"end": 44.36,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 44.36,
+"end": 44.43,
+"probability": 1.0
+},
+{
+"word": " river,",
+"start": 44.43,
+"end": 44.69,
+"probability": 1.0
+},
+{
+"word": " it",
+"start": 44.69,
+"end": 44.75,
+"probability": 1.0
+},
+{
+"word": " starts",
+"start": 44.75,
+"end": 44.99,
+"probability": 1.0
+},
+{
+"word": " dropping",
+"start": 44.99,
+"end": 45.29,
+"probability": 1.0
+},
+{
+"word": " again.",
+"start": 45.29,
+"end": 45.8,
+"probability": 1.0
+},
+{
+"word": " Ten.",
+"start": 45.8,
+"end": 46.14,
+"probability": 1.0
+},
+{
+"word": " Nine.",
+"start": 46.14,
+"end": 46.55,
+"probability": 1.0
+},
+{
+"word": " Eight.",
+"start": 46.55,
+"end": 46.74,
+"probability": 1.0
+}
+]
+},
+{
+"start": 47.016,
+"end": 49.351,
+"text": " You don't need the bathroom anymore. Happy fucking New Year.",
+"words": [
+{
+"word": " You",
+"start": 47.0,
+"end": 47.07,
+"probability": 1.0
+},
+{
+"word": " don't",
+"start": 47.07,
+"end": 47.23,
+"probability": 1.0
+},
+{
+"word": " need",
+"start": 47.23,
+"end": 47.35,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 47.35,
+"end": 47.42,
+"probability": 1.0
+},
+{
+"word": " bathroom",
+"start": 47.42,
+"end": 47.79,
+"probability": 1.0
+},
+{
+"word": " anymore.",
+"start": 47.79,
+"end": 48.37,
+"probability": 1.0
+},
+{
+"word": " Happy",
+"start": 48.37,
+"end": 48.56,
+"probability": 1.0
+},
+{
+"word": " fucking",
+"start": 48.56,
+"end": 48.88,
+"probability": 1.0
+},
+{
+"word": " New",
+"start": 48.88,
+"end": 49.06,
+"probability": 1.0
+},
+{
+"word": " Year.",
+"start": 49.06,
+"end": 49.31,
+"probability": 1.0
+}
+]
+}
+],
+"language": "en",
+"aligner": "pocketsphinx"
+}

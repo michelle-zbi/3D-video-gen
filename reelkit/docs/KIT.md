@@ -61,11 +61,14 @@ New code imports the new paths.
 
 ## Audio (`reelkit/audio/sfx.py`, `reelkit/audio/voicebuild.py`; rules: `.claude/skills/make-reel/sound.md`)
 - `sfx.get(name, gen=, dur=)`: library (assets/sfx, 502 sounds incl. `retro_*` pyfxr game sounds) → shared ElevenLabs cache (assets/sfx/generated, 76 imported from earlier reels) → generate once. `sfx.Track(__file__)` = a reel's SFX bus with cut/wt/add/bed/whooshes/write.
+- `python reelkit/audio/align_words.py reels/<name>`: word timings (voice.json) without Whisper: PocketSphinx forced alignment, for machines that can't download the Whisper model (`pip install pocketsphinx`).
 - `voicebuild.build(__file__, NARR, split=, pause=)`: the narration builder (cached clips, offline check with VOICE_OFFLINE=1). Templates: reelkit/templates/voice.py + sounds.py; reference reel: reels/foodcoma.
 
 ## Sets (`reelkit/sets/`, gallery: sets/gallery.html)
 
 - Playground: `swings(E, parent)` in `reelkit/props/swings.js` returns a double swing frame with a ground-centre pivot.
+- `timessquare.js` → `makeTimesSquare(E, {ads})`: Times Square from surveyed building footprints (`timessquare_data.js`), `night()` / `day()`, joke billboards, `POLE`; `makeBarricades` for the pens (timessquare).
+- `reelkit/props/nyeball.js` → `makeNYEBall(E, {r})`: crystal New Year ball with `cold` / `warm` morphs. `reelkit/chars/crowd.js` → `makeCrowd`: instanced winter crowd, hundreds of people (timessquare).
 - `trees.js` → `makeTree(E, {preset: oak|pine|bush|dead|autumn|birch, seed, height, style: 'roblox'|'real'})` (ez-tree based; moved from lib/ 2026-11-26).
 Check any set or prop on its own: `reelkit/set_preview.sh <set> [out.png] [call=night look=night fn=makeX 'opts={...}']` → 2x2 sheet (front, 3/4, top, eye level with a scale character) in ~3 s, written to `reelkit/sets/previews/<set>.png`. Read it after every set edit. Interactive: `node reelkit/serve.mjs` then `localhost:8002/reelkit/player.html?set=<set>&call=night&look=night` (orbit, Copy camera).
 - bedroom.js, classroom.js, coast.js, highway.js, living_room.js, room.js, shops.js, suburb_night.js, terrain.js, splat.js, props.js — the original kit

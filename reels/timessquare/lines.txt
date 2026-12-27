@@ -10,7 +10,7 @@ rule|There's no bathroom. And nobody leaves until it drops.
 coffee|At noon, you had a large Dunkin' iced coffee.
 cold|By seven, it's freezing. The ball shrivels up and climbs back up the pole.
 logic|Wait. It's never dropping in this fucking cold.
-climb|So you, a certified problem solver, climb the pole with a hair dryer.
+climb|Easy fix. You climb the pole with a hair dryer.
 drop|Seven-oh-four. It relaxes. It drops. All of New York's voice gets deeper.
 olive|A million people run for one bathroom. It's in the Olive Garden. Seven hundred dollars a head.
 jersey|Wait. It only dropped in New York. In New Jersey, it's still 2026.

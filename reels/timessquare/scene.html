@@ -16,9 +16,11 @@
       import {makeTimesSquare, makeBarricades} from '/reelkit/sets/timessquare.js';
       import {makeNYEBall} from '/reelkit/props/nyeball.js';
       import {makeCrowd} from '/reelkit/chars/crowd.js';
-      import {nyeGlasses, partyHat, beanie, earmuffs} from '/reelkit/chars/holiday_wear.js';
+      import {textPanel} from '/reelkit/sets/station.js';
+      import {makeParticles} from '/reelkit/look/particles.js';
+      import {partyHat, beanie, earmuffs} from '/reelkit/chars/holiday_wear.js';
 
-      const HI = /^(TIMES|DIAPER|BALLSACK|SEAM|SHAPE|OHIO|DOUG|HUH|BATHROOM|DROPS|COFFEE|SHRIVELS|COLD|DRYER|RELAXES|DEEPER|GARDEN|HUNDRED|2026|JERSEY|PEE|LOMBARDI|SIX|DOOR|NEXT|FUCKING|FUCK)$/i;
+      const HI = /^(EASY|TIMES|DIAPER|BALLSACK|SEAM|SHAPE|OHIO|DOUG|HUH|BATHROOM|DROPS|COFFEE|SHRIVELS|COLD|DRYER|RELAXES|DEEPER|GARDEN|HUNDRED|2026|JERSEY|PEE|LOMBARDI|SIX|DOOR|NEXT|FUCKING|FUCK)$/i;
       const E = await createReel({story: 'timessquare', look: 'night', seed: 1231, camfx: {whip: 0.2}, captions: {style: 'caps', hi: HI, enabled: !location.search.includes('nocap')}, post: {bloom: [0.22, 0.4, 0.92], dof: {aperture: 0.0004, maxblur: 0.003}}});
       const {THREE, scene, V, cam, fr, put, face, box, rbox, mesh, M, hp, OV} = E, {walk, idle, point, cheer} = E;
       const SK = makeShotKit(E), {sub, wordT, sm} = SK;
@@ -92,6 +94,239 @@
         box(0.2, 0.3, 0.08, dk, DRYER, 0, -0.75, 0.12);
         E.transient(E.handmade(DRYER, 'hair dryer'));
       }
+      // ---------- the other places, all at x = 3000 (each is one transient group, shown by the shot that needs it)
+      const QX = 3000;
+      const place = () => {
+        const g = new THREE.Group();
+        g.position.x = QX;
+        scene.add(g);
+        E.transient(g);
+        return g;
+      };
+      const floor = (g, c, w = 600, d = 600, z = 0) => {
+        const m = mesh(new THREE.PlaneGeometry(w, d), M(c, {roughness: 0.75}), g, 0, 0, z, false);
+        m.rotation.x = -PI / 2;
+        return m;
+      };
+      const glowPanel = (g, c, w, h, x, y, z, k = 1) => mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({color: new THREE.Color(c).multiplyScalar(k * 0.62)}), g, x, y, z, false);
+      const nightAt = (sky = 0x0a0d1c, i = 1.1) => {
+        E.mood('night');
+        scene.background = new THREE.Color(sky);
+        scene.fog.color.setHex(sky);
+        scene.fog.near = 200;
+        scene.fog.far = 1500;
+        E.hemi.color.setHex(0xc8ccff);
+        E.hemi.groundColor.setHex(0x6a5a5a);
+        E.hemi.intensity = i;
+        E.sun.color.setHex(0xfff0e0);
+        E.sun.intensity = 1.5 * i;
+      };
+
+      // 1. the Olive Garden front
+      const OG = place();
+      {
+        floor(OG, 0x54565c);
+        box(74, 40, 3, M(0xb79a72, {roughness: 0.95}), OG, 0, 20, -13.5);
+        for (let i = 0; i < 9; i++) for (let j = 0; j < 5; j++) if (E.hash(i * 7 + j * 3) < 0.5) box(7.4, 3.2, 0.3, M([0xa98a62, 0xc7ab82, 0x9d8058][(i + j) % 3], {roughness: 1}), OG, -32 + i * 8, 2 + j * 3.7, -11.9); // stone patches
+        for (const s of [-1, 1]) {
+          glowPanel(OG, 0xffd79a, 13, 9, s * 17, 6.6, -11.6, 0.95);
+          for (const k of [-1, 0, 1]) box(0.4, 9, 0.4, M(0x4a3524), OG, s * 17 + k * 6.4, 6.6, -11.4);
+          const aw = box(15.5, 0.3, 5, M(0x3f5a2c), OG, s * 17, 12.4, -9.6);
+          aw.rotation.x = 0.45;
+        }
+        glowPanel(OG, 0xffe6b8, 8.4, 10, 0, 5, -11.6, 1.05);
+        for (const k of [-1, 0, 1]) box(0.5, 10.4, 0.5, M(0x4a3524), OG, k * 4.3, 5.2, -11.3);
+        textPanel(E, OG, ['Olive Garden'], {w: 30, h: 7, x: 0, y: 17.6, z: -11.5, bg: '#2c3a1c', fg: '#f3ead0', font: 'italic bold 170px Georgia,serif', border: '#c9b27a', glow: 0.72});
+        textPanel(E, OG, ['TONIGHT', '$700', 'A HEAD'], {w: 5.6, h: 7.4, x: 8.6, y: 5.4, z: -9.4, bg: '#1b1b1b', fg: '#ffe14a', font: 'bold 330px "Arial Black"', px: 768, border: '#8a5a2a', glow: 0.8});
+      }
+      // 2. the Hudson from the New Jersey side: water, the Manhattan skyline, the ball on its tower, the state sign
+      const RV = place();
+      const TOWER = {x: 6, y: 92, z: -420};
+      {
+        const w = mesh(new THREE.PlaneGeometry(2400, 480), new THREE.MeshStandardMaterial({color: 0x0c1a30, roughness: 0.25, metalness: 0.6}), RV, 0, -4, -250, false);
+        w.rotation.x = -PI / 2;
+        const win = E.cv(256, 512, (g, W, H) => {
+          g.fillStyle = '#10131f';
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 14; i++) for (let j = 0; j < 30; j++) if (E.hash(i * 3.1 + j * 17.7) < 0.42) {
+            g.fillStyle = ['#ffd79a', '#cfe4ff', '#ffc070'][(i + j) % 3];
+            g.fillRect(i * 18.3 + 3, j * 17 + 4, 11, 9);
+          }
+        });
+        win.wrapS = win.wrapT = THREE.RepeatWrapping;
+        const wm = new THREE.MeshBasicMaterial({map: win, color: 0xb8b8c8});
+        for (let i = 0; i < 84; i++) {
+          const x = -420 + i * 10 + E.hash(i) * 8, mid = Math.exp(-(((x - 60) / 170) ** 2)), h = 24 + E.hash(i * 3) * 46 + mid * 46 * E.hash(i * 5), near = i % 2;
+          if (Math.abs(x - TOWER.x) < 26 && !near) continue;
+          mesh(new THREE.BoxGeometry(11 + E.hash(i * 9) * 9, Math.abs(x - TOWER.x) < 34 ? 24 : h, 12), wm, RV, x, (Math.abs(x - TOWER.x) < 34 ? 24 : h) / 2 - 4, TOWER.z - 10 - near * 22, false);
+        }
+        box(12, 58, 12, M(0x23262d), RV, TOWER.x, 25, TOWER.z);
+        [0x5fb4ff, 0xffd23a, 0xff4f8b, 0x5fb4ff].forEach((c, i) => glowPanel(RV, c, 11, 7.5, TOWER.x, 47 - i * 10, TOWER.z + 6.2, 0.9));   // stacked billboards, as on One Times Square
+        mesh(new THREE.CylinderGeometry(0.6, 0.8, 62, 8), M(0xdfe4ea, {metalness: 0.6}), RV, TOWER.x, 85, TOWER.z);
+        floor(RV, 0x2f3a2c, 400, 60, 22);
+        box(400, 1, 1.4, M(0x8a8d94), RV, 0, 0.5, -8);
+        for (let i = -14; i <= 14; i++) box(0.3, 3.4, 0.3, M(0x8a8d94, {metalness: 0.5}), RV, i * 6, 1.7, -8);
+        box(180, 0.3, 0.3, M(0x8a8d94, {metalness: 0.5}), RV, 0, 3.4, -8);
+      }
+      const NJ = new THREE.Group();
+      RV.add(NJ);
+      NJ.position.set(4.6, 0, -4);
+      for (const s of [-1, 1]) box(0.4, 9, 0.4, M(0x8a8d94, {metalness: 0.6}), NJ, s * 3.6, 4.5, 0);
+      textPanel(E, NJ, ['WELCOME TO', 'NEW JERSEY', "IT'S STILL 2026"], {w: 10.4, h: 6, x: 0, y: 8.2, z: 0.3, bg: '#0d6b3a', fg: '#fff', font: 'bold 170px "Arial Black"', border: '#fff', glow: 0.72});
+      // 3. the Lincoln Tunnel, with the state line across it
+      const TU = place();
+      {
+        const tile = E.cv(512, 512, (g, W) => {
+          g.fillStyle = '#b9b6a6';
+          g.fillRect(0, 0, W, W);
+          for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) {
+            g.fillStyle = `hsl(48,${18 + 10 * E.hash(i + j * 31)}%,${80 + 9 * E.hash(i * 7 + j)}%)`;
+            g.fillRect(i * 32 + 1.5, j * 32 + 1.5, 29, 29);
+          }
+        });
+        tile.wrapS = tile.wrapT = THREE.RepeatWrapping;
+        tile.repeat.set(50, 2);
+        const tm = new THREE.MeshStandardMaterial({map: tile, roughness: 0.35});
+        const road = floor(TU, 0x3b3d42, 30, 500, -190);
+        road.receiveShadow = true;
+        for (const s of [-1, 1]) {
+          const w = mesh(new THREE.PlaneGeometry(500, 15), tm, TU, s * 15, 7.5, -190, false);
+          w.rotation.y = -s * (PI / 2);
+          box(2.4, 1.2, 500, M(0x8d8f94), TU, s * 14, 0.6, -190).castShadow = false;
+          box(0.3, 0.6, 500, M(0x2a6fd0), TU, s * 14.8, 10.5, -190).castShadow = false;
+        }
+        const c = mesh(new THREE.PlaneGeometry(30, 500), M(0xd9d6c8, {roughness: 0.6}), TU, 0, 15, -190, false);
+        c.rotation.x = PI / 2;
+        for (let i = 0; i < 40; i++) for (const s of [-1, 1]) box(1, 0.2, 7, new THREE.MeshBasicMaterial({color: 0xc8bfa0}), TU, s * 8, 14.8, 40 - i * 12).castShadow = false;
+        for (let i = 0; i < 40; i++) box(0.4, 0.04, 6, 0xf2d23a, TU, 0, 0.03, 40 - i * 12).castShadow = false;
+        // walking toward the camera = into New Jersey
+        const r = textPanel(E, TU, ['NEW JERSEY', '2026'], {w: 8.6, h: 3.4, x: -4.7, y: 12.6, glow: 0.72, z: -10, bg: '#0d6b3a', fg: '#fff', font: 'bold 190px "Arial Black"', border: '#fff'});
+        textPanel(E, TU, ['NEW YORK', '2027'], {w: 8.6, h: 3.4, x: 4.7, y: 12.6, glow: 0.72, z: -10, bg: '#0b3f9a', fg: '#fff', font: 'bold 190px "Arial Black"', border: '#fff'});
+      }
+      // 4. the Vince Lombardi rest stop on the New Jersey Turnpike
+      const VL = place();
+      {
+        floor(VL, 0x3a3c41, 700, 700);
+        const wall = M(0xcdbb9d, {roughness: 0.95}), brick = M(0x8a4a38, {roughness: 1});
+        for (const s of [-1, 1]) {
+          box(40, 17, 24, wall, VL, s * 25.5, 8.5, -26);
+          box(40.2, 5, 24.2, brick, VL, s * 25.5, 2.5, -26);
+          for (let i = 0; i < 3; i++) glowPanel(VL, 0xfff0cc, 9, 6.5, s * (12.5 + i * 11.6), 8.6, -13.85, 0.9);
+        }
+        box(11, 6.6, 24, wall, VL, 0, 13.7, -26);
+        const roof = box(96, 3.4, 30, M(0x2f5a46, {roughness: 0.8}), VL, 0, 18.4, -26);
+        roof.castShadow = false;
+        textPanel(E, VL, ['VINCE LOMBARDI', 'SERVICE AREA'], {w: 40, h: 9, x: 0, y: 25.2, z: -14, bg: '#0d6b3a', fg: '#eef5ee', font: 'bold 98px "Arial Black"', border: '#fff', glow: 0.72});
+        textPanel(E, VL, ['RESTROOMS'], {w: 10, h: 2, x: 0, y: 12.3, z: -13.6, bg: '#0b3f9a', fg: '#fff', font: 'bold 190px "Arial Black"', glow: 0.72});
+        // through the open doorway: a tiled room with the hand dryer on its back wall
+        const tl = E.cv(512, 512, (g, W) => {
+          g.fillStyle = '#9fb4b8';
+          g.fillRect(0, 0, W, W);
+          for (let i = 0; i < 12; i++) for (let j = 0; j < 12; j++) {
+            g.fillStyle = `hsl(185,16%,${84 + 8 * E.hash(i * 5 + j * 13)}%)`;
+            g.fillRect(i * 42.7 + 2, j * 42.7 + 2, 38.7, 38.7);
+          }
+        });
+        mesh(new THREE.PlaneGeometry(11, 10.4), new THREE.MeshBasicMaterial({map: tl, color: 0xa8b0b2}), VL, 0, 5.2, -24, false);
+        for (const s of [-1, 1]) (mesh(new THREE.PlaneGeometry(11, 10.4), new THREE.MeshBasicMaterial({map: tl, color: 0x8a9698}), VL, s * 5.45, 5.2, -19, false).rotation.y = -s * (PI / 2));
+        glowPanel(VL, 0xb9c2c4, 11, 11, 0, 0.05, -19).rotation.x = -PI / 2;
+        for (const s of [-1, 1]) box(0.8, 10.6, 1, M(0xd9dde2, {metalness: 0.7, roughness: 0.3}), VL, s * 5.4, 5.3, -13.6);
+        for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { // parking lot lights
+          box(0.5, 22, 0.5, M(0x6a6d74), VL, s * (30 + i * 4), 11, 6 + i * 34);
+          glowPanel(VL, 0xfff2d0, 5, 1, s * (28 + i * 4), 22, 6 + i * 34, 1.3);
+        }
+      }
+      const HD = new THREE.Group(); // the hand dryer
+      VL.add(HD);
+      HD.position.set(1.9, 5.9, -23.4);
+      {
+        const w = M(0xf6f7f9, {roughness: 0.25});
+        rbox(2.3, 2.5, 1.1, w, HD, 0, 0, 0, 0.3);
+        const chrome = M(0xc9ced6, {metalness: 0.9, roughness: 0.2});
+        mesh(new THREE.CylinderGeometry(0.3, 0.36, 0.7, 16), chrome, HD, 0, -1.45, 0.2).rotation.x = -0.35;
+        mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.16, 20), chrome, HD, 0, 0.15, 0.6).rotation.x = PI / 2;
+        E.handmade(HD, 'hand dryer');
+      }
+      const ROPE = makeBarricades(E, [[QX - 5.2, -11, QX - 5.2, 60], [QX + 5.2, -11, QX + 5.2, 60]]);
+
+      // ---------- more cast and props
+      const COP = E.makeChar({skin: E.SKIN.TAN, hair: 'cap', capColor: 0x1b2a4a, shirt: 0x1b2a4a, pants: 0x141d33, sleeves: true, armSkin: false, shoes: 0x111111});
+      box(0.36, 0.42, 0.08, M(0xe2b33c, {metalness: 0.7, roughness: 0.3}), COP.torso, -0.55, 0.45, 0.55);
+      const NEWS = castOption(E, 'girlfriend', {outfit: 'suit', hair: 'bob', hairColor: 0xd9b36a, skin: 'PALE', col: {suit: 0xc8102e, shirt: 0xffffff, pants: 0x22242c}, name: 'reporter'});
+      const MIC = new THREE.Group();
+      scene.add(MIC);
+      mesh(new THREE.CylinderGeometry(0.13, 0.1, 1.3, 12), M(0x18181c), MIC, 0, -0.5, 0);
+      mesh(new THREE.SphereGeometry(0.27, 14, 10), M(0x2c2c33, {roughness: 1}), MIC, 0, 0.3, 0);
+      box(0.6, 0.5, 0.6, 0x0b57d0, MIC, 0, -0.12, 0);
+      textPanel(E, MIC, ['5'], {w: 0.56, h: 0.46, x: 0, y: -0.12, z: 0.32, bg: '#0b57d0', fg: '#fff', font: 'bold 420px "Arial Black"', px: 512});
+      E.transient(E.handmade(MIC, 'microphone'));
+      // large iced coffee: clear cup, coffee, ice, dome lid, orange straw
+      const CUP = new THREE.Group();
+      scene.add(CUP);
+      {
+        const clear = new THREE.MeshStandardMaterial({color: 0xffffff, transparent: true, opacity: 0.25, roughness: 0.1});
+        mesh(new THREE.CylinderGeometry(0.98, 0.74, 3.1, 28), M(0x6b3d20, {roughness: 0.25}), CUP, 0, 1.6, 0);
+        mesh(new THREE.CylinderGeometry(1.06, 0.8, 3.6, 28, 1, true), clear, CUP, 0, 1.8, 0, false);
+        mesh(new THREE.SphereGeometry(1.06, 24, 12, 0, 7, 0, PI / 2), clear, CUP, 0, 3.6, 0, false);
+        mesh(new THREE.TorusGeometry(1.07, 0.08, 8, 28), M(0xf4f4f4), CUP, 0, 3.6, 0).rotation.x = PI / 2;
+        for (let i = 0; i < 8; i++) rbox(0.55, 0.5, 0.5, M(0xcfa582, {roughness: 0.15}), CUP, Math.cos(i * 2.4) * 0.66, 1.2 + (i % 4) * 0.62, Math.sin(i * 2.4) * 0.66, 0.1).rotation.set(i, i * 2, 0);
+        const st = mesh(new THREE.CylinderGeometry(0.12, 0.12, 4.2, 10), M(0xff6a1a), CUP, 0.2, 4.1, 0);
+        st.rotation.z = -0.12;
+        const band = E.cv(1024, 256, (g, W, H) => {
+          g.fillStyle = '#fff';
+          g.fillRect(0, 0, W, H);
+          g.font = '900 130px "Arial Black"';
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          for (const [x, c] of [[W * 0.25, '#ff6a1a'], [W * 0.75, '#e6007a']]) ((g.fillStyle = c), g.fillText('LARGE', x, H / 2));
+        });
+        mesh(new THREE.CylinderGeometry(1.0, 0.9, 1.15, 28, 1, true), new THREE.MeshStandardMaterial({map: band}), CUP, 0, 2.1, 0).rotation.y = -PI / 2 + PI;
+        E.transient(E.handmade(CUP, 'iced coffee'));
+      }
+      const TICKET = new THREE.Group();
+      scene.add(TICKET);
+      textPanel(E, TICKET, ['NOW SERVING: 1', '800,006'], {w: 4.6, h: 2.5, bg: '#fff8e0', glow: 0.8, fg: '#c8102e', font: 'bold 205px "Arial Black"', border: '#c8102e'});
+      E.transient(E.handmade(TICKET, 'ticket'));
+      // snow and fireworks, both pure functions of time
+      const PX = makeParticles(E), SNOW = PX.add('snow', {at: V(0, 16, 0)});
+      const FWN = 420, FW = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 6, 5), new THREE.MeshBasicMaterial({toneMapped: false}), FWN);
+      FW.frustumCulled = false;
+      scene.add(FW);
+      E.transient(FW);
+      for (let i = 0; i < FWN; i++) FW.setColorAt(i, new THREE.Color([0xffd23a, 0xff4fa0, 0x5fe0f0, 0xffffff, 0x8dff7a][Math.floor(i / 60) % 5]));
+      const fireworks = (t, c, R = 46) => {
+        const m = new THREE.Matrix4();
+        for (let i = 0; i < FWN; i++) {
+          const b = Math.floor(i / 60), u = (((t * 0.75 + b * 0.37) % 1.4) + 1.4) % 1.4, cyc = Math.floor(t * 0.75 + b * 0.37), a = i * 2.39996, z = 1 - (2 * ((i % 60) + 0.5)) / 60, q = Math.sqrt(1 - z * z), r = R * 0.5 * (1 - Math.exp(-3.2 * u));
+          const bx = (E.hash(b * 7 + cyc) - 0.5) * R * 3, by = (E.hash(b * 3 + cyc * 5) - 0.3) * R * 1.1, k = Math.max(0, 1 - u / 1.1) * R * 0.016;
+          m.makeScale(k, k, k).setPosition(c.x + bx + Math.cos(a) * q * r, c.y + by + z * r - u * u * R * 0.12, c.z + Math.sin(a) * q * r);
+          FW.setMatrixAt(i, m);
+        }
+        FW.instanceMatrix.needsUpdate = true;
+        FW.visible = true;
+      };
+      const shiver = (c, T, k = 1) => {
+        c.g.position.x += Math.sin(T * 47) * 0.05 * k;
+        c.root.rotation.z = Math.sin(T * 41) * 0.018 * k;
+        c.RA.rotation.set(-1.35, 0, -0.7);
+        c.LA.rotation.set(-1.35, 0, 0.7);
+      };
+      // marching or queueing crowds elsewhere: columns of people, positions from the instance index
+      const march = (T, {x0, z0, cols, gx = 2.9, gz = 3.2, ry = 0, n = 700, v = 0, ...o}) =>
+        CROWD.show(T, {n, bob: v ? 0.32 : 0.06, speed: v ? 9 : 3, ...o, fn: (i, p) => {
+          const c = i % cols, r = Math.floor(i / cols);
+          p.x = x0 + (c - (cols - 1) / 2) * gx + (E.hash(i) - 0.5) * 0.9;
+          p.z = z0 - r * gz * Math.cos(ry) + v * T + (E.hash(i * 3) - 0.5) * 1.1;
+          p.ry = ry + (E.hash(i * 5) - 0.5) * 0.35;
+          return o.keep ? o.keep(p, i) : undefined;
+        }});
+      const LINEBG = place(); // a long dark turnpike shoulder for the queue
+      floor(LINEBG, 0x3a3c41, 400, 500, -120);
+      for (const s of [-1, 1]) for (let i = 0; i < 9; i++) {
+        box(0.5, 20, 0.5, M(0x6a6d74), LINEBG, s * 15, 10, 14 - i * 22);
+        glowPanel(LINEBG, 0xfff2d0, 5, 1, s * 12.6, 20, 14 - i * 22, 1.3);
+        box(0.8, 2.2, 22, M(0xa9acb2), LINEBG, s * 11, 1.1, 14 - i * 22);
+      }
       const near = (T, o = {}) => CROWD.show(T, {bob: 0.1, ...o});
       const shots = {
         hook(lt, f, T) {
@@ -113,8 +348,22 @@
         nobody(lt, f, T) {
           TS.night();
           const c = ball(T);
-          cam(V(TS.POLE.x + 70 - 50 * f, c.y - 50, TS.POLE.z + 270), c, 42);
-          E.subject(BALL.body, 'the ball');
+          const [n, sl] = sub(lt, [wordT('nobody', /^IT$/i, 0.85) - 0.08, wordT('nobody', /^NOBODY$/i, 1.7) - 0.08]);
+          if (n < 2) {
+            if (!n) cam(V(TS.POLE.x + 90 - 50 * sm(lt / 0.8), c.y - 50, TS.POLE.z + 280), c, 40);
+            else cam(V(TS.POLE.x + 10, c.y + 22 - 34 * sm(sl / 0.75), TS.POLE.z + 125), V(TS.POLE.x, c.y + 20 - 34 * sm(sl / 0.75), TS.POLE.z), 40);
+            E.subject(BALL.body, 'the ball');
+          } else {
+            // everybody looks up at it, nobody says a word
+            near(T, {bob: 0, sway: 0.01, lean: -0.1, fn: (i, p) => p.z > -40});
+            [[YOU, -1.9, 'tired'], [DOUG, 2.1, 'shock']].forEach(([c, x, m]) => {
+              put(c, x, -43, PI);
+              face(c, m);
+              c.headPivot.rotation.x = -0.32;
+            });
+            cam(V(0.3, 3.6, -59 + 1.2 * sl), V(0, 5.2, -40), 60);
+            E.subject(YOU, 'you, staring up');
+          }
         },
         pen(lt, f, T) {
           TS.day();
@@ -130,8 +379,8 @@
           E.subject(YOU, 'you in the pen');
         },
         doug(lt, f, T) {
-          TS.night();
-          ball(T);
+          TS.day();
+          ball(T, {glow: 0.55});
           near(T);
           put(DOUG, 0, 0, 0.35);
           DOUG.headPivot.rotation.x = -0.42;
@@ -150,32 +399,272 @@
         climb(lt, f, T) {
           // you, hugging the pole just under the ball, dryer up; the frozen ball fills the top of the frame
           TS.night();
-          const c = ball(T, {cold: 0.75}), y = BY - 88;
+          const c = ball(T, {cold: 0.75}), up = sm((lt - wordT('climb', /^YOU/i, 1) + 0.3) / 0.8), y = BY - 88 - 9 * (1 - up), arm = sm((lt - wordT('climb', /^WITH/i, 1.6)) / 0.3);
           put(YOU, TS.POLE.x - 2.7, TS.POLE.z + 1.1, 0.5, y);
           YOU.RA.rotation.set(-1.5, 0, 0.35);
-          YOU.LA.rotation.set(-2.5, 0, -0.35);
-          YOU.RL.rotation.set(-1.0, 0, 0.35);
-          YOU.LL.rotation.set(-0.35, 0, 0);
+          YOU.LA.rotation.set(-0.5 - 2 * arm, 0, -0.35 - 1.1 * Math.sin(Math.PI * arm) + 0.12 * arm * Math.sin(T * 9));   // swings out, clear of the face
+          YOU.RL.rotation.set(-1.0 + (1 - up) * Math.sin(T * 14) * 0.6, 0, 0.35);
+          YOU.LL.rotation.set(-0.35 - (1 - up) * Math.sin(T * 14) * 0.6, 0, 0);
           YOU.headPivot.rotation.set(-0.3, -0.15, 0);
           face(YOU, 'intense');
           YOU.g.updateMatrixWorld(true);
           DRYER.position.copy(YOU.LA.localToWorld(V(0, -2.75, 0.2)));
-          DRYER.lookAt(V(TS.POLE.x - 6, y + 40, TS.POLE.z + 6));
+          DRYER.lookAt(V(TS.POLE.x - 6 - 26 * (1 - arm), y + 40 * arm - 6, TS.POLE.z + 6));
           DRYER.scale.setScalar(1.35);
+          if (lt < wordT('climb', /^FIX/i, 0.6)) face(YOU, 'grin');
           DRYER.visible = true;
           E.lights({p: V(TS.POLE.x + 6, y + 8, TS.POLE.z + 9), i: 160, c: 0xffc090, d: 40});
           cam(V(TS.POLE.x - 1.2 + 1.5 * f, y + 0.5, TS.POLE.z + 14), V(TS.POLE.x - 1.6, y + 6.4, TS.POLE.z), 62);
           E.subject(YOU, 'you with the hair dryer');
         },
+        news(lt, f, T) {
+          TS.night();
+          const c = ball(T);
+          near(T);
+          put(NEWS, 1.9, 0, -0.1);
+          idle(NEWS, T);
+          face(NEWS, 'grin');
+          NEWS.RA.rotation.set(-1.45, 0, -0.6);
+          NEWS.LA.rotation.set(-0.2, 0, -1.9 - 0.15 * sm(lt / 0.5));
+          NEWS.g.updateMatrixWorld(true);
+          MIC.position.copy(NEWS.RA.localToWorld(V(0.5, -2.2, 0.1)));
+          MIC.position.y -= 0.75;
+          MIC.visible = true;
+          cam(V(-0.3, 3.2, 14.5 - 1.2 * f), V(-0.5, 7.4, -4), 70);
+          OV.news({headline: '"A BOLD NEW SHAPE"', sub: 'Experts decline to comment', channel: 'CHANNEL 5', clock: '2:47', tab: 'LIVE', t: T, lt: lt + 0.2, y: 1420});
+          E.subject(NEWS, 'reporter');
+        },
+        rule(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('rule', /^NOBODY$/i, 1.25) - 0.1]);
+          TS.day();
+          ball(T, {glow: 0.55});
+          if (!n) {
+            cam(V(TS.POLE.x + 26 - 12 * f, 176, TS.POLE.z + 128), V(TS.POLE.x, 212, TS.POLE.z), 54);
+            E.subject(TS.front[4], 'NO RESTROOMS screen');
+          } else {
+            near(T);
+            PEN.visible = true;
+            put(COP, 1.9, 8.6, -0.05);
+            E.crossArms(COP);
+            face(COP, 'angry');
+            put(YOU, -2.3, 3.4, 0.15);
+            face(YOU, 'sad');
+            idle(YOU, T);
+            cam(V(0.3, 6, 24 - 1.2 * sl), V(0.2, 5.6, 0), 56);
+            E.subject(COP, 'cop at the barrier');
+          }
+        },
+        coffee(lt, f, T) {
+          TS.day();
+          ball(T, {glow: 0.55});
+          near(T);
+          put(YOU, -1.3, 0, 0.15);
+          face(YOU, lt < 1.3 ? 'bliss' : 'shock');
+          YOU.RA.rotation.set(-1.45, 0, -0.1);
+          YOU.LA.rotation.set(-1.45, 0, 0.75);
+          YOU.g.updateMatrixWorld(true);
+          CUP.position.set(0.5, 2.3 + Math.sin(T * 3) * 0.05, 2.6);
+          CUP.rotation.y = 0.55;
+          CUP.visible = true;
+          cam(V(0.4, 5.2, 11.5 - 1.5 * f), V(-0.2, 4.9, 0), 58);
+          E.subject(CUP, 'iced coffee');
+        },
+        logic(lt, f, T) {
+          TS.night();
+          ball(T, {cold: 1, drop: -4});
+          near(T);
+          put(YOU, 0, 0, 0.1);
+          const k = lt < 0.7;
+          face(YOU, k ? 'shock' : 'intense');
+          shiver(YOU, T, 1);
+          YOU.RA.rotation.set(-0.3, 0, -0.1);
+          YOU.LA.rotation.set(-0.3, 0, 0.1);
+          YOU.headPivot.rotation.x = k ? -0.3 : 0;
+          SNOW.update(T + 5);
+          fr(YOU, 'close', -0.12, {push: 0.28, f, up: -0.5});
+          E.subject(YOU, 'you');
+        },
+        olive(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('olive', /^SEVEN$/i, 3.1) - 0.1]);
+          nightAt(0x0e1020, 1.15);
+          OG.visible = true;
+          E.lights({p: V(QX, 9, -5), i: 67, c: 0xffd79a, d: 70}, {p: V(QX - 17, 10, -5), i: 32, c: 0xffd79a, d: 50}, {p: V(QX + 17, 10, -5), i: 32, c: 0xffd79a, d: 50});
+          if (!n) {
+            march(T, {x0: QX, z0: -7 + 0, cols: 13, gx: 2.9, gz: -3.0, ry: PI, n: 130, v: 0, bob: 0.5, speed: 12, lean: 0.12, keep: p => (p.z -= 0.6 * Math.sin(T * 3 + p.x), p.z < 30 - lt * 3 || p.z < 24)});
+            cam(V(QX - 9 + 8 * f, 14, 42 - 4 * f), V(QX, 10.5, -12), 60);
+            E.subject(OG, 'Olive Garden');
+          } else {
+            put(YOU, QX + 4.3, -5.2, 0.35);
+            face(YOU, 'shock');
+            YOU.LA.rotation.z = -0.3;
+            cam(V(QX + 6.3, 5.4, 9.5 - 1.2 * sl), V(QX + 6.4, 5.4, -9), 54);
+            E.subject(YOU, 'you at the $700 sign');
+          }
+        },
+        jersey(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('jersey', /^IN$/i, 1.9, 1) - 0.1]);
+          if (!n) {
+            TS.night();
+            ball(T, {warm: 1, drop: 26});
+            near(T);
+            put(YOU, 0, 0, 0.1);
+            face(YOU, 'shock');
+            fr(YOU, 'close', 0.15, {push: 0.25, f: sl / 1.6});
+            E.subject(YOU, 'you');
+          } else {
+            nightAt(0x0b1024);
+            RV.visible = true;
+            BALL.g.position.set(QX + TOWER.x, TOWER.y + 4, TOWER.z);
+            BALL.g.scale.setScalar(0.36);
+            BALL.set(T, {warm: 1});
+            fireworks(T, V(QX + TOWER.x, 120, TOWER.z - 30), 60);
+            put(DOUG, QX - 0.8, 1, PI * 0.86);
+            idle(DOUG, T);
+            cam(V(QX + 3.6 - 1.4 * sl, 5.4, 19), V(QX + 4.4, 9.4, -10), 62);
+            E.subject(NJ, 'New Jersey sign');
+          }
+        },
+        tunnel(lt, f, T) {
+          nightAt(0x4a4840, 0.95);
+          TU.visible = true;
+          E.lights({p: V(QX, 13, 6), i: 42, c: 0xfff0d0, d: 60});
+          march(T, {x0: QX, z0: -14 + lt * 3.2, cols: 9, gz: 3.1, n: 560, keep: p => ((p.z += 0), p.z < -3)});
+          put(YOU, QX - 2.2, -2 + lt * 2.2, 0.05);
+          walk(YOU, T, 0.8, 10);
+          face(YOU, 'intense');
+          put(DOUG, QX + 2.6, -3 + lt * 2.2, -0.05);
+          walk(DOUG, T + 1, 0.8, 10);
+          face(DOUG, 'tired');
+          cam(V(QX + 1 - 2 * f, 7.4, 17), V(QX, 7.8, -20), 62);
+          E.subject(YOU, 'you leading everyone through the tunnel');
+        },
+        vince(lt, f, T) {
+          nightAt(0x0c1022, 1.2);
+          VL.visible = true;
+          E.lights({p: V(QX, 22, -4), i: 112, c: 0xfff0d0, d: 90}, {p: V(QX, 7, -17), i: 32, c: 0xe0f4ff, d: 26});
+          march(T, {x0: QX, z0: -8, cols: 20, gx: 3.3, gz: -3.4, ry: PI, n: 480, bob: 0.4, speed: 10, keep: p => p.z < 66});
+          cam(V(QX - 16 + 12 * f, 30 - 5 * f, 72 - 10 * f), V(QX, 15, -14), 56);
+          E.subject(VL, 'Vince Lombardi rest stop');
+        },
+        line(lt, f, T) {
+          nightAt(0x0c1022, 1.2);
+          LINEBG.visible = true;
+          put(DOUG, QX - 1.4, 20, 0.2);
+          face(DOUG, lt > 1.3 ? 'shock' : 'tired');
+          DOUG.RA.rotation.set(-1.5, 0, -0.1);
+          TICKET.position.set(QX + 0.9, 3.9, 22.6);
+          TICKET.rotation.set(-0.08, -0.05, -0.04 + 0.02 * Math.sin(T * 4));
+          TICKET.scale.setScalar(0.92);
+          TICKET.visible = true;
+          CROWD.show(T, {n: 330, bob: 0.05, speed: 3, fn: (i, p) => ((p.x = QX + ((i % 3) - 1) * 2.8 + E.hash(i)), (p.z = 16 - Math.floor(i / 3) * 3.4), (p.ry = 0.2 * (E.hash(i * 3) - 0.5)), p.z > -140)});
+          cam(V(QX + 0.7, 6.6, 33 - 1.5 * f), V(QX + 0.2, 3.6, 18), 56);
+          E.subject(TICKET, 'ticket 800,006');
+        },
+        hours(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('hours', /^YOU$/i, 0.65) - 0.08, wordT('hours', /^YOU$/i, 2.0, 1) - 0.08]);
+          nightAt(0x0c1022, 1.2);
+          VL.visible = ROPE.visible = true;
+          E.lights({p: V(QX, 9, -19), i: 42, c: 0xe8f8ff, d: 26}, {p: V(QX, 14, 8), i: 32, c: 0xfff0d0, d: 40});
+          if (n < 2) {
+            CROWD.show(T, {n: 36, bob: 0.05, speed: 3, fn: (i, p) => ((p.x = QX + ((i % 3) - 1) * 2.9 + E.hash(i) * 0.6), (p.z = -9 + Math.floor(i / 3) * 3.3), (p.ry = PI), p.z < (n ? -4 : 22))});
+            if (n) {
+              put(YOU, QX - 1.7, 2, PI);
+              YOU.headPivot.rotation.z = 0.12 * Math.sin(T * 6);
+              cam(V(QX + 1.6, 7.4, 12.5 - 1.5 * sl), V(QX + 0.4, 7.2, -14), 56);
+            } else {
+              cam(V(QX, 15, 36), V(QX, 7, -8), 52);
+              E.clockOV('11:58', lt - 0.05, {y: 420});
+            }
+            E.subject(n ? YOU : VL, n ? 'you near the door' : 'the door', {occl: 0.8});
+          } else {
+            cam(V(QX + 1.5, 6.2, -12 - 3.4 * sm(sl / 1.3)), V(QX + 1.8, 5.9, -24), 46);
+            E.subject(HD, 'hand dryer');
+          }
+        },
+        front(lt, f, T) {
+          nightAt(0x0c1022, 1.2);
+          VL.visible = ROPE.visible = true;
+          E.lights({p: V(QX, 10, -4), i: 42, c: 0xfff0d0, d: 40}, {p: V(QX, 8, -19), i: 35, c: 0xe8f8ff, d: 26});
+          put(YOU, QX, -8.5, 0.0);
+          face(YOU, 'grin');
+          YOU.root.position.y = Math.abs(Math.sin(T * 13)) * 0.25; // the dance
+          YOU.RL.rotation.z = -0.12;
+          YOU.LL.rotation.z = 0.12;
+          fr(YOU, 'full', 0.05, {push: 0.2, f, dy: 1.5, fov: 60});
+          E.clockOV('11:59', lt - 0.1, {y: 400});
+          E.subject(YOU, 'you, next in line');
+        },
+        count(lt, f, T) {
+          const tk = wordT('count', /^TEN$/i, 1.6) - 0.05;
+          nightAt(0x0b1024);
+          RV.visible = true;
+          const k = sm((lt - tk + 0.5) / 1.6);
+          BALL.g.position.set(QX + TOWER.x, TOWER.y + 24 - 16 * k, TOWER.z);
+          BALL.g.scale.setScalar(0.62);
+          BALL.set(T, {warm: 0.4 + 0.6 * k, swing: Math.sin(T * 3) * 0.06});
+          NJ.visible = false;
+          CROWD.show(T, {n: 60, bob: 0.1, fn: (i, p) => ((p.x = QX + ((i % 12) - 5.5) * 2.9 + E.hash(i)), (p.z = 6 - Math.floor(i / 12) * 2.6), (p.ry = PI), true)});
+          cam(V(QX + 2, 9 + 1.5 * f, 26), V(QX + 5, 27, -80), 46 - 8 * f);
+          for (const [w, s] of [[/^TEN$/i, '10'], [/^NINE$/i, '9'], [/^EIGHT$/i, '8']]) {
+            const at = wordT('count', w, tk + {10: 0, 9: 0.35, 8: 0.7}[s]), end = at + (s === '8' ? 1.2 : 0.35);
+            if (lt >= at && lt < end) E.sc(540, 330, E.popS(lt - at, 0.15), 1, () => E.txt(s, 540, 330, 300, '#ffd23a'));
+          }
+          E.subject(BALL.body, 'the ball across the river');
+        },
+        end(lt, f, T) {
+          const [n, sl] = sub(lt, [wordT('end', /^HAPPY$/i, 1.8) - 0.1]);
+          nightAt(0x0c1022, 1.25);
+          LINEBG.visible = true;
+          fireworks(T, V(QX, 60, -110), 60);
+          E.lights({p: V(QX - 6, 10, 6), i: 45, c: 0xffe0c0, d: 40});
+          CROWD.show(T, {n: 330, bob: n ? 0.9 : 0.05, speed: n ? 11 : 3, fn: (i, p) => ((p.x = QX + ((i % 5) - 2) * 3 + E.hash(i)), (p.z = -11 - Math.floor(i / 5) * 3.2), (p.ry = 0.3 * (E.hash(i * 3) - 0.5)), true)});
+          put(YOU, QX, -5, 0);
+          face(YOU, 'bliss');
+          const k = sm(lt / 1.3);
+          YOU.diaper.scale.set(1 + 0.22 * k, 1 + 0.3 * k, 1 + 0.45 * k); // it is filling up
+          YOU.diaper.position.y = -0.75 * k;
+          YOU.LL.rotation.z = 0.0 - 0.16 * k;
+          YOU.RL.rotation.z = 0.16 * k;
+          YOU.headPivot.rotation.x = -0.18;
+          if (n) {
+            put(DOUG, QX - 4.8, -6, 0.3);
+            face(DOUG, 'shock');
+            DOUG.headPivot.rotation.set(0.25, 0.7, 0);
+            cheer(YOU, T * 0.5);
+            YOU.root.position.y = 0;
+          }
+          if (!n) fr(YOU, 'full', 0.06, {push: 0.22, f: sl / 1.7, dy: 0.4});
+          else cam(V(QX - 1.6, 3.4, 10 + 2 * sl), V(QX - 1.6, 9.2, -12), 68);
+          E.subject(YOU, 'you, relieved');
+        },
         drop(lt, f, T) {
           TS.night();
-          const k = sm((lt - 0.4) / 1.3), c = ball(T, {cold: 1 - k, warm: k, drop: 18 * k});
+          const [n, sl] = sub(lt, [wordT('drop', /^ALL$/i, 1.7) - 0.08]);
+          if (n) {
+            ball(T, {warm: 1, drop: 18});
+            near(T);
+            put(DOUG, 0, 0, 0.1);
+            face(DOUG, sl < 0.95 ? 'shout' : 'shock');
+            DOUG.root.position.y = -0.35 * sm(sl / 1.2); // he sinks with his voice
+            DOUG.headPivot.rotation.x = 0.16 * sm(sl / 1.2);
+            fr(DOUG, 'close', -0.12, {push: 0.25, f: sl / 1.5});
+            E.subject(DOUG, 'Doug, an octave lower');
+            return;
+          }
+          const k = sm((lt - 0.45) / 0.95), c = ball(T, {cold: 1 - k, warm: k, drop: 18 * k});
           cam(V(TS.POLE.x - 30, c.y - 30, TS.POLE.z + 280), c.clone().add(V(0, -8, 0)), 44);
           E.subject(BALL.body, 'relaxed ball');
         }
       };
-      for (const l of E.timing.lines) shots[l.shot] ??= shots.hook; // not built yet
-      await E.run(shots, {});
+      await E.run(shots, {
+        reset() {
+          BALL.g.scale.setScalar(1);
+          DRYER.scale.setScalar(1);
+          NJ.visible = true;
+          YOU.diaper.scale.setScalar(1);
+          YOU.diaper.position.set(0, 0, 0);
+        }
+      });
     </script>
   </body>
 </html>
