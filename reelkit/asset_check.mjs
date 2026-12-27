@@ -5,7 +5,7 @@
 //   node reelkit/asset_check.mjs <name> [--strict]          or: <scene.html> <story_dir>
 //
 // For every thing the narration names:
-//   BUILT   the scene has its own code for it (an identifier with that word), the catalog has models for it, and none
+//   BUILT   the scene makes its own mesh or group for it (declared with that word), the catalog has models, and none
 //           is used  -> use a catalog model, or keep yours and say so: E.handmade(obj, 'pizza') + look at prop_preview
 //   UNUSED  the catalog has models, the scene shows none and builds none (maybe the shot does not need it)
 // A hand-built prop registered with E.handmade(obj, '<word>') counts as a decision, not a miss. --strict: exit 1 on BUILT.
@@ -62,20 +62,27 @@ const scene = read(sceneP),
   mods = [...scene.matchAll(/from\s+'(\/reelkit\/(?:sets|props)\/[\w\-]+\.js)'/g)].map(m => m[1].slice(1)),
   modSrc = mods.map(m => (fs.existsSync(path.resolve(ROOT, m)) ? read(m) : '')).join('\n'),
   ids = new Set(list.map(e => e.id)),
-  used = [...new Set([...(scene + modSrc).matchAll(/['"`]([\w\-]+\/[\w\-]+\/[\w\-. ]+?)['"`]/g)].map(m => m[1]).filter(id => ids.has(id)))],
+  // two segments too: polyfork ids are 'polyfork/<id>', the kenney/quaternius ones have three
+  used = [...new Set([...(scene + modSrc).matchAll(/['"`]([\w-]+(?:\/[\w\-. ]+){1,3})['"`]/g)].map(m => m[1]).filter(id => ids.has(id)))],
   usedTags = new Set(used.flatMap(id => list.find(e => e.id === id).tags)),
   handmade = [...scene.replace(/\/\/.*$/gm, '').matchAll(/E\.handmade\([^)]*?['"`]([^'"`]+)['"`]/g)].map(m => m[1].toLowerCase()),
-  idents = new Map(); // word -> first line number
-scene.split('\n').forEach((l, n) => {
-  for (const id of l
-    .replace(/\/\/.*$/, '')
-    .replace(/(['"`])(?:\\.|(?!\1).)*\1/g, "''")
-    .match(/[A-Za-z_$][\w$]*/g) || [])
-    for (const w of id
+  idents = new Map(); // word -> line where the scene builds something by that name
+// "Built" means the scene declares something by that name AND makes a mesh or an empty group for it. A shot function, a
+// caption regex, an import, a canvas drawing, a sound or a variable holding a loaded model is not a hand-built prop.
+const BUILDS = /\bnew\s+(?:THREE\.)?(?:Mesh|InstancedMesh|Group)\b|\b(?:mesh|box|rbox|cyl|sph|cone)\s*\(|\bE\.group\s*\(/,
+  LOADS = /\bE\.at\s*\(|\bawait\s|\bloadAsset\s*\(|\bmakeChar\s*\(|\bnew\s+(?:THREE\.)?\w*(?:Material|Light|Box3)\b[^;]*;\s*$/,
+  src = scene.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).split('\n');
+src.forEach((l, n) => {
+  for (const d of l.matchAll(/\b(const|let|var|function)\s+([A-Za-z_$][\w$]*)([^;]*;?)/g)) {
+    // only its own statement (or, for a function, its first lines): what comes later belongs to something else
+    const body = d[1] === 'function' ? src.slice(n, n + 4).join('\n') : d[3];
+    if (!BUILDS.test(body) || LOADS.test(body)) continue;
+    const words = d[2]
       .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
       .toLowerCase()
-      .split(/[^a-z]+/))
-      if (w.length >= 3 && !idents.has(w)) idents.set(w, n + 1);
+      .split(/[^a-z]+/);
+    for (const w of words) if (w.length >= 3 && !idents.has(w)) idents.set(w, n + 1);
+  }
 });
 
 const seen = new Set(),

@@ -10,10 +10,11 @@ Read this before building a scene. Read PLAYBOOK + FORMATS before writing a scri
 
 - **Build the premise on an everyday act everyone has done** (sneezing, homework, a birthday wish, siblings, being too
   cold under the blanket). It is the one feature that clearly separates outlier reels from average ones (PLAYBOOK A1).
-  Insider topics (tech, finance, work) did worst for us on the `kids` audience.
+  Insider topics (tech, finance, work) did worst for us on the `kids` audience. For `general`, our own hits came from
+  details one named group recognises as theirs (LEARNINGS).
 - **Pick one audience profile and write for it** ([AUDIENCES.md](AUDIENCES.md)): `kids` (our measured profile:
   school, homework, siblings, pets; mild spooky-fun horror; "would a 9-year-old send it to a friend?") or `general`
-  (16–35, unmeasured: work, rent, dating, group chats; drier and darker). Each profile has its own world, tone and
+  (16–35, our two biggest reels: work, rent, dating, group chats; drier and darker; written for one named group). Each profile has its own world, tone and
   test. Never mix two in one reel.
 - **The first word lands at 0.00 s and the first sentence states the whole premise** (≤ 13 words, done by ~3 s).
   "In this town, every time you sneeze, someone disappears."
@@ -24,7 +25,7 @@ Read this before building a scene. Read PLAYBOOK + FORMATS before writing a scri
 - **Make the premise a visible object** in most shots (frozen words as 3D ice letters, a glowing chest counter).
 - **Escalate, then end on a callback to the opening** so the reel loops.
 - **Verify every real-world fact you say out loud** (prices, dates, names). Unverified numbers become vague or get cut.
-- **Grade it:** `python3 reelkit/insights/grade_script.py reels/<name>/lines.txt`, then score with the PLAYBOOK E rubric.
+- **Check the timing:** `python3 reelkit/insights/grade_script.py reels/<name>/lines.txt` (length and pace, not quality).
   The full procedure from "make a reel" to a finished `lines.txt` is [reelkit/docs/script_lab.md](../reelkit/docs/script_lab.md).
 - If someone else is commissioning the reel, **show them the script and get an OK before making voice or building
   scenes.** Voice and build are the expensive steps; a script change after them costs an hour.
@@ -84,8 +85,8 @@ QA before sending: `reelkit/check.sh <video> reels/<name>` writes `check/report.
 then tile the whole video and look at it:
 `ffmpeg -i X.mp4 -vf "fps=3,scale=96:-1,tile=18x10" -frames:v 1 scan.png`.
 
-Then get a first-time viewer's account: `reelkit/critic.sh <name>` writes `reels/<name>/critic/critic.md`. The rubric
-grades the script and `check.sh` measures the file; neither asks whether the picture shows what the narrator is saying.
+Then get a first-time viewer's account: `reelkit/critic.sh <name>` writes `reels/<name>/critic/critic.md`. `check.sh`
+measures the file; it can't ask whether the picture shows what the narrator is saying, or whether it looks real.
 The critic does, blind (it never sees the script), and its checklist is the owner's own recurring complaints
 (`reelkit/critic/watch.md`). It sees stills, so it can't judge motion, voice or music quality.
 

@@ -18,14 +18,14 @@ Spend more for a steadier answer:
 Every watch appends its token use and result to <story>/critic/runs.jsonl.
 
 What it does:
-  1. pack (script, no tokens): frames at 2 per second tiled into timestamped sheets, the opening frames large, and the
+  1. pack (script, no tokens): frames at 2 per second tiled into timestamped sheets, the opening frames and eight shots large, and the
      narration as a numbered transcript. Shot names, lines.txt and the scene never go into the pack.
   2. watch (one agent, blind): `claude -p` runs in a temp copy of the pack outside the repo and follows watch.md.
      It says what is on screen for every line and whether that shows what the narrator names. No `claude` on PATH, or
      --no-agent: give <story>/critic/pack to a fresh subagent that has not seen the script, save its JSON as
      <story>/critic/watch.json, then run with --report.
   3. report (script): <story>/critic/critic.md = picture-match count, fix list in time order with shot names added
-     back, and whether the final mix has a continuous music bed.
+     back, what looks fake or cheap, and whether the final mix has a continuous music bed.
 The checklist in watch.md comes from the owner's past feedback. The critic sees stills and reads the narration: it
 cannot judge motion, voice or music quality, and it does not predict views.
 No headless Chrome, so no lock.sh needed. CRITIC_MODEL=<model> picks the model for the watch."""
@@ -37,6 +37,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 from timing import cut_times   # reelkit/timing.py: the shared cut rule
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+LOOK_N = 8   # large frames for the "does it look real" part, 4 to a sheet
 COLS, ROWS, TILE_W = 5, 4, 300   # 20 frames a sheet = 10 s at 2 fps; ~1500 px wide so captions stay readable
 TAGS = {'not_shown': 'not on screen', 'unrecognisable': "can't tell what it is", 'too_small': 'too small', 'blocked': 'blocked',
         'cheap_prop': 'prop looks cheap or wrong', 'text_cut': 'text cut off or unreadable', 'face': 'face', 'late': 'shows up late',
@@ -72,6 +73,21 @@ def line_end(lines, i, dur):
     return lines[i + 1]['start'] if i + 1 < len(lines) else dur
 
 
+def look_times(lines, dur, ranges=None, n=LOOK_N):
+    """Up to n moments spread over the video, each in the middle of a shot: the frames the viewer judges for how real they look."""
+    cuts = cut_times(lines) + [dur]
+    mids = [round((a + b) / 2, 1) for a, b in zip(cuts, cuts[1:]) if inside((a + b) / 2, ranges)]
+    if len(mids) <= n:
+        return mids
+    return [mids[round(i * (len(mids) - 1) / (n - 1))] for i in range(n)]
+
+
+def style_of(story):
+    p = os.path.join(story, 'script_notes.md')
+    m = re.search(r'^style:\s*([\w-]+)', open(p).read(), re.M) if os.path.exists(p) else None
+    return m.group(1) if m else ''
+
+
 def make_pack(video, story, out, fps, ranges=None):
     pack = os.path.join(out, 'pack'); shutil.rmtree(pack, ignore_errors=True); os.makedirs(pack)
     timing = json.load(open(os.path.join(story, 'timing.json'))); lines = timing['lines']; dur = duration(video)
@@ -103,18 +119,24 @@ def make_pack(video, story, out, fps, ranges=None):
             for i, t in enumerate(tiles):
                 sheet.paste(t, ((i % COLS) * TILE_W, (i // COLS) * th))
             sheet.save(f'{pack}/sheet_{int(files[s][0]):03d}s.jpg', quality=88)
-        hook = []
-        for t in [t for t in (0.0, 0.5, 1.5, 3.0) if inside(t, ranges)]:
-            p = f'{tmp}/h{t}.jpg'
-            run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', str(t), '-i', video, '-frames:v', '1', '-vf', 'scale=480:-1', '-q:v', '2', p])
-            hook.append(label(Image.open(p).convert('RGB'), f'{t:.1f}s', 30))
-        if hook:
-            row = Image.new('RGB', (480 * len(hook), hook[0].height))
-            for i, h in enumerate(hook):
-                row.paste(h, (480 * i, 0))
-            row.save(f'{pack}/hook.jpg', quality=90)
+        def big_row(times, name):
+            ims = []
+            for t in times:
+                p = f'{tmp}/big.jpg'
+                run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', str(t), '-i', video, '-frames:v', '1', '-vf', 'scale=480:-1', '-q:v', '2', '-update', '1', p])
+                with Image.open(p) as im:
+                    ims.append(label(im.convert('RGB'), f'{t:.1f}s', 30))
+            if ims:
+                row = Image.new('RGB', (480 * len(ims), ims[0].height))
+                for i, h in enumerate(ims):
+                    row.paste(h, (480 * i, 0))
+                row.save(f'{pack}/{name}.jpg', quality=90)
+        big_row([t for t in (0.0, 0.5, 1.5, 3.0) if inside(t, ranges)], 'hook')
+        lt = look_times(lines, dur, ranges)
+        for k in range(0, len(lt), 4):
+            big_row(lt[k:k + 4], f'look_{k // 4 + 1}')
     with open(f'{pack}/transcript.txt', 'w') as f:
-        f.write(f'Video length {dur:.1f} s. Narration, one line each (number, start-end in seconds, words):\n\n')
+        f.write(f'Video length {dur:.1f} s. Intended look: {style_of(story) or "not stated"}. Narration, one line each (number, start-end in seconds, words):\n\n')
         if ranges:
             f.write('(You are shown only part of the video: judge only the lines listed here.)\n\n')
         for i, l in enumerate(lines):
@@ -215,6 +237,11 @@ def report(w, lines, bed, story, out, video, use=None, opts=None):
     minor += [f'- {float(x.get("t") or 0):.1f} s (shot `{shot_at(float(x.get("t") or 0))}`): {x.get("problem", "")}' for x in w.get('frames_minority', [])]
     if minor:
         L += ['', f'## Reported by a minority of the {N} viewers ({len(minor)}; not counted, fix only if it is cheap and you agree)', ''] + minor
+    look = sorted(w.get('look', []), key=lambda x: (-(x.get('votes') or 0), float(x.get('t') or 0)))
+    if look:
+        L += ['', f'## What looks fake or cheap ({len(look)}; judged on the large frames in `pack/look_*.jpg`)', '']
+        L += [f'- **{float(x.get("t") or 0):.1f} s** · shot `{shot_at(float(x.get("t") or 0))}` · {x.get("thing", "?")}{who(x)}: {x.get("why", "")}'
+              + (f' Fix: {x["fix"]}' if x.get('fix') else '') for x in look]
     L += ['', '## The story', '']
     for x in w.get('lost_at', []):
         L.append(f'- Lost the thread at {x.get("t")} s (shot `{shot_at(float(x.get("t") or 0))}`): {x.get("why", "")}')
@@ -249,7 +276,12 @@ def consensus(ws):
     for t, i, x in fr:
         if groups and t - groups[-1][-1][0] <= .6: groups[-1].append((t, i, x))
         else: groups.append([(t, i, x)])
-    out['lines'] = lines; out['frames'] = []; out['frames_minority'] = []
+    out['lines'] = lines; out['frames'] = []; out['frames_minority'] = []; out['look'] = []
+    # all viewers judge the same large frames, so the time says which frame. Every remark is kept; the vote count sorts them
+    for t in sorted({round(float(x.get('t') or 0), 1) for w in ws for x in w.get('look', [])}):
+        per = [[x for x in w.get('look', []) if round(float(x.get('t') or 0), 1) == t] for w in ws]; votes = sum(1 for p in per if p)
+        for p in per:
+            out['look'] += [dict(x, votes=votes) for x in p]
     for g in groups:
         v = len({i for _, i, _ in g})
         (out['frames'] if v * 2 > N else out['frames_minority']).append(dict(g[0][2], votes=v))
@@ -261,6 +293,7 @@ def merge(old, new, ranges):
     seen = {int(x.get('n', 0)) for x in new.get('lines', [])}
     old['lines'] = sorted([x for x in old.get('lines', []) if int(x.get('n', 0)) not in seen] + new.get('lines', []), key=lambda x: int(x.get('n', 0)))
     old['frames'] = [x for x in old.get('frames', []) if not inside(float(x.get('t') or 0), ranges)] + new.get('frames', [])
+    old['look'] = [x for x in old.get('look', []) if not inside(float(x.get('t') or 0), ranges)] + new.get('look', [])
     return old
 
 

@@ -6,6 +6,7 @@ its script, its code or any notes about it, and you must not look for them. Read
 ## What is in this folder
 
 - `hook.jpg` (when present): the frames at 0.0, 0.5, 1.5 and 3.0 seconds, large. Look at this first.
+- `look_*.jpg`: a few moments from across the video, large. Use these to judge how it looks (see "How real it looks").
 - `sheet_*.jpg`: the whole video as frames, 2 per second, in reading order (left to right, top to bottom). Each frame
   has its time in seconds in the corner. Read every sheet, in order.
 - `transcript.txt`: what the narrator says, one numbered line each, with start and end times. This is what a viewer
@@ -42,6 +43,22 @@ A line that names nothing visible (a thought, a joke with no object) is `yes` wh
    Judge this from the transcript.
 9. Stretches where the frames look the same for several seconds while the story is supposed to be moving.
 
+## How real it looks
+
+Look at each large frame in `look_*.jpg` and ask what in it gives it away as cheap computer graphics. Name the thing and
+the reason, for example:
+
+- light: flat with no clear direction, no shadow where the object meets the ground, everything equally bright
+- surfaces: plastic-looking skin, cloth, wood or metal; a texture that is stretched, repeats, or is missing
+- shape: a plain box or cylinder standing in for a real thing; edges too perfect; no wear, dirt or clutter
+- scale and contact: floating, sinking into the floor, wrong size next to a person
+- people: stiff pose, dead eyes, hair or clothes that look like a helmet, the same person copied
+- place: an empty background, a visible edge of the world, repeated buildings
+
+`transcript.txt` says the intended look. If it is `realistic`, compare each frame with a real photo of the same scene. For
+any other look, or if none is stated, the style itself (blocky, pixel, paper) is chosen on purpose: don't report it, report what looks careless within it.
+At most two things per frame, the worst first. A frame that looks good gets no entry.
+
 ## Output
 
 Reply with one JSON object and nothing else (no code fence, no commentary). Times are seconds.
@@ -58,6 +75,9 @@ Reply with one JSON object and nothing else (no code fence, no commentary). Time
     {"t": 12.5, "problem": "a frame-level fault from the list above that is not already covered by a line entry",
      "tag": "blank|blocked|cheap_prop|text_cut|face|other"}
   ],
+  "look": [
+    {"t": 12.5, "thing": "what looks fake", "why": "what gives it away", "fix": "the one change that would help most"}
+  ],
   "lost_at": [{"t": 20.0, "why": "where you stopped following the story, if anywhere"}],
   "drag": [{"from": 30.0, "to": 36.0, "why": "a stretch that looks the same or adds nothing new"}],
   "generic_lines": [{"n": 7, "why": "a line that is vague or could be in any video"}],
@@ -67,5 +87,5 @@ Reply with one JSON object and nothing else (no code fence, no commentary). Time
 }
 
 Include every line of `transcript.txt` in `lines`, in order, keeping its number. If the transcript says you are shown only
-part of the video, fill `first_frame`, `premise_after_3s`, `best_moment` and `ending` with "" or null where you can't know. Leave a list empty when you have nothing real to put in it; do not
+part of the video, fill `first_frame`, `premise_after_3s`, `best_moment` and `ending` with "" or null where you can't know. In `look`, `t` is the time printed in the corner of the large frame. Leave a list empty when you have nothing real to put in it; do not
 invent problems to fill it, and do not soften real ones.

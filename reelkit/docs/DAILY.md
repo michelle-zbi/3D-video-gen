@@ -67,8 +67,8 @@ Follow `reelkit/docs/script_lab.md` in full. In particular:
   3x median and at most 7 days old, as references). Fill the TODOs of every new `library/REFERENCES.md` entry from its
   sheet and transcript before writing premises. (Added 2026-12-19: the harness missed semigenius's tape reel because
   discovery had not run for 7 days and ranked that creator by hidden likes.)
-- Generate and score the 10 premises (script_lab steps 2–3) and paste them, with scores, into `script_notes.md` under
-  `## Premises`. `grade_script.py` warns when that section is missing.
+- Pitch 3–5 different kinds of idea, unscored (script_lab step 2), pick one, and list the others in `script_notes.md`
+  under `## Premises` so the owner can swap. Write one draft, then the cold read (step 4).
 
 - Pick the audience profile (`docs/AUDIENCES.md`) and say why. Change one or two things from the current best reel in
   LEARNINGS, and name them: that is what this reel tests.
@@ -85,8 +85,9 @@ Then `reelkit/loop.sh set <name> script-waiting` and stop. Do not generate voice
 Follow the `make-reel` skill (`.claude/skills/make-reel/SKILL.md`) from its build step: find before you build, voice,
 scene, review sheet, subject check, `reelkit/make_reel2.sh <name>`, `reelkit/check.sh`. One headless-Chrome job at a
 time, through `reelkit/lock.sh`. Render at 1080p. If the `critic` step is enabled, run `reelkit/critic.sh <name> --runs 3`
-(three separate viewers; one viewer's account varies too much between runs to act on) and fix only what most of them
-report.
+(three separate viewers; one viewer's account varies too much between runs to act on). Fix what most of them report and the
+worst of "What looks fake or cheap", re-render, and watch again. Repeat until a round brings no new fault that most viewers
+report and that can be fixed. The match count is noise of a few lines, so never use it to decide whether to go on or stop.
 
 Look at the finished video yourself across its whole length before calling it ready. If it is not good and cannot be
 fixed in this run, say so in the summary and leave the stage as it is. Never hand the owner junk.

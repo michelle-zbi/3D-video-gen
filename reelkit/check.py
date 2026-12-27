@@ -25,7 +25,7 @@ Checks (each gets a number and pass/warn/fail; the score /100 is the weighted su
   black/freeze  ffmpeg blackdetect + held frames (zero motion >= 0.5 s)
   captions    samples mid-word frames, looks for white text with a dark outline in y 900-1450
   file        1080x1920, 30 fps, h264 yuv420p, faststart, size; <name>-preview.mp4 < 30 MB if present
-  occlusion   10 fps scan: FAIL when >= 72% of the frame is flat (no gradient), or >= 90% is one colour after a blur (textured
+  occlusion   10 fps scan, WARN only (dark scenes and full-screen cards look the same as a blocked lens, so look at the frame): when >= 72% of the frame is flat (no gradient), or >= 90% is one colour after a blur (textured
               wall/carpet over the lens), for >= 0.4 s = camera inside/against geometry; WARN >= 65% flat / 85% one colour,
               or fully blocked for only 0.1-0.4 s (something sweeps across the lens)
 After reading the report, an LLM reviewer should Read check/sheet.png, the hook_*.png frames and loop.png.
@@ -409,10 +409,10 @@ def main():
         g = f.mean(-1); e = np.abs(np.diff(g, axis=1))[:-1, :] + np.abs(np.diff(g, axis=0))[:, :-1]
         sb = f.reshape(OH // 4, 4, OW // 4, 4, 3).mean((1, 3))[umask]; u = float((np.sqrt(((sb - np.median(sb, 0)) ** 2).sum(-1)) < 22).mean())
         lum = float(g.mean())
-        # a frame counts as blocked by whichever test is worse, mapped onto the flat scale (uniform .90 -> .72 FAIL, .85 -> .65 WARN)
+        # a frame counts as blocked by whichever test is worse, mapped onto the flat scale (uniform .90 -> .72, .85 -> .65)
         uf = 0 if lum > 200 else (.72 + (u - .90) * 1.4 if u >= .90 else .65 + (u - .85) * 1.4 if u >= .85 else 0)
         flat_f.append(max(float((e[omask] < 3).mean()), uf)); lum_f.append(lum)
-    # FAIL: >= 72% of the frame flat for >= 0.4 s (camera in a mesh / against a body or curtain / prop over the lens; tuned on
+    # Strong: >= 72% of the frame flat for >= 0.4 s (camera in a mesh / against a body or curtain / prop over the lens; tuned on
     # reels/thankful, where every such span was >= 72%). WARN: >= 65% (busy-but-dim inserts such as a sign on wallpaper sit ~60-65%).
     BLOCK, SOFT = 0.72, 0.65
     def spans(th, lo=.4, hi=1e9):
@@ -428,14 +428,24 @@ def main():
     blocked = spans(BLOCK); soft = [x for x in spans(SOFT) if not any(a0 <= x[0] < b0 or x[0] <= a0 < x[1] for a0, b0, _ in blocked)]
     # brief: fully blocked for 0.1-0.4 s (something sweeps across the lens mid-move). Visible as a flash of nothing: WARN, look at it.
     brief = spans(BLOCK, .1, .4)
-    v = FAIL if blocked else WARN if soft or brief else PASS
-    R.add('occlusion', 'Camera inside/against geometry', v, f'{len(blocked)} spans >= {BLOCK:.0%} flat, {len(soft)} spans >= {SOFT:.0%} (each >= 0.4 s), {len(brief)} brief (0.1-0.4 s)',
-          '; '.join([f"camera inside/against geometry at t={a0:.1f}-{b0:.1f}s ({shot_span(a0, b0)}, {m:.0%} flat)" for a0, b0, m in blocked] +
+    # never FAIL: on figuring, dunesday, homeforxmas and deadbulb every blocked span was a dark scene or a flat card on purpose
+    v = WARN if blocked or soft or brief else PASS
+    R.add('occlusion', 'Lens possibly blocked (look at the frames)', v, f'{len(blocked)} spans >= {BLOCK:.0%} flat, {len(soft)} spans >= {SOFT:.0%} (each >= 0.4 s), {len(brief)} brief (0.1-0.4 s)',
+          '; '.join([f"flat frame at t={a0:.1f}-{b0:.1f}s, camera inside geometry or a flat/dark shot on purpose ({shot_span(a0, b0)}, {m:.0%} flat)" for a0, b0, m in blocked] +
                     [f"mostly flat frame at t={a0:.1f}-{b0:.1f}s ({shot_span(a0, b0)}, {m:.0%} flat; look at it)" for a0, b0, m in soft] +
                     [f"lens blocked briefly at t={a0:.1f}-{b0:.1f}s ({shot_span(a0, b0)}, {m:.0%} flat)" for a0, b0, m in brief]) or 'none', 10)
     for a0, b0, m in brief: R.fix(5, f"lens blocked for {b0 - a0:.1f}s at t={a0:.1f}s in '{shot_span(a0, b0)}' -> something sweeps across the camera (pillar, wall, body); move the camera path or the object")
-    for a0, b0, m in blocked: R.fix(9, f"camera inside/against geometry at t={a0:.1f}-{b0:.1f}s in '{shot_span(a0, b0)}' -> move the camera off the mesh / hide the occluder; extract frames at 15 fps and look")
+    for a0, b0, m in blocked: R.fix(5, f"flat frame at t={a0:.1f}-{b0:.1f}s in '{shot_span(a0, b0)}' -> look at it; if a mesh fills the lens, move the camera off it or hide the occluder. A dark scene or full-screen card is fine")
     for a0, b0, m in soft: R.fix(3, f"mostly flat frame at t={a0:.1f}-{b0:.1f}s in '{shot_span(a0, b0)}' -> check for a prop/body over the lens")
+
+    # one labelled frame per span, so the reviewer looks at the picture instead of trusting the number
+    for f in os.listdir(out):
+        if re.fullmatch(r'blocked_[\d.]+s\.jpg', f): os.remove(os.path.join(out, f))
+    looks = []
+    for a0, b0, _ in sorted(blocked + soft + brief)[:12]:
+        p = os.path.join(out, f'blocked_{a0:.1f}s.jpg'); looks.append(p)
+        run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', f'{(a0 + b0) / 2:.2f}', '-i', video, '-frames:v', '1', '-vf', 'scale=540:-1', '-update', '1', p])
+    if looks: R.checks[-1]['detail'] += '; read: ' + ', '.join(looks)
 
     # ---------- captions ----------
     def caption_px(img):

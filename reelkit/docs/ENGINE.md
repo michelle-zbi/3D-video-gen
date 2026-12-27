@@ -211,7 +211,7 @@ overcast light (baked sun is hard to match). Avoid people and cars moving. Keep 
 - `node reelkit/find.mjs <words | "a|b"> [--sheet [out.png]] [-n 12]`: catalog ids + sizes + kit factories for a thing;
   `--sheet` (under `lock.sh`) renders the first n as one numbered picture with a character for scale.
 - `node reelkit/asset_check.mjs <name> [--strict]` (text only, run by review.sh): for each thing the narration names,
-  `BUILT` = the scene has its own code for it, the catalog has models, none is used. Kit factories and
+  `BUILT` = the scene makes its own mesh or group with that name, the catalog has models, none is used. Kit factories and
   `E.handmade(obj, '<word>')` props are not reported.
 - `E.handmade(obj, 'label')` at build time registers a hand-built prop; `reelkit/lock.sh node reelkit/prop_preview.mjs
   <name>` writes `reels/<name>/handmade.png`: each one alone on grey, three-quarter | front | top, with its size.

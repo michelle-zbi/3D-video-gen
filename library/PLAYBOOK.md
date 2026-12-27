@@ -2,7 +2,7 @@
 
 Built 2026-11-23 from `library/features.csv` (90 reels). Rebuild with `python3 reelkit/insights/build_features.py`;
 compare groups with `.venv/bin/python reelkit/insights/feature_stats.py [--with-refs]`.
-Grade a script mechanically with `python3 reelkit/insights/grade_script.py reels/<name>/lines.txt`, then score it with the rubric in section E.
+These rules come from other creators' reels. Where our own results in [LEARNINGS.md](LEARNINGS.md) disagree, LEARNINGS wins.
 The procedure from "make the next reel" to a finished `lines.txt` is in [reelkit/script_lab.md](../reelkit/docs/script_lab.md).
 
 > **Public copy:** the source data behind these numbers (the reference reels `ref1`…`ref23`, `library/refs/`, `library/features.csv`, `discover.csv`, our posting stats) stays in the author's private library; creators are anonymised. The rules stand on their own; the rebuild commands only work with your own data.
@@ -148,7 +148,11 @@ To check a hook, ask: *could a viewer have felt this today?* If not, move the ru
   It raises comments on other creators' reels (rule A6), not reach; on ours it has drawn almost none (A6, six reels).
 - **Escalation reels close on the tag line** (a two-word sarcastic sign-off for creator A). A recurring tag of our own works the same way. Don't copy theirs.
 
-## E. Rubric: score a lines.txt (0–10 per criterion; weight × score, total out of 100)
+## E. What to look for in a script (a reading list, not a score)
+
+Don't add these up. Self-scores did not predict views: `blessyou` scored 92/100 and got under 300, and neither `santacon`
+nor `figuring` has a score. "Universal premise" also undersells a reel written for one named group, which is what both hits were.
+The weights are kept only to show what the table used to be.
 
 | # | criterion | weight | 10 looks like | 0–3 looks like |
 |---|---|---|---|---|
@@ -163,9 +167,7 @@ To check a hook, ask: *could a viewer have felt this today?* If not, move the ru
 | 9 | **Comment driver** | 0.25 | an ambiguous twist or a one-line choice | nothing to argue about |
 | 10 | **Pace fit** | 0.25 | words ÷ 255 wpm lands in the format's length band (table above) | 2× outside it |
 
-A score of 75 or more is ready to make. 60–74 means rewrite the weakest two criteria. Under 60 means change the premise, not the lines.
-
-**Boring-line detector.** Flag a line if any of these is true. `grade_script.py` catches 1 and 2 mechanically (marked `!` and `~`); 3–5 need reading.
+**Boring-line detector.** Flag a line if any of these is true. `grade_script.py` marks likely cases of 1 and 2 (`!` and `~`), but it is only a word count; read all five yourself.
 1. **No picture:** at most 1 concrete noun, no number, no name ("You jump.", "Everything changed.").
 2. **A mundane action with nothing odd in the same line** ("So you go home and lock the door.").
    - It's OK *only* as a setup that the very next line breaks within ~2 s.

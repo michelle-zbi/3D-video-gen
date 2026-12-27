@@ -1,103 +1,83 @@
-# Script lab: from "make the next reel" to a finished lines.txt with no human direction
+# Script lab: from "make the next reel" to a finished lines.txt
 
-This is the procedure Claude follows. It turns [library/PLAYBOOK.md](../../library/PLAYBOOK.md) into a decision.
-Output: `reels/<name>/lines.txt` plus `reels/<name>/script_notes.md`, which records why this script won.
-Budget: ~30–45 min of thinking and writing, before any rendering.
+Output: `reels/<name>/lines.txt` plus `reels/<name>/script_notes.md`. One draft worth reacting to beats three
+scored ones. (Rewritten 2026-12-27. The old version picked by scores: 10 scored premises, 3 full drafts, a 100-point rubric. `santacon` and `figuring`, our two hits, came from a post the owner pasted plus their feedback, with no
+premise or rubric scores in their notes, and `blessyou` scored itself 92/100 and got under 300 views.)
 
-## 0. Load context (5 min)
-- Read `docs/AUDIENCES.md` and fix the audience profile first: it decides the premise world, the tone and the relatability test used in every step below.
-- Read `library/PLAYBOOK.md` (rules, rubric), `library/LEARNINGS.md` (our own results, open experiments), and `library/FORMATS.md` (templates for the chosen format).
-- Look at our latest numbers: `python3 reelkit/insights/ig_stats.py report`.
-  - Run `ig_stats.py pull` first only if the API isn't rate-limited (HTTP 403 code 4 means skip it and use the existing results).
-- Check the open-experiment table in LEARNINGS. If an experiment is queued, the new reel should test *that* knob and change nothing else.
+## 0. Load context
+- `docs/AUDIENCES.md`: fix the audience profile first, and for `general` name the group the reel is for.
+- `library/LEARNINGS.md`: our own results and the open experiments. They outrank `library/PLAYBOOK.md`, which is built
+  from other creators' reels. Pick one or two things to change from the best reel so far; the rest stays.
+- `lines.txt` of our two best reels for that audience, for the voice.
+- The chosen format's section in `library/FORMATS.md`.
 
-## 1. Scan for premises (10 min)
-1. **Fresh outliers among the creators we track.** From `library/discover.csv`, list the rows with outlier ≥ 3 and age ≤ 7 days (run `ig_stats.py discover` first if the API allows it).
-   - For each one, write the *everyday act* under it (wink, bath plug, birthday wish).
-   - That act is what to borrow. Never borrow their rule, story or characters.
-2. **This week's events and memes.** Do 2–3 web searches:
-   - "trending this week" plus the date
-   - game, film or holiday releases this week
-   - the TikTok or Instagram meme of the week
-   - Keep only events a broad audience is *living* (a holiday, a big release, a weather event, a school-calendar moment), and say what everyday act it creates (calling in sick, family dinners, waiting in line).
-   - Verify every fact you will say out loud (names, dates, counts). Unverified numbers become vague ("millions"), or get cut.
-3. **The everyday-act bank:** sleep, alarm, shower and bath, sneeze, hiccups, lying, winking, blinking, birthdays, homework, a crush, siblings, grandparents, neighbours, a phone battery, group chats, being cold or hot, hunger, holidays.
+## 1. Find the idea
+1. **What the owner pasted or said.** A post, a joke, a complaint, a one-line idea. This is where both hits came from,
+   so if there is one, use it and go to 1b. In a chat session with nothing to go on, ask for one or two posts they
+   laughed at this week, and carry on with 2 and 3 meanwhile.
+2. **Fresh outliers among the creators we track.** `library/discover.csv`, outlier ≥ 3 and age ≤ 7 days (run
+   `ig_stats.py discover` first if the API allows it). Write down the *everyday act* under each one (wink, bath plug,
+   birthday wish) and borrow only that. Never borrow their rule, story or characters.
+3. **This week's events and memes**, by web search: things a broad audience is *living* (a holiday, a big release, the
+   weather, the school calendar) and the everyday act each creates. Verify every fact you will say out loud (names,
+   dates, counts). Unverified numbers become vague ("millions"), or get cut.
 
-## 1b. Specifics sheet (`general` audience; before any premise)
-How to search is in the `find-specifics` skill (`.claude/skills/find-specifics/SKILL.md`): meme pages through the Meta
-API, Reddit threads, then news for facts.
-General premises read as vague unless the script is full of things only someone living it would name. Before writing,
-collect 20–30 concrete details for the topic into `script_notes.md`, each tagged with where it came from:
-- **Kinds:** neighbourhoods and streets, the exact drink, the exact outfit and shop, the train line and station, the
-  name everyone there has, prices, times of day, the song, the food, what residents complain about.
-- **Where they come from, best first:**
-  1. Posts and jokes the owner pastes in (take the details, never the wording).
-  2. People posting about it: Reddit threads, TikTok/Instagram comments, X. Open the posts; article summaries lose
-     this layer.
-  3. Local news for the checkable facts (dates, routes, bans, crowd numbers).
-  4. Own memory, marked "unverified" until checked or approved by the owner.
-- News-style web searches return only kind 3. If kinds 1–2 are empty, ask the owner for examples before writing.
+## 1b. Specifics sheet (`general` audience; before the script)
+How to search is in the `find-specifics` skill (`.claude/skills/find-specifics/SKILL.md`).
+- Collect 20–30 concrete details for the topic into `script_notes.md`, each tagged with where it came from: streets, the
+  exact drink, the outfit and shop, the train line, the name everyone there has, prices, times of day, the song, the
+  food, what residents complain about.
+- Best sources first: the owner's paste (take the details, never the wording); people posting about it; the model's own
+  memory, marked "unverified" until the owner approves; local news for checkable facts only.
 - **Use at least 8 named specifics in a 40 s script, at least one in the first sentence.** This is for place/event
-  premises. A micro-annoyance premise (F3b) needs physical specifics instead (the exact object, sound, number, the
-  dumb tool you use) and must not need any place knowledge.
+  premises. A micro-annoyance premise (F3b) needs physical specifics instead (the exact object, sound, number, the dumb
+  tool you use) and must not need any place knowledge.
 
-## 2. Generate 10 premises (5 min)
-Write each as a single hook sentence (≤ 13 words), plus format, plus the loved one, plus the cost or twist. Spread them:
-- 3 escalation chains on a place/event with its specifics (F3, the santacon/figuring kind)
-- 3 escalation chains on a universal micro-annoyance that ends at absurd scale (F3b: tape with no end, one dead bulb
-  killing the strand, a fitted sheet; no background knowledge needed, not even the city)
-- 2 horror or emotional rule stories (PLAYBOOK F1, F2)
-- 1 news hook framed as an everyday act (F4)
-- 1 wild card (a what-if, or a format from a fresh outlier found in step 1)
+## 2. Pitch 3–5 one-line ideas
+Skip this step when the owner supplied the premise.
+- Each pitch is the hook sentence (≤ 13 words), the format, and where it ends up. No scores.
+- They must be different *kinds* of idea (a place/event with its specifics, a universal micro-annoyance that ends at
+  absurd scale, an emotional or horror rule story, a what-if). On 2026-12-19 five scripts in a row came out as the same
+  kind because nobody listed alternatives.
+- Drop a pitch if a viewer with no background can't read the situation from the first frame (`dunesday`), or if nobody
+  can be named who would send it to a friend.
+- In a chat session the owner picks. In an unattended run pick one yourself, say why in one sentence, and keep the
+  others under `## Premises` in `script_notes.md` so the owner can swap.
 
-Paste all 10 with their scores into `script_notes.md` under `## Premises` (grade_script.py warns if it is missing). A
-script written without this step is a skip, not a shortcut: 2026-12-19, five scripts in a row came out as the same kind
-of idea (place + event + stereotypes) because this step was skipped.
+## 3. Write one draft
+- `lines.txt` format: `shot_id|spoken line`, one shot per line. Rule stories 2–3 s per shot, escalation ~1–1.6 s.
+- Use the format's beat template and length band (FORMATS). Know the runner object, the twist, the cost, and which line
+  the ending echoes before you start.
 
-## 3. Score premises and keep 3 (5 min)
-Score only the premise-level rubric criteria:
-- universal (×2): a viewer with no context gets the hook in frame 1
-- hook (×1.5)
-- ingredient stack you *can* build (×1.5)
-- emotional core (×1)
-- scale (×1): by two thirds of the way through, has it gone absurdly beyond where it started (house → town → planet)?
-  A chain that stops at "the local news" scores low here.
+## 4. Read it back once and fix it
+Read it as the person it is written for, then rewrite what fails:
+- Is the whole situation clear from sentence one and frame 1?
+- Does each beat *cause* the next, and does the scale keep growing? A list of unrelated gags is the most common fault.
+- Does every line have something to draw? Could any line be in somebody else's video? Make it specific or cut it.
+- Does the last line pay off the first, in ten words or so, as a picture?
+- Would someone send this to one particular friend?
 
-That's out of 70; drop anything under 47. Break ties toward:
-- (a) the open experiment in LEARNINGS
-- (b) the format our own data likes (long horror or emotional)
-- (c) a premise we can render with existing kit pieces (`reelkit/docs/KIT.md`: sets, cast options, shot helpers)
+`python3 reelkit/insights/grade_script.py reels/<name>/lines.txt` prints length, words per shot and hook length. Use it for
+timing only; it cannot tell a good script from a bad one.
 
-## 4. Write 3 full scripts (15 min)
-- Use the `lines.txt` format: `shot_id|spoken line`, one shot per line.
-  - Rule stories: 2–3 s per shot.
-  - Escalation: ~1.6 s per shot.
-- Fill the beat template for the format (PLAYBOOK C). For every script, name in a comment at the top:
-  - the runner object
-  - the twist
-  - the cost
-  - which line the ending echoes
-- Hit the length band for the format, estimated at 255 wpm (story 95–125 s ≈ 400–530 words; escalation 30–40 s ≈ 130–180 words).
+**Cold read.** Give `lines.txt` (nothing else: no notes, no rules files) to a fresh agent and ask: where would you swipe away,
+which line confuses you on first hearing, which beat isn't caused by the one before it, which lines could be in anyone's video,
+who would you send it to, and what exact wording would you change. No scores. Take the fixes you agree with. (On
+`deadbulb` such a read found the missing step between the street and the moon.) The owner is still the judge.
 
-## 5. Grade every line, then rewrite (10 min)
-1. Run `python3 reelkit/insights/grade_script.py reels/<name>/lines.txt` on each script.
-2. Read the `!` lines (no picture) and the `~` lines (mundane). Then check every line against detector items 3–5 (no consequence, a stock image, explains the picture).
-3. Rewrite or cut each flagged line. Re-run until there are 0 `!` and every `~` is a setup that the next line breaks.
-4. Score the full rubric (10 criteria, out of 100) for each script and write the scores into `script_notes.md`.
-   - Rewrite the two weakest criteria once, then rescore.
+## 5. Show the owner
+Show the full script and planned length, and wait for the OK. When they push back, change what they named and show it
+again; `santacon` took two rejected drafts to get right. Their words go into `script_notes.md` unchanged.
 
-## 6. Pick one and record why (5 min)
-- Pick the highest score. On a tie within 5 points, pick the one that tests the open experiment.
-- Write `reels/<name>/script_notes.md`:
-  - the 10 premises with their premise scores
-  - the 3 scripts' rubric tables
-  - the winner and the one-sentence reason
-  - which experiment knob it tests
-  - the facts verified, with sources
-  - `audience: kids|general` on its own line (the profile from `docs/AUDIENCES.md` the script was written and judged for)
-  - `style: roblox|clay|lowpoly|realistic` on its own line (decides the prop source: only `realistic` reels may use
-    `reelkit/tools/fetch_real.py` scanned/PBR props; everything else keeps the low-poly packs)
-- Then continue with the normal pipeline (the make-reel skill, `.claude/skills/make-reel/SKILL.md`: voice → scene → render → review). Write the caption with step 6b.
+## 6. Notes
+`reels/<name>/script_notes.md` holds:
+- `audience: kids|general` on its own line, and the named group
+- `style: roblox|clay|lowpoly|realistic|…` on its own line (decides the prop source: only `realistic` reels may use
+  `reelkit/tools/fetch_real.py` scanned/PBR props; everything else keeps the low-poly packs)
+- where the idea came from, and the one or two things this reel tests
+- for each detail, where it came from (owner / a source URL / model memory, unverified / made up), and the searches run
+
+Then continue with the make-reel skill (`.claude/skills/make-reel/SKILL.md`: voice → scene → render → review).
 
 ## 6b. Caption (an experiment on every post)
 The caption is a test variable, not boilerplate. Our creator data can't rank captions (discover.csv keeps only the first ~90 characters, and nothing there separates outliers), so we learn it from our own posts.

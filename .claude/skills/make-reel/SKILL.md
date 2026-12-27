@@ -24,7 +24,7 @@ Premise or topic, audience profile (`docs/AUDIENCES.md`: `kids` or `general`; as
 - `reelkit/new_reel.sh <name> day|night` scaffolds `reels/<name>/`.
 - Write `reels/<name>/lines.txt`: one `shot|narration` per line, one shot per clause, 1–2 s each.
   Follow `reelkit/docs/script_lab.md`. Verify real-world facts with a web search.
-- `python3 reelkit/insights/grade_script.py reels/<name>/lines.txt`, then score against PLAYBOOK E.
+- `python3 reelkit/insights/grade_script.py reels/<name>/lines.txt` for length and pace only. One draft, then a cold read; no self-scoring.
 - **Show the full script and planned length to the user and wait for an OK** before voice or scene work.
 
 ### 3. Scene
@@ -38,7 +38,7 @@ Premise or topic, audience profile (`docs/AUDIENCES.md`: `kids` or `general`; as
   story-specific props (custom text, screens, gags), wrap each in `E.handmade(obj, 'label')`, then run
   `reelkit/lock.sh node reelkit/prop_preview.mjs <name>` and read `reels/<name>/handmade.png`: if it doesn't read as the
   label at a glance, replace or rebuild it. `review.sh` prints `BUILT <word>` for anything hand-built that the catalog
-  already has (`reelkit/asset_check.mjs`); fix each or register it as hand-made. Never use Roblox Toolbox / Creator Store models.
+  already has (`reelkit/asset_check.mjs`); swap in the model, or register yours as hand-made. Never use Roblox Toolbox / Creator Store models.
 - After building or editing a set: `reelkit/set_preview.sh <set>` → read the 2×2 sheet.
 - End every shot with `E.subject(obj, 'label')`: the character or prop the line is about (two calls for two things).
   Small hero props get `E.outline(obj)` once at build time.
@@ -57,13 +57,16 @@ Premise or topic, audience profile (`docs/AUDIENCES.md`: `kids` or `general`; as
 ### 5. Render + QA
 - Draft: `reelkit/make_reel2.sh <name> --draft`. Final: `reelkit/make_reel2.sh <name>` (1080p; no `--4k` unless asked).
   Output goes to `$OUTDIR` (default `renders/`). Only the shots that changed re-render (per-shot cache).
-- `reelkit/check.sh <video> reels/<name>` → fix every FAIL in `check/report.md`.
+- `reelkit/check.sh <video> reels/<name>` → fix every FAIL in `check/report.md`, and look at the
+  frames it saved for each "lens possibly blocked" WARN (`check/blocked_*.jpg`; dark scenes and full-screen cards trigger it too).
 - `python3 reelkit/motion_score.py <video> reels/<name>/timing.json` → fix dead windows.
 - Tile the whole video at 3 fps and look at it (command in CRAFT.md §4) before handing it over.
 - Cold watch: `reelkit/critic.sh <name>` (about 2 min, no Chrome). A fresh agent that has never seen the script watches
   the render as stills plus the narration and says, line by line, what is on screen and whether it shows what the
   narrator names. Read `reels/<name>/critic/critic.md`, look at the frames it points to (`critic/pack/sheet_*.jpg`),
-  fix what is real, re-render those shots and re-check just them (`--shots a,b`). It is a list of things to look at, not
+  fix what is real, re-render those shots, and re-check just them (`--shots a,b`). Finish with a full `--runs 3`
+  watch and repeat while it still brings a new, fixable fault that most viewers report. Fix the worst of "What looks fake
+  or cheap" too: that section is about light, surfaces, scale and clutter, not the story. It is a list of things to look at, not
   a score: the match count moves by several lines between runs on the same file. `--runs 3` asks three viewers and puts
   what all of them reported first; those items repeat run to run. Token cost and cheaper settings: README, "What costs
   tokens". Don't run

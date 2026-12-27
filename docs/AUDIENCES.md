@@ -11,7 +11,7 @@ Keep learnings separate per profile. A result measured on one audience is a hypo
 
 ## `kids` (ages ~7–12): our measured profile
 
-This is where all our own posting data comes from: the channel's audience turned out to be mostly young kids.
+Most of our early posting data comes from here. No `kids` reel has passed 10k views; `general` is where the hits are.
 
 - **World:** school, homework, siblings, parents, pets, snow days, Christmas lists, video games.
 - **Memes:** only ones kids really say.
@@ -20,14 +20,13 @@ This is where all our own posting data comes from: the channel's audience turned
 - **Test:** "would a 9-year-old relate to this and send it to a friend?"
 - **Reference reels:** `reels/foodcoma`, `reels/blessyou`, `reels/excuses`, `reels/waffles`.
 
-## `general` (ages ~16–35): new, unmeasured
+## `general` (ages ~16–35): measured on four reels, our best profile
 
-No posting data of our own yet. Everything below is a starting hypothesis; move a line into "measured" only when our
-own results back it.
+Results are under "Measured so far" below. The lines here are still starting hypotheses unless a result backs them.
 
 - **World:** work and bosses, rent and roommates, dating and group chats, commuting, money, gym, sleep debt, family
   holidays as an adult, phones and apps, nostalgia for the 2000s/2010s.
-- **Memes and trends:** current-week ones, checked by web search before writing (script_lab step 1.2). A meme older
+- **Memes and trends:** current-week ones, checked by web search before writing (script_lab step 1). A meme older
   than a few weeks reads as stale to this audience.
 - **Tone:** dry, deadpan, darker turns allowed. Real stakes (a breakup, a layoff, a death) can be played straight.
   Horror can be properly unsettling.
@@ -40,7 +39,7 @@ own results back it.
 - **Open question:** "insider topics did worst" was measured on the kids audience. For this profile, work/money/tech
   premises are allowed when the underlying act is one most adults have done (asking for a day off, splitting a bill).
 - **Test:** "would a 25-year-old send this to a group chat with 'this is literally us'?"
-- **Reference reels:** `reels/ipo`, `reels/chud`, `reels/gta` (older, pre-profile; judge them case by case).
+- **Reference reels:** `reels/santacon`, `reels/figuring`.
 
 ### Style note: absurd escalation chain (studied 2026-12-12)
 
@@ -62,16 +61,24 @@ transcribed into the private `library/refs/semi/`. What the strong ones share:
 - Swearing as rhythm is part of the engine and fine to use. Their catchphrase, premises and gags are theirs: never
   borrow those.
 
-### Measured so far (one reel; a hint, not a rule)
+### Measured so far (four reels; hints, not rules; numbers and dates in `library/LEARNINGS.md`)
 
-`santacon` (2026-12-12) is the only `general` reel posted. It reached about 70x the account's median views in a day,
-almost entirely through shares, and it was not written for "ages 16–35": it was written for people who live in or
-near Murray Hill and know a Long Island Kyle. So within `general`, **name the group** in the brief: the people who
-would recognise themselves or their neighbours, small enough that you can list their drink, their train line and their
-rent. `general` sets the tone and the limits; the named group sets the content.
+| reel | views | what it was |
+|---|---|---|
+| `santacon` | 150k at 69 h | event day, Murray Hill vs Long Island details |
+| `figuring` | 112k at 21 h | no event, West Village / Murray Hill details; 56.9% watched |
+| `dunesday` | 2.3k at 30 h | same recipe, but the hook needed fandom knowledge and opened dark and static |
+| `homeforxmas` | 2.2k at 5 h | suburban family, 2D pixel look; 57.6% watched, 0 shares |
+
+The two hits spread through shares, and neither was written for "ages 16–35": they were written for people who live in or
+near Murray Hill and know a Long Island Kyle, or the girl whose dad pays the West Village rent. So within `general`,
+**name the group** in the brief: the people who would recognise themselves or their neighbours, small enough that you
+can list their drink, their train line and their rent. `general` sets the tone and the limits; the named group sets the
+content. The *situation* in the hook still has to be readable by anyone (`dunesday` wasn't).
 A reel with no nameable group is written for nobody.
 
-Groups used so far: NYC twenty- and thirty-somethings (`reels/santacon/script_notes.md`).
+Groups used so far: NYC twenty- and thirty-somethings (`santacon`, `figuring`), film fans (`dunesday`), adult children
+home for the holidays (`homeforxmas`).
 
 ## Adding a profile
 
