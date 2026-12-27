@@ -169,6 +169,12 @@ Demo + contact sheet: `reelkit/look/camera_moves_demo.html` (`?move=<name>`, `?f
 ## Story-specific (stays in the reel's scene, not harvested)
 - creatures and one-off gag props, unless a second reel wants them
 
+## Realistic renderer (`reelkit/real/`, README there)
+- Any reel scene, path-traced in Blender instead of drawn by three.js: `reelkit/real/real.sh <name> --at 3,6`. Blocky cast comes
+  out as real-looking toys; `people.py` adds realistic humans (stills only so far). First used: reels/coffeechat look test.
+- sets/cafe.js: `makeCafe(E, {table, tableR, seatX})` brick cafe with window light, counter, two-top table (`seats`, `top`), and
+  `makeTakeawayCup(E, {name, h})` paper cup with a handwritten name. Works in both renderers.
+
 ## Realistic sets (style: realistic reels only; metres, PBR/scanned props)
 - real_dining.js — `await makeRealDining(E, {mood, seats, food, kitchen, x, z, wallpaper, wainscot, cloth})` (2026-11-25, harvested from
   experiments/kitchen_test/real.html, the approved look; first used by reels/lastslice). A full dining room (5.6 × 4.6 × 2.7 m, all four

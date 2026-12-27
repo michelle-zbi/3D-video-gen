@@ -75,3 +75,6 @@ reels/*/feedback.txt
 # resume stats snapshot (own account numbers, keep local)
 library/resume_stats.md
 .DS_Store
+
+# Blender as a Python module (reelkit/real/README.md)
+.venv-blender/

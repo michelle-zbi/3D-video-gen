@@ -11,6 +11,14 @@ The older model packs (Kenney, Quaternius) are listed in `assets/LICENSES.md`.
 | three.js | ^0.187 | renderer; addons `ShaderPass` (grade pass), `LUTCubeLoader` (optional LUT), `GLTFLoader` + `AnimationMixer` (mocap) | MIT | https://github.com/mrdoob/three.js |
 | n8ao | ^2.1 | optional AO (`post.n8ao`), unchanged | ISC (package.json) | https://github.com/N8python/n8ao |
 | postprocessing (pmndrs) | dep of n8ao | only through n8ao; **not** used for the new grade pass (its own `EffectComposer` does not mix with three's composer that the engine uses, and a `ShaderPass` does the job) | Zlib | https://github.com/pmndrs/postprocessing |
+| @fontsource/permanent-marker | ^6 | barista handwriting on cups (`sets/cafe.js`) | Apache-2.0 | https://fontsource.org/fonts/permanent-marker |
+
+## Realistic renderer (Python, `.venv-blender/`, see `reelkit/real/README.md`)
+
+| name | version | used for | licence | url |
+|---|---|---|---|---|
+| bpy (Blender) | 5.3.1 | path tracing with Cycles | GPL; covers the program, not the pictures it renders | https://pypi.org/project/bpy/ |
+| MakeHuman base mesh, shape targets, rig (inside `anny` 0.6.2) | | realistic people | **CC0 1.0** (`anny/data/mpfb2/LICENSE.md`) | https://pypi.org/project/anny/ |
 
 MIT / ISC / Zlib cover using the code in any project, commercial included. The videos we publish are output, not copies
 of the code, so there is nothing to attribute in the videos.
