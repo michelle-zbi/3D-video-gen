@@ -393,7 +393,7 @@
         cold(lt, f, T) {
           TS.night();
           const k = sm((lt - 0.6) / 1.2), c = ball(T, {cold: k, drop: -8 * k});
-          cam(V(TS.POLE.x + 30, c.y - 30, TS.POLE.z + 250), c.clone().add(V(0, 10, 0)), 40);
+          cam(V(TS.POLE.x + 30 - 50 * k * f, c.y - 30, TS.POLE.z + 250 - 75 * f), c.clone().add(V(0, 10 - 6 * f, 0)), 40);
           E.subject(BALL.body, 'shrivelled ball');
         },
         climb(lt, f, T) {
@@ -464,7 +464,7 @@
           YOU.LA.rotation.set(-1.45, 0, 0.75);
           YOU.g.updateMatrixWorld(true);
           CUP.position.set(0.5, 2.3 + Math.sin(T * 3) * 0.05, 2.6);
-          CUP.rotation.y = 0.55;
+          CUP.rotation.y = 0.06;
           CUP.visible = true;
           cam(V(0.4, 5.2, 11.5 - 1.5 * f), V(-0.2, 4.9, 0), 58);
           E.subject(CUP, 'iced coffee');
@@ -490,7 +490,7 @@
           OG.visible = true;
           E.lights({p: V(QX, 9, -5), i: 67, c: 0xffd79a, d: 70}, {p: V(QX - 17, 10, -5), i: 32, c: 0xffd79a, d: 50}, {p: V(QX + 17, 10, -5), i: 32, c: 0xffd79a, d: 50});
           if (!n) {
-            march(T, {x0: QX, z0: -7 + 0, cols: 13, gx: 2.9, gz: -3.0, ry: PI, n: 130, v: 0, bob: 0.5, speed: 12, lean: 0.12, keep: p => (p.z -= 0.6 * Math.sin(T * 3 + p.x), p.z < 30 - lt * 3 || p.z < 24)});
+            march(T, {x0: QX, z0: -7 + 0, cols: 13, gx: 2.9, gz: 3.0, ry: PI, n: 156, v: 0, bob: 0.5, speed: 12, lean: 0.12, keep: p => (p.z -= 0.6 * Math.sin(T * 3 + p.x), p.z < 30 - lt * 3 || p.z < 24)});
             cam(V(QX - 9 + 8 * f, 14, 42 - 4 * f), V(QX, 10.5, -12), 60);
             E.subject(OG, 'Olive Garden');
           } else {
@@ -542,8 +542,8 @@
           nightAt(0x0c1022, 1.2);
           VL.visible = true;
           E.lights({p: V(QX, 22, -4), i: 112, c: 0xfff0d0, d: 90}, {p: V(QX, 7, -17), i: 32, c: 0xe0f4ff, d: 26});
-          march(T, {x0: QX, z0: -8, cols: 20, gx: 3.3, gz: -3.4, ry: PI, n: 480, bob: 0.4, speed: 10, keep: p => p.z < 66});
-          cam(V(QX - 16 + 12 * f, 30 - 5 * f, 72 - 10 * f), V(QX, 15, -14), 56);
+          march(T, {x0: QX, z0: -8, cols: 20, gx: 3.3, gz: 3.4, ry: PI, n: 480, bob: 0.4, speed: 10, keep: p => p.z < 32});
+          cam(V(QX - 12 + 10 * f, 17 - 2 * f, 52 - 8 * f), V(QX, 12.5, -14), 60);
           E.subject(VL, 'Vince Lombardi rest stop');
         },
         line(lt, f, T) {
@@ -604,7 +604,7 @@
           BALL.set(T, {warm: 0.4 + 0.6 * k, swing: Math.sin(T * 3) * 0.06});
           NJ.visible = false;
           CROWD.show(T, {n: 60, bob: 0.1, fn: (i, p) => ((p.x = QX + ((i % 12) - 5.5) * 2.9 + E.hash(i)), (p.z = 6 - Math.floor(i / 12) * 2.6), (p.ry = PI), true)});
-          cam(V(QX + 2, 9 + 1.5 * f, 26), V(QX + 5, 27, -80), 46 - 8 * f);
+          cam(V(QX + 2, 9 + 1.5 * f, 26 - 8 * f), V(QX + 3, 25, -80), 44 - 13 * f);
           for (const [w, s] of [[/^TEN$/i, '10'], [/^NINE$/i, '9'], [/^EIGHT$/i, '8']]) {
             const at = wordT('count', w, tk + {10: 0, 9: 0.35, 8: 0.7}[s]), end = at + (s === '8' ? 1.2 : 0.35);
             if (lt >= at && lt < end) E.sc(540, 330, E.popS(lt - at, 0.15), 1, () => E.txt(s, 540, 330, 300, '#ffd23a'));
@@ -634,7 +634,7 @@
             YOU.root.position.y = 0;
           }
           if (!n) fr(YOU, 'full', 0.06, {push: 0.22, f: sl / 1.7, dy: 0.4});
-          else cam(V(QX - 1.6, 3.4, 10 + 2 * sl), V(QX - 1.6, 9.2, -12), 68);
+          else cam(V(QX - 1.3, 3, 5.9 - 0.6 * sl), V(QX - 1.3, 6.6, -12), 66);
           E.subject(YOU, 'you, relieved');
         },
         drop(lt, f, T) {

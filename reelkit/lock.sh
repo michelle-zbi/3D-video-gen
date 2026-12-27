@@ -51,7 +51,7 @@ lock_run() {
       : > "$flag"; lock_kill_tree "$job" TERM; sleep 20; lock_kill_tree "$job" KILL ) &
     local dog=$!
     wait "$job" || rc=$?
-    lock_kill_tree "$dog"; wait "$dog" 2>/dev/null
+    lock_kill_tree "$dog"; wait "$dog" 2>/dev/null || true   # 143 here would stop a set -e caller
     trap - INT TERM
     if [ -e "$flag" ]; then
       rm -f "$flag"; rc=124
