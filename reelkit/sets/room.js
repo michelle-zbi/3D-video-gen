@@ -99,6 +99,6 @@ export function windowOn(E, parent, x, y, z, ry = 0, w = 6, h = 5.4, map = night
     [0.2, h, 0, 0],
     [w, 0.2, 0, 0]
   ])
-    rbox(a, b, 0.3, tr, g, c, d, 0.05, 0.04);
+    rbox(a, b, b > a ? 0.312 : 0.3, tr, g, c, d, 0.05, 0.04); // uprights a hair deeper: faces in the same plane render black in Blender
   return g;
 }
