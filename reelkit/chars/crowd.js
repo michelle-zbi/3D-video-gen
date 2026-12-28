@@ -2,6 +2,8 @@
 //   const CROWD = makeCrowd(E, {count: 2500, hats: .5});      // hats = share with a beanie, party hat or 2027 top hat
 //   CROWD.layout((i, rnd) => ({x, z, ry, s}));                // or null to hide instance i
 //   CROWD.show(T, {n, bob, turn, sway, dx, dz, lean, fn});    // a pure function of T; fn(i, p, T) may edit {x, y, z, ry}
+//   makeCrowd(E, {count: 400, cast: [c1, c2, ...]});            // dress, pose and add hair to a dozen makeChar() people first:
+//       every crowd member is then a copy of one of them, with real hair and clothes. For the Blender look and near crowds.
 // (chars/santa.js has the SantaCon version of the same idea.)
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const COATS = [0x23262e, 0x6b2430, 0x2f4a6e, 0x6e5f4a, 0x39523f, 0x7a4a9a, 0xb9472f, 0xc9c4b8, 0x1b1d22, 0x3f7f8c, 0x4b3a63, 0x50555f];
@@ -29,12 +31,46 @@ function figure(THREE, coat, skin, hair, hat) {
   if (hat === 'top') g.push(P(new THREE.CylinderGeometry(1.2, 1.2, 0.12, 14), 0, 5.8, 0, hair === 0x111111 ? 0xc4127a : 0x2a3fb0), P(new THREE.CylinderGeometry(0.78, 0.72, 1.25, 14), 0, 6.4, 0, hair === 0x111111 ? 0xc4127a : 0x2a3fb0), P(new THREE.CylinderGeometry(0.8, 0.8, 0.3, 14), 0, 6.02, 0, 0xffd23a));
   return mergeGeometries(g);
 }
-export function makeCrowd(E, {count = 2000, seed = 5, hats = 0.55, variants = 26} = {}) {
+// One posed character as a single geometry with a material per group, so it can be instanced. Hides the original.
+function bake(THREE, c) {
+  c.g.position.set(0, 0, 0);
+  c.g.rotation.set(0, 0, 0);
+  c.g.scale.setScalar(1);
+  c.g.updateMatrixWorld(true);
+  const byMat = new Map(), v = new THREE.Vector3();
+  c.g.traverseVisible(o => {
+    if (!o.isMesh) return;
+    const src = o.geometry, mats = [o.material].flat(), n = (src.index || src.attributes.position).count;
+    const flip = o.matrixWorld.determinant() < 0, nm = new THREE.Matrix3().getNormalMatrix(o.matrixWorld);
+    for (const {start, count, materialIndex} of Array.isArray(o.material) ? src.groups : [{start: 0, count: n, materialIndex: 0}]) {
+      const m = mats[materialIndex];
+      if (!m || !m.visible) continue;
+      if (!byMat.has(m)) byMat.set(m, {position: [], normal: [], uv: []});
+      const out = byMat.get(m), end = Math.min(n, start + count);
+      for (let i = start; i < end; i++) {
+        const t = flip ? i - (i % 3) + (2 - (i % 3)) : i, k = src.index ? src.index.getX(t) : t;
+        o.getVertexPosition(k, v).applyMatrix4(o.matrixWorld);
+        out.position.push(v.x, v.y, v.z);
+        v.fromBufferAttribute(src.attributes.normal, k).applyMatrix3(nm).normalize();
+        out.normal.push(v.x, v.y, v.z);
+        out.uv.push(src.attributes.uv ? src.attributes.uv.getX(k) : 0, src.attributes.uv ? src.attributes.uv.getY(k) : 0);
+      }
+    }
+  });
+  const g = new THREE.BufferGeometry(), all = [...byMat.values()];
+  for (const [k, n] of [['position', 3], ['normal', 3], ['uv', 2]]) g.setAttribute(k, new THREE.BufferAttribute(Float32Array.from(all.flatMap(a => a[k])), n));
+  let at = 0;
+  all.forEach((a, i) => (g.addGroup(at, a.position.length / 3, i), (at += a.position.length / 3)));
+  c.g.visible = false;
+  return [g, [...byMat.keys()]];
+}
+export function makeCrowd(E, {count = 2000, seed = 5, hats = 0.55, variants = 26, cast = null} = {}) {
+  if (cast) variants = cast.length;
   const {THREE, scene} = E;
   const gen = s => () => ((s = (s * 16807) % 2147483647) / 2147483647), rnd = gen(seed), pick = a => a[Math.floor(rnd() * a.length)];
   const mat = new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.85}), per = Math.ceil(count / variants), ims = [];
   for (let v = 0; v < variants; v++) {
-    const im = new THREE.InstancedMesh(figure(THREE, COATS[v % COATS.length], SKINS[v % 4], pick(HAIR), rnd() < hats ? ['beanie', 'party', 'top', 'beanie'][Math.floor(rnd() * 4)] : null), mat, per);
+    const im = cast ? new THREE.InstancedMesh(...bake(THREE, cast[v]), per) : new THREE.InstancedMesh(figure(THREE, COATS[v % COATS.length], SKINS[v % 4], pick(HAIR), rnd() < hats ? ['beanie', 'party', 'top', 'beanie'][Math.floor(rnd() * 4)] : null), mat, per);
     im.frustumCulled = im.castShadow = im.receiveShadow = false;
     im.name = 'crowd:people';
     scene.add(im);

@@ -118,7 +118,32 @@
       const GY = makeGym(E, {x: 560});
       const CL = makeClassroom(E, {x: 660, board: [['AI SAFETY', '#1a3a8a'], [' 101', '#c4281c']]});
       const BR = await makeBedroom(E, {x: 760, clock: '2:47'});
-      const CROWD = makeCrowd(E, {count: 620, hats: 0.25});
+      // a dozen dressed people, copied into the crowd at the ceremony; half of them have an arm or both arms up
+      const FOLK = [
+        [SKIN.TAN, 'bob', 0x3a2114, 'hoodie', {hoodie: 0x8a2f3a}],
+        [SKIN.PALE, 'short', 0x6a4526, 'cardigan', {cardigan: 0x3d5a80, shirt: 0xf4f0e8}],
+        [SKIN.BRN, 'curly', 0x15100d, 'hoodie', {hoodie: 0xd9a441}],
+        [SKIN.PALE, 'ponytail', 0xb5833f, 'cardigan', {cardigan: 0xc46a7a, shirt: 0xf4f0e8}],
+        [SKIN.YEL, 'wavy', 0x23160f, 'hoodie', {hoodie: 0x3f6b4f}],
+        [SKIN.TAN, 'slick', 0x15100d, 'suit', {jacket: 0x4a4f5c, tie: 0x2f6fe0}],
+        [SKIN.PALE, 'long_wavy', 0x8a3c1c, 'hoodie', {hoodie: 0x6a5a9a}],
+        [SKIN.BRN, 'bun', 0x17100c, 'cardigan', {cardigan: 0xd8c8a8, shirt: 0x7a2f3a}],
+        [SKIN.PALE, 'swept', 0xc9a05a, 'hoodie', {hoodie: 0x2b2f3a}],
+        [SKIN.TAN, 'curly', 0x4a2c18, 'cardigan', {cardigan: 0x4f8a8b, shirt: 0xf4f0e8}],
+        [SKIN.YEL, 'buzz', 0x2a1a10, 'hoodie', {hoodie: 0xe0e0dc}],
+        [SKIN.BRN, 'afro', 0x15100d, 'hoodie', {hoodie: 0xb8452f}]
+      ].map(([skin, hair, color, outfit, o], i) => {
+        const pants = [0x2b3550, 0x4a4038, 0x3a3a48][i % 3],
+          c = E.makeChar({skin, hair: hair === 'short' ? 'short' : 'none', hairColor: color, shirt: 0xf4f0e8, pants, sleeves: true});
+        if (hair !== 'short') D.addHair(c, hair, color);
+        D.addOutfit(c, outfit, {pants, ...o});
+        if (i % 4 === 0) c.RA.rotation.z = 3.0;
+        if (i % 4 === 2) (c.RA.rotation.z = 2.95), (c.LA.rotation.z = -2.95);
+        if (i % 4 === 3) c.LA.rotation.z = -3.0;
+        E.face(c, i % 2 ? 'grin' : 'smile');
+        return c;
+      });
+      const CROWD = makeCrowd(E, {count: 420, cast: FOLK});
       const real = (m, k) => ((m.userData.real = k), m);
       for (const s of [CL.CLASS, BR.BEDR]) s.traverse(o => o.isMesh && !Array.isArray(o.material) && o.material.type === 'MeshStandardMaterial' && !o.material.userData.real && !o.material.map && (o.material.userData.real = 'paint'));
 
@@ -446,9 +471,9 @@
       };
       const people2 = (T, o) => {
         CROWD.layout((i, r) => {
-          const row = Math.floor(i / 26),
-            x = (i % 26) - 12.5;
-          return {x: CA.X + x * 3.1 + r() * 1.2, z: -8 + row * 3.4 + r() * 1.2, ry: Math.PI + (r() - 0.5) * 0.5, s: 0.94 + r() * 0.12};
+          const row = Math.floor(i / 20),
+            x = (i % 20) - 10;
+          return {x: CA.X + x * 4.1 + (row % 2) * 2 + r() * 0.8, z: -8 + row * 3.6 + r() * 0.8, ry: Math.PI + (r() - 0.5) * 0.5, s: 0.94 + r() * 0.12};
         });
         CROWD.show(T, {bob: 0.35, sway: 0.07, ...o});
       };
@@ -835,7 +860,7 @@
         },
         saved(lt, f, T) {
           inCore(0, '');
-          E.real = {...DC.realCore, areas: [...DC.realCore.areas, {p: [DC.CX - 4, 13, 16], to: [DC.CX, 4, 3], w: 4, h: 4, c: 0xffe9c4, i: 26}]};
+          E.real = {...DC.realCore, areas: [...DC.realCore.areas, {p: [DC.CX - 4, 13, 16], to: [DC.CX, 4, 3], w: 4, h: 4, c: 0xffe9c4, i: 55}]};
           const t2 = wordT('saved', /^BY$/i) - 0.06;
           put(YOU, DC.CX, 3, 0);
           face(YOU, lt < t2 ? 'grin' : 'smile');
@@ -850,7 +875,7 @@
             DC.PLUG.position.copy(YOU.RA.localToWorld(V(0, -2.75, 0)));
             DC.PLUG.scale.setScalar(1.25);
             const a = L(-0.45, 0.35, lt / t2);
-            cam(V(DC.CX + Math.sin(a) * 11.5, 2.6, 3 + Math.cos(a) * 11.5), V(DC.CX + 0.2, 5.4, 3), 52);
+            cam(V(DC.CX + Math.sin(a) * 11.5, 2.6, 3 + Math.cos(a) * 11.5), V(DC.CX + 0.2, 4.5, 3), 54);
             E.subject([YOU, DC.PLUG], 'you, hero');
           } else {
             E.FX.sub(lt - t2);
