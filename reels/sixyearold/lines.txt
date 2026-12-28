@@ -1,0 +1,19 @@
+# audience: general | group: NYC finance people and the parents they become | format: 2nd-person escalation chain
+# approved by the owner 2026-12-28 ("the finance six year old is good"); this is a tighter cut of that text, cuts listed in script_notes.md
+# runner: the coffee chat that's apple juice | fake logic: dads can't leave until the cake | ending flips line 1
+hook|Your six-year-old can't come to dinner. He has a fucking coffee chat.
+juice|It's apple juice. He's wearing the vest.
+behind|On the Upper East Side, recruiting starts in preschool. Oliver signed at three.
+party|Saturday, there's a birthday party at a trampoline park. He asks for the guest list. The dads.
+sticky|He works the ball pit. His handshake is firm. It's also sticky.
+logic|Wait. No dad can leave until the cake.
+solver|Easy fix. You hide the fucking cake.
+hours|Four hours. No cake. Nine managing directors in grip socks.
+pitch|He pitches them from the top of the slide. Slide one is the slide.
+merge|By five o'clock, he's merged two lemonade stands and laid off his sister.
+offer|Goldman offers him the summer of 2041. He asks for a juice box and equity.
+office|By Monday, he has a corner office and a booster seat.
+rent|By March, he owns the trampoline park, the preschool and your building.
+shoes|He raises your rent. He can't tie his fucking shoes.
+stop|You go up to see him. He has a hard stop at seven-thirty. It's bedtime.
+end|You ask if he can come to dinner. He can do a coffee chat. You bring the apple juice.

@@ -1,0 +1,101 @@
+{
+ "total": 41.91,
+ "lines": [
+  {
+   "shot": "hook",
+   "text": "Your six-year-old can't come to dinner. He has a fucking coffee chat.",
+   "start": 0.018,
+   "end": 2.235
+  },
+  {
+   "shot": "juice",
+   "text": "It's apple juice. He's wearing the vest.",
+   "start": 2.341,
+   "end": 3.71
+  },
+  {
+   "shot": "behind",
+   "text": "On the Upper East Side, recruiting starts in preschool. Oliver signed at three.",
+   "start": 3.851,
+   "end": 6.611
+  },
+  {
+   "shot": "party",
+   "text": "Saturday, there's a birthday party at a trampoline park. He asks for the guest list. The dads.",
+   "start": 6.716,
+   "end": 10.144
+  },
+  {
+   "shot": "sticky",
+   "text": "He works the ball pit. His handshake is firm. It's also sticky.",
+   "start": 10.267,
+   "end": 12.61
+  },
+  {
+   "shot": "logic",
+   "text": "Wait. No dad can leave until the cake.",
+   "start": 12.75,
+   "end": 14.265
+  },
+  {
+   "shot": "solver",
+   "text": "Easy fix. You hide the fucking cake.",
+   "start": 14.37,
+   "end": 16.578
+  },
+  {
+   "shot": "hours",
+   "text": "Four hours. No cake. Nine managing directors in grip socks.",
+   "start": 16.754,
+   "end": 19.416
+  },
+  {
+   "shot": "pitch",
+   "text": "He pitches them from the top of the slide. Slide one is the slide.",
+   "start": 19.556,
+   "end": 21.976
+  },
+  {
+   "shot": "merge",
+   "text": "By five o'clock, he's merged two lemonade stands and laid off his sister.",
+   "start": 22.134,
+   "end": 24.658
+  },
+  {
+   "shot": "offer",
+   "text": "Goldman offers him the summer of 2041. He asks for a juice box and equity.",
+   "start": 24.799,
+   "end": 28.04
+  },
+  {
+   "shot": "office",
+   "text": "By Monday, he has a corner office and a booster seat.",
+   "start": 28.181,
+   "end": 30.061
+  },
+  {
+   "shot": "rent",
+   "text": "By March, he owns the trampoline park, the preschool and your building.",
+   "start": 30.166,
+   "end": 32.701
+  },
+  {
+   "shot": "shoes",
+   "text": "He raises your rent. He can't tie his fucking shoes.",
+   "start": 32.823,
+   "end": 34.824
+  },
+  {
+   "shot": "stop",
+   "text": "You go up to see him. He has a hard stop at seven-thirty. It's bedtime.",
+   "start": 35.017,
+   "end": 37.691
+  },
+  {
+   "shot": "end",
+   "text": "You ask if he can come to dinner. He can do a coffee chat. You bring the apple juice.",
+   "start": 37.902,
+   "end": 40.99
+  }
+ ]
+}

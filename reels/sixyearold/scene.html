@@ -1,0 +1,1289 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+  </head>
+  <body>
+    <script type="importmap">
+      {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/", "three/examples/jsm/": "/node_modules/three/examples/jsm/", "n8ao": "/node_modules/n8ao/dist/N8AO.js", "postprocessing": "/node_modules/postprocessing/build/index.js"}}
+    </script>
+    <script type="module">
+      // sixyearold: "Your six-year-old can't come to dinner. He has a fucking coffee chat." (audience: general)
+      // Look: the usual blocky cast with fabric textures (hires), photographed room light (HDRI) and ambient occlusion.
+      // Sets, left to right in world x: STREET -400, HOME 0, SCHOOL 200, PARK 400, OFFICE 700.
+      import {createReel} from '/reelkit/engine.js';
+      import {makeShotKit} from '/reelkit/shots.js';
+      import {castOption} from '/reelkit/cast.js';
+      import {room, windowOn, nightWinTex, dayWinTex} from '/reelkit/sets/room.js';
+      import {partyHat} from '/reelkit/chars/holiday_wear.js';
+      import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
+
+      const HI = /^(EASY|SIX-YEAR-OLD|FUCKING|COFFEE|APPLE|VEST|PRESCHOOL|THREE|DADS|FIRM|STICKY|CAKE|HIDE|FOUR|NINE|SOCKS|SLIDE|MERGED|SISTER|GOLDMAN|2041|EQUITY|CORNER|BOOSTER|OWNS|RENT|SHOES|SEVEN-THIRTY|BEDTIME|JUICE)$/i;
+      const E = await createReel({
+        story: 'sixyearold', look: 'day', seed: 606, hires: true, camfx: {whip: 0.2}, grade: 'neutral', vignette: 0.32, grain: {amount: 0.02, size: 1.5},
+        captions: {style: 'caps', hi: HI, enabled: !location.search.includes('nocap')},
+        post: {env: 0.55, bloom: [0.08, 0.35, 0.97], dof: {aperture: 0.0012, maxblur: 0.005}, n8ao: {aoRadius: 1.6, intensity: 2.6, distanceFalloff: 1}}
+      });
+      const {THREE, scene, V, cam, fr, put, face, box, rbox, mesh, M, cv, hash, D, PM} = E, {walk, idle, point, cheer, crossArms, run} = E;
+      const SK = makeShotKit(E), {sub, wordT, sm} = SK;
+      SK.scriptCaptions(HI, {});
+      const PI = Math.PI, at = (s, re, d, n) => wordT(s, re, d, n) - 0.08;
+
+      // ---------- photographed light instead of the grey studio box
+      {
+        const pm = new THREE.PMREMGenerator(E.renderer), ld = new RGBELoader();
+        const hdr = async n => {
+          const t = await ld.loadAsync('/assets/hdri/' + n + '.hdr');
+          t.mapping = THREE.EquirectangularReflectionMapping;
+          return pm.fromEquirectangular(t).texture;
+        };
+        E.envs = {room: await hdr('hotel_room'), sky: await hdr('kloofendal_48d_partly_cloudy_puresky'), studio: await hdr('studio_small_08')};
+      }
+      const light = ({env = 'room', e = 0.55, sun = 2.2, sunC = 0xfff0dc, hemi = 0.55, up = 0xfff6ea, dn = 0x8a7460, bg = 'day', x = -26, y = 46, z = 34} = {}) => {
+        E.mood('indoorday');
+        scene.environment = E.envs[env];
+        scene.environmentIntensity = e;
+        E.sun.color.setHex(sunC);
+        E.sun.intensity = sun;
+        E.hemi.intensity = hemi;
+        E.hemi.color.setHex(up);
+        E.hemi.groundColor.setHex(dn);
+        scene.background = E.SKY[bg];
+        scene.fog.near = 400;
+        scene.fog.far = 1500;
+        sunDir.set(x, y, z);
+      };
+      const sunDir = V(-26, 46, 34);
+
+      // ---------- small helpers
+      const hide = o => (o.parent || scene.add(o), E.transient(o));
+      const G = (p = scene, x = 0, y = 0, z = 0) => E.group(p, x, y, z);
+      const cyl = (r1, r2, h, m, p, x, y, z, seg = 24) => mesh(new THREE.CylinderGeometry(r1, r2, h, seg), m.isMaterial ? m : M(m), p, x, y, z);
+      const metal = M(0xc9ced6, {metalness: 0.85, roughness: 0.28}), white = M(0xf7f5ef, {roughness: 0.7}), wood = PM('wood_floor', 0xb98a5a, {repeat: [0.5, 0.5]});
+      // a printed panel that takes the room's light
+      const sign = (p, w, h, draw, x = 0, y = 0, z = 0, ry = 0, px = 512) => {
+        const m = mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({map: cv(px, Math.round((px * h) / w), draw), color: 0xb4b4b4, reflectivity: 0}), p, x, y, z, false);
+        m.rotation.y = ry;
+        return m;
+      };
+      const rows = (ls, {bg = '#fff', fg = '#111', font = '900 {}px "Arial Black",Arial', border, pad = 0.9} = {}) => (g, W, H) => {
+        g.fillStyle = bg;
+        g.fillRect(0, 0, W, H);
+        if (border) ((g.strokeStyle = border), (g.lineWidth = W * 0.02), g.strokeRect(W * 0.02, W * 0.02, W * 0.96, H - W * 0.04));
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        const lh = (H * 0.86) / ls.length;
+        ls.forEach((l, i) => {
+          const [t, c] = Array.isArray(l) ? l : [l, fg];
+          let s = lh * 0.86;
+          g.font = font.replace('{}', s);
+          const tw = g.measureText(t).width;
+          if (tw > W * pad) g.font = font.replace('{}', (s *= (W * pad) / tw));
+          g.fillStyle = c;
+          g.fillText(t, W / 2, H * 0.07 + lh * (i + 0.53));
+        });
+      };
+      const CRAYON = '700 {}px "Comic Sans MS","Comic Neue","Chalkboard","Archivo Black",cursive';
+      // kit room with smooth painted walls instead of the bare-plaster texture
+      const painted = (e, x, o) => {
+        const g = room(e, x, o), m = M(o.wall, {roughness: 0.92});
+        g.children.forEach(c => c.geometry.type === 'BoxGeometry' && c.geometry.parameters.height === o.h && (c.material = m));
+        return g;
+      };
+      const load = async (p, id, o, x, y, z, ry = 0) => E.at(p, id, o, x, y, z, ry);
+
+      const bear = (p, h, x, y, z, ry = 0) => {
+        const g = G(p, x, y, z), k = h / 3.1, a = M(0xa9713d, {roughness: 1}), b = M(0xe2bd8c, {roughness: 1}), k1 = M(0x1b1512, {roughness: 0.3});
+        const s = (r, m, X, Y, Z, sx = 1, sy = 1, sz = 1) => mesh(new THREE.SphereGeometry(r, 24, 18), m, g, X, Y, Z).scale.set(sx, sy, sz);
+        s(0.85, a, 0, 0.85, 0, 1, 1.02, 0.9);
+        s(0.55, b, 0, 0.85, 0.36, 1, 1.1, 0.8);
+        s(0.7, a, 0, 2.1, 0.05, 1.08, 0.95, 0.95);
+        s(0.32, b, 0, 1.95, 0.58, 1.1, 0.85, 0.8);
+        s(0.1, k1, 0, 2.07, 0.86, 1.3, 0.9, 0.8);
+        for (const q of [-1, 1]) (s(0.27, a, q * 0.55, 2.68, 0, 1, 1, 0.6), s(0.16, b, q * 0.55, 2.68, 0.11, 1, 1, 0.5), s(0.08, k1, q * 0.27, 2.25, 0.66), s(0.3, a, q * 0.85, 1.15, 0.3, 0.9, 1.5, 0.9), s(0.36, a, q * 0.55, 0.32, 0.75, 0.95, 0.95, 1.5), s(0.22, b, q * 0.55, 0.32, 1.22, 1, 1, 0.4));
+        g.scale.setScalar(k);
+        g.rotation.y = ry;
+        return g;
+      };
+
+      // ---------- cast
+      const kid = (o, head = 1.22) => {
+        const c = castOption(E, 'kid', o);
+        c.headPivot.scale.setScalar(head);
+        return c;
+      };
+      const KID = kid({skin: 'YEL', hair: 'swept', hairColor: 0x3a2214, outfit: 'fleecevest', col: {vest: 0x4a5566, shirt: 0xa9c8ef, pants: 0xb79c6c, zip: 0xe8ebef}, shoes: [0xe8433a, 'sneaker'], scale: 0.62, name: 'your six-year-old'});
+      const YOU = castOption(E, 'boyfriend', {outfit: 'hoodie', col: {hoodie: 0x2f6fe0, pants: 0x2b3550, strings: 0xffffff}, name: 'you'});
+      const OLI = kid({skin: 'PALE', hair: 'curly', hairColor: 0xc9a05a, outfit: 'suit', col: {suit: 0x23304e, jacket: 0x23304e, shirt: 0xffffff, tie: 0xc8102e, pants: 0x23304e}, shoes: [0x1a1a1a, 'dress'], scale: 0.46, name: 'Oliver'}, 1.36);
+      const SIS = kid({skin: 'YEL', hair: 'ponytail', hairColor: 0x3a2214, outfit: 'dress', col: {dress: 0xf2a0c0, shirt: 0xf2a0c0, pants: 0xf2a0c0}, shoes: [0xffffff, 'sneaker'], scale: 0.7, name: 'his sister'}, 1.15);
+      const TOTS = [
+        ['BRN', 'buzz', 0x161616, 'tshirt', {shirt: 0xf2b21b, pants: 0x3a5aa0}],
+        ['TAN', 'bob', 0x2a1a10, 'dress', {dress: 0x3fae8c, shirt: 0x3fae8c}],
+        ['PALE', 'messy', 0xb5562a, 'tshirt', {shirt: 0xe8433a, pants: 0x2a3550}]
+      ].map(([skin, hair, hairColor, outfit, col], i) => kid({skin, hair, hairColor, outfit, col, scale: 0.56 + i * 0.03, name: 'kid ' + i}, 1.25));
+      const MDS = [
+        ['PALE', 'slick', 0x8c8c8c, 'suit', {suit: 0x2b3446, jacket: 0x2b3446, shirt: 0xffffff, tie: 0x9c1c2c, pants: 0x2b3446}],
+        ['TAN', 'buzz', 0x2a1a10, 'fleecevest', {vest: 0x23262d, shirt: 0xffffff, pants: 0x8a7a5c}],
+        ['BRN', 'buzz', 0x111111, 'suit', {suit: 0x565c66, jacket: 0x565c66, shirt: 0xcfe0f7, tie: 0x1f3768, pants: 0x565c66}],
+        ['PALE', 'swept', 0xc9a05a, 'fleecevest', {vest: 0x8d9299, shirt: 0xb8d0f0, pants: 0x3a4460}],
+        ['YEL', 'slick', 0x1a120c, 'waistcoat', {vest: 0x4a3a30, shirt: 0xffffff, pants: 0x4a3a30}],
+        ['TAN', 'swept', 0x55504c, 'suit', {suit: 0x1c1f27, jacket: 0x1c1f27, shirt: 0xffffff, tie: 0xd8a93a, pants: 0x1c1f27}],
+        ['PALE', 'buzz', 0xb9b4ac, 'fleecevest', {vest: 0x2f4a3c, shirt: 0xffffff, pants: 0x8a7a5c}],
+        ['BRN', 'messy', 0x1a1a1a, 'fleecevest', {vest: 0x39465e, shirt: 0xf6d9d9, pants: 0x2b3040}],
+        ['PALE', 'slick', 0x3a2214, 'suit', {suit: 0x3d4a66, jacket: 0x3d4a66, shirt: 0xffffff, tie: 0x2f8f6a, pants: 0x3d4a66}]
+      ].map(([skin, hair, hairColor, outfit, col], i) => {
+        const c = castOption(E, 'dad', {skin, hair, hairColor, outfit, col, shoes: null, scale: 1 + (i % 3) * 0.04, name: 'managing director ' + (i + 1)});
+        if (i % 4 === 1) D.addGlasses(c, 'rect', {color: 0x1a1a1a});
+        // grip socks: bright knit with rubber dots on the sole
+        const col2 = [0xff4f9a, 0x2fb4ff, 0x8f5bff, 0xff8a1f, 0x27c281][i % 5], sm2 = M(col2, {roughness: 0.95});
+        for (const l of [c.RL, c.LL]) {
+          rbox(1.08, 0.62, 1.12, sm2, l, 0, -1.74, 0.02, 0.14);
+          box(1.1, 0.12, 1.14, white, l, 0, -1.42, 0.02);
+          for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) {
+            const d = mesh(new THREE.SphereGeometry(0.085, 8, 6), white, l, -0.36 + a * 0.24, -2.05, -0.34 + b * 0.24, false);
+            d.scale.y = 0.5;
+          }
+        }
+        return c;
+      });
+      const BANKER = castOption(E, 'dad', {skin: 'TAN', hair: 'slick', hairColor: 0x16110d, outfit: 'suit', col: {suit: 0x1a2440, jacket: 0x1a2440, shirt: 0xffffff, tie: 0x6fa8dc, pants: 0x1a2440}, shoes: [0x111111, 'dress'], scale: 1.05, name: 'the banker'});
+
+      const sitAt = (c, x, y, z, ry) => {
+        put(c, x, z, ry, y - 1.5 * c.baseScale);
+        E.sit(c);
+        D.sync(c);
+      };
+      const talk = (c, T, a = 'shout', b = 'smile', sp = 7) => face(c, Math.sin(T * sp * 2.1) + Math.sin(T * sp * 1.3) > 0 ? a : b);
+      // put an upright prop in a character's hand
+      const hold = (c, arm, o, {dy = 0, fwd = 0.25, ry = 0, y = -2.05, dx = 0} = {}) => {
+        c.g.updateMatrixWorld(true);
+        o.position.copy(c[arm].localToWorld(V(dx, y, fwd)));
+        o.position.y += dy;
+        o.rotation.set(0, c.g.rotation.y + ry, 0);
+        o.visible = true;
+      };
+
+      // ---------- props
+      // paper coffee cup (open or with a lid), apple juice inside
+      const cup = (lid = true) => {
+        const g = new THREE.Group();
+        const paper = new THREE.MeshStandardMaterial({color: 0xfbf8f2, roughness: 0.7, side: THREE.DoubleSide});
+        mesh(new THREE.CylinderGeometry(0.5, 0.36, 1.35, 32, 1, true), paper, g, 0, 0.68, 0);
+        cyl(0.36, 0.36, 0.04, paper, g, 0, 0.03, 0);
+        const band = cv(1024, 256, (c, W, H) => {
+          c.fillStyle = '#8a5a34';
+          c.fillRect(0, 0, W, H);
+          for (let i = 0; i < 90; i++) ((c.fillStyle = i % 2 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.06)'), c.fillRect((i * W) / 90, 0, W / 90, H));
+          for (const x of [0.25, 0.75]) {
+            c.fillStyle = '#fff7e8';
+            c.beginPath();
+            c.arc(W * x, H / 2, 84, 0, 7);
+            c.fill();
+            c.save();
+            c.translate(W * x, H / 2);
+            c.rotate(0.5);
+            c.fillStyle = '#5a3418';
+            c.beginPath();
+            c.ellipse(0, 0, 38, 58, 0, 0, 7);
+            c.fill();
+            c.strokeStyle = '#fff7e8';
+            c.lineWidth = 9;
+            c.beginPath();
+            c.moveTo(0, -58);
+            c.bezierCurveTo(26, -20, -26, 20, 0, 58);
+            c.stroke();
+            c.restore();
+          }
+        });
+        const b = mesh(new THREE.CylinderGeometry(0.485, 0.42, 0.62, 32, 1, true), new THREE.MeshStandardMaterial({map: band, roughness: 0.9}), g, 0, 0.72, 0);
+        b.rotation.y = PI / 2;
+        if (lid) {
+          cyl(0.53, 0.53, 0.09, M(0x23211f, {roughness: 0.4}), g, 0, 1.38, 0, 32);
+          cyl(0.42, 0.48, 0.14, M(0x23211f, {roughness: 0.4}), g, 0, 1.48, 0, 32);
+        } else {
+          const j = cyl(0.468, 0.468, 0.03, new THREE.MeshPhysicalMaterial({color: 0xf0a51e, roughness: 0.08, clearcoat: 1}), g, 0, 1.2, 0, 40);
+          j.castShadow = false;
+          mesh(new THREE.TorusGeometry(0.5, 0.03, 8, 40), paper, g, 0, 1.36, 0).rotation.x = PI / 2;
+          g.userData.juice = j;
+        }
+        return g;
+      };
+      const juiceBox = (s = 1) => {
+        const g = new THREE.Group(), side = cv(256, 384, (c, W, H) => {
+          c.fillStyle = '#e9f5d2';
+          c.fillRect(0, 0, W, H);
+          c.fillStyle = '#4caf3a';
+          c.fillRect(0, 0, W, 116);
+          c.fillStyle = '#fff';
+          c.font = '900 56px "Arial Black"';
+          c.textAlign = 'center';
+          c.fillText('APPLE', W / 2, 56);
+          c.fillText('JUICE', W / 2, 106);
+          c.fillStyle = '#d5262e';
+          for (const x of [-26, 26]) (c.beginPath(), c.ellipse(W / 2 + x, 252, 54, 68, 0, 0, 7), c.fill());
+          c.strokeStyle = '#5a3a1a';
+          c.lineWidth = 11;
+          c.beginPath();
+          c.moveTo(W / 2, 200);
+          c.quadraticCurveTo(W / 2 + 6, 170, W / 2 + 26, 154);
+          c.stroke();
+          c.fillStyle = '#3f9a2f';
+          c.beginPath();
+          c.ellipse(W / 2 + 46, 172, 30, 13, -0.5, 0, 7);
+          c.fill();
+        });
+        const m = new THREE.MeshStandardMaterial({map: side, roughness: 0.4}), top = M(0x4caf3a, {roughness: 0.4});
+        mesh(new THREE.BoxGeometry(0.8 * s, 1.2 * s, 0.55 * s), [m, m, top, top, m, m], g, 0, 0.6 * s, 0);
+        const st = cyl(0.045 * s, 0.045 * s, 0.75 * s, 0xffffff, g, 0.2 * s, 1.45 * s, 0, 10);
+        st.rotation.z = -0.15;
+        const st2 = cyl(0.045 * s, 0.045 * s, 0.3 * s, 0xffffff, g, 0.36 * s, 1.85 * s, 0, 10);
+        st2.rotation.z = -1.1;
+        return g;
+      };
+      const CUPA = hide(E.handmade(cup(), 'coffee cup')), CUPB = hide(cup()), OPEN = hide(E.handmade(cup(false), 'cup of apple juice')), JB = hide(E.handmade(juiceBox(), 'juice box')), JB2 = hide(juiceBox());
+      const clockFace = r => {
+        const g = new THREE.Group();
+        cyl(r * 1.08, r * 1.08, 0.3, M(0x23262d, {roughness: 0.4}), g, 0, 0, 0, 48).rotation.x = PI / 2;
+        const f = mesh(new THREE.CircleGeometry(r, 48), new THREE.MeshStandardMaterial({roughness: 0.6, map: cv(512, 512, (c, W) => {
+          c.fillStyle = '#fffdf6';
+          c.fillRect(0, 0, W, W);
+          c.fillStyle = '#1b1b1b';
+          c.font = '900 64px "Arial Black"';
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          for (let i = 1; i <= 12; i++) c.fillText(i, W / 2 + Math.sin((i * PI) / 6) * 200, W / 2 - Math.cos((i * PI) / 6) * 200);
+        })}), g, 0, 0, 0.16, false);
+        const h = G(g, 0, 0, 0.2), m = G(g, 0, 0, 0.24);
+        box(r * 0.09, r * 0.5, 0.05, 0x1b1b1b, h, 0, r * 0.22, 0);
+        box(r * 0.06, r * 0.78, 0.05, 0xc8102e, m, 0, r * 0.34, 0);
+        g.userData.set = hr => ((h.rotation.z = (-hr * PI) / 6), (m.rotation.z = -hr * 2 * PI));
+        return g;
+      };
+
+      // ---------- HOME (x = 0): dining table on the right, his meeting corner on the left
+      const HOME = painted(E, 0, {w: 40, d: 30, h: 24, wall: 0xc9d2c4, floorC: 0xa8794a});
+      {
+        for (const x of [-11, 11]) windowOn(E, HOME, x, 8, -14.7, 0, 6.5, 7, nightWinTex(E));
+        await Promise.all([
+          load(HOME, 'kenney/furniture-kit/rugRounded', {width: 15}, -4, 0.09, 3),
+          load(HOME, 'kenney/furniture-kit/bookcaseClosedWide', {height: 9}, -2.5, 0, -13.2),
+          load(HOME, 'kenney/furniture-kit/pottedPlant', {height: 6}, -16.5, 0, -11.5),
+          load(HOME, 'kenney/furniture-kit/lampRoundFloor', {height: 8.5}, 16.5, 0, -11.5),
+          bear(HOME, 2.6, -4.4, 0, -11.6, 0.3)
+        ]);
+        {
+          HOME.updateMatrixWorld(true);
+          const shelf = HOME.children.filter(c => c.type === 'Group'), rc = new THREE.Raycaster();
+          for (const y0 of [8.4, 5.6, 2.9]) for (let i = 0; i < 26; i++) {
+            const x = -2.5 - 3.4 + i * 0.27, h = 1.2 + hash(i * 7 + y0) * 0.7;
+            if (hash(i * 3 + y0 * 5) < 0.18) continue;
+            rc.set(V(x, y0, -12.75), V(0, -1, 0));
+            const q = rc.intersectObjects(shelf, true).find(k => k.point.y < y0 - 1.3 && k.point.y > 0.3);
+            if (q) rbox(0.24, h, 0.9, [0xb23a2e, 0x2f5a8a, 0x3f7f5c, 0xe0b04a, 0x6a4a8a, 0xe8e0d0][Math.floor(hash(i * 11 + y0) * 6)], HOME, x, q.point.y + h / 2, -12.75, 0.03);
+          }
+        }
+        rbox(10, 0.35, 5, wood, HOME, 9.5, 3.4, -6, 0.1);
+        for (const x of [-4.4, 4.4]) for (const z of [-2, 2]) box(0.4, 3.3, 0.4, 0x6a4526, HOME, 9.5 + x, 1.65, -6 + z);
+        sign(HOME, 3.4, 4.4, (g, W, H) => {
+          g.fillStyle = '#fff';
+          g.fillRect(0, 0, W, H);
+          rows([['MY DAD', '#2a62d6'], ['VP', '#d5262e'], [':(', '#1b1b1b']], {bg: '#fffef8', font: CRAYON, border: '#e2b33c'})(g, W, H);
+        }, 5.2, 9, -14.6);
+      }
+      const tiny = (p, x, z) => {
+        const g = G(p, x, 0, z);
+        cyl(1.5, 1.5, 0.2, M(0xf2c230, {roughness: 0.45}), g, 0, 2.2, 0, 40);
+        for (let i = 0; i < 4; i++) cyl(0.13, 0.13, 2.1, white, g, Math.cos(i * 1.571 + 0.78) * 0.95, 1.05, Math.sin(i * 1.571 + 0.78) * 0.95, 12);
+        for (const [s, c, y] of [[-1, 0x2fa8e0, 1.25], [1, 0xe8433a, 0.72]]) {
+          rbox(1.7, 0.2, 1.7, M(c, {roughness: 0.45}), g, s * 2.45, y, 0, 0.08);
+          rbox(0.2, 1.7, 1.7, M(c, {roughness: 0.45}), g, s * 3.3, y + 0.95, 0, 0.08);
+          for (const a of [-0.65, 0.65]) for (const b of [-0.65, 0.65]) cyl(0.1, 0.1, y, white, g, s * 2.45 + a, y / 2, b, 10);
+        }
+        return g;
+      };
+      const TINY = E.handmade(tiny(HOME, -3, 5), 'tiny table and chairs');
+      const DINNER = new THREE.Group();
+      cyl(0.95, 0.7, 0.14, white, DINNER, 0, 0.07, 0, 36);
+      for (let i = 0; i < 6; i++) {
+        const n = mesh(new THREE.SphereGeometry(0.24, 12, 8), M(0xc98a3a, {roughness: 0.95}), DINNER, Math.cos(i * 1.3) * 0.42 - 0.15, 0.24, Math.sin(i * 1.3) * 0.4);
+        n.scale.set(1.2, 0.6, 0.9);
+        n.rotation.y = i;
+      }
+      await load(DINNER, 'kenney/food-kit/broccoli', {height: 0.6}, 0.45, 0.14, 0.1);
+      hide(E.handmade(DINNER, 'plate of dinner'));
+
+      // ---------- SCHOOL (x = 200)
+      const SX = 200, SCHOOL = painted(E, SX, {w: 36, d: 28, h: 22, wall: 0xf3e2b8, floor: 'carpet', floorC: 0x6f9fc4});
+      {
+        for (const z of [-5, 6]) windowOn(E, SCHOOL, -17.7, 7.6, z, PI / 2, 6, 5.4, dayWinTex(E));
+        rbox(17, 5.2, 0.3, 0xb98a5a, SCHOOL, 0, 9.6, -13.7, 0.1);
+        sign(SCHOOL, 16.4, 4.6, rows([['PRESCHOOL', '#ffe14a'], ['RECRUITING DAY', '#ffffff'], ['AGES 3 AND UP', '#ff9ec4']], {bg: '#1f5a3c'}), 0, 9.6, -13.5, 0, 1024);
+        'ABCDE'.split('').forEach((l, i) => sign(SCHOOL, 1.9, 1.9, rows([l], {bg: ['#e8433a', '#f2b21b', '#3fae5c', '#2f8fe0', '#8f5bff'][i], fg: '#fff'}), -10 + i * 5, 4.6, -13.7));
+        // recruiting booth
+        rbox(9, 2.6, 2.4, 0x1f3768, SCHOOL, 0, 1.3, -7.5, 0.1);
+        rbox(9.4, 0.2, 2.8, white, SCHOOL, 0, 2.7, -7.5, 0.06);
+for (let i = 0; i < 5; i++) mesh(new THREE.CircleGeometry(0.62, 5), M([0xffe14a, 0xe8433a, 0x3fae5c, 0xffe14a, 0xff6ab0][i]), SCHOOL, -3.4 + i * 1.7, 1.35, -6.25, false).rotation.z = 0.31;
+        await Promise.all([load(SCHOOL, 'kenney/furniture-kit/rugRound', {width: 11}, 0, 0.09, 3), load(SCHOOL, 'kenney/furniture-kit/bookcaseOpenLow', {height: 4}, 12, 0, -12.4), bear(SCHOOL, 2.4, 12, 4, -12.2)]);
+        for (let i = 0; i < 9; i++) rbox(0.95, 0.95, 0.95, [0xe8433a, 0xf2b21b, 0x3fae5c, 0x2f8fe0][i % 4], SCHOOL, -12.5 + (i % 4) * 1.05 + (i > 3) * 0.5 + (i > 6) * 0.6, 0.55 + (i > 3) + (i > 6), -11, 0.1);
+      }
+      // his contract and the little table he signs it on
+      const DEAL = hide(G(SCHOOL, 0, 0, 5));
+      rbox(4.4, 0.2, 2.8, M(0xf2c230, {roughness: 0.45}), DEAL, 0, 1.5, 0, 0.08);
+      for (const x of [-1.9, 1.9]) for (const z of [-1.1, 1.1]) cyl(0.12, 0.12, 1.45, white, DEAL, x, 0.72, z, 10);
+      const scrib = (g, W, y, c, seed = 0) => {
+        g.strokeStyle = c;
+        g.lineWidth = W * 0.022;
+        g.lineCap = 'round';
+        g.beginPath();
+        for (let i = 0; i < 60; i++) {
+          const u = i / 59, x = W * (0.16 + 0.62 * u) + Math.sin(i * 1.7 + seed) * W * 0.05, yy = y + Math.sin(i * 2.3 + seed) * W * 0.07;
+          i ? g.lineTo(x, yy) : g.moveTo(x, yy);
+        }
+        g.stroke();
+      };
+      const PAPER = sign(DEAL, 2.0, 2.4, (g, W, H) => {
+        rows(['OFFER'], {bg: '#fffdf4', fg: '#1f3768'})(g, W, H * 0.24);
+        g.fillStyle = '#fffdf4';
+        g.fillRect(0, H * 0.24, W, H);
+        g.fillStyle = '#b9bcc6';
+        for (let i = 0; i < 5; i++) g.fillRect(W * 0.12, H * (0.3 + i * 0.07), W * (i % 2 ? 0.6 : 0.76), H * 0.022);
+        scrib(g, W, H * 0.8, '#e8433a');
+      }, 0, 1.62, 0.15);
+      PAPER.rotation.x = -PI / 2;
+      const CRAY = hide(G());
+      cyl(0.1, 0.1, 0.9, M(0xe8433a, {roughness: 0.6}), CRAY, 0, 0.55, 0, 14);
+      mesh(new THREE.ConeGeometry(0.1, 0.2, 14), M(0xb92f28), CRAY, 0, 0.0, 0).rotation.x = PI;
+      E.handmade(CRAY, 'crayon');
+
+      // ---------- PARK (x = 400): trampolines, ball pit, slide, cake table
+      const PX = 400, PARK = painted(E, PX, {w: 72, d: 60, h: 40, wall: 0xff8a2a, floor: 'gym_floor', floorC: 0x2f3e86});
+      const PIT = {x: 13, z: -8, w: 20, d: 15}, SL = {x: -9, z: -11, top: 9.4};
+      {
+        const ext = mesh(new THREE.PlaneGeometry(90, 40), M(0x2f3e86, {roughness: 0.8}), PARK, 0, 0.06, 48, false);
+        ext.rotation.x = -PI / 2;
+        // trampoline grid: black mats between blue pads
+        const mat = PM('carpet', 0x17181d, {repeat: [1, 1]}), pad = M(0x2f6fe0, {roughness: 0.45}), padY = M(0xffd23a, {roughness: 0.45});
+        for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) {
+          const x = -25 + i * 10, z = 6 + j * 10;
+          box(8, 0.12, 8, mat, PARK, x, 0.4, z).castShadow = false;
+          for (const s of [-1, 1]) (rbox(10, 0.5, 1.9, pad, PARK, x, 0.32, z + s * 5, 0.18), rbox(1.9, 0.52, 8.2, i % 2 ? pad : padY, PARK, x + s * 5, 0.32, z, 0.18));
+        }
+        sign(PARK, 30, 7, rows(['BOUNCE TOWN'], {bg: '#2a2f7a', fg: '#ffe14a', border: '#ffffff'}), 0, 20, -29.6, 0, 1024);
+        for (let i = 0; i < 7; i++) box(5, 40, 0.1, M(i % 2 ? 0xffb02e : 0xff6a3a, {roughness: 0.9}), PARK, -33 + i * 11, 20, -29.72).castShadow = false;
+        // ball pit
+        const wall = M(0xe8433a, {roughness: 0.5});
+        for (const s of [-1, 1]) (rbox(PIT.w + 1.6, 2.9, 0.9, s > 0 ? M(0x27b36a, {roughness: 0.5}) : wall, PARK, PIT.x, 1.45, PIT.z + (s * PIT.d) / 2, 0.3), rbox(0.9, 2.9, PIT.d, M(0xffd23a, {roughness: 0.5}), PARK, PIT.x + (s * PIT.w) / 2, 1.45, PIT.z, 0.3));
+      }
+      const BN = 1500, BALLS = new THREE.InstancedMesh(new THREE.SphereGeometry(0.46, 14, 10), new THREE.MeshStandardMaterial({roughness: 0.32}), BN);
+      {
+        const m = new THREE.Matrix4();
+        const nx = 25, nz = 20;
+        for (let i = 0; i < BN; i++) {
+          const l = Math.floor(i / (nx * nz)), k = i % (nx * nz), a = k % nx, b = Math.floor(k / nx);
+          m.setPosition(PX + PIT.x + (a - (nx - 1) / 2) * 0.78 + (hash(i) - 0.5) * 0.4 + (l % 2) * 0.3, 1.05 + l * 0.56 + (hash(i * 3) - 0.5) * 0.42, PIT.z + (b - (nz - 1) / 2) * 0.71 + (hash(i * 5) - 0.5) * 0.4);
+          BALLS.setMatrixAt(i, m);
+          BALLS.setColorAt(i, new THREE.Color([0xe8433a, 0xffd23a, 0x2f8fe0, 0x27b36a, 0xff6ab0, 0xff8a1f][Math.floor(hash(i * 7) * 6)]));
+        }
+        BALLS.castShadow = BALLS.receiveShadow = true;
+        BALLS.frustumCulled = false;
+        scene.add(BALLS);
+      }
+      const PITY = 2.5; // top of the balls
+      // slide: platform on posts, ladder behind, a curved chute down toward the camera
+      const chute = t => V(PX + SL.x, 0.75 + (SL.top - 0.75) * (1 - sm(t)) , SL.z + 2.2 + 14 * t);
+      const SLIDE = G(PARK, SL.x, 0, SL.z);
+      {
+        const post = M(0x2f6fe0, {roughness: 0.4}), y1 = M(0xffd23a, {roughness: 0.28});
+        rbox(6.4, 0.5, 5, M(0xe8433a, {roughness: 0.4}), SLIDE, 0, SL.top - 0.25, 0, 0.15);
+        for (const x of [-2.9, 2.9]) {
+          for (const z of [-2.2, 2.2]) cyl(0.28, 0.28, SL.top + 4, post, SLIDE, x, (SL.top + 4) / 2, z, 16);
+          cyl(0.16, 0.16, 4.4, post, SLIDE, x, SL.top + 2, 0, 12).rotation.x = PI / 2;
+        }
+        const n = 30, pos = [], idx = [], prof = [[-1.75, 1.0], [-1.6, 1.0], [-1.45, 0.12], [-0.7, 0], [0.7, 0], [1.45, 0.12], [1.6, 1.0], [1.75, 1.0]];
+        for (let i = 0; i <= n; i++) {
+          const p = chute(i / n);
+          for (const [a, b] of prof) pos.push(a, p.y + b, p.z - SL.z);
+        }
+        const k = prof.length;
+        for (let i = 0; i < n; i++) for (let j = 0; j < k - 1; j++) idx.push(i * k + j, (i + 1) * k + j, i * k + j + 1, i * k + j + 1, (i + 1) * k + j, (i + 1) * k + j + 1);
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        g.setIndex(idx);
+        g.computeVertexNormals();
+        y1.side = THREE.DoubleSide;
+        mesh(g, y1, SLIDE, 0, 0, 0);
+        E.handmade(SLIDE, 'playground slide');
+      }
+      // pitch board at the top of the slide
+      const BOARD = hide(G(SLIDE, -0.55, SL.top, -1.6));
+      sign(BOARD, 4.7, 3.5, (g, W, H) => {
+        rows([['SLIDE 1', '#c8102e']], {bg: '#fff', font: CRAYON})(g, W, H * 0.34);
+        g.fillStyle = '#fff';
+        g.fillRect(0, H * 0.34, W, H);
+        g.lineCap = g.lineJoin = 'round';
+        g.lineWidth = W * 0.035;
+        g.strokeStyle = '#2f6fe0';
+        g.beginPath();
+        g.moveTo(W * 0.2, H * 0.92);
+        g.lineTo(W * 0.2, H * 0.42);
+        g.lineTo(W * 0.36, H * 0.42);
+        g.stroke();
+        g.strokeStyle = '#f2a51b';
+        g.beginPath();
+        g.moveTo(W * 0.36, H * 0.42);
+        g.bezierCurveTo(W * 0.55, H * 0.45, W * 0.5, H * 0.9, W * 0.84, H * 0.9);
+        g.stroke();
+      }, 0, 4.3, 0, 0, 768);
+      rbox(5, 3.8, 0.16, 0xffffff, BOARD, 0, 4.3, -0.12, 0.05);
+      for (const x of [-2, 2]) box(0.18, 6, 0.18, 0x8a5a34, BOARD, x, 3, -0.25);
+
+      // cake table
+      const TABLE = G(PARK, -20, 0, -2);
+      rbox(9, 0.25, 4.6, white, TABLE, 0, 3.3, 0, 0.1);
+      box(8.8, 3.1, 4.4, M(0xff7ab8, {roughness: 0.9}), TABLE, 0, 1.6, 0);
+      const CAKE = G();
+      {
+        const pink = M(0xffa9cf, {roughness: 0.55}), cream = M(0xfff6e6, {roughness: 0.55});
+        cyl(2.0, 2.0, 0.14, metal, CAKE, 0, 0.07, 0, 48);
+        cyl(1.75, 1.75, 1.1, pink, CAKE, 0, 0.68, 0, 48);
+        cyl(1.2, 1.2, 0.95, cream, CAKE, 0, 1.68, 0, 48);
+        for (const [r, y, n, m] of [[1.75, 1.23, 22, cream], [1.75, 0.18, 24, cream], [1.2, 2.15, 16, pink]]) for (let i = 0; i < n; i++) mesh(new THREE.SphereGeometry(0.19, 12, 8), m, CAKE, Math.cos((i / n) * 2 * PI) * r, y, Math.sin((i / n) * 2 * PI) * r);
+        for (let i = 0; i < 40; i++) box(0.05, 0.16, 0.04, [0xe8433a, 0x2f8fe0, 0xffd23a, 0x27b36a][i % 4], CAKE, Math.cos(i * 2.4) * 1.77, 0.35 + hash(i) * 0.7, Math.sin(i * 2.4) * 1.77).rotation.z = hash(i * 3) * 3;
+        for (let i = 0; i < 6; i++) {
+          const x = Math.cos(i * 1.047) * 0.75, z = Math.sin(i * 1.047) * 0.75;
+          cyl(0.06, 0.06, 0.75, [0x2f8fe0, 0xe8433a, 0x27b36a][i % 3], CAKE, x, 2.5, z, 10);
+          const f = mesh(new THREE.SphereGeometry(0.1, 10, 8), new THREE.MeshBasicMaterial({color: 0xffc23a, toneMapped: false}), CAKE, x, 3.02, z, false);
+          f.scale.y = 1.8;
+        }
+        hide(E.handmade(CAKE, 'birthday cake'));
+      }
+      const STAND = hide(G());
+      cyl(2.0, 2.0, 0.14, metal, STAND, 0, 0.07, 0, 48);
+      for (let i = 0; i < 16; i++) mesh(new THREE.SphereGeometry(0.06 + hash(i) * 0.09, 8, 6), M(i % 2 ? 0xffa9cf : 0xe9c48a, {roughness: 1}), STAND, Math.cos(i * 2.4) * hash(i * 3) * 1.6, 0.2, Math.sin(i * 2.4) * hash(i * 5) * 1.6);
+      const BALLOON = [];
+      for (let i = 0; i < 9; i++) {
+        const g = G(PARK, -25.5 + (i % 3) * 1.6 + (i > 4) * 8.6, 0, -4.2 + (i % 2) * 1.2), y = 10 + (i * 37 % 5) * 0.8;
+        const b = mesh(new THREE.SphereGeometry(1.05, 24, 18), new THREE.MeshPhysicalMaterial({color: [0xe8433a, 0x2f8fe0, 0xffd23a, 0x27b36a, 0xff6ab0][i % 5], roughness: 0.25, clearcoat: 0.6}), g, 0, y, 0);
+        b.scale.y = 1.2;
+        cyl(0.02, 0.02, y - 3.5, 0xffffff, g, 0, (y - 1.2 + 3.5) / 2, 0, 6);
+        BALLOON.push(g);
+      }
+      sign(PARK, 13, 3, rows([['HAPPY BIRTHDAY', '#c8102e'], ['TUCKER', '#2f6fe0']], {bg: '#fffaf0', border: '#ffd23a'}), -20, 13.6, -5.5, 0, 1024);
+      for (const s of [-1, 1]) cyl(0.12, 0.12, 15, metal, PARK, -20 + s * 6.6, 7.5, -5.6, 10);
+      const WALLCLOCK = clockFace(3.4);
+      WALLCLOCK.position.set(24, 17, -29.3);
+      PARK.add(WALLCLOCK);
+      // bench for nine
+      const BENCH = hide(G(PARK, 0, 0, 24));
+      rbox(27, 0.5, 2, wood, BENCH, 0, 1.9, 0, 0.12);
+      for (let i = -3; i <= 3; i++) box(0.4, 1.7, 1.6, 0x4a4f5a, BENCH, i * 4.2, 0.85, 0);
+      // guest list on a clipboard: the kids are crossed out, the dads are circled
+      const LIST = hide(G());
+      rbox(2.5, 3.4, 0.12, 0x8a5a34, LIST, 0, 0, 0, 0.06);
+      rbox(1.0, 0.34, 0.2, metal, LIST, 0, 1.6, 0.08, 0.06);
+      sign(LIST, 2.25, 2.95, (g, W, H) => {
+        g.fillStyle = '#fffef8';
+        g.fillRect(0, 0, W, H);
+        g.textBaseline = 'middle';
+        g.fillStyle = '#1f3768';
+        g.font = `900 ${W * 0.115}px "Arial Black"`;
+        g.textAlign = 'center';
+        g.fillText('GUEST LIST', W / 2, H * 0.09);
+        [['Mason', 'dad: MD'], ['Theo', 'dad: MD'], ['Ava', 'dad: CEO'], ['Jack', 'dad: poet'], ['Wells', 'dad: MD']].forEach(([a, b], i) => {
+          const y = H * (0.23 + i * 0.158);
+          g.textAlign = 'left';
+          g.font = `700 ${W * 0.095}px Arial`;
+          g.fillStyle = '#8d919b';
+          g.fillText(a, W * 0.07, y);
+          g.strokeStyle = '#8d919b';
+          g.lineWidth = 5;
+          g.beginPath();
+          g.moveTo(W * 0.05, y);
+          g.lineTo(W * 0.38, y);
+          g.stroke();
+          g.fillStyle = '#111';
+          g.font = `900 ${W * 0.098}px "Arial Black"`;
+          g.fillText(b, W * 0.45, y);
+          g.strokeStyle = i === 3 ? '#8d919b' : '#e8433a';
+          g.lineWidth = 8;
+          g.beginPath();
+          i === 3 ? (g.moveTo(W * 0.43, y), g.lineTo(W * 0.95, y)) : g.ellipse(W * 0.69, y, W * 0.28, H * 0.062, -0.03, 0.3, 6.7);
+          g.stroke();
+        });
+      }, 0, -0.1, 0.075, 0, 640);
+      E.handmade(LIST, 'guest list');
+      // candy goo between two hands
+      const GOO = [0, 1, 2, 3, 4].map(() => hide(mesh(new THREE.CylinderGeometry(1, 1, 1, 10), new THREE.MeshPhysicalMaterial({color: 0xff5fae, roughness: 0.12, clearcoat: 1}), scene)));
+      const strand = (m, a, b, r) => {
+        m.visible = true;
+        m.position.copy(a).add(b).multiplyScalar(0.5);
+        m.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize());
+        m.scale.set(r, a.distanceTo(b), r);
+      };
+
+      // ---------- STREET (x = -400): what he owns by March, and the lemonade stands
+      const TX = -400, STREET = G(scene, TX, 0, 0);
+      const OWN = [];
+      {
+        const f = (w, d, c, y, z, n) => {
+          const m = mesh(new THREE.PlaneGeometry(w, d), PM(n, c, {repeat: [w / 10, d / 10]}), STREET, 0, y, z, false);
+          m.rotation.x = -PI / 2;
+        };
+        f(220, 26, 0xbdb8ae, 0.1, 3, 'paving');
+        f(220, 60, 0x4a4d54, 0, 46, 'asphalt');
+        box(220, 0.5, 0.8, 0x9a978f, STREET, 0, 0.1, 16.2);
+        const facade = (x, w, h, tex, col, draw) => {
+          const g = G(STREET, x, 0, -10);
+          box(w, h, 10, PM(tex, col, {repeat: [w / 9, h / 9], tint: col}), g, 0, h / 2, -5);
+          box(w + 0.8, 1, 10.8, white, g, 0, h + 0.3, -5);
+          draw(g);
+          return g;
+        };
+        const glass = new THREE.MeshPhysicalMaterial({color: 0x35506a, roughness: 0.08, metalness: 0.3, clearcoat: 1});
+        const win = (g, x, y, w, h) => (box(w + 0.5, h + 0.5, 0.3, white, g, x, y, 0.05), box(w, h, 0.2, glass, g, x, y, 0.15), box(0.14, h, 0.1, white, g, x, y, 0.28), box(w, 0.14, 0.1, white, g, x, y, 0.28));
+        facade(-34, 30, 20, 'painted_brick', 0xff8a2a, g => {
+          sign(g, 24, 5, rows(['BOUNCE TOWN'], {bg: '#2a2f7a', fg: '#ffe14a', border: '#fff'}), 0, 16, 0.2, 0, 1024);
+          for (const x of [-9, 9]) win(g, x, 6, 8, 7);
+          box(7, 9, 0.3, glass, g, 0, 4.5, 0.15);
+        });
+        facade(0, 30, 20, 'painted_brick', 0xf3d879, g => {
+          sign(g, 24, 5, rows([['LITTLE HEDGES', '#1f5a3c'], ['PRESCHOOL', '#c8102e']], {bg: '#fffaf0', border: '#1f5a3c'}), 0, 16, 0.2, 0, 1024);
+          for (const x of [-9, 9]) win(g, x, 6, 8, 7);
+          rbox(6, 9, 0.4, 0xe8433a, g, 0, 4.5, 0.15, 0.1);
+          mesh(new THREE.SphereGeometry(0.3, 16, 12), metal, g, 2, 4.4, 0.5);
+        });
+        facade(34, 30, 46, 'brick', 0xa8604a, g => {
+          for (let j = 0; j < 4; j++) for (const x of [-10, 0, 10]) win(g, x, 23.5 + j * 6.6, 4.6, 4.4);
+          for (const x of [-9.5, 9.5]) win(g, x, 6, 7, 7);
+          rbox(6, 9, 0.4, 0x23303a, g, 0, 4.5, 0.15, 0.1);
+          sign(g, 24, 4.6, rows([['YOUR BUILDING', '#fff']], {bg: '#1f3f2f', border: '#e2b33c'}), 0, 15.2, 0.35, 0, 1024);
+        });
+        for (const x of [-34, 0, 34]) {
+          const b = hide(G(STREET, x, 11.4, -9.2));
+          rbox(21, 6.6, 0.3, 0xc8102e, b, 0, 0, 0, 0.1);
+          sign(b, 20.6, 6.2, rows([['SOLD', '#ffffff'], ['BOOSTER SEAT CAPITAL', '#ffe14a']], {bg: '#c8102e', border: '#fff'}), 0, 0, 0.17, 0, 1024);
+          OWN.push(b);
+        }
+        await Promise.all([
+          load(STREET, 'kaykit/city-builder-bits/firehydrant', {height: 2.6}, 17, 0.1, 12),
+          load(STREET, 'kenney/car-kit/taxi', {height: 5.2}, -26, 0, 24, PI / 2),
+          load(STREET, 'kenney/car-kit/suv-luxury', {height: 5.6}, 24, 0, 24, PI / 2)
+        ]);
+        for (const x of [-17.5, 17.5, 52]) for (let i = 0; i < 1; i++) {
+          const g = G(STREET, x, 0.1, 9);
+          cyl(0.42, 0.6, 7, 0x5a4030, g, 0, 3.5, 0, 12);
+          for (let k = 0; k < 7; k++) mesh(new THREE.IcosahedronGeometry(2.3 + hash(k + x) * 0.8, 2), M([0x4c7a35, 0x5d8c3e, 0x416c30][k % 3], {roughness: 1}), g, Math.cos(k * 2.4) * 1.7, 8 + hash(k * 3) * 3, Math.sin(k * 2.4) * 1.7);
+        }
+      }
+      const stand = (c, txt) => {
+        const g = hide(G(STREET, 0, 0.1, 6));
+        rbox(5, 3, 2.4, wood, g, 0, 1.5, 0, 0.08);
+        rbox(5.4, 0.2, 2.8, white, g, 0, 3.08, 0, 0.06);
+        for (const x of [-2.4, 2.4]) box(0.22, 4.4, 0.22, 0x8a5a34, g, x, 5.2, -0.9);
+        for (let i = 0; i < 6; i++) {
+          const a = box(0.92, 0.14, 3.2, i % 2 ? 0xffffff : c, g, -2.3 + i * 0.92, 7.3, 0);
+          a.rotation.x = 0.22;
+        }
+        sign(g, 4.6, 1.6, rows(txt, {bg: '#fff8d8', font: CRAYON}), 0, 1.7, 1.23);
+        // pitcher and two glasses
+        const lem = new THREE.MeshPhysicalMaterial({color: 0xffe25a, roughness: 0.08, clearcoat: 1});
+        cyl(0.52, 0.44, 1.1, lem, g, 1.3, 3.74, 0.3, 24);
+        for (const x of [-1.5, -0.6]) cyl(0.24, 0.2, 0.55, lem, g, x, 3.46, 0.5, 18);
+        return g;
+      };
+      const S1 = E.handmade(stand(0xffc21a, [['LEMONADE', '#e08a00']]), 'lemonade stand'), S2 = stand(0xff6ab0, [['LEMONADE', '#d0307a']]);
+      const MERGED = hide(sign(STREET, 11, 2.7, rows([['LEMONADE HOLDINGS LLC', '#1f3768']], {bg: '#ffffff', font: CRAYON, border: '#e2b33c'}), 0, 8.7, 7.2, 0, 1024));
+      const CARTON = hide(G());
+      {
+        rbox(2.3, 1.5, 1.7, M(0xc39a66, {roughness: 0.95}), CARTON, 0, 0.75, 0, 0.05);
+        bear(CARTON, 1.5, -0.45, 1.2, 0, 0.3);
+        cyl(0.18, 0.15, 1.2, 0xff6ab0, CARTON, 0.65, 1.8, 0, 14);
+      }
+
+      // ---------- OFFICE (x = 700): glass corner, high up
+      const OX = 700, OFFICE = G(scene, OX, 0, 0);
+      const DESKZ = -3;
+      {
+        const f = mesh(new THREE.PlaneGeometry(44, 40), PM('wood_floor', 0x7a5636, {repeat: [5, 5]}), OFFICE, 0, 0, 2, false);
+        f.rotation.x = -PI / 2;
+        const fr2 = M(0x2a2d34, {metalness: 0.5, roughness: 0.4});
+        const gl = new THREE.MeshPhysicalMaterial({color: 0xcfe6f5, transparent: true, opacity: 0.12, roughness: 0.05});
+        for (let i = 0; i < 6; i++) (box(0.4, 17, 0.4, fr2, OFFICE, -22 + i * 8.8, 8.5, -14), box(0.4, 17, 0.4, fr2, OFFICE, -22, 8.5, -14 + i * 7));
+        for (const y of [0.3, 16.8]) (box(44, 0.6, 0.6, fr2, OFFICE, 0, y, -14), box(0.6, 0.6, 36, fr2, OFFICE, -22, y, 3));
+        mesh(new THREE.PlaneGeometry(44, 17), gl, OFFICE, 0, 8.5, -14, false);
+        box(0.5, 17, 36, PM('plaster', 0xe6dfd2, {repeat: [3, 2]}), OFFICE, 22, 8.5, 3);
+        // skyline outside, floor of the city far below
+        const wt = [0xb9c4d2, 0xc9b9a4, 0x9fb0c4, 0xa98f7c].map((c, k) => cv(128, 256, (g, W, H) => {
+          g.fillStyle = '#' + new THREE.Color(c).getHexString();
+          g.fillRect(0, 0, W, H);
+          for (let i = 0; i < 8; i++) for (let j = 0; j < 20; j++) ((g.fillStyle = hash(i * 7 + j * 13 + k) < 0.3 ? '#e8f2fa' : '#5c7188'), g.fillRect(i * 16 + 4, j * 12.8 + 3, 8, 7));
+        }));
+        const wm = wt.map(map => new THREE.MeshStandardMaterial({map, roughness: 0.6}));
+        for (let i = 0; i < 90; i++) {
+          const a = -2.5 + (i / 90) * 3.1, r = 70 + hash(i * 3) * 190, h = 45 + hash(i * 5) * 90;
+          mesh(new THREE.BoxGeometry(14 + hash(i) * 10, h, 14 + hash(i * 9) * 10), wm[i % 4], OFFICE, Math.sin(a) * r, h / 2 - 78 + (r < 110 ? -12 : 0), -Math.cos(a) * r - 10, false);
+        }
+        // desk
+        rbox(12, 0.4, 5, PM('wood_floor', 0x5a3820, {repeat: [1, 0.4]}), OFFICE, 0, 3.7, DESKZ, 0.08);
+        for (const s of [-1, 1]) rbox(2.8, 3.5, 4.6, 0x4a2e1a, OFFICE, s * 4.4, 1.78, DESKZ, 0.06);
+        sign(OFFICE, 4.4, 0.95, rows([['MANAGING DIRECTOR, 6', '#ffe9b0']], {bg: '#1b1b1b', border: '#c9a24a'}), 2.6, 4.42, DESKZ + 1.9, 0, 1024);
+        rbox(4.6, 1.1, 0.2, 0xc9a24a, OFFICE, 2.6, 4.42, DESKZ + 1.78, 0.04);
+        await Promise.all([load(OFFICE, 'kenney/furniture-kit/laptop', {width: 2.6}, -3.2, 3.9, DESKZ + 0.4, PI + 0.4), load(OFFICE, 'kenney/furniture-kit/pottedPlant', {height: 7}, 17, 0, -10), bear(OFFICE, 3.2, 13, 0, -10.5, -0.4), load(OFFICE, 'kenney/furniture-kit/rugRectangle', {width: 20}, 0, 0.05, 7)]);
+      }
+      // executive chair with a red booster seat on it
+      const BOSS = hide(G(OFFICE, 0, 0, DESKZ - 4.2));
+      {
+        const lea = M(0x22252c, {roughness: 0.42}), red = M(0xe02b2b, {roughness: 0.3});
+        rbox(4, 0.7, 3.8, lea, BOSS, 0, 2.6, 0, 0.3);
+        rbox(4, 6.4, 0.8, lea, BOSS, 0, 6.2, -1.9, 0.38);
+        for (const s of [-1, 1]) rbox(0.6, 0.5, 3, lea, BOSS, s * 2.1, 4.4, -0.2, 0.2);
+        cyl(0.22, 0.22, 2, metal, BOSS, 0, 1.3, 0);
+        for (let i = 0; i < 5; i++) {
+          const a = box(0.4, 0.3, 2.2, metal, BOSS, Math.sin(i * 1.257) * 1, 0.4, Math.cos(i * 1.257) * 1);
+          a.rotation.y = i * 1.257;
+        }
+        const B = G(BOSS, 0, 2.95, 0.1);
+        rbox(2.7, 1.25, 2.5, red, B, 0, 0.62, 0, 0.25);
+        rbox(2.7, 1.9, 0.5, red, B, 0, 1.7, -1.1, 0.2);
+        for (const s of [-1, 1]) rbox(0.5, 1.0, 2.0, red, B, s * 1.3, 1.6, 0, 0.2);
+        BOSS.userData.booster = E.handmade(B, 'booster seat');
+      }
+      const BOOST_Y = 4.2;
+      const LETTER = hide(G()); // the offer
+      rbox(3, 3.8, 0.08, 0xc9c6bd, LETTER, 0, 0, 0, 0.03);
+      sign(LETTER, 2.9, 3.7, (g, W, H) => {
+        rows([['GOLDMAN', '#1f3768'], ['OFFER', '#1f3768'], ['SUMMER', '#111'], ['2041', '#c8102e']], {bg: '#fffef8', font: '900 {}px Georgia,"Archivo Black",serif'})(g, W, H);
+      }, 0, 0, 0.05);
+      E.handmade(LETTER, 'offer letter');
+      const TERMS = hide(G()); // his counter, in crayon
+      rbox(3.6, 4.4, 0.08, 0xc9c6bd, TERMS, 0, 0, 0, 0.03);
+      sign(TERMS, 3.5, 4.3, (g, W, H) => {
+        g.fillStyle = '#fffef4';
+        g.fillRect(0, 0, W, H);
+        rows([['I WANT', '#2a62d6']], {bg: '#fffef4', font: CRAYON})(g, W, H * 0.24);
+        g.lineWidth = 14;
+        g.lineJoin = 'round';
+        g.strokeStyle = '#3f9a2f';
+        g.strokeRect(W * 0.14, H * 0.38, W * 0.26, H * 0.3);
+        g.beginPath();
+        g.moveTo(W * 0.3, H * 0.38);
+        g.lineTo(W * 0.35, H * 0.27);
+        g.lineTo(W * 0.43, H * 0.26);
+        g.stroke();
+        g.fillStyle = '#e8433a';
+        g.beginPath();
+        g.arc(W * 0.27, H * 0.54, W * 0.075, 0, 7);
+        g.fill();
+        g.font = `900 ${W * 0.2}px "Archivo Black"`;
+        g.fillStyle = '#111';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText('+', W * 0.52, H * 0.53);
+        g.fillStyle = '#c8102e';
+        g.fillText('5%', W * 0.77, H * 0.53);
+        scrib(g, W, H * 0.84, '#8f5bff', 2);
+      }, 0, 0, 0.05);
+      E.handmade(TERMS, 'crayon counteroffer');
+      const NOTICE = hide(G()); // the rent notice
+      rbox(3.4, 4.4, 0.08, 0xc9c6bd, NOTICE, 0, 0, 0, 0.03);
+      sign(NOTICE, 3.3, 4.3, rows([['RENT', '#c8102e'], ['WAS $3,000', '#6a6d74'], ['NOW $9,000', '#c8102e'], ['THANK YOU', '#2a62d6']], {bg: '#fffef4', font: CRAYON}), 0, 0, 0.05);
+      E.handmade(NOTICE, 'rent notice');
+      // big loose laces for the shoe insert
+      const LACES = hide(G());
+      {
+        const lm = M(0xffe14a, {roughness: 0.8});
+        const rope = pts => mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => V(...p))), 40, 0.055, 8), lm, LACES);
+        for (const s of [-1, 1]) {
+          rope([[0, 0.55, 0.35], [s * 0.45, 0.62, 0.6], [s * 0.95, 0.3, 0.8], [s * 1.35, 0.07, 0.6], [s * 1.9, 0.07, 1.1], [s * 2.3, 0.07, 0.8]]);
+          rope([[s * -0.28, 0.52, 0.5], [0, 0.62, 0.42], [s * 0.28, 0.66, 0.3]]);
+        }
+      }
+
+      // ---------- shared staging
+      const homeNight = () => light({env: 'room', e: 0.5, sun: 1.9, sunC: 0xffdcb0, hemi: 0.5, up: 0xffe9cc, dn: 0x6a5040, bg: 'night'});
+      const park = () => light({env: 'studio', e: 0.5, sun: 2.2, hemi: 0.75, up: 0xffffff, dn: 0x7a6a8a, x: -18, y: 54, z: 34});
+      const outside = () => light({env: 'sky', e: 0.6, sun: 3.2, sunC: 0xffecd0, hemi: 0.45, up: 0xcfe4ff, dn: 0x8a8274, x: -30, y: 40, z: 40});
+      const officeDay = () => light({env: 'sky', e: 0.55, sun: 2.4, hemi: 0.6, up: 0xeaf4ff, dn: 0x7a6452, x: -24, y: 40, z: 40});
+      const chat = (T, guest, o = {}) => {
+        // two people at the tiny table, a coffee each
+        sitAt(KID, -5.45, 1.35, 5, PI / 2 - 0.75);
+        sitAt(guest, -0.5, 0.82, 5, -PI / 2 + 0.75);
+        guest.RL.rotation.set(-PI / 2, 0, 0.35);
+        guest.LL.rotation.set(-PI / 2, 0, -0.35);
+        guest.root.rotation.x = 0.1;
+        guest.headPivot.rotation.x = 0.16;
+        for (const [c, x] of [[CUPA, -3.7], [CUPB, -2.35]]) if (!o.nocups) ((c.visible = true), c.position.set(x, 2.3, 5.5), c.scale.setScalar(0.72), (c.rotation.y = x > -3 ? -0.4 : 0.4));
+      };
+      const trampers = (T, n = 3, x0 = PX - 15, z0 = 6) => TOTS.slice(0, n).forEach((c, i) => {
+        const b = Math.abs(Math.sin(T * 3.1 + i * 1.1));
+        put(c, x0 + i * 10, z0 + (i % 2) * 10, 0.2 - i * 0.2, 0.45 + b * 3.4);
+        cheer(c, T, i);
+        face(c, 'grin');
+      });
+      const atTable = (dx = 0, dz = 0) => V(PX - 20 + dx, 3.43, -2 + dz);
+
+      const shots = {
+        hook(lt, f, T) {
+          homeNight();
+          const [n, sl] = sub(lt, [at('hook', /^HE$/i, 1.2)]);
+          if (!n) {
+            // he walks straight at us, one hand up; dinner and you are behind him
+            TINY.visible = false;
+            const w = Math.min(1, lt / 0.9);
+            put(KID, 0.6, 4.5 + 2.6 * w, 0);
+            walk(KID, T, 0.6 * (1 - 0.7 * sm(w)), 11);
+            KID.RA.rotation.set(-1.5 - 0.35 * sm(lt / 0.25), 0, 0.12 + Math.sin(T * 9) * 0.07);
+            KID.LA.rotation.set(-1.15, 0, -0.08);
+            hold(KID, 'LA', CUPA, {fwd: 0.1, y: -2.1, dy: -0.2, dx: -0.1});
+            CUPA.scale.setScalar(0.62);
+            talk(KID, T, 'shout', 'intense');
+            put(YOU, 4.3, -0.5, -0.32);
+            YOU.RA.rotation.set(-1.0, 0, -0.25);
+            YOU.LA.rotation.set(-1.0, 0, 0.25);
+            hold(YOU, 'RA', DINNER, {dx: -1.4, dy: -0.35, fwd: 0.7});
+            face(YOU, 'sad');
+            idle(YOU, T);
+            cam(V(-0.5 + 0.5 * lt, 3.0, 14.2 - 1.2 * lt), V(1.2, 3.5, 3), 56);
+            E.subject(KID, 'the six-year-old in the vest');
+          } else {
+            chat(T, MDS[0]);
+            talk(KID, T, 'shout', 'smile');
+            KID.RA.rotation.set(-1.2 + Math.sin(T * 8) * 0.25, 0, 0.1);
+            face(MDS[0], 'shock');
+            MDS[0].LA.rotation.set(-0.7, 0, 0.1);
+            cam(V(-3.4 + 0.7 * sl, 4.3, 18.6 - 1.6 * sl), V(-2.95, 3.2, 5), 58);
+            E.subject([KID, MDS[0]], 'the coffee chat');
+          }
+        },
+        juice(lt, f, T) {
+          homeNight();
+          const [n, sl] = sub(lt, [at('juice', /^HE'?S$/i, 0.75)]);
+          if (!n) {
+            chat(T, MDS[0], {nocups: true});
+            OPEN.visible = true;
+            OPEN.position.set(-3.45, 2.3, 5.5);
+            OPEN.rotation.y = 0.1;
+            JB.visible = true;
+            JB.position.set(-2.25, 2.3, 5.25);
+            JB.rotation.y = -0.2;
+            cam(V(-3.0 + 0.4 * lt, 5.8 - 0.4 * lt, 10.3 - 0.7 * lt), V(-2.8, 2.55, 5.3), 42);
+            E.subject(OPEN, 'apple juice in a coffee cup');
+            E.subject(JB, 'juice box');
+          } else {
+            put(KID, -9, 7, 0.1);
+            KID.RA.rotation.set(-0.35, 0, 0.75);
+            KID.LA.rotation.set(-0.35, 0, -0.75);
+            KID.root.position.y = 0.08 * Math.sin(Math.min(1, sl / 0.3) * PI);
+            face(KID, 'grin');
+            fr(KID, 'full', -0.3 + 0.35 * sl, {push: 0.25, f: sl / 0.8, dy: -0.75, up: 0.5, fov: 60});
+            E.subject(KID, 'the vest');
+          }
+        },
+        behind(lt, f, T) {
+          light({env: 'room', e: 0.6, sun: 2.4, hemi: 0.7, up: 0xfff8ea, dn: 0x8a7a60});
+          const [n, sl] = sub(lt, [at('behind', /^OLIVER$/i, 1.75)]);
+          if (!n) {
+            put(MDS[5], SX, -10, 0);
+            face(MDS[5], 'grin');
+            point(MDS[5]);
+            MDS[5].RA.rotation.x = -1.5 + Math.sin(T * 7) * 0.15;
+            [TOTS[0], TOTS[1], TOTS[2]].forEach((c, i) => {
+              put(c, SX - 3.4 + i * 3.4, -2.6 + (i % 2) * 1.6, PI + (i - 1) * 0.15);
+              idle(c, T * 2, i);
+              c.root.position.y = Math.abs(Math.sin(T * 7 + i)) * 0.6;
+              if (i === 1) c.RA.rotation.set(0, 0, 2.7);
+            });
+            put(KID, SX + 4.9, 1.6, -0.35);
+            crossArms(KID);
+            face(KID, 'angry');
+            MDS[5].root.position.y = Math.abs(Math.sin(T * 7)) * 0.25;
+            cam(V(SX + 4.5 - 6 * f, 5.8 + f, 19 - 6 * f), V(SX + 0.6, 6.1, -5), 62);
+            E.subject(SCHOOL.children.find(o => o.geometry?.parameters?.width === 16.4) || SCHOOL, 'recruiting day board', {share: [0.001, 0.003]});
+          } else {
+            DEAL.visible = true;
+            put(OLI, SX, 2.9, 0);
+            OLI.root.position.y = 0.0;
+            OLI.RA.rotation.set(-1.15 + Math.sin(T * 17) * 0.09, 0, -0.35 + Math.sin(T * 13) * 0.12);
+            OLI.LA.rotation.set(-1.0, 0, 0.1);
+            face(OLI, 'intense');
+            OLI.g.position.y = 0.55;
+            hold(OLI, 'RA', CRAY, {fwd: 0.35, dy: -0.25});
+            CRAY.rotation.set(0.4, 0, -0.35);
+            cam(V(SX + 1.0 - 0.8 * sl, 5.0, 10.8 - 1.2 * sl), V(SX, 2.25, 3.9), 46);
+            E.subject(OLI, 'Oliver, three, signing');
+            E.subject(PAPER, 'the offer');
+          }
+        },
+        party(lt, f, T) {
+          park();
+          const [n, sl] = sub(lt, [at('party', /^HE$/i, 1.9), at('party', /^GUEST$/i, 2.3), at('party', /^DADS$/i, 2.95) - 0.15]);
+          if (n < 2) trampers(T, 3, PX - 12, 8);
+          CAKE.visible = true;
+          CAKE.position.copy(atTable());
+          if (n === 0) {
+            MDS.slice(0, 4).forEach((c, i) => (put(c, PX - 26 + i * 4, 1.6 + (i % 2), 0.3), idle(c, T, i), crossArms(c), face(c, 'tired')));
+            const u = sm(lt / 1.8);
+            cam(V(PX + 10 - 12 * u, 15 - 6 * u, 40 - 9 * u), V(PX - 6 - 3 * u, 8.6, -4), 66);
+            E.subject(TOTS, 'kids on trampolines');
+          } else if (n === 1) {
+            put(KID, PX + 1, 24, 0.05);
+            KID.RA.rotation.set(-1.45, 0, 0.1);
+            face(KID, 'intense');
+            KID.headPivot.rotation.x = -0.1;
+            fr(KID, 'med', 0.2, {push: 0.15, f: sl / 0.4, fov: 60});
+            E.subject(KID, 'your kid asking');
+          } else if (n === 2) {
+            LIST.visible = true;
+            LIST.position.set(PX, 6, 20);
+            LIST.rotation.set(0.04, 0.08 - 0.1 * sl, 0.03);
+            cam(V(PX, 5.6, 28 - 0.9 * sl), V(PX, 4.75, 20), 50);
+            E.subject(LIST, 'guest list with the dads circled');
+          } else {
+            MDS.slice(0, 5).forEach((c, i) => {
+              put(c, PX - 6.4 + i * 3.2, 12 + Math.abs(i - 2) * 0.7, 0);
+              E.holdPhone;
+              c.RA.rotation.set(-1.2, 0, -0.35);
+              face(c, sl > 0.18 + i * 0.03 ? 'shock' : 'tired');
+            });
+            cam(V(PX, 4.6, 27 - 3 * sl), V(PX, 4.4, 12), 56);
+            E.subject(MDS.slice(0, 5), 'the dads');
+          }
+        },
+        sticky(lt, f, T) {
+          park();
+          const [n, sl] = sub(lt, [at('sticky', /^HIS$/i, 0.9), at('sticky', /^IT'?S$/i, 1.7)]);
+          const zx = PX + PIT.x, zz = PIT.z + 2.5;
+          if (!n) {
+            // working the room: he wades from one managing director to the next
+            const x = zx - 5 + 6.2 * sm(lt / 0.9);
+            [0, 2, 3, 5].forEach((k, i) => (put(MDS[k], zx - 6.5 + i * 4.3, zz - 3.4 - (i % 2) * 1.3, 0.1, 0.5), idle(MDS[k], T, i), face(MDS[k], ['smile', 'grin', 'smile', 'shock'][i])));
+            put(KID, x, zz + 1.6, 0.5, 1.0);
+            KID.RA.rotation.set(-1.6, 0, 0.3 + Math.sin(T * 16) * 0.2);
+            KID.LA.rotation.set(0, 0, -2.3 - Math.sin(T * 12) * 0.25);
+            face(KID, 'grin');
+            KID.root.rotation.z = Math.sin(T * 11) * 0.06;
+            cam(V(zx - 2.6 + 2.4 * lt, 7.4, zz + 13.4), V(zx - 1 + 0.8 * lt, 4.2, zz - 1), 58);
+            E.subject(KID, 'your kid working the ball pit');
+            return;
+          }
+          // the handshake
+          const pull = n === 2 ? sm((sl - 0.12) / 0.45) : 0, sh = n === 1 ? Math.sin(sl * 22) * 0.16 : 0;
+          put(KID, zx - 1.75 - 0.95 * pull, zz + 2, PI / 2 - 0.25, 1.25);
+          put(MDS[0], zx + 1.75 + 0.75 * pull, zz + 2, -PI / 2 + 0.25, 0.1);
+          KID.RA.rotation.set(-1.75 + sh, 0, -0.1);
+          MDS[0].RA.rotation.set(-1.42 - sh * 0.7, 0, -0.05);
+          face(KID, n === 1 ? 'intense' : 'smile');
+          face(MDS[0], n === 1 ? 'grin' : 'shock');
+          KID.g.updateMatrixWorld(true);
+          MDS[0].g.updateMatrixWorld(true);
+          const a = KID.RA.localToWorld(V(0, -2.0, 0)), b = MDS[0].RA.localToWorld(V(0, -2.0, 0));
+          if (n === 1) {
+            cam(V(zx + 0.3, 5.8, zz + 15 - 1.6 * sl), V(zx + 0.1, 4.0, zz + 2), 60);
+            E.subject([KID, MDS[0]], 'the handshake');
+          } else {
+            GOO.forEach((g, i) => {
+              const o = V(0, (i - 2) * 0.13, ((i * 7) % 5 - 2) * 0.12);
+              strand(g, a.clone().add(o), b.clone().add(o.clone().multiplyScalar(1.7)), 0.1 - 0.06 * pull + (i % 2) * 0.03);
+            });
+            const m = a.clone().add(b).multiplyScalar(0.5);
+            cam(V(m.x - 0.2, m.y + 1.5, m.z + 10.2 - 1.0 * sl), m.clone().add(V(0.1, -0.35, 0)), 52);
+            E.subject(GOO, 'sticky candy strands', {share: [0.0008, 0.002]});
+          }
+        },
+        logic(lt, f, T) {
+          park();
+          const [n, sl] = sub(lt, [at('logic', /^NO$/i, 0.45)]);
+          CAKE.visible = true;
+          CAKE.position.copy(atTable());
+          if (!n) {
+            put(YOU, PX - 14, 4, 0.1);
+            face(YOU, 'shock');
+            fr(YOU, 'close', 0.1, {push: 0.3, f: lt / 0.5, up: -0.2});
+            E.subject(YOU, 'you');
+          } else {
+            // every dad is parked around the cake, staring at it
+            MDS.forEach((c, i) => {
+              const a = PI + (i - 4) * 0.36;
+              const x = PX - 20 + Math.sin(a) * (i % 2 ? 8.4 : 5.6), z = -1 + Math.cos(a) * (i % 2 ? 6.6 : 4.4);
+              put(c, x, z, Math.atan2(PX - 20 - x, 2.5 - z));
+              c.headPivot.rotation.x = 0.22;
+              face(c, 'tired');
+              idle(c, T, i);
+              c.g.position.y = i % 2 ? 1.5 : 0;
+            });
+            cam(V(PX - 20 + 1.6 - 2.2 * sl, 8.8 - 0.6 * sl, 18.5 - 3 * sl), V(PX - 20, 4.2, -2.2), 62);
+            E.subject(CAKE, 'the cake');
+            E.subject(MDS.slice(2, 7), 'dads who cannot leave', {occl: 0.75});
+          }
+        },
+        solver(lt, f, T) {
+          park();
+          const [n, sl] = sub(lt, [at('solver', /^YOU$/i, 1.1)]);
+          CAKE.visible = true;
+          if (!n) {
+            CAKE.position.copy(atTable(0, 0.4));
+            put(YOU, PX - 20 + 3.3, 1.6, -0.35);
+            YOU.root.rotation.z = 0.06 + 0.07 * Math.sin(lt * 9);
+            YOU.root.position.y = 0.3 * Math.abs(Math.sin(lt * 7));
+            YOU.headPivot.rotation.y = -0.35 + 0.35 * sm(lt / 0.35);
+            YOU.LA.rotation.set(-1.0, 0, -0.35);
+            face(YOU, lt < 0.2 ? 'intense' : 'grin');
+            cam(V(PX - 20 + 0.4 + 1.6 * lt, 5.8, 13.6 - 3.4 * sm(lt / 1.3)), V(PX - 20 + 1.7, 4.3, 0), 56);
+            E.subject(YOU, 'you, very pleased');
+          } else {
+            // the cake goes into the ball pit
+            const k = sm((sl - 0.1) / 0.75), zx = PX + PIT.x, zz = PIT.z + 2;
+            put(YOU, zx + 0.1, zz - 2.6, 0, 1.5);
+            YOU.root.rotation.x = 0.12 + 0.3 * k;
+            YOU.RA.rotation.set(-1.25 + 0.35 * k, 0, -0.12);
+            YOU.LA.rotation.set(-1.25 + 0.35 * k, 0, 0.12);
+            YOU.headPivot.rotation.set(-0.15 - 0.2 * k, k > 0.9 ? Math.sin(T * 13) * 0.5 : 0, 0);
+            face(YOU, k > 0.85 ? 'smile' : 'intense');
+            CAKE.position.set(zx, 3.5 - 3.7 * k, zz + 0.2);
+            CAKE.rotation.set(0, 0.3, 0.1 * Math.sin(sl * 9));
+            cam(V(zx - 1.6 + 1.4 * sl, 8.6, zz + 13.8 - 1.6 * sl), V(zx, 4.4, zz - 0.8), 50);
+            E.subject(k < 0.6 ? CAKE : YOU, 'the cake going under');
+          }
+        },
+        hours(lt, f, T) {
+          park();
+          const [n, sl] = sub(lt, [at('hours', /^NO$/i, 0.75), at('hours', /^NINE$/i, 1.35), at('hours', /^GRIP$/i, 2.2)]);
+          if (n === 0) {
+            WALLCLOCK.userData.set(1 + 4 * sm(lt / 0.7));
+            cam(V(PX + 24 - 1.5 * lt, 15, -10 - 2 * lt), V(PX + 24, 15, -29), 46);
+            E.subject(WALLCLOCK, 'clock');
+          } else if (n === 1) {
+            WALLCLOCK.userData.set(5);
+            STAND.visible = true;
+            STAND.position.copy(atTable());
+            [0, 1, 2].forEach(i => (put(MDS[i], PX - 23.4 + i * 3.4, -5.4, 0), (MDS[i].headPivot.rotation.x = 0.3), face(MDS[i], 'sad')));
+            cam(V(PX - 20 + 0.8 * sl, 7.8, 9 - 1.4 * sl), V(PX - 20, 4.6, -2.4), 50);
+            E.subject(STAND, 'empty cake stand');
+          } else {
+            WALLCLOCK.userData.set(5);
+            BENCH.visible = true;
+            MDS.forEach((c, i) => {
+              sitAt(c, PX - 12 + i * 3, 2.15, 24.2, 0);
+              c.RL.rotation.set(-PI / 2 + 0.08 + Math.sin(T * 5 + i) * 0.05, 0, 0.05);
+              c.LL.rotation.set(-PI / 2 + 0.08 + Math.sin(T * 5 + i + 1.6) * 0.05, 0, -0.05);
+              c.headPivot.rotation.x = 0.1 + 0.08 * Math.sin(T * 1.3 + i * 2);
+              face(c, ['tired', 'sad', 'tired', 'angry', 'tired', 'sleep', 'tired', 'sad', 'angry'][i]);
+            });
+            if (n === 2) {
+              cam(V(PX - 4.5 + 9 * sm(sl / 0.95), 5.6, 40.5), V(PX - 5.5 + 11 * sm(sl / 0.95), 2.4, 24), 72);
+              E.subject(MDS, 'nine managing directors');
+            } else {
+              cam(V(PX + 0.6 + sl, 2.5, 32.6 - 0.8 * sl), V(PX + 0.4 + 0.6 * sl, 2.7, 24), 56);
+              E.subject(MDS.slice(3, 6), 'grip socks');
+            }
+          }
+        },
+        pitch(lt, f, T) {
+          park();
+          const [n, sl] = sub(lt, [at('pitch', /^SLIDE$/i, 1.4, 1)]);
+          BOARD.visible = true;
+          const sx = PX + SL.x;
+          MDS.slice(0, 6).forEach((c, i) => {
+            sitAt(c, sx - 7.6 + (i % 3) * 3 + (i > 2 ? 8.7 : 0), 0.5, 7 + (i % 3) * 0.6, PI + (i > 2 ? 0.45 : -0.45) * (i > 2 ? 1 : 1));
+            c.headPivot.rotation.x = -0.35;
+          });
+          if (!n) {
+            put(KID, sx + 1.75, SL.z + 1.3, -0.1, SL.top);
+            KID.RA.rotation.set(-0.3, 0, 2.0 + Math.sin(T * 8) * 0.25);
+            KID.LA.rotation.set(-1.3 + Math.sin(T * 7) * 0.3, 0, -0.1);
+            talk(KID, T, 'shout', 'intense');
+            cam(V(sx - 3 + 2.8 * f, 9.4 + 1.6 * f, 8.5 - 2.5 * f), V(sx, 11.2, SL.z), 50);
+            E.subject(KID, 'your kid pitching');
+            E.subject(BOARD, 'slide one');
+          } else {
+            for (const c of MDS.slice(1, 6)) c.g.visible = false; // clear view of the landing
+            const u = Math.min(1, Math.max(0, sl - 0.12) / 0.85) ** 1.5, p = chute(u);
+            put(KID, sx, p.z, 0, p.y - 0.62);
+            E.sit(KID);
+            const p2 = chute(Math.min(1, u + 0.04)), p1 = chute(Math.max(0, u - 0.04));
+            KID.root.rotation.x = -0.15 + 0.35 * Math.atan2(p1.y - p2.y, p2.z - p1.z);
+            KID.RA.rotation.set(0, 0, 2.7);
+            KID.LA.rotation.set(0, 0, -2.7);
+            face(KID, 'grin');
+            cam(V(sx + 5.8 - 1.4 * u, 7.4 - 2.2 * u, 15 + 1.5 * u), V(sx, 0.35 * p.y + 5.1 - 2.2 * u, L2(SL.z + 2, p.z, 0.75)), 60);
+            E.subject(KID, 'your kid on the slide');
+            E.subject(SLIDE, 'the slide');
+          }
+        },
+        merge(lt, f, T) {
+          outside();
+          const [n, sl] = sub(lt, [at('merge', /^LAID$/i, 1.75)]);
+          S1.visible = S2.visible = true;
+          const hit = at('merge', /^MERGED$/i, 0.85), k = lt < hit ? 0 : 1 - Math.pow(1 - Math.min(1, (lt - hit) / 0.22), 3), d = 6.1 - 3.35 * (n ? 1 : k);
+          S1.position.x = -d + (n ? 0 : 0);
+          S2.position.x = d;
+          if (!n) {
+            const j = lt > hit + 0.12 ? Math.exp(-(lt - hit - 0.12) * 9) : 0;
+            S1.rotation.z = -0.07 * j;
+            S2.rotation.z = 0.07 * j;
+            E.shake = 0.35 * j;
+            if (k > 0.8) ((MERGED.visible = true), MERGED.scale.setScalar(E.popS(lt - hit - 0.12, 0.25) || 0.01));
+            put(TOTS[0], TX - d, 3.6, 0.1);
+            put(TOTS[2], TX + d, 3.6, -0.1);
+            for (const c of [TOTS[0], TOTS[2]]) (face(c, k ? 'shock' : 'smile'), (c.g.position.y = 0.6));
+            put(KID, TX, 10.4, 0);
+            const cl = sm((lt - hit + 0.25) / 0.25);
+            KID.RA.rotation.set(-1.3, 0, 0.9 * (1 - cl) - 0.4 * cl);
+            KID.LA.rotation.set(-1.3, 0, -0.9 * (1 - cl) + 0.4 * cl);
+            face(KID, k ? 'grin' : 'intense');
+            cam(V(TX + 0.8 - 1.2 * f, 6.4, 25.5 - 1.5 * f), V(TX, 3.7, 5), 66);
+            E.subject([S1, S2], 'two lemonade stands');
+            E.subject(KID, 'your kid merging them');
+          } else {
+            MERGED.visible = true;
+            put(SIS, TX + 0.7 + 0.6 * sl, 11.4 + 0.9 * sl, 0.25);
+            walk(SIS, T, 0.45, 8);
+            SIS.RA.rotation.set(-1.2, 0, -0.2);
+            SIS.LA.rotation.set(-1.2, 0, 0.2);
+            hold(SIS, 'RA', CARTON, {dx: -1.45, dy: -1.0, fwd: 0.4});
+            CARTON.scale.setScalar(0.62);
+            face(SIS, 'sad');
+            put(KID, TX - 2.5, 9.3, 0.45);
+            KID.RA.rotation.set(-1.3, 0, 0.1);
+            KID.RA.rotation.z = Math.sin(T * 10) * 0.35;
+            face(KID, 'smile');
+            cam(V(TX - 0.4, 4.6, 23.6 - 0.8 * sl), V(TX - 0.4, 1.5, 10), 54);
+            E.subject(SIS, 'his sister with her box');
+          }
+        },
+        offer(lt, f, T) {
+          officeDay();
+          const [n, sl] = sub(lt, [at('offer', /^HE$/i, 1.75), at('offer', /^JUICE$/i, 2.3)]);
+          BOSS.visible = false;
+          if (n < 2) {
+            put(BANKER, OX + 3.0, 6.2, -0.75);
+            put(KID, OX - 2.3, 7.4, 0.7);
+            BANKER.root.rotation.x = 0.12;
+            BANKER.RA.rotation.set(-1.2, 0, 0.05);
+            BANKER.LA.rotation.set(-0.15, 0, -0.15);
+            BANKER.headPivot.rotation.x = 0.2;
+            KID.headPivot.rotation.x = -0.18;
+          }
+          if (!n) {
+            hold(BANKER, 'RA', LETTER, {dx: -0.55, fwd: 1.35, dy: -1.2 + 0.12 * Math.sin(T * 6), ry: 0.7});
+            face(BANKER, 'grin');
+            crossArms(KID);
+            face(KID, 'angry');
+            LETTER.scale.setScalar(0.64);
+            BANKER.headPivot.rotation.z = 0.08 * Math.sin(T * 6);
+            KID.root.rotation.y = 0.12 * Math.sin(T * 3);
+            cam(V(OX - 1.6 + 3.6 * f, 5.0, 20 - 5 * f), V(OX + 0.3, 2.3, 6.5), 62);
+            E.subject(LETTER, 'the offer for summer 2041');
+            E.subject(KID, 'your kid, unmoved');
+          } else if (n === 1) {
+            talk(KID, T, 'shout', 'intense');
+            KID.RA.rotation.set(-1.6, 0, 0.1 + Math.sin(T * 12) * 0.12);
+            fr(KID, 'med', -0.35, {push: 0.2, f: sl / 0.6, fov: 58});
+            E.subject(KID, 'your kid negotiating');
+          } else {
+            put(KID, OX, 7, 0);
+            KID.RA.rotation.set(-1.45, 0, -0.1);
+            KID.LA.rotation.set(-1.45, 0, 0.1);
+            KID.headPivot.rotation.x = -0.05;
+            TERMS.visible = true;
+            TERMS.position.set(OX, 1.35, 9.0);
+            TERMS.scale.setScalar(0.72);
+            TERMS.rotation.set(-0.1, 0.04 * Math.sin(T * 4), 0.02);
+            face(KID, 'angry');
+            cam(V(OX + 0.3 * sl, 3.4, 17.6 - 1.4 * sl), V(OX, 0.55, 8), 48);
+            E.subject(TERMS, 'juice box and equity');
+          }
+        },
+        office(lt, f, T) {
+          officeDay();
+          const [n, sl] = sub(lt, [at('office', /^BOOSTER$/i, 1.35) - 0.1]);
+          BOSS.visible = true;
+          sitAt(KID, OX, BOOST_Y, DESKZ - 4.1, 0);
+          KID.RL.rotation.set(-PI / 2 + 0.3 * Math.sin(T * 7), 0, 0);
+          KID.LL.rotation.set(-PI / 2 - 0.3 * Math.sin(T * 7), 0, 0);
+          JB.visible = true;
+          JB.position.set(OX - 0.6, 3.9, DESKZ + 0.5);
+          if (!n) {
+            crossArms(KID);
+            face(KID, 'grin');
+            const u = sm(lt / 1.4);
+            cam(V(OX + 9 - 5 * u, 7.2 + 1.5 * u, 15 + 2 * u), V(OX - 1.6 + 0.8 * u, 5.4, -6), 62);
+            E.subject(KID, 'your kid in the corner office');
+          } else {
+            // round the side of the desk: the booster on the executive chair
+            KID.RA.rotation.set(-0.4, 0, 0.5);
+            KID.LA.rotation.set(-0.4, 0, -0.5);
+            face(KID, 'smile');
+            cam(V(OX + 8.2 - 0.9 * sl, 6.4, DESKZ + 1.6), V(OX + 0.2, 5.0, DESKZ - 4.1), 50);
+            E.subject(BOSS.userData.booster, 'booster seat', {occl: 0.75});
+          }
+        },
+        rent(lt, f, T) {
+          outside();
+          const ts = [at('rent', /^PRESCHOOL$/i, 1.65) - 0.12, at('rent', /^YOUR$/i, 2.1) - 0.05], [n, sl] = sub(lt, ts);
+          const x = [-34, 0, 34][n], drop = [at('rent', /^TRAMPOLINE$/i, 0.95), 0.1, 0.14][n], u = sl - drop;
+          OWN.forEach((b, i) => {
+            b.visible = i < n || (i === n && u > 0);
+            const q = i === n ? Math.min(1, u / 0.16) : 1;
+            b.position.y = 10.2 + 16 * (1 - q * q);
+            b.rotation.z = i === n && q >= 1 ? 0.05 * Math.exp(-(u - 0.16) * 7) * Math.cos((u - 0.16) * 30) : 0;
+          });
+          put(KID, TX + x - 3, 6.5, 0.1);
+          KID.LA.rotation.set(0, 0, -0.1);
+          KID.RA.rotation.set(0, 0, u > -0.1 ? 2.6 : 0.4);
+          face(KID, 'grin');
+          if (n === 2) {
+            put(YOU, TX + x + 2.6, 5.2, -0.1);
+            face(YOU, u > 0.1 ? 'shock' : 'smile');
+            if (u > 0.1) (YOU.RA.rotation.set(-0.2, 0, 2.3), YOU.LA.rotation.set(-0.2, 0, -2.3));
+          }
+          if (u > 0.14) E.shake = 0.3 * Math.exp(-(u - 0.14) * 10);
+          cam(V(TX + x + (n ? 2 - 1.5 * sl : -3 + 1.6 * sl), 4.6, 31 - 1.6 * sl), V(TX + x, 7.0, -6), 62);
+          E.subject(OWN[n], 'SOLD banner');
+          E.subject(KID, 'your kid, the owner');
+        },
+        shoes(lt, f, T) {
+          const [n, sl] = sub(lt, [at('shoes', /^HE$/i, 0.95, 1)]);
+          outside();
+          if (!n) {
+            put(YOU, TX + 34 - 1.7, 1, 0.25);
+            YOU.LA.rotation.set(-0.2, 0, -2.4);
+            face(YOU, 'shock');
+            YOU.headPivot.rotation.y = 0.35;
+            NOTICE.visible = true;
+            NOTICE.position.set(TX + 34 + 2.0, 5.2, 1.6);
+            NOTICE.rotation.set(0, -0.18, 0.03 + 0.05 * Math.exp(-lt * 6) * Math.cos(lt * 30));
+            cam(V(TX + 34 + 0.5, 5.6, 15.6 - 1.4 * lt), V(TX + 34 + 0.35, 3.9, 1), 60);
+            E.subject(NOTICE, 'crayon rent notice');
+            E.subject(YOU, 'you');
+          } else {
+            // bent double over a shoe with yards of lace
+            const x = TX + 34;
+            put(KID, x, 8, 0, 0.1);
+            KID.root.rotation.x = 0.5;
+            KID.root.position.y = 0.12;
+            KID.RL.rotation.set(-0.5, 0, 0.1);
+            KID.LL.rotation.set(-0.5, 0, -0.1);
+            KID.RA.rotation.set(-0.75 + Math.sin(T * 14) * 0.16, 0, -0.3 + Math.sin(T * 11) * 0.12);
+            KID.LA.rotation.set(-0.75 + Math.cos(T * 13) * 0.16, 0, 0.3 - Math.sin(T * 12) * 0.12);
+            KID.headPivot.rotation.x = -0.3;
+            face(KID, 'angry');
+            LACES.visible = true;
+            LACES.position.set(x, 0.12, 8.75);
+            LACES.scale.setScalar(0.85);
+            cam(V(x + 1.4 - 0.9 * sl, 4.2, 17.4 - 1.6 * sl), V(x, -0.35, 8.4), 48);
+            E.subject(LACES, 'untied laces', {share: [0.0008, 0.002]});
+            E.subject(KID, 'your kid failing to tie them');
+          }
+        },
+        stop(lt, f, T) {
+          const [n, sl] = sub(lt, [at('stop', /^HE$/i, 0.95), at('stop', /^IT'?S$/i, 2.1)]);
+          officeNight();
+          BOSS.visible = true;
+          OCLOCK.visible = true;
+          OCLOCK.userData.set(7.5);
+          if (n < 2) {
+            sitAt(KID, OX, BOOST_Y, DESKZ - 4.1, 0);
+            put(YOU, OX - 1.2 + (n ? 0 : 0.0), n ? 5.4 : 9.5 - 3.4 * sm(lt / 0.9), PI - 0.1);
+            if (!n) walk(YOU, T, 0.6, 9);
+          }
+          if (n === 0) {
+            face(KID, 'intense');
+            crossArms(KID);
+            cam(V(OX + 3.2, 7.6, 18.5 - 1.5 * lt), V(OX - 0.4, 6.3, -4), 56);
+            E.subject(YOU, 'you, going up to see him');
+            E.subject(KID, 'your kid behind the desk', {occl: 0.8});
+          } else if (n === 1) {
+            YOU.g.visible = false;
+            KID.RA.rotation.set(-2.1, 0, 0.35 + Math.sin(T * 9) * 0.05);
+            talk(KID, T, 'shout', 'intense');
+            cam(V(OX - 1.4 + 0.8 * sl, 7.0, 6.2 - 1.2 * sl), V(OX + 0.55, 7.9, -7), 58);
+            E.subject(KID, 'hand up: hard stop');
+            E.subject(OCLOCK, 'clock at 7:30');
+          } else {
+            // asleep on the desk with the bear
+            put(KID, OX + 0.2, DESKZ - 1.6, 0, 1.75);
+            KID.root.rotation.x = 0.4;
+            KID.headPivot.rotation.set(-0.1, 0, 0.5);
+            KID.RA.rotation.set(-1.75, 0, -0.5);
+            KID.LA.rotation.set(-1.75, 0, 0.5);
+            face(KID, 'sleep');
+            KID.root.position.y = Math.sin(T * 3) * 0.03;
+            BEAR.visible = true;
+            BEAR.position.set(OX - 2.2, 3.9, DESKZ + 0.4);
+            cam(V(OX - 1.2, 6.3, 6.4 - 0.8 * sl), V(OX - 0.75, 4.1, DESKZ), 48);
+            E.zzz(sl + 0.5, 640, 640);
+            E.subject(KID, 'your kid, asleep');
+          }
+        },
+        end(lt, f, T) {
+          const [n, sl] = sub(lt, [at('end', /^HE$/i, 1.15, 1), at('end', /^YOU$/i, 2.1, 1)]);
+          homeNight();
+          if (n === 0) {
+            TINY.visible = false;
+            put(YOU, 1.8, 2, -0.7);
+            put(KID, -1.7, 3.6, 0.85);
+            YOU.RA.rotation.set(-1.0, 0, -0.25);
+            YOU.LA.rotation.set(-1.0, 0, 0.25);
+            hold(YOU, 'RA', DINNER, {dx: -1.4, dy: -0.35, fwd: 0.7});
+            YOU.root.rotation.x = 0.16;
+            talk(YOU, T, 'smile', 'sad', 5);
+            crossArms(KID);
+            KID.headPivot.rotation.x = -0.2;
+            face(KID, 'intense');
+            cam(V(0.2 + 0.7 * lt, 4.8, 15.6 - 1.2 * lt), V(0.2, 3.0, 2.6), 56);
+            E.subject(YOU, 'you asking');
+            E.subject(KID, 'your kid');
+          } else if (n === 1) {
+            put(KID, 0, 6, 0.05);
+            KID.RA.rotation.set(-0.8 - 0.35 * sm(sl / 0.25), 0, 0.02);
+            hold(KID, 'RA', CUPA, {fwd: 0.3, dy: -0.25, dx: 0});
+            CUPA.scale.setScalar(0.62);
+            talk(KID, T, 'shout', 'smile');
+            fr(KID, 'full', -0.15 + 0.2 * sl, {push: 0.25, f: sl / 0.9, fov: 60, dy: -0.5});
+            E.subject(KID, 'your kid offering a coffee chat');
+          } else {
+            // same framing as the opening chat, with you in the tiny chair
+            chat(T, YOU, {nocups: true});
+            CUPA.visible = true;
+            CUPA.position.set(-2.75, 2.3, 5.2);
+            CUPA.scale.setScalar(0.72);
+            CUPA.rotation.y = 0.4;
+            YOU.RA.rotation.set(-0.8 - 0.25 * sm(sl / 0.3), 0, 0.1);
+            hold(YOU, 'RA', JB2, {fwd: 0.3, dy: -0.35, ry: 0.7});
+            face(YOU, 'smile');
+            face(KID, 'grin');
+            KID.RA.rotation.set(-1.4, 0, 0.1);
+            hold(KID, 'RA', JB, {fwd: 0.1, dy: 0.15, ry: -0.6});
+            KID.root.rotation.z = 0.05 * Math.sin(T * 7);
+            YOU.root.rotation.z = 0.05 * Math.sin(T * 7 + 2);
+            cam(V(-4.4 + 1.3 * sl, 4.3, 19.4 - 1.9 * sl), V(-2.95, 3.2, 5), 58);
+            E.subject([KID, YOU], 'the coffee chat, with you');
+            E.subject(JB2, 'the apple juice');
+          }
+        }
+      };
+      const L2 = (a, b, k) => a + (b - a) * k;
+      const OCLOCK = hide(clockFace(1.5));
+      OCLOCK.position.set(OX + 5.2, 11, DESKZ - 7.5);
+      box(0.2, 11, 0.2, 0x2a2d34, OCLOCK, 0, -5.6, -0.2);
+      const BEAR = hide(G());
+      bear(BEAR, 2.2, 0, 0, 0, 0.3);
+      const officeNight = () => light({env: 'room', e: 0.42, sun: 1.5, sunC: 0xffdcb0, hemi: 0.42, up: 0xbfd0ff, dn: 0x4a3a34, bg: 'dusk', x: -20, y: 40, z: 40});
+
+      await E.run(shots, {
+        reset() {
+          TINY.visible = true;
+          for (const c of [CUPA, CUPB, JB, JB2, TERMS, LETTER, CARTON]) c.scale.setScalar(1);
+          CAKE.rotation.set(0, 0, 0);
+          S1.rotation.z = S2.rotation.z = 0;
+          MERGED.scale.setScalar(1);
+          WALLCLOCK.userData.set(1);
+        },
+        after() {
+          E.sun.position.copy(E.sun.target.position).add(sunDir);
+        }
+      });
+    </script>
+  </body>
+</html>
