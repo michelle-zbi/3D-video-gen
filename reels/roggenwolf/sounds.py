@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""SFX cues for roggenwolf -> audio/sfx.wav. Wind outside, a warm room indoors, a low rumble when the wolf is close."""
+"""SFX cues for roggenwolf -> audio/sfx.wav, and the score -> music/roggenwolf/bed.wav, timed to the reveals. Wind outside, a warm room indoors, a low rumble when the wolf is close."""
 import os, sys
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'reelkit', 'audio')); import sfx
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'reelkit', 'audio')); import sfx, darkbed
 
 track = sfx.Track(__file__)
 g, cut, wt, add, T = track.get, track.cut, track.wt, track.add, track.total
@@ -39,4 +39,15 @@ for i in range(4):
 add(cut('honest') + .1, g('shimmer_sparkle'), .22)
 add(cut('end'), g('whoosh_low_long'), .35)
 add(wt('end', r'ONLY', 2.2), g('wood_crack'), .35); add(wt('end', r'TEETH', 2.8), g('boom_low'), .4)
+# reveals: a riser into each, and the last look back from the rye
+eyes = track.lend('end') + .85
+for t in (wt('warning', r'TEAR', 2), wt('corner', r'HIDE', 2.2), wt('bite', r'BECAME', 2.2), eyes):
+    add(t - 2, g('riser_2s'), .16)
+add(eyes, g('sting_dissonant'), .5); add(eyes, rumble, .6); add(eyes, g('boom_low'), .5)
+n = int(1.5 * track.sr); track.out[-n:] *= ((1 - sfx.np.linspace(0, 1, n)) ** 2)[:, None]   # ring out, never stop dead
 track.write()
+music = os.path.join(sfx.ROOT, 'music', 'roggenwolf'); os.makedirs(music, exist_ok=True)
+hits = [wt('name', r'ROGGENWOLF', 1.2), wt('warning', r'TEAR', 2), wt('corner', r'HIDE', 2.2), wt('afraid', r'HE', 2.8), wt('bite', r'BECAME', 2.2), wt('bite', r'BIT', 4.4),
+        wt('spike', r'HARD', 3.5), wt('tooth', r'TOOTH', 1.4), wt('ergot', r'CONVULSIONS', 4.6), eyes]
+hush = [(track.lend('warning') - .1, cut('reapers')), (wt('corner', r'HIDE', 2.2) + .5, wt('corner', r'THE', 2.8, 1)), (wt('end', r'RYE', 1.8) + .3, eyes)]
+darkbed.write(os.path.join(music, 'bed.wav'), T, hits, hush)

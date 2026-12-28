@@ -18,3 +18,9 @@ style: 2D cut-paper silhouette (Scherenschnitt), drawn on a plain canvas; built 
 | honest | No source found that shows the legend came from ergot, so the script says it is unknown | our reading |
 
 Not used: iron-teat and butter-churn details belong to the Roggenmuhme (rye aunt), a different spirit.
+
+## Owner feedback
+- 2026-12-28, on draft 1: "I don't like the voice but happy with the pacing it should be more suspenseful and a bit more dramatic".
+  Draft 2: voice am_fenrir pitched down (was bm_george), pauses before reveals, same length (75.6 s), dark score
+  (`reelkit/audio/darkbed.py`, was folkbed), vignettes, and a last shot where eyes open in the rye (our invention, not folklore).
+- Render with `MUSIC=music/roggenwolf/bed.wav MUSIC_LUFS=-22` (sounds.py writes the bed).

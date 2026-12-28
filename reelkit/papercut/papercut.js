@@ -616,17 +616,30 @@ export async function createPapercut({story, font = '/reelkit/papercut/fonts/IMF
     if (!w) throw new Error(`papercut: no word "${word}" in ${shot}`);
     return w.start - c;
   };
+  let DARK = 0;
+  /** Close the picture in around (x, y): k 0..1. For suspense; resets every frame. */
+  P.dark = (k, x = 540, y = 900) => {
+    DARK = {k, x, y};
+  };
   P.run = shots => {
     window.renderAt = T => {
       const s = shotAt(timing, T);
       P.T = T;
       P.wind = {amp: 1, dir: -1, gust: null};
       P.cam();
+      DARK = null;
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.globalAlpha = 1;
       shots[s.ln.shot](s.lt, s.f, T, s.end - (T - s.lt));
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.globalAlpha = 1;
+      if (DARK?.k > 0) {
+        const m = g.createRadialGradient(DARK.x, DARK.y, 180, DARK.x, DARK.y, 900);
+        m.addColorStop(0, 'rgba(10,5,8,0)');
+        m.addColorStop(1, `rgba(10,5,8,${clamp(DARK.k)})`);
+        g.fillStyle = m;
+        g.fillRect(0, 0, W, H);
+      }
       // a dark foot so the captions always read
       const q = g.createLinearGradient(0, 1280, 0, 1760);
       q.addColorStop(0, 'rgba(18,10,9,0)');

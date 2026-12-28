@@ -8,6 +8,7 @@ import {createPapercut, sm, back, lerp, clamp, rng, RYE, INK, CREAM, RED, GOLD} 
 const P = await createPapercut({story: 'roggenwolf'});
 const {g, at, path, layer, rye, wt} = P;
 
+const END = P.timing.lines.at(-1).end;
 // ---- pieces used by several shots
 const far = (light, y = 1060) => {
   P.hill(y - 20, 28, {dusk: '#b0693c', day: '#c9b06a', night: '#2a3654', blood: '#7a2f1f'}[light], 210);
@@ -53,6 +54,7 @@ const shots = {
   hook(lt, f, T) {
     const x = lerp(800, -330, f);
     P.cam(1.06 + 0.1 * f, 560, 1000);
+    P.dark(0.75, 600, 1000);
     P.sky('dusk', {sun: [700, 800]});
     layer(0.35, () => far('dusk'));
     P.wind.gust = {x: x + 420, w: 230, k: 1};
@@ -67,7 +69,8 @@ const shots = {
   // it lifts its head and looks at us; the name
   name(lt, f, T) {
     const up = back(lt, 0, 0.7), z = wt('name', 'Roggenwolf');
-    P.cam(1.05 + 0.13 * f, 560, 900);
+    P.cam(1.05 + 0.13 * f + 0.06 * back(lt, z, z + 0.2) * (lt > z), 560, 900);
+    P.dark(0.5, 560, 900);
     P.sky('dusk', {sun: [700, 800], r: 170});
     layer(0.35, () => far('dusk'));
     layer(0.6, () => rye(1190, 130, '#96502a', 0.7, 130, {seed: 2}));
@@ -81,6 +84,7 @@ const shots = {
   // bright day, a child picks cornflowers; behind, two ears that are not rye
   flowers(lt, f, T) {
     P.cam(1.04 + 0.12 * f, 470, 1080);
+    P.dark(0.85 * sm(f, 0.35, 1), 640, 1080);
     P.sky('day', {sun: [790, 560], r: 110, disc: '#fff6d8', halo: '255,244,200'});
     layer(0.35, () => far('day', 1050));
     layer(0.7, () => {
@@ -99,7 +103,8 @@ const shots = {
   // the warning, spoken: the wolf over the child, the jaws open on "tear"
   warning(lt, f, T) {
     const t = wt('warning', 'tear'), o = sm(lt, t - 0.15, t + 0.2), snap = sm(lt, wt('warning', 'pieces') + 0.25, wt('warning', 'pieces') + 0.36);
-    P.cam(1.05 + 0.18 * sm(f), lerp(560, 480, f), 960);
+    P.cam(1.05 + 0.22 * sm(f) + 0.1 * o, lerp(560, 480, f) + (o > 0 && snap < 1 ? 7 * Math.sin(T * 47) * o : 0), 960);
+    P.dark(0.95, 440, 1000);
     P.sky('blood', {sun: [640, 640], r: 210, disc: '#f3b070', halo: '240,120,60'});
     layer(0.35, () => far('blood', 1120));
     layer(0.8, () => {
@@ -143,7 +148,8 @@ const shots = {
   // one clump left, and something in it looks back
   corner(lt, f, T) {
     const s = wt('corner', 'last');
-    P.cam(1 + 0.42 * sm(f), 540, 1080);
+    P.cam(1 + 0.55 * sm(f), 540, 1080);
+    P.dark(0.35 + 0.65 * sm(f, 0, 0.6), 540, 1080);
     P.sky('dusk', {sun: [540, 900], r: 190});
     layer(0.35, () => far('dusk', 1090));
     layer(1, () => {
@@ -152,7 +158,7 @@ const shots = {
       const shiver = 1 + 0.8 * Math.sin(T * 23) * sm(lt, s - 0.4, s);
       P.wind.amp = shiver;
       rye(1400, 390, '#4a2513', 1.3, 26, {seed: 2, x0: 420, x1: 660, floor: false});
-      at(540, 1160, () => path('M-100 -10C-112 -90 -100 -170 -84 -225L-34 -132H34L84 -225C100 -170 112 -90 100 -10C70 90 40 150 0 165C-40 150 -70 90 -100 -10Z', '#160b08'), {s: 1.1});
+      at(540, 1160, () => path('M-100 -10C-112 -90 -100 -170 -84 -225L-34 -132Q0 -116 34 -132L84 -225C100 -170 112 -90 100 -10C70 90 40 150 0 165C-40 150 -70 90 -100 -10Z', '#160b08'), {s: 1.1});
       const e = sm(lt, wt('corner', 'hide'), wt('corner', 'hide') + 0.2) * (Math.abs(lt - s - 0.3) < 0.08 ? 0.1 : 1);
       rye(1440, 350, '#8a4a22', 1.3, 22, {seed: 6, x0: 400, x1: 690, floor: false, skip: x => Math.abs(x - 540) < 86});
       rye(1450, 190, '#a8602c', 1.2, 20, {seed: 7, x0: 420, x1: 670, floor: false});
@@ -162,7 +168,8 @@ const shots = {
   // the women and the sheaf nobody wants to tie
   afraid(lt, f, T) {
     const tr = wt('afraid', 'tie'), he = wt('afraid', 'He');
-    P.cam(1.03 + 0.14 * sm(f), 560, 1120);
+    P.cam(1.03 + 0.14 * sm(f) + 0.12 * sm(lt, he, he + 0.12), 560 + 70 * sm(lt, he, he + 0.12), 1120);
+    P.dark(0.5 + 0.45 * sm(lt, tr, he), 700, 1150);
     P.sky('dusk', {sun: [820, 700], r: 120});
     layer(0.35, () => far('dusk', 1060));
     layer(1, () => {
@@ -181,7 +188,8 @@ const shots = {
     const c1 = wt('bite', 'became') - 0.05, c2 = wt('bite', 'She') - 0.08, c3 = wt('bite', 'bit') - 0.1;
     if (lt < c2) {
       const k = lt < c1 ? 0 : 1;
-      P.cam(1.05 + 0.16 * sm(lt, 0, c2), 520, 1080);
+      P.cam(1.05 + 0.16 * sm(lt, 0, c2) + (k ? 0.14 * back(lt, c1, c1 + 0.25) : 0), 520, 1080);
+      P.dark(k ? 0.9 : 0.55, 540, 1050);
       P.sky(k ? 'night' : 'dusk', {sun: [560, 720], r: 210, disc: k ? '#f4ecd0' : '#fff0c4', halo: k ? '170,190,240' : '255,225,160', stars: k ? 60 : 0});
       layer(0.35, () => {P.hill(1090, 10, k ? '#22304f' : '#2f6f7c', 400); far(k ? 'night' : 'dusk', 1130);});
       layer(1, () => {
@@ -191,7 +199,8 @@ const shots = {
       });
     } else {
       const go = sm(lt, c2, c3), hit = sm(lt, c3, c3 + 0.18);
-      P.cam(1.02 + 0.2 * hit, lerp(540, 600, hit), 1080);
+      P.cam(1.02 + 0.3 * hit, lerp(540, 600, hit), 1080);
+      P.dark(0.8, 600, 1100);
       layer(0.6, () => room(T));
       layer(1, () => {
         const sh = hit * Math.sin(T * 38) * 7;
@@ -272,7 +281,8 @@ const shots = {
   // one ear, close; some of its grains turn into spikes
   spike(lt, f, T) {
     const s = wt('spike', 'hard');
-    P.cam(1 + 0.35 * sm(f), lerp(540, 575, f), 960);
+    P.cam(1 + 0.45 * sm(f), lerp(540, 575, f), 960);
+    P.dark(0.85 * sm(lt, s - 1.2, s + 0.6), 560, 900);
     P.sky('day', {sun: [300, 560], r: 120, disc: '#fff6d8', halo: '255,244,200'});
     layer(0.35, () => far('day', 1180));
     layer(0.6, () => rye(1420, 330, '#c99a48', 1.4, 60, {seed: 2}));
@@ -280,7 +290,8 @@ const shots = {
   },
   // the spike beside the fang it is named after
   tooth(lt, f, T) {
-    P.cam(1.04 + 0.1 * f, 540, 960);
+    P.cam(1.04 + 0.16 * f, 540, 920);
+    P.dark(0.9, 540, 900);
     P.sky('blood', {sun: [540, 760], r: 260, disc: '#f3b070', halo: '240,120,60'});
     layer(1, () => {
       const k = back(lt, 0, 0.45);
@@ -296,6 +307,7 @@ const shots = {
   ergot(lt, f, T) {
     const b = wt('ergot', 'Enough') - 0.08, c = wt('ergot', 'give') - 0.08, d = wt('ergot', 'cost') - 0.15;
     P.cam(1.03 + 0.08 * f, 540, 1000);
+    P.dark(0.7, 540, 1000);
     if (lt < b) {
       P.sky('night', {sun: [540, 800], r: 330, disc: '#c9b8d8', halo: '160,130,200'});
       layer(1, () => {
@@ -383,6 +395,17 @@ const shots = {
       layer(0.7, () => rye(1200, 130, '#96502a', 0.7, 130, {seed: 2}));
       layer(1, () => rye(1370, 230, RYE.dusk[1], 1, 130, {seed: 3}));
       near('dusk');
+    } else if (T > END + 0.55) {
+      // the light goes; something in the rye opens its eyes
+      const u = T - END - 0.55, o = sm(u, 0.3, 0.42) * (u > 1.35 && u < 1.47 ? 0.08 : 1);
+      P.cam(1.05 + 0.1 * u, 540, 960);
+      P.sky('night', {stars: 40});
+      P.dark(1, 540, 1000);
+      layer(1, () => {
+        at(540, 1010, () => path('M-100 -10C-112 -90 -100 -170 -84 -225L-34 -132Q0 -116 34 -132L84 -225C100 -170 112 -90 100 -10C70 90 40 150 0 165C-40 150 -70 90 -100 -10Z', '#070a12'), {s: 1.9});
+        rye(1400, 270, '#0d1322', 1.3, 90, {seed: 3});
+        for (const d of [-1, 1]) at(540 + d * 88, 985, () => {P.glow(0, 0, 120, '255,205,90', 0.55); path('M-30 -3Q0 -26 30 5Q0 22 -30 -3Z', '#ffd873'); P.dot(0, 0, 6, INK, 13);}, {sx: d * 2, sy: 2 * o + 0.001});
+      });
     } else {
       const u = lt - c;
       P.cam(1.02 + 0.05 * u, 540, 960);
