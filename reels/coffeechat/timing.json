@@ -1,96 +1,95 @@
 {
- "total": 54.939,
+ "total": 43.31,
  "lines": [
   {
    "shot": "hook",
    "text": "You bombed the coffee chat. Then you picked up her latte and drank it.",
-   "start": 0.25,
-   "end": 4.139
+   "start": 0.018,
+   "end": 2.413
   },
   {
    "shot": "claire",
    "text": "In front of her. It said \"Claire.\" You're not fucking Claire.",
-   "start": 4.259,
-   "end": 7.314
+   "start": 2.556,
+   "end": 4.338
   },
   {
    "shot": "question",
    "text": "It was for the AI safety club. She asked how you'd stop a superintelligence. You said, \"Unplug it.\"",
-   "start": 7.434,
-   "end": 12.434
+   "start": 4.481,
+   "end": 8.342
   },
   {
    "shot": "fine",
    "text": "It's fine. It's a big campus. You'll never see her again.",
-   "start": 12.554,
-   "end": 15.61
+   "start": 8.538,
+   "end": 10.562
   },
   {
    "shot": "again",
    "text": "She's your TA. She's in your gym. She's dating your fucking roommate.",
-   "start": 15.73,
-   "end": 19.063
+   "start": 10.651,
+   "end": 13.045
   },
   {
    "shot": "linkedin",
    "text": "So you look her up on LinkedIn. Her job is \"fieldbuilding.\" There's no field in any of the photos.",
-   "start": 19.183,
-   "end": 24.461
+   "start": 13.187,
+   "end": 17.039
   },
   {
    "shot": "looked",
    "text": "Wait. LinkedIn tells her you looked. Eleven times.",
-   "start": 24.581,
-   "end": 26.803
+   "start": 17.146,
+   "end": 19.371
   },
   {
    "shot": "solver",
    "text": "Easy fix. You drive to the data center and unplug LinkedIn.",
-   "start": 26.923,
-   "end": 29.979
+   "start": 19.567,
+   "end": 22.797
   },
   {
    "shot": "dark",
    "text": "It goes dark. For the first time in years, nobody on Earth is humbled to announce anything.",
-   "start": 30.099,
-   "end": 34.821
+   "start": 22.94,
+   "end": 26.222
   },
   {
    "shot": "outlet",
    "text": "Wait. Fuck. Something else was on that outlet.",
-   "start": 34.941,
-   "end": 37.163
+   "start": 26.4,
+   "end": 28.363
   },
   {
    "shot": "super",
    "text": "A superintelligence. It was four minutes from waking up.",
-   "start": 37.283,
-   "end": 39.783
+   "start": 28.505,
+   "end": 30.87
   },
   {
    "shot": "saved",
    "text": "You saved the entire human race. By unplugging it.",
-   "start": 39.903,
-   "end": 42.403
+   "start": 31.031,
+   "end": 33.477
   },
   {
    "shot": "parade",
    "text": "There's a ceremony. Forty thousand people. A guy is selling shirts of the plug.",
-   "start": 42.523,
-   "end": 46.412
+   "start": 33.656,
+   "end": 36.418
   },
   {
    "shot": "medal",
    "text": "The club president walks out with your medal. It's Claire.",
-   "start": 46.532,
-   "end": 49.31
+   "start": 36.508,
+   "end": 38.853
   },
   {
    "shot": "end",
    "text": "\"We went with another candidate.\" Then she picks up your latte and drinks it.",
-   "start": 49.43,
-   "end": 53.319
+   "start": 39.049,
+   "end": 42.101
   }
- ],
- "estimated": true
+ ]
 }

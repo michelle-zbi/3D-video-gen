@@ -441,5 +441,5 @@ export function makeCafe(E, {x = 0, menu = true, table = 3.05, tableR = 1.5, sea
     fstop: 1.6,
     exposure: 0.15
   };
-  return {G, X: x, TZ, top, seats, table: tb, pendants, dims: {W, D, H}};
+  return {G, real: E.real, X: x, TZ, top, seats, table: tb, pendants, dims: {W, D, H}};
 }

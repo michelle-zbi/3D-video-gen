@@ -8,20 +8,29 @@
       {"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}
     </script>
     <script type="module">
-      // coffeechat — LOOK TEST: only the `hook` and `claire` shots exist so far (the full reel waits for the owner's pick of a look).
+      // coffeechat — look B: the blocky cast, path-traced (reelkit/real/real.sh coffeechat). ?people = the realistic-human look test (hook, claire only).
       import {createReel} from '/reelkit/engine.js';
       import {makeCafe, makeTakeawayCup} from '/reelkit/sets/cafe.js';
+      import {makeCampus} from '/reelkit/sets/campus.js';
+      import {makeDatacenter} from '/reelkit/sets/datacenter.js';
+      import {makeGym} from '/reelkit/sets/gym.js';
+      import {makeClassroom} from '/reelkit/sets/classroom.js';
+      import {makeBedroom} from '/reelkit/sets/bedroom.js';
+      import {room, windowOn, dayWinTex} from '/reelkit/sets/room.js';
+      import {makeCrowd} from '/reelkit/chars/crowd.js';
+      import {makeShotKit} from '/reelkit/shots.js';
 
       const E = await createReel({
         story: 'coffeechat',
         look: 'day',
-        captions: {style: 'lower', hi: /^(bombed|latte|claire|easy|unplug)$/i, map: {}},
+        captions: {style: 'lower', hi: /^(bombed|latte|claire|unplug|fucking|never|eleven|easy|fuck|superintelligence|four|entire|plug|candidate)$/i, map: {}},
         camfx: {whip: 0.28},
         post: {bloom: [0.1, 0.35, 0.98]},
         grain: {amount: 0.03},
         vignette: 0.35
       });
-      const {THREE, V, L, vl, cam, mood, face, seat, D, SKIN, ease} = E;
+      const {THREE, V, L, vl, cam, mood, face, seat, put, walk, D, SKIN, ease, cv, M, mesh, box, rbox, hash} = E;
+      const {wordT} = makeShotKit(E);
 
       const YOU = E.makeChar({skin: SKIN.YEL, hair: 'none', shirt: 0x2f6fe0, pants: 0x2b3550, sleeves: true});
       D.addHair(YOU, 'messy', 0x2a1a10);
@@ -38,74 +47,446 @@
       const MINE = makeTakeawayCup(E, {name: 'You', h: cupH});
 
       const cafeLight = () => {
+        show('cafe');
         mood('indoorday');
         E.sun.intensity = 1.5;
         E.hemi.intensity = 0.8;
         E.lights({p: V(4.4, 7.4, -3.6), i: 22, c: 0xffc48a, d: 22}, {p: V(-7, 7, 3), i: 30, c: 0xe8f2ff, d: 30});
       };
-      // k = 0 cup on the table in front of Claire, 1 = at your mouth
-      const drink = k => {
+      // point an arm (RA | LA) so its fist is at a world point (the arm is one straight block, so it only aims)
+      const DOWN = V(0, -1, 0);
+      const reach = (c, arm, p) => {
+        c.g.updateMatrixWorld(true);
+        const q = c.root.worldToLocal(p.clone()).sub(c[arm].position).normalize();
+        c[arm].quaternion.setFromUnitVectors(DOWN, q);
+        c.g.updateMatrixWorld(true);
+      };
+      const fist = (c, arm) => c[arm].localToWorld(V(0, -1.8, 0));
+      // cup at a character's mouth: lid on the lips, base out and down, fist wrapped around the lower half
+      const cupAtMouth = (c, cup, tip = 0.5, arm = 'RA') => {
+        c.g.updateMatrixWorld(true);
+        const mouth = c.headGroup.localToWorld(V(0, -0.36, 0.72)),
+          s = arm === 'RA' ? 1 : -1;
+        const up = V(-0.18 * s, Math.cos(1.05 + tip * 0.35), -Math.sin(1.05 + tip * 0.35)).applyQuaternion(c.headGroup.getWorldQuaternion(new THREE.Quaternion())).normalize();
+        cup.position.copy(mouth).addScaledVector(up, -(cupH + 0.05));
+        cup.quaternion.setFromUnitVectors(V(0, 1, 0), up);
+        reach(c, arm, cup.position.clone().addScaledVector(up, 0.12).add(V(0.32 * s, -0.12, 0).applyQuaternion(c.g.quaternion)));
+      };
+      const sitTwo = () => {
         seat(YOU, CF.seats[0].p, CF.seats[0].ry);
         seat(CLAIRE, CF.seats[1].p, CF.seats[1].ry);
-        YOU.RA.rotation.set(L(-1.15, -1.98, k), 0, L(-0.35, -0.62, k));
         YOU.LA.rotation.set(-0.75, 0, 0.15);
+        YOU.RA.rotation.set(-0.8, 0, -0.2);
         CLAIRE.RA.rotation.set(-0.8, 0, -0.2);
         CLAIRE.LA.rotation.set(-0.8, 0, 0.2);
-        YOU.headPivot.rotation.x = -0.2 * k;
         CLAIRE.headPivot.rotation.y = -0.42;
-        YOU.headPivot.rotation.y = L(0.3, 0, k);
-        for (const c of [YOU, CLAIRE]) {
-          D.sync(c);
-          c.g.updateMatrixWorld(true);
-        }
+        YOU.headPivot.rotation.y = 0.42;
+      };
+      const synced = () => {
+        for (const c of [YOU, CLAIRE, MATE, SUIT]) (D.sync(c), c.g.updateMatrixWorld(true));
+      };
+      // k = 0 her cup on the table, 1 = at your mouth
+      const drink = (k, lt = 0) => {
+        E.real = CF.real;
+        sitTwo();
+        CLAIRE.headPivot.rotation.y = L(-0.2, -0.5, k);
+        YOU.headPivot.rotation.set(L(0.1, -0.16, k), L(0.42, 0.12, k), 0);
+        synced();
         MINE.visible = LATTE.visible = true;
         MINE.position.set(CF.X - 0.35, CF.top, CF.TZ + 0.75);
         MINE.rotation.set(0, 0.3, 0);
-        // in the hand: just past the fist, tipped toward the mouth
-        const hand = YOU.RA.localToWorld(V(-0.62, -1.75, 0.5));
-        LATTE.position.copy(hand);
-        LATTE.quaternion.copy(YOU.g.quaternion);
-        LATTE.rotateX(L(0, -0.85, k));
-        LATTE.translateY(-0.42);
-        LATTE.rotateY(0.5);
-      };
-
-      // ---- realistic cast: who they are, then what they do in a shot (Person.act in reelkit/real/people.py)
-      const YOU_R = {
-        sex: 'male', mix: {caucasian: 0.75, african: 0.25}, skin: [0.56, 0.34, 0.24], stubble: 0.3, iris: [0.12, 0.06, 0.03],
-        hair: {style: 'messy', color: [0.022, 0.011, 0.006], brow: 1.25},
-        wear: {sweater: {color: [0.035, 0.085, 0.27], ease: 0.02, kind: 'jersey'}, jeans: {zone: 'legs', color: [0.03, 0.045, 0.085], kind: 'denim', ease: 0.012}}
-      };
-      const CLAIRE_R = {
-        sex: 'female', mix: {caucasian: 0.65, asian: 0.35}, skin: [0.66, 0.43, 0.33], iris: [0.1, 0.075, 0.035], glasses: true,
-        hair: {style: 'bob', color: [0.035, 0.013, 0.006], length: 3.4},
-        wear: {
-          tee: {color: [0.72, 0.68, 0.6], ease: 0.004, arms: false, under: true, hem: 0.003},
-          cardigan: {color: [0.13, 0.2, 0.12], ease: 0.024, kind: 'knit', open_front: 0.05},
-          trousers: {zone: 'legs', color: [0.04, 0.04, 0.05], ease: 0.012}
+        cupAtMouth(YOU, LATTE, 0.4 + 0.6 * ease((lt - 2) / 0.8));
+        if (k < 1) {
+          const p1 = LATTE.position.clone(),
+            q1 = LATTE.quaternion.clone(),
+            p0 = V(CF.X + 0.3, CF.top, CF.TZ + 0.2);
+          LATTE.position.lerpVectors(p0, p1, k).add(V(0, 0.5 * Math.sin(k * Math.PI), 0.35 * Math.sin(k * Math.PI)));
+          LATTE.quaternion.identity().slerp(q1, k);
+          reach(YOU, 'RA', LATTE.position.clone().add(V(-0.1, 0.25, 0.1)));
         }
       };
-      const people = () => {
-        MINE.visible = LATTE.visible = true;
-        MINE.position.set(-0.2, CF.top, 0.5);
-        MINE.rotation.set(0, 0.25, 0);
-        Object.assign(E.real, {fstop: 3.2, exposure: -0.3});
-        E.real.people = {
-          you: {
-            spec: YOU_R, at: [-1.42, 0, -0.95], yaw: 0.5, seat: 1.6, lean: 6, nod: -6, turn: -6, look: [0.35, -0.1],
-            face: {eyeSquint: 0.35, mouthPucker: 0.35, browOuterUp: 0.25},
-            L: {hold: 'Claire', at: 'mouth', size: [0.034, 0.158], rim: 0.043, grab: 0.34, spin: 40},
-            R: {rest: [-0.98, CF.top, 0.3]}
-          },
-          claire: {
-            spec: CLAIRE_R, at: [1.42, 0, -1.05], yaw: -0.5, seat: 1.6, lean: 5, turn: -24, nod: 3, tilt: 4, look: [-0.45, 0.05],
-            face: {browInnerUp: 0.7, browOuterUp: 0.6, eyeWide: 0.55, jawOpen: 0.22, mouthFrown: 0.25},
-            L: {rest: [1.0, CF.top, 0.28]},
-            R: {rest: [0.42, CF.top, -0.28]}
-          }
-        };
+
+      // ---- the rest of the cast and places
+      const MATE = E.makeChar({skin: SKIN.TAN, hair: 'none', shirt: 0xb8452f, pants: 0x4a4038, sleeves: true}); // your roommate
+      D.addHair(MATE, 'curly', 0x17100c);
+      D.addOutfit(MATE, 'hoodie', {hoodie: 0xa8432f, pants: 0x4a4038, strings: 0xf2f2f2});
+      const SUIT = E.makeChar({skin: SKIN.BRN, hair: 'none', shirt: 0xf4f4f0, pants: 0x23262e, sleeves: true}); // man announcing something, then selling shirts
+      D.addHair(SUIT, 'slick', 0x15100d);
+      D.addOutfit(SUIT, 'suit', {jacket: 0x2a3348, tie: 0x8a1c24, pants: 0x23262e});
+      const CA = await makeCampus(E, {x: 200});
+      const DC = makeDatacenter(E, {x: 400});
+      const GY = makeGym(E, {x: 560});
+      const CL = makeClassroom(E, {x: 660, board: [['AI SAFETY', '#1a3a8a'], [' 101', '#c4281c']]});
+      const BR = await makeBedroom(E, {x: 760, clock: '2:47'});
+      const CROWD = makeCrowd(E, {count: 620, hats: 0.25});
+      const real = (m, k) => ((m.userData.real = k), m);
+      for (const s of [CL.CLASS, BR.BEDR]) s.traverse(o => o.isMesh && !Array.isArray(o.material) && o.material.type === 'MeshStandardMaterial' && !o.material.userData.real && !o.material.map && (o.material.userData.real = 'paint'));
+
+      // your apartment: sofa, lamp, plant, front door on the left
+      const AX = 860,
+        APT = room(E, AX, {w: 26, d: 20, h: 12, wall: 0xd9cdb8, floorC: 0x9a6a3e});
+      const [SOFA] = await Promise.all([
+        E.at(APT, 'quaternius/house-interior/Couch_Medium1', {width: 8.6}, 3.2, 0.1, -4.6),
+        E.at(APT, 'kenney/furniture-kit/lampSquareFloor', {height: 7.2}, 9.4, 0.1, -7.2),
+        E.at(APT, 'kenney/furniture-kit/pottedPlant', {height: 4}, -3.4, 0.1, -7.6),
+        E.at(APT, 'kenney/furniture-kit/rugRounded', {width: 11}, 2.6, 0.1, 1),
+        E.at(APT, 'kenney/furniture-kit/bookcaseOpen', {height: 8}, -7.6, 0.1, -8.6)
+      ]);
+      SOFA.traverse(o => o.isMesh && (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => (m.userData.real = 'fabric')));
+      windowOn(E, APT, 3.2, 7.6, -9.75, 0, 6, 4.4, dayWinTex(E));
+      const aptReal = {
+        sun: {dir: [0.5, 0.75, 0.75], i: 3.2, c: 0xffe0b8, angle: 1},
+        areas: [
+          {p: [AX - 9, 9, 13], to: [AX, 3, -4], w: 9, h: 7, c: 0xeaf1ff, i: 2.2},
+          {p: [AX + 9.4, 6.4, -6], to: [AX + 3, 3, -3], w: 1.4, h: 1.4, c: 0xffc27a, i: 12}
+        ],
+        world: {c: 0xe9e4dc, k: 0.3}, points: false, fstop: 2.4, exposure: 0
+      };
+      const classReal = {
+        sun: false,
+        areas: [
+          {p: [661, 13.6, -4], to: [661, 0, -3.9], w: 14, h: 4, c: 0xfff6e6, i: 3.4},
+          {p: [644, 8, 4], to: [664, 4, -8], w: 8, h: 7, c: 0xdfeaff, i: 6},
+          {p: [664, 10, 17], to: [660, 4, -6], w: 10, h: 6, c: 0xfff0dc, i: 1.1}
+        ],
+        world: {c: 0xe9e8e4, k: 0.6}, points: false, fstop: 2.8, exposure: 0.9
+      };
+      // painted walls: the plaster photo reads as stained concrete once it is path-traced
+      for (const g of [APT, CL.CLASS]) {
+        const flat = real(M(g === APT ? 0xe3d6bf : 0xe9e4d2), 'plaster');
+        g.traverse(o => o.isMesh && o.geometry.type === 'BoxGeometry' && o.material.map && o.geometry.parameters.height > 9 && (o.material = flat));
+      }
+      const BX = 760;
+      const bedReal = {
+        sun: false,
+        areas: [
+          {p: [BX - 11.5, 9, 4], to: [BX - 3, 4, -2], w: 5, h: 5, c: 0x7f9dff, i: 7},
+          {p: [BX - 1.6, 6.4, -9], to: [BX - 4, 4.4, -3], w: 1.6, h: 1.6, c: 0xffb066, i: 40},
+          {p: [BX + 5, 9, 7], to: [BX - 3, 5, -2.5], w: 5, h: 5, c: 0xffd0a0, i: 5}
+        ],
+        world: {c: 0x5a6c9c, k: 0.16}, points: false, fstop: 2, exposure: 0.45
       };
 
+      const roundImg = (g, x, y, r, fn) => {
+        g.save();
+        g.beginPath();
+        g.arc(x, y, r, 0, 7);
+        g.clip();
+        fn();
+        g.restore();
+      };
+      const claireHead = (g, x, y, r) =>
+        roundImg(g, x, y, r, () => {
+          g.fillStyle = '#b9cfc0';
+          g.fillRect(x - r, y - r, 2 * r, 2 * r);
+          g.fillStyle = '#6b3a1e';
+          g.beginPath();
+          g.roundRect(x - r * 0.62, y - r * 0.66, r * 1.24, r * 1.3, r * 0.3);
+          g.fill();
+          g.fillStyle = '#f2d3b3';
+          g.beginPath();
+          g.roundRect(x - r * 0.44, y - r * 0.34, r * 0.88, r * 0.84, r * 0.2);
+          g.fill();
+          g.strokeStyle = '#1a1a1a';
+          g.lineWidth = r * 0.07;
+          for (const s of [-1, 1]) (g.beginPath(), g.arc(x + s * r * 0.21, y, r * 0.16, 0, 7), g.stroke());
+          g.fillStyle = '#7d9a78';
+          g.fillRect(x - r * 0.7, y + r * 0.56, r * 1.4, r * 0.6);
+        });
+      // a phone, big enough to read: her profile, her photos, a post being typed, or her notifications
+      const PHO = new THREE.Group();
+      E.scene.add(PHO);
+      E.transient(PHO);
+      rbox(1.5, 3.05, 0.16, real(M(0x15161a, {roughness: 0.3}), 'metal_dark'), PHO, 0, 0, 0, 0.12);
+      const PHC = cv(720, 1480, () => {});
+      mesh(new THREE.PlaneGeometry(1.4, 2.92), real(new THREE.MeshBasicMaterial({map: PHC, toneMapped: false}), 'screen'), PHO, 0, 0, 0.085, false);
+      let phNow = '';
+      const phone = (kind, n = 0) => {
+        if (kind + n === phNow) return;
+        phNow = kind + n;
+        const g = PHC.image.getContext('2d'),
+          T = (s, x, y, px, c = '#1b1f23', w = 400) => ((g.font = `${w} ${px}px Arial,"Liberation Sans"`), (g.fillStyle = c), g.fillText(s, x, y)),
+          card = (x, y, w, h, c = '#fff', r = 26) => ((g.fillStyle = c), g.beginPath(), g.roundRect(x, y, w, h, r), g.fill());
+        PHC.needsUpdate = true;
+        g.textAlign = 'left';
+        if (kind !== 'notes') {
+          g.fillStyle = kind === 'off' ? '#020203' : '#ece9e2';
+          g.fillRect(0, 0, 720, 1480);
+          if (kind === 'off') return;
+          g.fillStyle = '#fff';
+          g.fillRect(0, 0, 720, 150);
+          T('LinkedIn', 40, 112, 72, '#0a66c2', 800);
+        }
+        if (kind === 'profile') {
+          card(24, 176, 672, 1090);
+          g.fillStyle = '#7d9a78';
+          g.fillRect(24, 200, 672, 190);
+          g.fillStyle = '#fff';
+          g.beginPath();
+          g.arc(200, 400, 148, 0, 7);
+          g.fill();
+          claireHead(g, 200, 400, 136);
+          T('Claire', 60, 650, 118, '#1b1f23', 800);
+          T('Fieldbuilding', 60, 768, 98, '#1b1f23', 700);
+          T('President,', 60, 960, 62, '#5a6068');
+          T('AI Safety Club', 60, 1035, 62, '#5a6068');
+          card(60, 1085, 600, 104, '#0a66c2', 52);
+          T('Connect', 245, 1158, 62, '#fff', 700);
+          return;
+        }
+        if (kind === 'photos') {
+          T("Claire's photos", 36, 244, 68, '#1b1f23', 800);
+          for (let i = 0; i < 6; i++) {
+            const x = 28 + (i % 2) * 340,
+              y = 284 + Math.floor(i / 2) * 390,
+              w = 324,
+              h = 374;
+            g.save();
+            g.beginPath();
+            g.roundRect(x, y, w, h, 16);
+            g.clip();
+            g.fillStyle = ['#cfd8e2', '#e9dfcf', '#d5dccf', '#c9d6da', '#e4d6c4', '#dfd3dc'][i];
+            g.fillRect(x, y, w, h);
+            if (i % 3 === 0) {
+              g.fillStyle = '#fbfbf8'; // whiteboard
+              g.fillRect(x + 28, y + 30, 268, 180);
+              g.strokeStyle = '#c4281c';
+              g.lineWidth = 9;
+              g.beginPath();
+              g.moveTo(x + 52, y + 184);
+              g.quadraticCurveTo(x + 200, y + 184, x + 270, y + 56);
+              g.stroke();
+            } else if (i % 3 === 1) {
+              g.fillStyle = '#8a5a36'; // table and cups
+              g.fillRect(x, y + 190, w, 200);
+              for (const k of [60, 160, 260]) ((g.fillStyle = '#f6f2ea'), g.fillRect(x + k - 24, y + 110, 48, 84), (g.fillStyle = '#2b2523'), g.fillRect(x + k - 29, y + 98, 58, 16));
+            } else {
+              g.fillStyle = '#39455c'; // conference stage
+              g.fillRect(x, y, w, 250);
+              g.fillStyle = '#e8c35a';
+              g.fillRect(x + 60, y + 50, 204, 110);
+            }
+            for (let k = 0; k < 1 + (i % 2); k++) claireHead(g, x + (i % 2 ? 96 : 162) + k * 134, y + 292, 66);
+            g.restore();
+          }
+          return;
+        }
+        if (kind === 'post') {
+          card(24, 190, 672, 900);
+          g.fillStyle = '#8d5a3b';
+          g.beginPath();
+          g.arc(120, 300, 62, 0, 7);
+          g.fill();
+          T('Start a post', 212, 322, 60, '#5a6068');
+          const ws = ["I'm", 'humbled', 'to announce'];
+          let left = n;
+          ws.forEach((w, i) => {
+            const t = w.slice(0, Math.max(0, left)),
+              here = left >= 0 && (left <= w.length || i === 2);
+            T(t + (here ? '|' : ''), 60, 480 + i * 132, 118, '#1b1f23', 700);
+            left -= w.length + 1;
+          });
+          return;
+        }
+        const bg = g.createLinearGradient(0, 0, 0, 1480);
+        bg.addColorStop(0, '#3a5a4a');
+        bg.addColorStop(1, '#16241e');
+        g.fillStyle = bg;
+        g.fillRect(0, 0, 720, 1480);
+        g.textAlign = 'center';
+        g.fillStyle = '#fff';
+        g.font = '600 150px Arial,"Liberation Sans"';
+        g.fillText('2:58', 360, 220);
+        g.textAlign = 'left';
+        for (let i = 0; i < Math.min(n, 6); i++) {
+          const y = 290 + i * 192;
+          g.fillStyle = `rgba(245,246,244,${1 - i * 0.07})`;
+          g.beginPath();
+          g.roundRect(24, y, 672, 176, 34);
+          g.fill();
+          g.fillStyle = '#0a66c2';
+          g.beginPath();
+          g.roundRect(48, y + 38, 100, 100, 22);
+          g.fill();
+          g.fillStyle = '#fff';
+          g.font = '800 74px Arial,"Liberation Sans"';
+          g.fillText('in', 66, y + 113);
+          g.fillStyle = '#15181b';
+          g.font = '800 50px Arial,"Liberation Sans"';
+          g.fillText('Latte Guy', 172, y + 76);
+          g.font = '400 44px Arial,"Liberation Sans"';
+          g.fillText('viewed your profile', 172, y + 134);
+        }
+        if (n > 1) {
+          g.fillStyle = '#e0261c';
+          g.beginPath();
+          g.arc(600, 300, 92, 0, 7);
+          g.fill();
+          g.fillStyle = '#fff';
+          g.textAlign = 'center';
+          g.font = '800 104px Arial,"Liberation Sans"';
+          g.fillText(String(n), 600, 337);
+        }
+      };
+
+      // medal, shirt with the plug on it
+      const gold = real(M(0xe0a93a, {metalness: 0.95, roughness: 0.25}), 'metal');
+      const makeMedal = () => {
+        const g = new THREE.Group();
+        const rib = real(M(0xb3232e), 'fabric');
+        for (const s of [-1, 1]) {
+          const r = rbox(0.2, 1.5, 0.04, rib, g, s * 0.3, 0.7, 0, 0.01);
+          r.rotation.z = -s * 0.42;
+        }
+        const d = mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.1, 48), gold, g, 0, -0.35, 0);
+        d.rotation.x = Math.PI / 2;
+        mesh(new THREE.TorusGeometry(0.44, 0.05, 12, 48), gold, g, 0, -0.35, 0.03);
+        for (const s of [-1, 1]) box(0.06, 0.22, 0.04, gold, g, s * 0.1, -0.24, 0.07);
+        rbox(0.36, 0.26, 0.05, gold, g, 0, -0.42, 0.07, 0.04);
+        E.scene.add(g);
+        E.transient(g);
+        return g;
+      };
+      const MEDAL = makeMedal();
+      const plugPic = (c, w, h) => {
+        c.fillStyle = '#1b1c20';
+        for (const s of [-1, 1]) c.fillRect(w / 2 + s * 46 - 14, h * 0.2, 28, 90);
+        c.beginPath();
+        c.roundRect(w / 2 - 100, h * 0.2 + 80, 200, 150, 34);
+        c.fill();
+        c.fillRect(w / 2 - 13, h * 0.2 + 226, 26, 120);
+      };
+      const shirtT = cv(512, 512, (c, w, h) => {
+        c.fillStyle = '#f4f1e8';
+        c.fillRect(0, 0, w, h);
+        plugPic(c, w, h);
+        c.textAlign = 'center';
+        c.font = '800 66px Arial,"Liberation Sans"';
+        c.fillText('$35', w / 2, h - 26);
+      });
+      const TEE = new THREE.Group();
+      E.scene.add(TEE);
+      E.transient(TEE);
+      {
+        const sh = new THREE.Shape();
+        [[-1.05, -1.5], [1.05, -1.5], [1.05, 0.55], [1.45, 0.15], [1.95, 0.75], [1.1, 1.6], [0.45, 1.6], [0, 1.32], [-0.45, 1.6], [-1.1, 1.6], [-1.95, 0.75], [-1.45, 0.15], [-1.05, 0.55]].forEach(([a, b], i) => (i ? sh.lineTo(a, b) : sh.moveTo(a, b)));
+        const cl = real(M(0xf4f1e8, {roughness: 0.95}), 'fabric');
+        mesh(new THREE.ExtrudeGeometry(sh, {depth: 0.08, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.04, bevelSegments: 3}), cl, TEE);
+        mesh(new THREE.PlaneGeometry(1.9, 1.9), real(new THREE.MeshStandardMaterial({map: shirtT, roughness: 0.95}), 'fabric'), TEE, 0, -0.35, 0.135, false);
+      }
+      [[MEDAL, 'medal'], [TEE, 'shirt'], [PHO, 'phone'], [DC.STRIP, 'power strip'], [DC.PLUG, 'plug'], [LATTE, 'takeaway cup']].forEach(([o, l]) => E.handmade(o, l));
+
+      const CAR = await E.A('kenney/car-kit/sedan', {width: 5.4});
+      CAR.traverse(o => o.isMesh && (o.material.userData.real = 'paint'));
+      E.scene.add(CAR);
+      E.transient(CAR);
+      // the data center from outside, on the same grass as the campus, 160 to its right
+      const OX = CA.X + 130,
+        OUT = E.group(E.scene, OX, 0, 0);
+      {
+        const conc = real(E.PM('concrete', 0xc9ccd0, {repeat: [8, 2], tint: 0xc4c8cd}), null),
+          dark = real(M(0x24282e, {metalness: 0.4, roughness: 0.4}), 'metal_dark');
+        box(64, 15, 26, conc, OUT, 0, 7.5, -33);
+        rbox(65, 1, 27, dark, OUT, 0, 15.2, -33, 0.05);
+        for (let i = 0; i < 9; i++) if (i !== 4) for (let k = 0; k < 9; k++) rbox(4.6, 0.3, 0.3, dark, OUT, -27 + i * 6.75, 3 + k * 0.7, -19.9, 0.03);
+        rbox(5, 7, 0.4, dark, OUT, 0, 3.5, -19.9, 0.05);
+        for (let i = 0; i < 6; i++) rbox(6, 3, 6, dark, OUT, -24 + i * 9.6, 17, -33, 0.1);
+        const st = cv(1536, 300, (c, w, h) => {
+          c.fillStyle = '#0a66c2';
+          c.fillRect(0, 0, w, h);
+          c.fillStyle = '#fff';
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.font = '800 140px Arial,"Liberation Sans"';
+          c.fillText('LinkedIn data center', w / 2, h / 2 + 6);
+        });
+        rbox(20.4, 4.2, 0.4, real(M(0x0a66c2), 'paint'), OUT, 0, 11.2, -19.8, 0.05);
+        mesh(new THREE.PlaneGeometry(20, 3.9), real(new THREE.MeshStandardMaterial({map: st, roughness: 0.5}), 'paint'), OUT, 0, 11.2, -19.57, false);
+        const rd = mesh(new THREE.PlaneGeometry(130, 13), real(E.PM('asphalt', 0x55585c, {repeat: [16, 2], tint: 0x4a4d52}), 'concrete'), OUT, 0, 0.04, 0, false);
+        rd.rotation.x = -Math.PI / 2;
+        for (let i = 0; i < 16; i++) box(3.2, 0.02, 0.24, real(M(0xe8e4d4), 'paint'), OUT, -52 + i * 7, 0.06, 0);
+        const lot = mesh(new THREE.PlaneGeometry(22, 14), real(M(0xb9bcbf), 'concrete'), OUT, 0, 0.05, -13, false);
+        lot.rotation.x = -Math.PI / 2;
+      }
+      const outReal = {...CA.real, sun: {...CA.real.sun, dir: [-0.5, 0.6, 0.7]}};
+
+      // only the place a shot uses is there: less for Blender to load, and no light leaks between sets
+      const PLACES = {cafe: CF.G, campus: CA.G, aisle: DC.G, core: DC.C, gym: GY.G, cls: CL.CLASS, bed: BR.BEDR, apt: APT, out: OUT};
+      const show = (...ks) => {
+        for (const k of ks) PLACES[k].visible = true;
+      };
+      const stageReset = () => {
+        for (const g of Object.values(PLACES)) g.visible = false;
+        phNow === '' && phone('notes', 1);
+      };
+      const inDC = (k, T) => {
+        show('aisle');
+        mood('indoorday');
+        E.sun.intensity = 0.6;
+        DC.power(k, T);
+        E.lights({p: V(DC.X, 8, -34), i: 40 * k, c: 0xdfeaff, d: 40}, {p: V(DC.X, 8, 4), i: 30, c: 0xdfeaff, d: 40});
+        E.real = k > 0.5 ? DC.real : DC.realDark;
+      };
+      const inCore = (k, text) => {
+        show('core');
+        mood('indoorday');
+        E.sun.intensity = 0.5;
+        DC.core(k, text);
+        E.lights({p: V(DC.CX - 8, 12, 8), i: 60, c: 0x8aa8ff, d: 50}, {p: V(DC.CX, 8, 2), i: 60 * k, c: 0xff7a30, d: 30});
+        E.real = DC.realCore;
+      };
+      const onCampus = () => {
+        show('campus');
+        mood('day');
+        E.real = CA.real;
+      };
+      const onStage = () => {
+        onCampus();
+        CA.STAGE.visible = true;
+      };
+      const people2 = (T, o) => {
+        CROWD.layout((i, r) => {
+          const row = Math.floor(i / 26),
+            x = (i % 26) - 12.5;
+          return {x: CA.X + x * 3.1 + r() * 1.2, z: -8 + row * 3.4 + r() * 1.2, ry: Math.PI + (r() - 0.5) * 0.5, s: 0.94 + r() * 0.12};
+        });
+        CROWD.show(T, {bob: 0.35, sway: 0.07, ...o});
+      };
+      const bedType = T => {
+        show('bed');
+        BR.night(1);
+        E.real = bedReal;
+        BR.bedSit(YOU);
+        E.type(YOU, T);
+        D.sync(YOU);
+        YOU.g.updateMatrixWorld(true);
+        // phone in both hands
+        PHO.visible = true;
+        PHO.scale.setScalar(0.62);
+        PHO.position.copy(YOU.root.localToWorld(V(0, 3.5, 2.5)));
+        PHO.quaternion.copy(YOU.g.quaternion);
+        PHO.rotateY(Math.PI);
+        PHO.rotateX(0.42);
+        for (const [a, s] of [['RA', 1], ['LA', -1]]) reach(YOU, a, YOU.root.localToWorld(V(0.62 * s, 3.1, 2.3)));
+        YOU.headPivot.rotation.x = 0.16;
+      };
+      // the phone alone, filling the frame; `at` = where it floats, facing `ry`
+      const phoneShot = (at, ry, f, side = 0.3) => {
+        PHO.visible = true;
+        PHO.scale.setScalar(1);
+        PHO.position.copy(at);
+        PHO.rotation.set(-0.05, ry, 0.03 * side);
+        PHO.updateMatrixWorld(true);
+        cam(PHO.localToWorld(V(side, 0.1, 6.3 - 0.7 * f)), PHO.localToWorld(V(0, -0.02, 0)), 32);
+      };
+      // a face, always centred: yaw from the way the head points
+      const mug = (c, yaw, dist, f = 0, {fov = 40, dy = -0.25, up = 0.15, push = 0.14} = {}) => {
+        c.g.updateMatrixWorld(true);
+        const h = c.headGroup.getWorldPosition(V(0, 0, 0)).add(V(0, dy, 0)),
+          a = c.g.rotation.y + yaw,
+          d = dist * (1 - push * f);
+        cam(h.clone().add(V(Math.sin(a) * d, up, Math.cos(a) * d)), h, fov);
+      };
       const shots = {
         // you drink her latte, she watches
         hook(lt, f) {
@@ -114,11 +495,11 @@
             people();
             return cam(vl(V(0.2, 4.3, 7.6), V(0.15, 4.2, 6.8), f), V(0, 3.72, -0.7), 42);
           }
-          const k = ease((lt - 1.5) / 0.7);
-          drink(k);
-          face(YOU, k > 0.6 ? 'bliss' : 'smile');
+          const k = ease((lt - wordT('hook', /^PICKED/i) + 0.15) / 0.75);
+          drink(k, lt);
+          face(YOU, k > 0.7 ? 'bliss' : 'smile');
           face(CLAIRE, k > 0.35 ? 'shock' : 'tired');
-          cam(vl(V(0.5, 5.3, 13.4), V(0.35, 5.0, 11.8), f), V(0, 4.0, -0.6), 48);
+          cam(vl(V(0.5, 5.3, 13.6), V(-0.2, 5.1, 10.6), f), V(-0.35 * f, L(4.0, 4.4, f), -0.6), 49);
           E.subject(YOU, 'you drinking');
         },
         // insert: the name on the cup
@@ -139,13 +520,451 @@
           LATTE.position.set(CF.X + 0.35, CF.top, CF.TZ + 0.55);
           LATTE.rotation.set(0, 0.12, 0);
           MINE.visible = false;
-          face(CLAIRE, 'tired');
+          if (lt < wordT('claire', /^YOU'RE/i) - 0.05) {
+            cam(vl(V(0.2, 4.0, 4.3), V(0.3, 3.85, 3.5), f), V(0.35, 3.5, 0.4), 38);
+            E.subject(LATTE, 'latte with her name');
+          } else {
+            const u = lt - wordT('claire', /^YOU'RE/i) + 0.05;
+            E.FX.sub(u);
+            cupAtMouth(YOU, LATTE, 1);
+            LATTE.position.y -= 0.75;
+            LATTE.position.z += 0.35;
+            reach(YOU, 'RA', LATTE.position.clone().add(V(0.2, 0.2, 0)));
+            face(YOU, 'shock');
+            YOU.headPivot.rotation.set(0.14, 0.12, 0);
+            mug(YOU, 0.05, 7.6, u, {dy: -0.75});
+            E.subject(YOU, 'you, caught');
+          }
+        },
+        // her question, then your answer
+        question(lt, f) {
+          cafeLight();
+          E.real = CF.real;
+          sitTwo();
+          MINE.visible = LATTE.visible = true;
+          MINE.position.set(CF.X - 0.35, CF.top, CF.TZ + 0.75);
+          MINE.rotation.set(0, 0.3, 0);
+          LATTE.position.set(CF.X - 0.9, CF.top, CF.TZ + 0.2);
+          LATTE.rotation.set(0, 0.2, 0);
+          const t2 = wordT('question', /^SHE/i) - 0.06,
+            t3 = wordT('question', /^YOU$/i) - 0.06;
+          if (lt < t2) {
+            face(CLAIRE, 'smile');
+            face(YOU, 'grin');
+            CLAIRE.RA.rotation.set(-1.25 + 0.12 * Math.sin(lt * 7), 0, -0.1);
+            synced();
+            cam(vl(V(-3.6, 5.2, 9.4), V(-2.6, 5.0, 8.6), lt / t2), V(0.4, 3.9, -0.6), 46);
+            E.subject([YOU, CLAIRE], 'the club chat');
+          } else if (lt < t3) {
+            const u = (lt - t2) / (t3 - t2);
+            E.FX.sub(lt - t2);
+            face(CLAIRE, 'intense');
+            CLAIRE.headPivot.rotation.set(0.04, -0.5, 0.05 * Math.sin(lt * 3));
+            CLAIRE.RA.rotation.set(-1.3 + 0.1 * Math.sin(lt * 6), 0, -0.55);
+            CLAIRE.LA.rotation.set(-1.3 - 0.1 * Math.sin(lt * 6), 0, 0.55);
+            face(YOU, 'smile');
+            synced();
+            mug(CLAIRE, -0.1, 8.6, u, {dy: -0.7});
+            E.subject(CLAIRE, 'Claire asking');
+          } else {
+            const u = lt - t3;
+            E.FX.sub(u);
+            face(YOU, 'grin');
+            face(CLAIRE, 'tired');
+            const k = ease(u / 0.35);
+            YOU.RA.rotation.set(-1.5 * k, 0, 0.55 * k);
+            YOU.LA.rotation.set(-1.5 * k, 0, -0.55 * k);
+            YOU.headPivot.rotation.set(0, 0.2, 0.14 * k);
+            synced();
+            mug(YOU, 0.1, 9, u, {dy: -0.6});
+            E.subject(YOU, 'you, unplug it');
+          }
+        },
+        // strolling across a very big campus
+        fine(lt, f, T) {
+          onCampus();
+          put(YOU, CA.X + 0.6, 6 + lt * 3.2, 0.06);
+          walk(YOU, T, 0.75, 6.5);
           face(YOU, 'smile');
-          cam(vl(V(0.2, 4.0, 4.3), V(0.3, 3.85, 3.5), f), V(0.35, 3.5, 0.4), 38);
-          E.subject(LATTE, 'latte with her name');
+          for (const [i, c, x, z] of [[0, MATE, -2.6, -9], [1, SUIT, 2.8, -15]]) {
+            put(c, CA.X + x, z + lt * (i ? 2 : -2.4), i ? 0 : Math.PI);
+            walk(c, T + i, 0.6, 5.8);
+          }
+          synced();
+          const z = 6 + lt * 3.2,
+            up = ease((lt - 0.9) / 1.6);
+          cam(V(CA.X - 1.5 - 2 * up, L(5.6, 12, up), z + L(9.5, 19, up)), V(CA.X, L(5.2, 8.4, up), z - L(0, 14, up)), 52);
+          E.subject(YOU, 'you on campus');
+        },
+        // she is your TA / in your gym / on your sofa
+        again(lt, f, T) {
+          const t2 = wordT('again', /^SHE'S/i, 0.5, 1) - 0.05,
+            t3 = wordT('again', /^SHE'S/i, 0.5, 2) - 0.05;
+          if (lt < t2) {
+            show('cls');
+            CL.day();
+            E.real = classReal;
+            put(CLAIRE, CL.X - 0.6, -10.4, 0.25);
+            CLAIRE.LA.rotation.set(0, 0, -2.1);
+            face(CLAIRE, 'smile');
+            seat(YOU, CL.seatAt(1), Math.PI);
+            synced();
+            cam(vl(V(CL.X + 5.6, 6.9, 3.6), V(CL.X + 4.6, 6.7, 2.2), lt / t2), V(CL.X + 0.9, 6.2, -9), 60);
+            E.subject(CLAIRE, 'Claire teaching');
+          } else if (lt < t3) {
+            const u = lt - t2;
+            E.FX.sub(u);
+            mood('indoorday');
+            E.lights({p: V(GY.X, 11, 6), i: 40, c: 0xffffff, d: 40});
+            E.real = GY.real;
+            show('gym');
+            const [ax, az] = GY.tread(0),
+              [bx, bz] = GY.tread(1);
+            put(YOU, ax, az, 0, GY.beltY);
+            put(CLAIRE, bx, bz, 0, GY.beltY);
+            E.P.run(YOU, T); // E.run is the reel runner
+            E.P.run(CLAIRE, T, 1.4);
+            for (const c of [YOU, CLAIRE]) c.root.rotation.x = 0.1;
+            YOU.headPivot.rotation.set(-0.05, 0.75, 0);
+            CLAIRE.headPivot.rotation.set(-0.05, 0, 0);
+            face(YOU, 'shock');
+            face(CLAIRE, 'intense');
+            synced();
+            cam(vl(V(GY.X - 2.2, 7.2, 14.6), V(GY.X - 1.2, 7.0, 13.2), u), V(GY.X, 5.0, 0), 48);
+            E.subject([YOU, CLAIRE], 'gym', {occl: 0.6});
+          } else {
+            const u = lt - t3,
+              n = E.SH.again.end - E.SH.again.start - t3;
+            E.FX.sub(u);
+            mood('indoorday');
+            E.lights({p: V(AX + 6, 9, 6), i: 30, c: 0xffe0b0, d: 36});
+            E.real = aptReal;
+            show('apt');
+            seat(MATE, V(AX + 1.9, 2.75, -4.0), 0.12);
+            seat(CLAIRE, V(AX + 4.6, 2.75, -4.0), -0.12);
+            MATE.LA.rotation.set(0.1, 0, -0.3);
+            MATE.RA.rotation.set(-0.5, 0, 0.9);
+            CLAIRE.RA.rotation.set(-0.8, 0, -0.3);
+            CLAIRE.headPivot.rotation.set(0, -0.6, -0.16);
+            MATE.headPivot.rotation.set(0, -0.35, 0.12);
+            face(MATE, 'grin');
+            face(CLAIRE, 'smile');
+            put(YOU, AX - 4.4, 1.2, 2.3);
+            YOU.LA.rotation.set(-0.3, 0, -0.5);
+            YOU.RA.rotation.set(-0.3, 0, 0.5);
+            synced();
+            cam(vl(V(AX - 5.2, 6.7, 9.8), V(AX - 3.2, 6.3, 7.4), u / n), V(AX + 1.9, 4.3, -3.4), 50);
+            E.subject([MATE, CLAIRE], 'Claire with your roommate');
+          }
+        },
+        // in bed with the laptop; her profile; her photos
+        linkedin(lt, f, T) {
+          const t2 = wordT('linkedin', /^HER$/i, 0.5, 1) - 0.06,
+            t3 = wordT('linkedin', /^THERE'S/i) - 0.06;
+          bedType(T);
+          face(YOU, 'intense');
+          phone(lt < t3 ? 'profile' : 'photos');
+          if (lt < t2) {
+            cam(vl(V(BX + 4.8, 6.6, 3.4), V(BX + 3.8, 6.2, 2.2), lt / t2), V(BX - 2.6, 5.0, -2.5), 46);
+            E.subject(YOU, 'you in bed, looking her up');
+          } else {
+            const last = lt >= t3;
+            E.FX.sub(lt - (last ? t3 : t2));
+            YOU.g.visible = false;
+            phoneShot(V(BX - 1.5, 5.6, -1.5), 0.35, last ? (lt - t3) / 1.5 : (lt - t2) / (t3 - t2), last ? -0.7 : 0.6);
+            E.subject(PHO, last ? 'her photos' : 'her profile');
+          }
+        },
+        // you freeze; her phone fills up
+        looked(lt, f, T) {
+          const t2 = wordT('looked', /^LINKEDIN/i) - 0.06;
+          if (lt < t2) {
+            bedType(0);
+            PHO.visible = false;
+            face(YOU, 'shock');
+            mug(YOU, 0.25, 6.6, lt / t2, {push: 0.25});
+            E.subject(YOU, 'you, realising');
+          } else {
+            E.FX.sub(lt - t2);
+            const e = wordT('looked', /^ELEVEN/i),
+              n = Math.max(1, Math.min(11, Math.floor(1 + (10 * (lt - t2 - 0.35)) / (e - t2 - 0.35))));
+            phone('notes', n);
+            PHO.scale.setScalar(1);
+            mood('indoorday');
+            E.lights({p: V(AX + 6, 9, 6), i: 30, c: 0xffe0b0, d: 36});
+            E.real = aptReal;
+            show('apt');
+            seat(CLAIRE, V(AX + 4.6, 2.75, -4.0), -0.12);
+            CLAIRE.headPivot.rotation.set(0.12, 0, 0);
+            face(CLAIRE, 'tired');
+            PHO.visible = true;
+            PHO.position.set(AX + 3.7, 5.2 + 0.03 * (hash(n) - 0.5), -0.9);
+            PHO.rotation.set(-0.06, -0.1, 0.05);
+            synced();
+            reach(CLAIRE, 'RA', V(AX + 4.0, 3.9, -1.5));
+            cam(vl(V(AX + 3.6, 5.5, 5.6), V(AX + 3.75, 5.4, 4.6), f), V(AX + 4.1, 5.25, -1.2), 42);
+            E.subject(PHO, 'her phone');
+          }
+        },
+        // Easy fix. / drive / unplug
+        solver(lt, f, T) {
+          const t2 = wordT('solver', /^YOU$/i) - 0.06,
+            t3 = wordT('solver', /^AND$/i) - 0.04;
+          if (lt < t2) {
+            bedType(0);
+            phone('profile');
+            PHO.visible = false;
+            const k = ease(lt / 0.3);
+            YOU.RA.rotation.set(0, 0, 2.75 * k);
+            face(YOU, 'grin');
+            synced();
+            mug(YOU, 0.2, 9, lt / t2, {dy: 0.2, push: 0.22});
+            E.subject(YOU, 'easy fix');
+          } else if (lt < t3) {
+            const u = (lt - t2) / (t3 - t2);
+            E.FX.sub(lt - t2);
+            mood('day');
+            E.real = outReal;
+            show('campus', 'out');
+            CAR.visible = true;
+            CAR.position.set(OX + L(-17, -1.5, ease(u)), 0.05, L(0.6, -1.4, u));
+            CAR.rotation.set(0, Math.PI / 2 + 0.25 * u, 0);
+            cam(vl(V(OX - 5, 4.6, 27), V(OX - 2, 5.4, 23), u), V(OX - 0.8, 7.2, -12), 54);
+            E.subject(CAR, 'driving to the data center');
+          } else {
+            const u = lt - t3,
+              k = ease((u - 0.35) / 0.35);
+            E.FX.sub(u);
+            inDC(1, T);
+            E.real = DC.realEnd;
+            DC.STRIP.visible = true;
+            DC.STRIP.scale.setScalar(0.56);
+            DC.STRIP.rotation.set(Math.PI / 2, 0, 0);
+            const z = DC.z0 + 0.6;
+            DC.STRIP.position.set(DC.X, 3.3, z + 0.1 + 2.1 * k);
+            put(YOU, DC.X - 1.9 - 0.2 * k, DC.z0 + 3.5 + 0.9 * k, 2.4);
+            YOU.root.rotation.x = -0.12 * k;
+            face(YOU, 'intense');
+            synced();
+            reach(YOU, 'RA', DC.STRIP.position.clone().add(V(1.1, 0, 0.3)));
+            reach(YOU, 'LA', DC.STRIP.position.clone().add(V(-1.3, 0, 0.3)));
+            cam(vl(V(DC.X + 2.7, 6.2, DC.z0 + 12.4), V(DC.X + 2.5, 5.8, DC.z0 + 11.4), u), V(DC.X - 0.5, 4.3, DC.z0 + 2.4), 50);
+            E.subject([YOU, DC.STRIP], 'you unplug it');
+          }
+        },
+        // the aisle dies; a post dies mid-word; the man looks up
+        dark(lt, f, T) {
+          const t2 = wordT('dark', /^FOR$/i) - 0.06,
+            t3 = wordT('dark', /^ANNOUNCE/i) - 0.02;
+          if (lt < t2) {
+            inDC(1 - Math.min(1, Math.max(0, (lt - 0.12) / 0.62)), T);
+            E.real = lt < 0.4 ? DC.real : DC.realDark;
+            cam(vl(V(DC.X + 0.8, 5.6, 12), V(DC.X + 0.4, 5.4, 9.5), lt / t2), V(DC.X, 5, -20), 56);
+            E.subject(DC.G, 'server aisle going dark');
+          } else {
+            E.FX.sub(lt - t2);
+            cafeLight();
+            E.real = CF.real;
+            seat(SUIT, CF.seats[1].p, CF.seats[1].ry);
+            const typed = Math.floor(((lt - t2) / (t3 - t2 - 0.2)) * 20);
+            phone(lt > t3 - 0.02 ? 'off' : 'post', lt > t3 - 0.02 ? 0 : Math.min(20, typed));
+            if (lt < t3 + 0.16) {
+              SUIT.g.visible = false;
+              phoneShot(V(CF.X + 0.6, 5.0, 0.6), 0, (lt - t2) / (t3 - t2), 0.5);
+              E.subject(PHO, 'the post');
+            } else {
+              const u = lt - t3 - 0.16;
+              E.FX.sub(u);
+              SUIT.headPivot.rotation.set(0.1, 0, 0);
+              face(SUIT, 'shock');
+              synced();
+              PHO.visible = true;
+              PHO.scale.setScalar(0.62);
+              PHO.position.copy(SUIT.root.localToWorld(V(-0.4, 2.5, 2.3)));
+              PHO.quaternion.copy(SUIT.g.quaternion);
+              PHO.rotateY(Math.PI);
+              PHO.rotateX(0.5);
+              reach(SUIT, 'RA', SUIT.root.localToWorld(V(0.3, 2.3, 2.1)));
+              reach(SUIT, 'LA', SUIT.root.localToWorld(V(-1.1, 2.3, 2.1)));
+              mug(SUIT, 0.3, 8.4, u, {dy: -0.7, push: 0.1});
+              E.subject(SUIT, 'man with nothing to announce');
+            }
+          }
+        },
+        // two plugs were on that strip
+        outlet(lt, f, T) {
+          inDC(0, T);
+          const t2 = wordT('outlet', /^SOMETHING/i) - 0.08;
+          DC.STRIP.visible = true;
+          DC.STRIP.scale.setScalar(0.56);
+          put(YOU, DC.X, DC.z0 + 7, 0);
+          const p = V(DC.X, 3.5, DC.z0 + 9.3);
+          DC.STRIP.position.copy(p);
+          DC.STRIP.rotation.set(0.15, 0, 0.03 * Math.sin(T * 9));
+          E.real = {...DC.realDark, areas: [...DC.realDark.areas, {p: [DC.X + 2.6, 9.4, DC.z0 + 16], to: [DC.X, 4.4, DC.z0 + 7.5], w: 3, h: 2.4, c: 0xffe6c8, i: 26}, {p: [DC.X - 2.8, 9, DC.z0 + 3], to: [DC.X, 5, DC.z0 + 7], w: 2, h: 2, c: 0x6f9cff, i: 30}]};
+          face(YOU, 'shock');
+          YOU.headPivot.rotation.set(0.22, 0, 0);
+          synced();
+          reach(YOU, 'RA', p.clone().add(V(1.75, -0.1, -0.1)));
+          reach(YOU, 'LA', p.clone().add(V(-1.75, -0.1, -0.1)));
+          if (lt < t2) {
+            cam(vl(V(DC.X + 0.8, 5.4, DC.z0 + 15.6), V(DC.X + 0.6, 5.3, DC.z0 + 14.4), lt / t2), V(DC.X, 4.6, DC.z0 + 7.4), 46);
+            E.subject(YOU, 'you, holding the strip');
+          } else {
+            E.FX.sub(lt - t2);
+            cam(vl(V(DC.X + 0.2, 4.6, DC.z0 + 15.2), V(DC.X + 0.15, 4.4, DC.z0 + 14.2), lt - t2), V(DC.X + 0.1, 3.95, DC.z0 + 9.3), 38);
+            E.subject(DC.STRIP, 'power strip with two labels');
+          }
+        },
+        super(lt, f, T) {
+          const t2 = wordT('super', /^FOUR/i) - 0.05,
+            tx = wordT('super', /^WAKING/i);
+          const k = lt < tx ? 1 - 0.25 * hash(Math.floor(T * 12)) : Math.max(0, 1 - (lt - tx) / 0.45);
+          inCore(lt < t2 ? 1 : k, k > 0.12 ? 'WAKING UP|04:00' : '');
+          if (lt < t2) {
+            put(YOU, DC.CX - 3.4, 8.5, Math.PI);
+            YOU.headPivot.rotation.x = -0.35;
+            synced();
+            cam(vl(V(DC.CX + 1.6, 3.4, 23.5), V(DC.CX + 1.2, 5.0, 21), lt / t2), V(DC.CX, 5.4, -4), 54);
+            E.subject(DC.C, 'the machine');
+          } else {
+            E.FX.sub(lt - t2);
+            cam(vl(V(DC.CX + 0.8, 7.2, 12.5), V(DC.CX + 0.5, 7.4, 10.5), lt - t2), V(DC.CX, 8.0, -4), 54);
+            E.subject(DC.C, 'four minutes from waking up');
+          }
+        },
+        saved(lt, f, T) {
+          inCore(0, '');
+          E.real = {...DC.realCore, areas: [...DC.realCore.areas, {p: [DC.CX - 4, 13, 16], to: [DC.CX, 4, 3], w: 4, h: 4, c: 0xffe9c4, i: 26}]};
+          const t2 = wordT('saved', /^BY$/i) - 0.06;
+          put(YOU, DC.CX, 3, 0);
+          face(YOU, lt < t2 ? 'grin' : 'smile');
+          DC.PLUG.visible = true;
+          DC.PLUG.scale.setScalar(0.95);
+          if (lt < t2) {
+            const k = ease(lt / 0.5);
+            YOU.RA.rotation.set(0, 0, 2.85 * k);
+            YOU.LA.rotation.set(0, 0, -0.5);
+            YOU.headPivot.rotation.x = -0.15 * k;
+            synced();
+            DC.PLUG.position.copy(YOU.RA.localToWorld(V(0, -2.75, 0)));
+            DC.PLUG.scale.setScalar(1.25);
+            const a = L(-0.45, 0.35, lt / t2);
+            cam(V(DC.CX + Math.sin(a) * 11.5, 2.6, 3 + Math.cos(a) * 11.5), V(DC.CX + 0.2, 5.4, 3), 52);
+            E.subject([YOU, DC.PLUG], 'you, hero');
+          } else {
+            E.FX.sub(lt - t2);
+            YOU.headPivot.rotation.set(0.2, 0.25, 0);
+            synced();
+            reach(YOU, 'RA', V(DC.CX + 0.6, 2.7, 5.2));
+            DC.PLUG.scale.setScalar(0.8);
+            DC.PLUG.position.copy(YOU.RA.localToWorld(V(0, -2.0, 0.55))).add(V(0, 0.45, 0));
+            mug(YOU, 0.1, 9, lt - t2, {dy: -0.7});
+            E.subject(DC.PLUG, 'the plug');
+          }
+        },
+        // the ceremony; the shirt guy
+        parade(lt, f, T) {
+          onStage();
+          const t2 = wordT('parade', /^A$/i, 0.5, 1) - 0.06;
+          put(YOU, CA.X - 3.4, CA.stageZ + 1.4, 0.1, CA.stageY);
+          E.wave(YOU, T);
+          face(YOU, 'grin');
+          if (lt < t2) {
+            people2(T, {});
+            synced();
+            cam(vl(V(CA.X + 11, 15.5, 33), V(CA.X + 6, 12.5, 25), lt / t2), V(CA.X, 8.2, -20), 54);
+            E.subject(CA.STAGE, 'crowd and stage');
+          } else {
+            E.FX.sub(lt - t2);
+            people2(T, {fn: (i, p) => !(Math.abs(p.x - CA.X) < 8.6 && p.z > 9)});
+            put(SUIT, CA.X + 0.2, 15, 0.08);
+            face(SUIT, 'grin');
+            const b = 0.12 * Math.abs(Math.sin(T * 6));
+            TEE.visible = true;
+            TEE.scale.setScalar(0.88);
+            TEE.position.set(CA.X + 0.3, 2.35 + b, 17.0);
+            TEE.rotation.set(-0.06, 0.08, 0.04 * Math.sin(T * 5));
+            synced();
+            reach(SUIT, 'RA', TEE.position.clone().add(V(1.35, 1.0, -0.2)));
+            reach(SUIT, 'LA', TEE.position.clone().add(V(-1.35, 1.0, -0.2)));
+            cam(vl(V(CA.X - 1.6, 5.4, 26.6), V(CA.X - 0.9, 5.2, 25.0), lt - t2), V(CA.X + 0.3, 4.6, 15.5), 44);
+            E.subject([SUIT, TEE], 'shirt with the plug');
+          }
+        },
+        // she walks out with the medal
+        medal(lt, f, T) {
+          onStage();
+          const t2 = wordT('medal', /^IT'S/i) - 0.06;
+          put(YOU, CA.X - 3.2, CA.stageZ + 1.4, 0.55, CA.stageY);
+          const w = Math.min(1, lt / (t2 - 0.1));
+          put(CLAIRE, CA.X + L(7.4, 2.7, w), CA.stageZ + 1.2, lt < t2 ? -1.2 : -0.35, CA.stageY);
+          if (lt < t2) walk(CLAIRE, T, 0.6, 7);
+          face(CLAIRE, lt < t2 ? 'smile' : 'tired');
+          face(YOU, lt < t2 ? 'grin' : 'shock');
+          YOU.headPivot.rotation.y = 0.4;
+          synced();
+          MEDAL.visible = true;
+          const h = CLAIRE.root.localToWorld(V(0.1, 1.75, 1.75));
+          MEDAL.position.copy(h);
+          MEDAL.rotation.set(0, CLAIRE.g.rotation.y, 0.06 * Math.sin(T * 8));
+          reach(CLAIRE, 'RA', h.clone().add(V(0, 0.95, 0)));
+          reach(CLAIRE, 'LA', h.clone().add(V(-0.1, 0.95, 0)));
+          if (lt < t2) {
+            cam(vl(V(CA.X + 0.2, 7.0, 0.5), V(CA.X + 0.6, 6.8, -2.5), lt / t2), V(CA.X + 0.9, 6.2, -20), 56);
+            E.subject([CLAIRE, MEDAL], 'the president with the medal');
+          } else {
+            E.FX.sub(lt - t2);
+            mug(CLAIRE, 0.1, 9.4, (lt - t2) / 0.7, {dy: -0.7, push: 0.22});
+            E.subject(CLAIRE, 'it is Claire');
+          }
+        },
+        // same drink, other way round
+        end(lt, f, T) {
+          onStage();
+          const t2 = wordT('end', /^THEN/i) - 0.08;
+          put(YOU, CA.X - 2.3, CA.stageZ + 3.2, 0.45, CA.stageY);
+          put(CLAIRE, CA.X + 2.3, CA.stageZ + 3.2, -0.45, CA.stageY);
+          face(YOU, 'shock');
+          face(CLAIRE, 'tired');
+          YOU.headPivot.rotation.y = 0.45;
+          CLAIRE.headPivot.rotation.y = -0.45;
+          MINE.visible = true;
+          const table = V(CA.X - 0.5, CA.stageY + 3.3, CA.stageZ + 3.1);
+          const k = ease((lt - wordT('end', /^PICKS/i) + 0.05) / 0.7);
+          if (lt < t2) {
+            MEDAL.visible = true;
+            synced();
+            MINE.position.copy(table);
+            MINE.rotation.set(0, 0.1, 0);
+            const h = CLAIRE.root.localToWorld(V(1.7, 1.6, 0.9));
+            MEDAL.position.copy(h);
+            MEDAL.rotation.set(0, -0.3, 0);
+            cam(vl(V(CA.X + 0.6, 7.9, -5.6), V(CA.X + 0.5, 7.7, -7.2), lt / t2), V(CA.X + 0.1, 6.5, -17), 54);
+            E.subject([CLAIRE, YOU], 'another candidate');
+          } else {
+            E.FX.sub(lt - t2);
+            CLAIRE.headPivot.rotation.set(-0.14 * k, L(-0.45, -0.1, k), 0);
+            synced();
+            cupAtMouth(CLAIRE, MINE, 0.4 + 0.6 * ease((lt - t2 - 1.1) / 0.8), 'LA');
+            if (k > 0.75) face(CLAIRE, 'bliss');
+            if (k < 1) {
+              const p1 = MINE.position.clone(),
+                q1 = MINE.quaternion.clone();
+              MINE.position.lerpVectors(table, p1, k).add(V(0, 0.4 * Math.sin(k * Math.PI), 0.4 * Math.sin(k * Math.PI)));
+              MINE.quaternion.identity().slerp(q1, k);
+              reach(CLAIRE, 'LA', MINE.position.clone().add(V(0.1, 0.25, 0.1)));
+            }
+            cam(vl(V(CA.X + 0.4, 7.8, -5.4), V(CA.X + 0.7, 7.5, -8.2), (lt - t2) / 2.8), V(CA.X + 0.5, 6.5, -17), 54);
+            E.subject([CLAIRE, MINE], 'she drinks your latte');
+          }
         }
       };
-      await E.run(shots, {});
+      await E.run(shots, {
+        reset() {
+          stageReset();
+        }
+      });
     </script>
   </body>
 </html>

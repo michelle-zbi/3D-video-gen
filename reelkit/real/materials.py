@@ -2,7 +2,7 @@
 surface is built. Texture coordinates for the procedural parts are object space, in reel units (3.4 = 1 metre).
 
 Tags: wood floorboards brick plaster paint tile marble concrete metal metal_dark ceramic glass glass_thin paper cardboard plastic
-rubber leaf terracotta pastry beans chalk fabric toy_skin toy_hair bulb backdrop. No tag = moulded plastic toy.
+rubber leaf terracotta pastry beans chalk fabric toy_skin toy_hair bulb backdrop grass mirror screen led. No tag = moulded plastic toy.
 """
 import bpy
 
@@ -31,6 +31,9 @@ LOOK = {
     'fabric': dict(r=.92, sheen=.45, bump=(45, .28), vary=.16),
     'toy_skin': dict(r=.36, sss=.12, coat=.12, bump=(70, .025), smudge=.22),
     'toy_hair': dict(r=.42, coat=.1, bump=(30, .05), smudge=.2),
+    'grass': dict(r=.6, sss=.08, vary=.3),
+    'mirror': dict(r=.02, metal=1.),
+    'led': dict(r=.3),
     None: dict(r=None, bump=(70, .03), smudge=.2),
 }
 
@@ -102,7 +105,7 @@ class Mats:
             if tag == 'bulb':
                 base, k = (*(d['emissive'] or col[:3]), 1), 14 * max(.2, d['emissiveK'] / 3)
             else:
-                k = 2.4 if tag == 'backdrop' else 1
+                k = {'backdrop': 2.4, 'screen': 1.6}.get(tag, 1)
             self._set(K, e.inputs[0], base)
             e.inputs[1].default_value = k
             sh = e.outputs[0]

@@ -39,7 +39,8 @@ export function makeExtractor(E, save) {
       pos = new Float32Array(p.count * 3);
       for (let i = 0; i < p.count; i++) mesh.getVertexPosition(i, v).toArray(pos, i * 3);
     }
-    const ver = g.attributes.position.version + (g.index ? g.index.version : 0);
+    const pa = g.attributes.position,
+      ver = (pa.version ?? pa.data.version) + (g.index ? g.index.version : 0); // glb files can interleave their attributes
     const key = g.uuid + ':' + ver + (deform ? ':' + fnv(new Uint8Array(pos.buffer)) : '');
     if (geoSeen.has(key)) return geoSeen.get(key);
     const id = 'g' + geoSeen.size;
@@ -163,7 +164,7 @@ export function makeExtractor(E, save) {
           o.traverse(q => q.isMesh && ids.push(q.uuid));
           props[o.userData.prop] = {m: Array.from(o.matrixWorld.elements), ids};
         }
-        if (o.isMesh) todo.push(o);
+        if (o.isMesh) o.geometry.attributes.position && todo.push(o);
         else if (o.isSprite || o.isLine || o.isPoints) skipped.add(o.type);
         else if (o.isLight && o.intensity > 0) {
           const p = new THREE.Vector3().setFromMatrixPosition(o.matrixWorld),

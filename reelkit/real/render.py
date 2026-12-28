@@ -6,8 +6,8 @@ JOB is the folder export.mjs wrote. OUT gets <n>.png (display-ready picture, no 
 Frames already in OUT are skipped, so an interrupted render continues and several machines can share one OUT folder.
 
 A scene can set E.real = {...} (three.js reel units, y up) to light the realistic version its own way:
-  sun: {dir: [x,y,z] toward the sun, i, c: 0xhex, angle: degrees} | false     areas: [{p, to, w, h, c, i}]   (i = brightness of the panel)
-  world: {c: 0xhex, k}    fstop: 2.8    exposure: 0    points: false (drop the scene's point lights)
+  sun: {dir: [x,y,z] toward the sun, i, c: 0xhex, angle: degrees} | false     areas: [{p, to, w, h, c, i}]   (i = brightness of the panel; mirrored: false = not seen in reflections)
+  world: {c: 0xhex, k} or {hdri: 'assets/hdri/x.hdr', k, turn: degrees}    fstop: 2.8    exposure: 0    points: false (drop the scene's point lights)
 Without it, the reel's own three.js lights are used.
 """
 import argparse
@@ -162,11 +162,33 @@ class Renderer:
         for a in R.get('areas', []):
             w, h = a['w'] * UNIT, a['h'] * UNIT
             self.lamp('AREA', look(a['p'], a['to']), hexc(a.get('c', 0xffffff)), a['i'] * w * h * math.pi, shape='RECTANGLE', size=w, size_y=h)
+            self.lamps[-1].visible_glossy = a.get('mirrored', True)
         if R.get('world'):
             world = hexc(R['world'].get('c', 0xffffff)), R['world'].get('k', .3)
         bg = self.sc.world.node_tree.nodes['Background']
+        self.sky((R.get('world') or {}))
         c, k = world or ([.5, .55, .6], .3)
         bg.inputs[0].default_value, bg.inputs[1].default_value = (*c, 1), k
+
+    def sky(self, w):
+        """a photographed sky (equirectangular .hdr, path from the repo root) lights the scene and is what the camera sees"""
+        t = self.sc.world.node_tree
+        bg = t.nodes['Background']
+        for l in list(bg.inputs[0].links):
+            t.links.remove(l)
+        if not w.get('hdri'):
+            return
+        env = t.nodes.get('sky') or t.nodes.new('ShaderNodeTexEnvironment')
+        if env.name != 'sky':
+            env.name = 'sky'
+            mp, co = t.nodes.new('ShaderNodeMapping'), t.nodes.new('ShaderNodeTexCoord')
+            mp.name = 'sky turn'
+            t.links.new(co.outputs['Generated'], mp.inputs[0])
+            t.links.new(mp.outputs[0], env.inputs[0])
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
+        env.image = bpy.data.images.load(os.path.abspath(os.path.join(root, w['hdri'])), check_existing=True)
+        t.nodes['sky turn'].inputs['Rotation'].default_value = (0, 0, math.radians(w.get('turn', 0)))
+        t.links.new(env.outputs[0], bg.inputs[0])
 
     def load(self, f):
         live = set()
