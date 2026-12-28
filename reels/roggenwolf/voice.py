@@ -16,8 +16,8 @@ from scipy.signal import fftconvolve, resample_poly
 Kokoro = import_module('kokoro_onnx').Kokoro
 model = Kokoro(str(cache / 'kokoro-v1.0.onnx'), str(cache / 'voices-v1.0.bin'))
 SR = 24000
-# (label, Kokoro voice, speed, pitch: 0.87 = about 2.4 semitones deeper). Owner, 2026-12-28: not bm_george; more suspense and drama.
-CAST = [('A', 'am_fenrir', 1.0, .87), ('B', 'bm_lewis', 1.0, .96), ('C', 'am_michael', 1.02, .93), ('D', 'am_onyx', .93, 1.0)]
+# (label, Kokoro voice, speed, pitch: 0.87 = about 2.4 semitones deeper). Owner, 2026-12-28: not bm_george; more suspense and drama. Picked B.
+CAST = [('B', 'bm_lewis', 1.14, .96), ('A', 'am_fenrir', 1.0, .87), ('C', 'am_michael', 1.02, .93), ('D', 'am_onyx', .93, 1.0)]
 SAY = {'Roggenwolf': 'Roggenvolf', 'Rügen': 'Roogen', 'Mannhardt': 'Mannhart', 'Wilhelm': 'Vilhelm', '1865': 'eighteen sixty-five',
        '150,000': 'a hundred and fifty thousand', '2,500': 'twenty-five hundred', 'in the corn, and': 'in the corn. And'}
 FIX = {'ɹˈuːdʒən': 'ɹˈuːɡən'}   # Rügen: hard g (phonemes, after SAY)

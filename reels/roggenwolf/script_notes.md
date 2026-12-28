@@ -24,3 +24,4 @@ Not used: iron-teat and butter-churn details belong to the Roggenmuhme (rye aunt
   Draft 2: voice am_fenrir pitched down (was bm_george), pauses before reveals, same length (75.6 s), dark score
   (`reelkit/audio/darkbed.py`, was folkbed), vignettes, and a last shot where eyes open in the rye (our invention, not folklore).
 - Render with `MUSIC=music/roggenwolf/bed.wav MUSIC_LUFS=-22` (sounds.py writes the bed).
+- 2026-12-28: "I like voice B british" (bm_lewis). Final: 77 s, speed 1.14 to keep the approved pacing. After align_words.py run fix_words.py.

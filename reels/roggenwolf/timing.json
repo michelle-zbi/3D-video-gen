@@ -1,101 +1,101 @@
 {
- "total": 75.64,
+ "total": 77.07,
  "lines": [
   {
    "shot": "hook",
    "text": "When wind moved the rye, German farmers said a wolf was running through it.",
    "start": 0.3,
-   "end": 4.453
+   "end": 4.351
   },
   {
    "shot": "name",
    "text": "They called him the Roggenwolf. The rye wolf.",
-   "start": 5.003,
-   "end": 7.757
+   "start": 4.901,
+   "end": 7.872
   },
   {
    "shot": "flowers",
    "text": "Children who went in to pick cornflowers were warned.",
-   "start": 8.257,
-   "end": 11.108
+   "start": 8.372,
+   "end": 10.931
   },
   {
    "shot": "warning",
    "text": "\"The wolf sits in the corn, and will tear you in pieces.\"",
-   "start": 11.608,
-   "end": 14.857
+   "start": 11.431,
+   "end": 15.225
   },
   {
    "shot": "reapers",
    "text": "At harvest, the reapers cut the field smaller. And smaller.",
-   "start": 15.657,
-   "end": 19.281
+   "start": 16.025,
+   "end": 19.903
   },
   {
    "shot": "corner",
    "text": "Until the wolf had one place left to hide. The very last sheaf.",
-   "start": 19.631,
-   "end": 23.888
+   "start": 20.253,
+   "end": 24.748
   },
   {
    "shot": "afraid",
    "text": "In Mecklenburg, women were afraid to tie it up. He was in there.",
-   "start": 24.438,
-   "end": 28.383
+   "start": 25.298,
+   "end": 29.524
   },
   {
    "shot": "bite",
    "text": "On the island of R\u00fcgen, the woman who tied it became the Wolf. She went home and bit the lady of the house.",
-   "start": 28.983,
-   "end": 35.115
+   "start": 30.125,
+   "end": 36.488
   },
   {
    "shot": "meat",
    "text": "They paid her in meat.",
-   "start": 35.565,
-   "end": 36.703
+   "start": 36.938,
+   "end": 38.288
   },
   {
    "shot": "letters",
    "text": "In 1865, a scholar named Wilhelm Mannhardt sent out 150,000 questionnaires about harvest customs.",
-   "start": 37.303,
-   "end": 44.846
+   "start": 38.888,
+   "end": 44.949
   },
   {
    "shot": "replies",
    "text": "Only about 2,500 came back. That same year, he gave the rye wolf its own book.",
-   "start": 44.996,
-   "end": 49.792
+   "start": 45.099,
+   "end": 50.032
   },
   {
    "shot": "spike",
    "text": "And one piece of the wolf was real. Sometimes a head of rye grew a hard, dark spike.",
-   "start": 50.292,
-   "end": 55.204
+   "start": 50.532,
+   "end": 55.879
   },
   {
    "shot": "tooth",
    "text": "People called it the wolf's tooth.",
-   "start": 55.704,
-   "end": 57.444
+   "start": 56.379,
+   "end": 58.338
   },
   {
    "shot": "ergot",
    "text": "We call it ergot. It's a poisonous fungus. Enough of it in your bread could give you convulsions, or cost you your toes.",
-   "start": 58.044,
-   "end": 64.756
+   "start": 58.938,
+   "end": 65.753
   },
   {
    "shot": "honest",
    "text": "We don't know if the fungus inspired the legend.",
-   "start": 65.306,
-   "end": 67.945
+   "start": 66.303,
+   "end": 69.042
   },
   {
    "shot": "end",
    "text": "But there was never a wolf in the rye. Only his teeth.",
-   "start": 68.495,
-   "end": 72.44
+   "start": 69.592,
+   "end": 73.875
   }
  ]
 }
