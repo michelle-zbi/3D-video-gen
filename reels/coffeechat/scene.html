@@ -742,7 +742,7 @@
             DC.STRIP.rotation.set(Math.PI / 2, 0, 0);
             const z = DC.z0 + 0.6;
             DC.STRIP.position.set(DC.X, 3.3, z + 0.1 + 2.1 * k);
-            put(YOU, DC.X - 1.9 - 0.2 * k, DC.z0 + 3.5 + 0.9 * k, 2.4);
+            put(YOU, DC.X - 1.8 + 0.1 * k, DC.z0 + 3.5 + 0.9 * k, 2.4);
             YOU.root.rotation.x = -0.12 * k;
             face(YOU, 'intense');
             synced();
@@ -856,7 +856,7 @@
             E.FX.sub(lt - t2);
             YOU.headPivot.rotation.set(0.2, 0.25, 0);
             synced();
-            reach(YOU, 'RA', V(DC.CX + 0.6, 2.7, 5.2));
+            reach(YOU, 'RA', V(DC.CX + 0.1, 2.7, 5.2));
             DC.PLUG.scale.setScalar(0.8);
             DC.PLUG.position.copy(YOU.RA.localToWorld(V(0, -2.0, 0.55))).add(V(0, 0.45, 0));
             mug(YOU, 0.1, 9, lt - t2, {dy: -0.7});
@@ -905,7 +905,7 @@
           YOU.headPivot.rotation.y = 0.4;
           synced();
           MEDAL.visible = true;
-          const h = CLAIRE.root.localToWorld(V(0.1, 1.75, 1.75));
+          const h = CLAIRE.root.localToWorld(V(0.1, 2.15, 1.75));
           MEDAL.position.copy(h);
           MEDAL.rotation.set(0, CLAIRE.g.rotation.y, 0.06 * Math.sin(T * 8));
           reach(CLAIRE, 'RA', h.clone().add(V(0, 0.95, 0)));
@@ -915,7 +915,7 @@
             E.subject([CLAIRE, MEDAL], 'the president with the medal');
           } else {
             E.FX.sub(lt - t2);
-            mug(CLAIRE, 0.1, 9.4, (lt - t2) / 0.7, {dy: -0.7, push: 0.22});
+            mug(CLAIRE, 0.1, 11.4, (lt - t2) / 0.7, {dy: -1.35, push: 0.16});
             E.subject(CLAIRE, 'it is Claire');
           }
         },
@@ -955,7 +955,7 @@
               MINE.quaternion.identity().slerp(q1, k);
               reach(CLAIRE, 'LA', MINE.position.clone().add(V(0.1, 0.25, 0.1)));
             }
-            cam(vl(V(CA.X + 0.4, 7.8, -5.4), V(CA.X + 0.7, 7.5, -8.2), (lt - t2) / 2.8), V(CA.X + 0.5, 6.5, -17), 54);
+            cam(vl(V(CA.X + 0.4, 7.8, -5.4), V(CA.X + 0.5, 7.4, -7.4), (lt - t2) / 4), V(CA.X + 0.25, 6.5, -17), 54);
             E.subject([CLAIRE, MINE], 'she drinks your latte');
           }
         }

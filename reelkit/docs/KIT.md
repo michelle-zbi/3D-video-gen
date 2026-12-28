@@ -175,6 +175,13 @@ Demo + contact sheet: `reelkit/look/camera_moves_demo.html` (`?move=<name>`, `?f
 - sets/cafe.js: `makeCafe(E, {table, tableR, seatX})` brick cafe with window light, counter, two-top table (`seats`, `top`), and
   `makeTakeawayCup(E, {name, h})` paper cup with a handwritten name. Works in both renderers.
 
+- sets/campus.js: `await makeCampus(E, {x, name})` university quad (brick hall, clock tower, lawn with real blades, big trees) with a
+  ceremony stage (`STAGE`, `banner('A|B')`, `pod`). sets/datacenter.js: `makeDatacenter(E, {x, sign})` server aisle whose power dies row by
+  row (`power(k, T)`), a labelled power strip and plugs (`makePlug`), and a hall with one big machine (`core(k, 'WAKING UP|04:00')`).
+  sets/gym.js: `makeGym(E, {x})` two treadmills and a mirror wall. Each returns `real`, its light for the realistic renderer. reels/coffeechat.
+- Photographed sky: `E.real.world = {hdri: 'assets/hdri/<file>.hdr', k, turn}`. Several sets in one reel: hide the ones a shot doesn't use
+  (`PLACES` in reels/coffeechat), so Blender loads less.
+
 ## Realistic sets (style: realistic reels only; metres, PBR/scanned props)
 - real_dining.js — `await makeRealDining(E, {mood, seats, food, kitchen, x, z, wallpaper, wainscot, cloth})` (2026-11-25, harvested from
   experiments/kitchen_test/real.html, the approved look; first used by reels/lastslice). A full dining room (5.6 × 4.6 × 2.7 m, all four
