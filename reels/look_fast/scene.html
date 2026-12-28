@@ -1,0 +1,143 @@
+<!doctype html>
+<html><head><meta charset="utf-8" /></head><body>
+<script type="importmap">{"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Look test: the "Tuesday, he's at Don Angie" line of the Want to Try reel in the two fast looks (?look=teardown | ?look=ink)
+import {createStage} from '/reelkit/fastlook/stage.js';
+import {makePerson} from '/reelkit/fastlook/people.js';
+const S = await createStage({look: new URLSearchParams(location.search).get('look') || 'teardown'});
+const {THREE, INK, V, mat, mesh, group, sph, cyl, rbox, cap, tex, cam, light, ease, back, clamp, lerp} = S;
+{ let s = 77; Math.random = () => ((s = (s * 16807) % 2147483647), (s - 1) / 2147483646); }
+
+// ---------- restaurant
+const REST = group(), HOME = group();
+const wall = (p, c, gr) => mesh(new THREE.PlaneGeometry(40, 24), mat(c, gr, {rough: 0.95}), p, 0, 6, -3.2);
+const RW = wall(REST, 0x2f7d78, 0.34);
+rbox(14, 2.6, 0.7, 0.25, mat(0x8a3b2c, 0.24), REST, 0, 0.0, -2.5);
+for (let i = -5; i <= 5; i++) rbox(1.18, 2.1, 0.3, 0.14, mat(0xa84a35, 0.27), REST, i * 1.24, 0.1, -2.12);
+rbox(14, 0.18, 0.5, 0.06, mat(0xefb23a, 0.5), REST, 0, 1.42, -2.4);
+const sign = tex(1024, 256, (c, w, h) => { if (!INK) ((c.fillStyle = '#e9eaec'), c.fillRect(0, 0, w, h)); else ((c.fillStyle = '#f7e9c6'), c.fillRect(0, 0, w, h)); c.fillStyle = INK ? '#c8372a' : '#2a2c30'; c.font = INK ? '150px Slab' : '140px Grot'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('DON ANGIE', w / 2, h / 2 + 8, 940); });
+rbox(4.9, 1.35, 0.16, 0.06, mat(0xefb23a, 0.3), REST, 0, 5.3, -3.05);
+mesh(new THREE.PlaneGeometry(4.6, 1.12), mat(0xffffff, 1, {map: sign, flat: 0.6}), REST, 0, 5.3, -2.95);
+const lamp = group(REST, 0, 6.9, 0.2);
+cyl(0.04, 0.04, 6, mat(0x16132a, 0.15), lamp, 0, 3.4, 0).castShadow = false;
+mesh(new THREE.CylinderGeometry(0.28, 1.25, 0.85, 48, 1, true), mat(0xd8412f, 0.22, {side: THREE.DoubleSide}), lamp);
+sph(0.3, mat(0xfff2b8, 1, {glow: 1.2}), lamp, 0, -0.32, 0);
+// table
+const TY = -0.35;
+cyl(4.6, 4.6, 0.22, mat(0xfbf0d8, 0.86, {rough: 0.9}), REST, 0, TY - 0.11, 2.2, 96);
+mesh(new THREE.CylinderGeometry(4.62, 4.75, 2.4, 96, 1, true), mat(0xefdfbe, 0.8, {rough: 0.9}), REST, 0, TY - 1.35, 2.2);
+// lasagna: separate layers so it can come apart
+const DISH = group(REST, 0, TY, 3.5), layers = {};
+const lay = n => (layers[n] = group(DISH));
+{
+  const p = lay('pan'), pan = mat(0x2c5f8f, 0.27, {rough: 0.35, side: THREE.DoubleSide});
+  const pr = [[0, 0.04], [1.45, 0.04], [1.72, 0.12], [1.86, 0.58], [1.95, 0.62], [2.0, 0.55], [1.86, 0.02], [1.5, -0.02], [0, -0.02]].map(q => new THREE.Vector2(...q));
+  mesh(new THREE.LatheGeometry(pr, 72), pan, p);
+  for (const s of [-1, 1]) { const h = mesh(new THREE.TorusGeometry(0.34, 0.1, 14, 28), pan, p, s * 2.12, 0.5, 0); h.rotation.x = Math.PI / 2; }
+  const sa = lay('sauce');
+  cyl(1.76, 1.66, 0.2, mat(0xc8372a, 'accent', {rough: 0.25}), sa, 0, 0.3, 0, 72);
+  const ro = lay('pasta'), ch = lay('cheese'), ba = lay('basil');
+  const spots = [[0, 0]]; for (let i = 0; i < 6; i++) spots.push([Math.cos(i * 1.047 + 0.3) * 1.14, Math.sin(i * 1.047 + 0.3) * 1.14]);
+  spots.forEach(([x, z], k) => {
+    const pm = mat(0xf6cf7a, 0.88, {rough: 0.6});
+    class Spiral extends THREE.Curve { getPoint(t) { const a = t * Math.PI * 5 + k, r = 0.04 + 0.44 * t; return new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r); } }
+    const r = mesh(new THREE.TubeGeometry(new Spiral(), 100, 0.055, 8), pm, ro, x, 0.6, z);
+    r.scale.y = 4.2;
+    cyl(0.34, 0.34, 0.3, mat(0xc8372a, 'accent', {rough: 0.4}), ro, x, 0.56, z, 32);
+    const cm = mat(0xfff8e4, 1, {rough: 0.35});
+    for (let i = 0; i < 2; i++) { const a = i * 2.7 + k * 1.3; sph(0.14, cm, ch, x + Math.cos(a) * 0.25, 0.86, z + Math.sin(a) * 0.25, 1.1, 0.5, 0.95, 20); }
+    if (k % 2 === 0) for (const s of [-1, 1]) { const l = sph(0.2, mat(0x4d8f43, 0.3), ba, x + s * 0.13, 0.98, z + 0.05, 1, 0.28, 0.55, 20); l.rotation.set(0, k + s * 0.5, s * 0.35); }
+  });
+}
+// flag stuck in the middle roll (ink only: the labelled object of a newspaper cartoon)
+const FLAG = group(DISH, 0.0, 0.8, 0);
+if (INK) {
+  cyl(0.035, 0.035, 1.7, mat(0xe9c98a, 0.8), FLAG, 0, 0.7, 0, 12);
+  const f = mesh(new THREE.PlaneGeometry(1.9, 0.8, 20, 1), mat(0xffffff, 1, {flat: 0.5, side: THREE.DoubleSide, map: tex(760, 320, (c, w, h) => { c.fillStyle = '#fbf1d6'; c.fillRect(0, 0, w, h); c.fillStyle = '#c8372a'; c.fillRect(0, 0, w, 26); c.fillRect(0, h - 26, w, 26); c.fillStyle = '#16132a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '118px Slab'; c.fillText('YOUR', w / 2, 108); c.fillText('IDEA', w / 2, 222); })}), FLAG, 0.97, 1.12, 0);
+  const pp = f.geometry.attributes.position; for (let i = 0; i < pp.count; i++) pp.setZ(i, Math.sin(pp.getX(i) * 3.2) * 0.1); f.geometry.computeVertexNormals();
+}
+const glass = (x, z) => { const g = group(REST, x, TY, z), m = mat(0xfaf3e2, 0.92, {rough: 0.2}); cyl(0.4, 0.44, 0.06, m, g, 0, 0.03, 0); cyl(0.05, 0.05, 0.75, m, g, 0, 0.4, 0, 16);
+  mesh(new THREE.LatheGeometry([[0.03, 0.72], [0.34, 0.86], [0.46, 1.15], [0.4, 1.55], [0.37, 1.55], [0.42, 1.15], [0.3, 0.9]].map(q => new THREE.Vector2(...q)), 40), mat(0xfaf3e2, 0.92, {rough: 0.2, side: THREE.DoubleSide}), g);
+  cyl(0.42, 0.36, 0.28, mat(0x8e2136, 0.12, {rough: 0.15}), g, 0, 1.08, 0, 40); return g; };
+glass(-2.75, 2.7); glass(2.75, 2.7);
+const candle = group(REST, 0, TY, 1.2);
+cyl(0.16, 0.18, 0.9, mat(0xfbf0d8, 0.95), candle, 0, 0.45, 0);
+const flame = sph(0.13, mat(0xf6b12c, 1, {glow: 1.6}), candle, 0, 1.12, 0, 0.8, 1.7, 0.8, 20);
+
+const STUDIO = cyl(30, 30, 0.1, mat(0, 0.3, {rough: 0.6}), REST, 0, TY - 0.05, 0);
+const EX = makePerson(S, {skin: 0xf0b088, cheek: 0xe07a5c, hair: 'quiff', hairColor: 0x5a2f1c, top: 'suit', topColor: 0x27467a, lapel: 0x1c3560, tie: 0xefb23a});
+const SHE = makePerson(S, {skin: 0xb8744c, cheek: 0xc4533c, hair: 'fringe', hairColor: 0x1f1b35, top: 'dress', topColor: 0xd8412f, lips: '#a3202a', grey: {skin: 0.62, hair: 0.1, top: 0.86}});
+EX.g.position.set(-1.32, 0.35, 0.1); EX.g.rotation.y = 0.16;
+SHE.g.position.set(1.32, 0.12, 0.1); SHE.g.rotation.y = -0.16;
+REST.add(EX.g, SHE.g);
+const fork = group(SHE.arms.R.h, 0, 0.1, 0.1), fm = mat(0xdfe3ea, 0.75, {rough: 0.2});
+cap(0.045, 1.1, fm, fork, 0, 0.4, 0); rbox(0.34, 0.12, 0.07, 0.03, fm, fork, 0, 1.0, 0); for (let i = 0; i < 4; i++) cap(0.03, 0.32, fm, fork, -0.13 + i * 0.087, 1.22, 0);
+
+// ---------- your couch, at night
+wall(HOME, 0x57407f, 0.24);
+const win = group(HOME, -2.5, 4.9, -3.1);
+rbox(2.7, 3.2, 0.2, 0.05, mat(0xf7ead0, 0.8), win, 0, 0, 0);
+for (const [x, y] of [[-0.62, 0.74], [0.62, 0.74], [-0.62, -0.74], [0.62, -0.74]]) mesh(new THREE.PlaneGeometry(1.1, 1.36), mat(0x1c2350, 0.12, {flat: 1}), win, x, y, 0.12);
+mesh(new THREE.CircleGeometry(0.4, 40), mat(0xf6d77c, 1, {flat: 1, glow: 0.5}), win, 0.62, 0.8, 0.13);
+const couch = 0xd06a2c;
+rbox(9, 3.2, 1.3, 0.45, mat(couch, 0.3), HOME, 0, 0.3, -1.7);
+for (const s of [-1, 1]) rbox(4.1, 2.4, 0.9, 0.4, mat(couch, 0.34), HOME, s * 2.1, 0.5, -1.0);
+rbox(9, 1.0, 3, 0.4, mat(couch, 0.3), HOME, 0, -1.45, 0.4);
+const YOU = makePerson(S, {skin: 0xf6bd98, hair: 'bun', hairColor: 0xb5482a, top: 'hoodie', topColor: 0x7da13b, lips: '#b8332c', grey: {skin: 0.78, hair: 0.24, top: 0.55}});
+YOU.g.position.set(0, 0.2, 0.7);
+HOME.add(YOU.g);
+const calm = YOU.skinM.color.clone(), hot = new THREE.Color(INK ? 0xe2503a : 0xec2113);
+
+const w = (t, s, hi) => ({t, w: s, hi});
+const words = [w(0, 'Tuesday'), w(0.36, "he's"), w(0.54, 'at'), w(0.7, 'Don', 1), w(0.86, 'Angie', 1), w(1.2, 'He'), w(1.38, 'got'), w(1.52, 'lasagna', 1), w(1.88, 'for'), w(2.04, 'two', 1), w(2.38, 'that'), w(2.54, 'was'), w(2.7, 'your', 1), w(2.86, 'fucking'), w(3.04, 'lasagna', 1)];
+const C1 = 1.17, C2 = 2.36, TOTAL = 3.9;
+const blink = (t, a) => (Math.abs(t - a) < 0.07 ? 1 : 0);
+
+S.run({total: TOTAL, loop: +new URLSearchParams(location.search).get('loop'), words, capY: T => (T < C1 ? 1545 : T < C2 ? (INK ? 1500 : 1610) : 1400), draw(T) {
+  const home = T >= C2;
+  REST.visible = !home; HOME.visible = home;
+  // the teardown shot is a bare studio: only the dish
+  const studio = !INK && !home && T >= C1;
+  for (const c of REST.children) c.visible = !studio || c === DISH || c === RW;
+  STUDIO.visible = studio;
+  if (T < C1) {
+    const f = T / C1, e = ease(f);
+    for (const k in layers) layers[k].position.y = 0;
+    FLAG.visible = INK; FLAG.scale.setScalar(INK ? Math.max(0.01, back((T - 0.45) / 0.25)) : 1);
+    lamp.rotation.z = Math.sin(T * 2.4) * 0.05; flame.scale.y = 1.7 + Math.sin(T * 23) * 0.14;
+    const y = Math.sin(T * 14) * 0.05;
+    EX.pose({lid: 0.44 + blink(T, 0.85), gaze: [0.75, -0.1], brow: [0.6, -0.12], mouth: T % 0.34 < 0.19 ? 'talk' : 'smirk', head: [0.02 + y, 0.32, -0.08 + y * 0.5], L: [-0.7, -0.12, 1.75], R: [1.0, 0.42 + y * 2, 1.55]});
+    SHE.pose({lid: 0.3 + blink(T, 0.35), gaze: [-0.7, 0.05], brow: [0.7, 0.1], mouth: 'smile', head: [0, -0.32, 0.1 + y], L: [-0.9, -0.02, 1.6], R: [1.15, 0.5 - y, 1.45]});
+    cam(V(lerp(0.9, 0.35, e), lerp(3.5, 3.15, e), lerp(18.4, 15.6, e)), V(0, lerp(1.75, 1.5, e), 0.4), 33);
+    light(V(-6, 11, 9), V(0, 1, 1));
+  } else if (T < C2) {
+    const lt = T - C1, f = lt / (C2 - C1), ex = INK ? 0 : back(lt / 0.42);
+    const up = {pan: 0, sauce: 0.75, pasta: 1.5, cheese: 2.3, basil: 3.0};
+    for (const k in layers) layers[k].position.y = up[k] * ex;
+    for (const k in layers) layers[k].rotation.y = INK ? 0 : lt * 0.35;
+    FLAG.visible = INK; FLAG.scale.setScalar(1); FLAG.rotation.z = Math.sin(T * 9) * 0.05;
+    EX.pose({lid: 0.5, gaze: [0.1, -0.9], brow: [0.5, 0], mouth: 'talk', head: [0.2, 0.1, 0], L: [-0.7, -0.12, 1.75], R: [0.9, -0.05, 1.7]});
+    SHE.pose({lid: 0.35, gaze: [-0.1, -0.9], brow: [0.7, 0], mouth: 'smile', head: [0.2, -0.1, 0], L: [-0.9, -0.02, 1.6], R: [1.15, 0.5, 1.45]});
+    if (INK) cam(V(lerp(-0.6, -0.2, f), lerp(4.6, 4.1, f), lerp(14.2, 13.0, f)), V(0.3, 0.62, 3.1), 34);
+    else cam(V(lerp(-1.0, -0.4, f), lerp(4.6, 4.9, f), lerp(15.4, 14.6, f)), V(0, lerp(0.5, 1.15, ease(lt / 0.4)), 3.4), 34);
+    light(V(-5, 11, 7), V(0, 1, 3));
+    if (!INK) {
+      const at = (n, x, z = 0.6) => layers[n].localToWorld(V(0, 0, 0)).add(V(x, {basil: 0.98, cheese: 0.86, pasta: 0.66, sauce: 0.3, pan: 0.3}[n], z));
+      REST.updateMatrixWorld(true);
+      S.callout(at('basil', 0.05), 660, 235, 'YOUR IDEA', '', clamp((lt - 0.3) / 0.4), true);
+      S.callout(at('pasta', -1.1), 330, 640, 'YOUR LIST', '', clamp((lt - 0.4) / 0.4), false);
+      S.callout(at('pan', -0.25, 1.9), 660, 1475, 'HIS TREAT', '', clamp((lt - 0.55) / 0.4), true);
+    }
+  } else {
+    const lt = T - C2, a = ease((lt - 0.28) / 0.35), sh = a * 0.035;
+    const j = INK ? Math.floor(T * 12) : T * 24;
+    const jx = Math.sin(j * 2.1) * sh, jy = Math.cos(j * 2.9) * sh;
+    YOU.skinM.color.copy(calm).lerp(hot, a * (INK ? 0.75 : 1)); YOU.noseM.color.copy(YOU.skinM.color);
+    YOU.pose({lid: lt < 0.16 ? 1 : lerp(0.42, 0.16, a), gaze: [0, 0], brow: [lerp(0.2, -0.75, a), lerp(0, 0.5, a)], mouth: a > 0.3 ? 'grit' : 'flat', head: [0.06 + jy, jx, jx * 0.6], squash: a * 0.03, L: [lerp(-0.9, -0.95, a), lerp(-0.3, 0.72, a) + jy, 1.35], R: [lerp(0.9, 0.95, a), lerp(-0.3, 0.72, a) - jy, 1.35]});
+    const e = ease(lt / 0.5) * 0.6 + (lt / 1.54) * 0.4;
+    cam(V(lerp(-0.8, 0.1, e), lerp(2.9, 2.6, e), lerp(14.5, 10.6, e)), V(0, lerp(2.2, 2.45, e), 0.6), 33);
+    light(V(6, 9, 9), V(0, 1, 1));
+  }
+}});
+</script></body></html>
