@@ -179,6 +179,7 @@ export async function createReel(opts = {}) {
   else WORDS = [];
   const wordEl = $('word');
   wordEl.style.cssText = CS.css + (CO.css ? ';' + CO.css : '');
+  const capTop0 = wordEl.style.top;
   const hiCol = CO.color || CS.hi;
   {
     const st = document.createElement('style');
@@ -1347,6 +1348,7 @@ export async function createReel(opts = {}) {
     camLook,
     transient,
     beforeRender,
+    captionTop: px => (S.capTop = px),
     subject: SUBJ.subject,
     outline: SUBJ.outline,
     handmade: HM.handmade,
@@ -1403,6 +1405,7 @@ export async function createReel(opts = {}) {
         S.TT = T;
         SUBJ.frame();
         FX.sub(null);
+        S.capTop = null;
         PHONE.scale.setScalar(1);
         S.shake = 0;
         camera.up.set(0, 1, 0);
@@ -1433,6 +1436,7 @@ export async function createReel(opts = {}) {
         if (after) after(lt, T, ln, idx);
         if (window.__camOverride) window.__camOverride(T); // reelkit/player.html free camera (never set in renders)
         scene.updateMatrixWorld(true);
+        wordEl.style.top = S.capTop == null ? capTop0 : S.capTop + 'px';
         let cw = null;
         for (const w of WORDS) if (T >= w.s - LEAD && T < w.e + TAIL) cw = w;
         if (cw) {

@@ -855,12 +855,13 @@
           } else {
             E.FX.sub(lt - t2);
             cam(vl(V(DC.CX + 0.8, 7.2, 12.5), V(DC.CX + 0.5, 7.4, 10.5), lt - t2), V(DC.CX, 8.0, -4), 54);
+            E.captionTop(1330); // below WAKING UP 04:00
             E.subject(DC.C, 'four minutes from waking up');
           }
         },
         saved(lt, f, T) {
           inCore(0, '');
-          E.real = {...DC.realCore, areas: [...DC.realCore.areas, {p: [DC.CX - 4, 13, 16], to: [DC.CX, 4, 3], w: 4, h: 4, c: 0xffe9c4, i: 55}]};
+          E.real = {...DC.realCore, areas: [...DC.realCore.areas, {p: [DC.CX - 9, 11, 12], to: [DC.CX, 4, 3], w: 5, h: 5, c: 0xffe9c4, i: 36}]};
           const t2 = wordT('saved', /^BY$/i) - 0.06;
           put(YOU, DC.CX, 3, 0);
           face(YOU, lt < t2 ? 'grin' : 'smile');
@@ -885,6 +886,7 @@
             DC.PLUG.scale.setScalar(0.8);
             DC.PLUG.position.copy(YOU.RA.localToWorld(V(0, -2.0, 0.55))).add(V(0, 0.45, 0));
             mug(YOU, 0.1, 9, lt - t2, {dy: -0.7});
+            E.captionTop(1420); // below the plug and its label
             E.subject(DC.PLUG, 'the plug');
           }
         },
