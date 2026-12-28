@@ -1,0 +1,400 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>roggenwolf</title>
+<body>
+<script type="module">
+// Roggenwolf: 2D cut-paper silhouettes (reelkit/papercut). One function per shot in lines.txt.
+import {createPapercut, sm, back, lerp, clamp, rng, RYE, INK, CREAM, RED, GOLD} from '/reelkit/papercut/papercut.js';
+const P = await createPapercut({story: 'roggenwolf'});
+const {g, at, path, layer, rye, wt} = P;
+
+// ---- pieces used by several shots
+const far = (light, y = 1060) => {
+  P.hill(y - 20, 28, {dusk: '#b0693c', day: '#c9b06a', night: '#2a3654', blood: '#7a2f1f'}[light], 210);
+  P.village(90, y, {dusk: '#7f4530', day: '#94773f', night: '#1a2440', blood: '#4a1a14'}[light], 1, light === 'night' ? '#ffce6b' : null);
+};
+const near = (light, y = 1600) => {
+  layer(1.35, () => {
+    rye(y, 230, RYE[light][2], 1.4, 46, {seed: 4});
+    for (const [x, h, r] of [[130, 200, 30], [430, 170, 26], [830, 210, 30], [980, 150, 24]]) P.stemFlower(x, y + 60, h, r, RYE[light][3]);
+    rye(y + 250, 300, RYE[light][3], 2, 30, {seed: 5});
+  });
+};
+const child = (x, y, s, o = {}) =>
+  at(x, y, () => P.person({arm: 1.9, hold: () => at(0, 0, () => {
+    for (const a of [-0.35, 0, 0.35]) at(0, 0, () => {path('M0 0V60', null, '#3c5a2c', 5); P.flower(0, 66, 24);}, {r: a});
+  }), ...o}), {s});
+const room = (T, lamp = [800, 640]) => {
+  P.sky('room');
+  // timber-framed wall, window, floor
+  for (const x of [120, 420, 720, 1010]) path(`M${x - 18} 0H${x + 18}V1330H${x - 18}Z`, '#3d2013');
+  path('M0 560H1080V596H0Z', '#3d2013');
+  P.glow(lamp[0], lamp[1], 520 + 14 * Math.sin(T * 9), '255,190,100', 0.75);
+  path('M0 1330H1080V1920H0Z', '#24120c');
+};
+const book = (k, s) => {
+  // k: 0 closed .. 1 open
+  at(0, 0, () => {
+    path('M-300 -210H0V210H-300Z', '#5a1a1c');
+    path('M0 -210H300V210H0Z', '#5a1a1c');
+    path('M-284 -196Q-140 -226 0 -186V200Q-140 170 -284 196Z', CREAM);
+    path('M284 -196Q140 -226 0 -186V200Q140 170 284 196Z', '#ecd6a0');
+    at(-262, -60, () => P.wolf({jaw: 0.25, tail: false, col: '#3a1a12', line: '#c98a4a'}), {s: 0.2});
+    P.text('Roggenwolf', 146, -70, 44, '#3a1a12', {lw: 0});
+    P.text('und', 146, -20, 36, '#3a1a12', {lw: 0});
+    P.text('Roggenhund', 146, 32, 44, '#3a1a12', {lw: 0});
+    P.text('Danzig, 1865', 146, 120, 36, RED, {lw: 0});
+  }, {s, sx: s * k});
+};
+const ergotSpikes = k => [[1, 3, sm(k, 0, 0.6)], [-1, 5, sm(k, 0.25, 0.85)], [1, 6, sm(k, 0.45, 1)]];
+
+const shots = {
+  // wind crosses the rye, and the wave has a back, ears and a tail
+  hook(lt, f, T) {
+    const x = lerp(800, -330, f);
+    P.cam(1.06 + 0.1 * f, 560, 1000);
+    P.sky('dusk', {sun: [700, 800]});
+    layer(0.35, () => far('dusk'));
+    P.wind.gust = {x: x + 420, w: 230, k: 1};
+    layer(0.7, () => rye(1200, 130, '#96502a', 0.7, 130, {seed: 2}));
+    layer(1, () => {
+      const up = lerp(0.45, 1, sm(lt, wt('hook', 'wolf') - 1.1, wt('hook', 'wolf') - 0.1));
+      at(x, 1010 + 130 * (1 - up), () => P.wolf({jaw: 0.12 + 0.12 * Math.sin(T * 9), eye: up, run: T}), {s: 0.8});
+      rye(1370, 230, RYE.dusk[1], 1, 130, {seed: 3});
+    });
+    near('dusk');
+  },
+  // it lifts its head and looks at us; the name
+  name(lt, f, T) {
+    const up = back(lt, 0, 0.7), z = wt('name', 'Roggenwolf');
+    P.cam(1.05 + 0.13 * f, 560, 900);
+    P.sky('dusk', {sun: [700, 800], r: 170});
+    layer(0.35, () => far('dusk'));
+    layer(0.6, () => rye(1190, 130, '#96502a', 0.7, 130, {seed: 2}));
+    layer(1, () => {
+      at(300, 930 + 260 * (1 - up), () => P.wolf({jaw: 0.35 * sm(lt, z, z + 0.25), eye: sm(lt, z - 0.35, z - 0.15), nod: 0.1 * Math.sin(T * 1.4)}));
+      rye(1350, 210, RYE.dusk[1], 1, 120, {seed: 3});
+    });
+    near('dusk');
+    if (lt > z) at(540, 640, () => P.text('Roggenwolf', 0, 0, 158, GOLD), {s: 0.8 + 0.2 * back(lt, z, z + 0.3)});
+  },
+  // bright day, a child picks cornflowers; behind, two ears that are not rye
+  flowers(lt, f, T) {
+    P.cam(1.04 + 0.12 * f, 470, 1080);
+    P.sky('day', {sun: [790, 560], r: 110, disc: '#fff6d8', halo: '255,244,200'});
+    layer(0.35, () => far('day', 1050));
+    layer(0.7, () => {
+      const e = sm(f, 0.55, 0.85);
+      rye(1190, 140, '#d9ac58', 0.7, 130, {seed: 2});
+      at(640, 1030 + 190 * (1 - e), () => P.wolf({tail: false, eye: sm(f, 0.75, 0.85), look: -0.5}), {s: 0.5});
+      rye(1290, 170, RYE.day[0], 0.9, 110, {seed: 8});
+    });
+    layer(1, () => {
+      for (const [a, h] of [[330, 250], [420, 220], [560, 260], [650, 210]]) P.stemFlower(a, 1460, h, 30, RYE.day[2]);
+      child(lerp(190, 330, f), 1440 - Math.abs(Math.sin(T * 7)) * 10, 1.05, {walk: T, arm: 1.7 + 0.25 * Math.sin(T * 4), lean: 0.05});
+      rye(1510, 170, RYE.day[1], 1.1, 90, {seed: 3});
+    });
+    near('day', 1680);
+  },
+  // the warning, spoken: the wolf over the child, the jaws open on "tear"
+  warning(lt, f, T) {
+    const t = wt('warning', 'tear'), o = sm(lt, t - 0.15, t + 0.2), snap = sm(lt, wt('warning', 'pieces') + 0.25, wt('warning', 'pieces') + 0.36);
+    P.cam(1.05 + 0.18 * sm(f), lerp(560, 480, f), 960);
+    P.sky('blood', {sun: [640, 640], r: 210, disc: '#f3b070', halo: '240,120,60'});
+    layer(0.35, () => far('blood', 1120));
+    layer(0.8, () => {
+      at(lerp(420, 300, sm(f)), 800, () => P.wolf({jaw: 0.1 + o * (1 - snap) * 1.05, eye: 1, col: '#170b0a', line: '#d3552e', ear: '#8d2419', tail: false, nod: -0.05 - 0.1 * o}), {s: 1.25});
+      rye(1330, 200, RYE.blood[0], 1, 120, {seed: 2});
+    });
+    layer(1, () => {
+      P.glow(250, 1240, 210, '255,150,80', 0.5);
+      child(230 + (o > 0.5 ? Math.sin(T * 45) * 3 : 0), 1440, 0.72, {arm: 1.4, lean: -0.1 * o});
+      rye(1480, 170, RYE.blood[1], 1.1, 100, {seed: 3});
+    });
+    near('blood', 1660);
+  },
+  // the standing rye shrinks on each "smaller"
+  reapers(lt, f, T) {
+    const a = wt('reapers', 'smaller', 0), b = wt('reapers', 'smaller', 1);
+    const w = 360 - 40 * sm(lt, 0, a) - 100 * sm(lt, a, a + 0.5) - 90 * sm(lt, b, b + 0.5), M = 560;
+    P.cam(1.02 + 0.1 * f, M, 1080);
+    P.sky('day', {sun: [300, 520], r: 100, disc: '#fff6d8', halo: '255,244,200'});
+    layer(0.35, () => far('day', 1010));
+    layer(1, () => {
+      P.hill(1210, 10, '#c89a4a', 300);
+      const R = rng(9);
+      for (let i = 0; i < 260; i++) {
+        const x = R() * 1300 - 110, y = 1225 + R() * 330;
+        path(`M${x | 0} ${y | 0}v-${14 + ((R() * 14) | 0)}`, null, '#8a5a24', 4);
+      }
+      for (const [x, y] of [[140, 1290], [960, 1300]]) at(x, y, () => P.sheaf(), {s: 0.42});
+      const jig = P.wind.amp;
+      P.wind.amp = 1 + 0.9 * sm(lt, b, b + 0.4);
+      rye(1330, 300, RYE.day[1], 1.1, 90, {seed: 2, x0: M - w, x1: M + w, floor: false});
+      if (lt > b) at(M - 90, 1250, () => P.wolf({eye: 1, tail: false}), {s: 0.42, a: sm(lt, b, b + 0.4)});
+      rye(1400, 290, RYE.day[2], 1.2, 80, {seed: 3, x0: M - w, x1: M + w, floor: false});
+      P.wind.amp = jig;
+      for (const d of [-1, 1]) for (const k of [0, 1]) {
+        const sw = Math.sin(T * 4.2 + k * 1.7 + d);
+        at(M + d * (w + 120 + k * 150), 1430 + k * 45, () => P.person({man: k === 0, head: k ? 'scarf' : 'hat', accent: k ? RED : '#d98a45', arm: 0.9 + 0.35 * sw, arm2: 0.6 + 0.3 * sw, lean: 0.14 + 0.05 * sw, hold: k ? null : () => P.scythe(-0.5 + 0.5 * sw)}), {sx: -d * 0.9, sy: 0.9});
+      }
+    });
+  },
+  // one clump left, and something in it looks back
+  corner(lt, f, T) {
+    const s = wt('corner', 'last');
+    P.cam(1 + 0.42 * sm(f), 540, 1080);
+    P.sky('dusk', {sun: [540, 900], r: 190});
+    layer(0.35, () => far('dusk', 1090));
+    layer(1, () => {
+      P.hill(1240, 10, '#7a4320', 300);
+      P.glow(540, 1150, 360, '255,200,110', 0.5);
+      const shiver = 1 + 0.8 * Math.sin(T * 23) * sm(lt, s - 0.4, s);
+      P.wind.amp = shiver;
+      rye(1400, 390, '#4a2513', 1.3, 26, {seed: 2, x0: 420, x1: 660, floor: false});
+      at(540, 1160, () => path('M-100 -10C-112 -90 -100 -170 -84 -225L-34 -132H34L84 -225C100 -170 112 -90 100 -10C70 90 40 150 0 165C-40 150 -70 90 -100 -10Z', '#160b08'), {s: 1.1});
+      const e = sm(lt, wt('corner', 'hide'), wt('corner', 'hide') + 0.2) * (Math.abs(lt - s - 0.3) < 0.08 ? 0.1 : 1);
+      rye(1440, 350, '#8a4a22', 1.3, 22, {seed: 6, x0: 400, x1: 690, floor: false, skip: x => Math.abs(x - 540) < 86});
+      rye(1450, 190, '#a8602c', 1.2, 20, {seed: 7, x0: 420, x1: 670, floor: false});
+      for (const d of [-1, 1]) at(540 + d * 48, 1150, () => {path('M-30 -3Q0 -26 30 5Q0 22 -30 -3Z', '#ffd873'); P.dot(0, 0, 6, INK, 13);}, {sx: d * 1.2, sy: 1.2 * e});
+    });
+  },
+  // the women and the sheaf nobody wants to tie
+  afraid(lt, f, T) {
+    const tr = wt('afraid', 'tie'), he = wt('afraid', 'He');
+    P.cam(1.03 + 0.14 * sm(f), 560, 1120);
+    P.sky('dusk', {sun: [820, 700], r: 120});
+    layer(0.35, () => far('dusk', 1060));
+    layer(1, () => {
+      P.hill(1300, 10, '#6b3a1c', 300);
+      P.glow(790, 1230, 330, '255,205,120', 0.55);
+      at(790, 1440, () => P.sheaf({tie: 0, eyes: sm(lt, he, he + 0.18), shake: lt > he - 0.3 ? 1 : 0}), {s: 1.15});
+      const jump = Math.abs(Math.sin(clamp((lt - he) / 0.35) * Math.PI)) * 50;
+      [[215, '#4f7be8', 0.95], [350, '#d98a45', 1.02], [500, RED, 1.08]].forEach(([x, c, s], i) => {
+        const reach = i === 2 ? sm(lt, tr - 0.7, tr) * (1 - sm(lt, he, he + 0.15)) : 0;
+        at(x - 30 * sm(lt, he, he + 0.3), 1450 + i * 6 - jump, () => P.person({accent: c, arm: 0.5 + 1.0 * reach + 1.6 * sm(lt, he, he + 0.15), arm2: 0.4 + 1.3 * sm(lt, he, he + 0.2), lean: 0.12 * reach - 0.16 * sm(lt, he, he + 0.2), hold: i === 2 ? () => path('M0 0Q30 40 6 90', null, RED, 9) : null}), {s});
+      });
+    });
+  },
+  // she ties it, she changes, she goes home, she bites
+  bite(lt, f, T) {
+    const c1 = wt('bite', 'became') - 0.05, c2 = wt('bite', 'She') - 0.08, c3 = wt('bite', 'bit') - 0.1;
+    if (lt < c2) {
+      const k = lt < c1 ? 0 : 1;
+      P.cam(1.05 + 0.16 * sm(lt, 0, c2), 520, 1080);
+      P.sky(k ? 'night' : 'dusk', {sun: [560, 720], r: 210, disc: k ? '#f4ecd0' : '#fff0c4', halo: k ? '170,190,240' : '255,225,160', stars: k ? 60 : 0});
+      layer(0.35, () => {P.hill(1090, 10, k ? '#22304f' : '#2f6f7c', 400); far(k ? 'night' : 'dusk', 1130);});
+      layer(1, () => {
+        P.hill(1310, 10, k ? '#1a2238' : '#6b3a1c', 300);
+        at(740, 1450, () => P.sheaf({tie: sm(lt, 0.5, 0.9), ...(k ? {col: '#6f7fa8', dark: '#1b2440'} : {})}), {s: 1});
+        at(k ? 500 : 520, 1450, () => P.person({head: k ? 'wolf' : 'scarf', jaw: k ? 0.5 * sm(lt, c1, c1 + 0.5) : 0, arm: k ? 0.5 : 1.35 + 0.15 * Math.sin(T * 9), arm2: k ? -0.5 : 1.1 - 0.15 * Math.sin(T * 9), lean: k ? -0.14 * back(lt, c1, c1 + 0.4) : 0.12}), {s: 1.25 * (k ? 0.9 + 0.1 * back(lt, c1, c1 + 0.3) : 1)});
+      });
+    } else {
+      const go = sm(lt, c2, c3), hit = sm(lt, c3, c3 + 0.18);
+      P.cam(1.02 + 0.2 * hit, lerp(540, 600, hit), 1080);
+      layer(0.6, () => room(T));
+      layer(1, () => {
+        const sh = hit * Math.sin(T * 38) * 7;
+        at(840 + sh, 1450, () => P.person({head: 'bonnet', fancy: true, accent: '#2f5f8a', apron: null, arm: 0.7 + 0.75 * hit, arm2: 0.6 + 2 * hit, lean: -0.12 * hit}), {sx: -1.2, sy: 1.2});
+        at(lerp(60, 400, go) + 125 * hit, 1450 - Math.abs(Math.sin(T * 8)) * 14 * (1 - hit), () => P.person({head: 'wolf', walk: hit ? 0 : T, jaw: 0.75 * sm(lt, c3 - 0.5, c3 - 0.1) * (1 - hit) + 0.12, arm: 1 + 0.5 * go, arm2: -0.4, lean: 0.06 + 0.14 * hit}), {s: 1.2});
+        if (hit > 0.3) for (let i = 0; i < 7; i++) at(690, 1060, () => path('M0 -80L9 -140H-9Z', GOLD), {r: i * 0.9, s: 0.7 + 0.7 * sm(lt, c3, c3 + 0.35), a: 1 - sm(lt, c3 + 0.5, c3 + 1)});
+      });
+    }
+  },
+  meat(lt, f, T) {
+    const m = wt('meat', 'meat');
+    P.cam(1.05 + 0.1 * f, 540, 1040);
+    layer(0.6, () => room(T, [540, 760]));
+    layer(1, () => {
+      at(330, 1530, () => P.person({head: 'wolf', jaw: 0.1 + 0.35 * Math.abs(Math.sin(T * 9)) * sm(lt, m, m + 0.1), arm: 1.55, arm2: 1.2}), {s: 1.55});
+      at(700, 1030 - 30 * back(lt, 0, 0.4), () => {
+        P.dot(0, 92, 210, '#d9d2bd', 34);
+        P.dot(0, 84, 180, '#b9b09a', 24);
+        path('M-150 40C-170 -70 -60 -140 50 -110C120 -90 140 -40 150 -10L214 -34C236 -66 270 -40 254 -16C278 0 256 34 228 18L160 40C110 92 -120 100 -150 40Z', '#a3402c');
+        path('M-120 30C-130 -50 -50 -100 30 -84C-20 -60 -60 -20 -60 50Z', '#d98a72');
+        path('M150 -10L214 -34C236 -66 270 -40 254 -16C278 0 256 34 228 18L160 40Z', CREAM);
+      }, {s: 0.75 + 0.25 * back(lt, 0, 0.35)});
+    });
+  },
+  // Mannhardt at his desk; the questionnaires fly out like birds
+  letters(lt, f, T) {
+    const s = wt('letters', 'sent'), n = wt('letters', '150');
+    P.cam(1.02 + 0.08 * f, 540, 1000);
+    layer(0.6, () => room(T, [300, 980]));
+    layer(0.8, () => {
+      path('M430 420H930V1040H430Z', '#1d2a44');
+      P.dot(800, 520, 46, '#f4ecd0');
+      P.at(540, 1010, () => P.village(0, 0, '#0d1424', 1.0, '#ffce6b'));
+      path('M418 408H942V436H418ZM418 1026H942V1054H418ZM418 408H446V1054H418ZM914 408H942V1054H914ZM668 420H692V1040H668Z', '#2b150d');
+    });
+    layer(1, () => {
+      at(300, 1480, () => P.person({man: true, head: 'hair', arm: 1.25 + 0.06 * Math.sin(T * 10), arm2: 1, lean: 0.08, hold: () => path('M0 0L26 -58L44 -90L36 -40Z', CREAM)}), {s: 1.3});
+      path('M330 1240H1010V1276H330ZM380 1276H420V1500H380ZM930 1276H970V1500H930Z', INK);
+      P.letter(560, 1212, 0.9);
+      at(860, 1240, () => {path('M-22 0V-90H22V0Z', CREAM); P.glow(0, -120, 160, '255,200,110', 0.9); path(`M-14 -96Q${Math.sin(T * 11) * 6} -170 14 -96Q0 -80 -14 -96Z`, GOLD);});
+      const R = rng(21);
+      for (let i = 0; i < 46; i++) {
+        const st = s - 0.1 + R() * 2.9, a = lt - st, dx = (R() - 0.35) * 620, dy = 700 + R() * 380, q = R();
+        if (a <= 0) continue;
+        const k = a / 1.7;
+        at(560 + dx * k + Math.sin(a * 5 + i) * 26, 1200 - dy * k, () => {
+          const flap = Math.sin(a * 16 + i) * 0.5;
+          for (const d of [-1, 1]) at(d * 40, -6, () => path('M0 0Q36 -44 78 -26Q44 -10 0 14Z', '#ecd6a0'), {sx: d, sy: 1, r: d * flap});
+          P.letter(0, 0, 0.8);
+        }, {s: 0.7 + q * 0.6, r: (q - 0.5) * 0.6});
+      }
+      if (lt > n) {
+        const c = Math.round(150000 * sm(lt, n, n + 1.1) / 500) * 500;
+        P.text(c.toLocaleString('en-US'), 540, 660, 190, GOLD);
+      }
+    });
+  },
+  // a small pile comes back; then the book
+  replies(lt, f, T) {
+    const c = wt('replies', 'That') - 0.08, b = wt('replies', 'wolf') - 0.7;
+    P.cam(1.03 + 0.09 * f, 540, 1040);
+    layer(0.6, () => room(T, [540, 900]));
+    layer(1, () => {
+      path('M60 1330H1020V1376H60Z', INK);
+      if (lt < c) {
+        const R = rng(4);
+        for (let i = 0; i < 11; i++) {
+          const st = i * 0.12, k = sm(lt, st, st + 0.4), x = 540 + (R() - 0.5) * 330, y = 1296 - Math.floor(i / 4) * 50;
+          if (k > 0) P.letter(x, lerp(500, y, k * k), 1.25, (R() - 0.5) * 0.5 + (1 - k) * 2);
+        }
+        if (lt > wt('replies', '2,500')) P.text('2,500', 540, 760, 190, GOLD);
+      } else {
+        P.glow(540, 960, 520, '255,210,130', 0.7);
+        at(540, 1010 - 40 * back(lt, c, c + 0.4), () => book(0.12 + 0.88 * sm(lt, c + 0.1, c + 0.7), 1.42), {r: -0.03});
+      }
+    });
+  },
+  // one ear, close; some of its grains turn into spikes
+  spike(lt, f, T) {
+    const s = wt('spike', 'hard');
+    P.cam(1 + 0.35 * sm(f), lerp(540, 575, f), 960);
+    P.sky('day', {sun: [300, 560], r: 120, disc: '#fff6d8', halo: '255,244,200'});
+    layer(0.35, () => far('day', 1180));
+    layer(0.6, () => rye(1420, 330, '#c99a48', 1.4, 60, {seed: 2}));
+    layer(1, () => at(540, 1290, () => P.bigEar({spikes: ergotSpikes((lt - s + 0.5) / 1.3)}), {s: 1.12, r: 0.05 * Math.sin(T * 1.6)}));
+  },
+  // the spike beside the fang it is named after
+  tooth(lt, f, T) {
+    P.cam(1.04 + 0.1 * f, 540, 960);
+    P.sky('blood', {sun: [540, 760], r: 260, disc: '#f3b070', halo: '240,120,60'});
+    layer(1, () => {
+      const k = back(lt, 0, 0.45);
+      at(lerp(1100, 410, k), 700, () => P.wolf({jaw: 0.75, eye: 1, tail: false, col: '#170b0a', line: '#d3552e', ear: '#8d2419'}), {s: 1.9});
+      rye(1560, 260, RYE.blood[2], 1.4, 60, {seed: 3});
+      at(lerp(-250, 235, k), 1420, () => P.bigEar({spikes: ergotSpikes(1), n: 8}), {s: 0.95, r: 0.12});
+      const p = 1 + 0.12 * Math.sin(lt * 9);
+      P.glow(585, 800, 110 * p, '255,220,140', 0.9);
+      at(594, 772, () => path('M-32 0L4 72L30 6Z', CREAM), {s: 1.2});
+    });
+  },
+  // ergot: the name, the bread, the fits, the toes
+  ergot(lt, f, T) {
+    const b = wt('ergot', 'Enough') - 0.08, c = wt('ergot', 'give') - 0.08, d = wt('ergot', 'cost') - 0.15;
+    P.cam(1.03 + 0.08 * f, 540, 1000);
+    if (lt < b) {
+      P.sky('night', {sun: [540, 800], r: 330, disc: '#c9b8d8', halo: '160,130,200'});
+      layer(1, () => {
+        at(540, 1130, () => at(0, 0, () => {
+          path('M-60 20C-100 -260 -40 -600 120 -780C165 -540 150 -200 60 20Z', '#1a0f1c');
+          path('M-14 -60C-36 -280 10 -500 86 -650', null, '#5b3d63', 14);
+          path('M-60 20C-20 60 30 60 60 20L30 210H-20Z', '#7a4a1c');
+        }), {s: 0.8 + 0.1 * back(lt, 0, 0.5), r: 0.06 * Math.sin(T)});
+        if (lt > wt('ergot', 'fungus')) for (let i = 0; i < 5; i++) {
+          // the little stalked heads the fungus grows
+          const k = back(lt, wt('ergot', 'fungus') + i * 0.07, wt('ergot', 'fungus') + 0.4 + i * 0.07);
+          at(496 + i * 12, 1010 - i * 105, () => {path('M0 0Q-60 -10 -110 -60', null, '#b88aa8', 12); P.dot(-114, -66, 26, '#c9705f');}, {s: Math.max(0.01, k)});
+        }
+        P.text('ergot', 285, 700, 150, GOLD);
+      });
+    } else if (lt < c) {
+      layer(0.6, () => room(T, [540, 900]));
+      layer(1, () => {
+        path('M60 1330H1020V1376H60Z', INK);
+        path('M150 1330C110 1130 260 1010 520 1010C790 1010 940 1130 900 1330Z', '#6b3a1c');
+        for (const x of [330, 480, 630]) path(`M${x} 1050Q${x + 60} 1090 ${x + 50} 1170`, null, '#c98f3c', 14);
+        at(790, 1210, () => {
+          P.dot(0, 0, 165, '#8a5520', 150);
+          P.dot(0, 0, 145, '#d2a868', 130);
+          const R = rng(8);
+          for (let i = 0; i < 26; i++) {
+            const a = R() * 6.28, r = Math.sqrt(R());
+            at(Math.cos(a) * r * 120, Math.sin(a) * r * 106, () => path('M-4 -14Q8 0 2 14Q-10 2 -4 -14Z', '#24122a'), {r: a, s: 1.25 * back(lt, b + i * 0.025, b + 0.3 + i * 0.025)});
+          }
+        });
+      });
+    } else if (lt < d) {
+      P.sky('blood');
+      layer(1, () => {
+        const j = i => Math.sin(T * 31 + i * 2.1);
+        P.glow(540, 1000, 560, '255,130,70', 0.6);
+        for (let i = 0; i < 3; i++) at(540 + (i - 1) * 46 * j(3), 1450, () => P.person({man: true, head: 'hat', accent: RED, arm: 2.2 + 0.6 * j(i), arm2: -2 + 0.6 * j(i + 4), lean: 0.16 * j(1)}), {s: 1.45, a: i === 1 ? 1 : 0.28});
+      });
+    } else {
+      layer(0.6, () => room(T, [540, 960]));
+      layer(1, () => {
+        path('M60 1330H1020V1376H60Z', INK);
+        path('M200 560H440C430 820 440 960 560 1060C660 1120 790 1110 822 1210Q836 1290 800 1330H250C220 1100 230 800 200 560Z', '#d2996a');
+        path('M184 540H456L446 700H196Z', '#2f5f8a');
+        for (let i = 0; i < 5; i++) {
+          const st = d + 0.25 + i * 0.13, k = i < 1 ? 0 : clamp((lt - st) / 0.55), r = 46 - i * 5;
+          const x = 806 - i * 6 + k * (60 + i * 26), y = 1284 - i * 27 - Math.sin(k * Math.PI) * 130 + k * (i * 27 + 10);
+          P.dot(x, y, r, i && k > 0 ? '#3a2430' : '#d2996a', r * 0.82);
+          P.dot(x + r * 0.45, y - r * 0.2, r * 0.34, CREAM, r * 0.28);
+        }
+      });
+    }
+  },
+  // a wolf in the stars: a legend is something people see
+  honest(lt, f, T) {
+    P.cam(1.02 + 0.08 * f, 540, 900);
+    P.sky('night', {stars: 130});
+    layer(0.35, () => far('night', 1140));
+    const S = [[215, 800], [365, 742], [450, 655], [486, 555], [520, 640], [570, 565], [592, 668], [700, 735], [860, 765], [905, 900], [640, 930], [450, 880], [330, 890], [430, 830]];
+    const L = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 0];
+    layer(0.6, () => {
+      const k = lt / 1.7 * (L.length - 1);
+      for (let i = 0; i < L.length - 1; i++) {
+        const q = clamp(k - i), [x, y] = S[L[i]], [u, v] = S[L[i + 1]];
+        if (q > 0) {g.globalAlpha = 0.55; path(`M${x} ${y}L${lerp(x, u, q).toFixed(1)} ${lerp(y, v, q).toFixed(1)}`, null, '#cfd9ff', 4); g.globalAlpha = 1;}
+      }
+      for (const [x, y] of S) {P.glow(x, y, 34, '220,230,255', 0.8); P.dot(x, y, 6, '#ffffff');}
+      P.glow(440, 742, 44, '255,220,130', 0.9 * sm(lt, 1.6, 1.9)); P.dot(440, 742, 8 * sm(lt, 1.6, 1.9), GOLD);
+    });
+    layer(1, () => {
+      rye(1370, 200, RYE.night[0], 1, 120, {seed: 2});
+      at(270, 1500, () => P.person({arm: 2.3, arm2: 0.1, lean: -0.05}), {s: 0.8});
+      rye(1530, 190, RYE.night[1], 1.1, 90, {seed: 3});
+    });
+    near('night', 1690);
+  },
+  // the hook again, but the wave is empty; then the teeth
+  end(lt, f, T) {
+    const c = wt('end', 'Only') - 0.12;
+    if (lt < c) {
+      P.cam(1.06 + 0.06 * f, 560, 1000);
+      P.sky('dusk', {sun: [700, 800]});
+      layer(0.35, () => far('dusk'));
+      P.wind.gust = {x: lerp(1300, -200, lt / c), w: 230, k: 1.1};
+      layer(0.7, () => rye(1200, 130, '#96502a', 0.7, 130, {seed: 2}));
+      layer(1, () => rye(1370, 230, RYE.dusk[1], 1, 130, {seed: 3}));
+      near('dusk');
+    } else {
+      const u = lt - c;
+      P.cam(1.02 + 0.05 * u, 540, 960);
+      P.sky('dusk', {sun: [540, 860], r: 300});
+      layer(0.6, () => rye(1420, 330, '#74401f', 1.4, 60, {seed: 2}));
+      layer(1, () => {
+        [[170, 1500, 0.72, 3], [900, 1500, 0.76, 9], [540, 1400, 1.0, 5]].forEach(([x, y, s, q]) =>
+          at(x, y, () => P.bigEar({col: '#4a2513', dark: '#2a130b', spikes: [[1, 2, 1], [-1, 4, 1], [1, 5, 1], [-1, 7, 1]].map(([a, b]) => [a, b, back(u, 0.1 + ((b * q) % 5) * 0.1, 0.55 + ((b * q) % 5) * 0.1)])}), {s, r: 0.05 * Math.sin(T * 1.6 + x)}));
+      });
+    }
+  }
+};
+P.run(shots);
+</script>
+</body>

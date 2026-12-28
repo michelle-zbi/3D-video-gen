@@ -1,0 +1,1349 @@
+{
+"text": "When wind moved the rye, German farmers said a wolf was running through it. They called him the Roggenwolf. The rye wolf. Children who went in to pick cornflowers were warned. \"The wolf sits in the corn, and will tear you in pieces.\" At harvest, the reapers cut the field smaller. And smaller. Until the wolf had one place left to hide. The very last sheaf. In Mecklenburg, women were afraid to tie it up. He was in there. On the island of R\u00fcgen, the woman who tied it became the Wolf. She went home and bit the lady of the house. They paid her in meat. In 1865, a scholar named Wilhelm Mannhardt sent out 150,000 questionnaires about harvest customs. Only about 2,500 came back. That same year, he gave the rye wolf its own book. And one piece of the wolf was real. Sometimes a head of rye grew a hard, dark spike. People called it the wolf's tooth. We call it ergot. It's a poisonous fungus. Enough of it in your bread could give you convulsions, or cost you your toes. We don't know if the fungus inspired the legend. But there was never a wolf in the rye. Only his teeth.",
+"segments": [
+{
+"start": 0.25,
+"end": 4.57,
+"text": " When wind moved the rye, German farmers said a wolf was running through it.",
+"words": [
+{
+"word": " When",
+"start": 0.24,
+"end": 0.4,
+"probability": 1.0
+},
+{
+"word": " wind",
+"start": 0.4,
+"end": 0.77,
+"probability": 1.0
+},
+{
+"word": " moved",
+"start": 0.77,
+"end": 1.07,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 1.07,
+"end": 1.17,
+"probability": 1.0
+},
+{
+"word": " rye,",
+"start": 1.17,
+"end": 1.62,
+"probability": 1.0
+},
+{
+"word": " German",
+"start": 1.89,
+"end": 2.24,
+"probability": 1.0
+},
+{
+"word": " farmers",
+"start": 2.24,
+"end": 2.72,
+"probability": 1.0
+},
+{
+"word": " said",
+"start": 2.72,
+"end": 2.93,
+"probability": 1.0
+},
+{
+"word": " a",
+"start": 2.93,
+"end": 2.97,
+"probability": 1.0
+},
+{
+"word": " wolf",
+"start": 2.97,
+"end": 3.38,
+"probability": 1.0
+},
+{
+"word": " was",
+"start": 3.53,
+"end": 3.69,
+"probability": 1.0
+},
+{
+"word": " running",
+"start": 3.69,
+"end": 4.06,
+"probability": 1.0
+},
+{
+"word": " through",
+"start": 4.06,
+"end": 4.33,
+"probability": 1.0
+},
+{
+"word": " it.",
+"start": 4.33,
+"end": 4.52,
+"probability": 1.0
+}
+]
+},
+{
+"start": 4.92,
+"end": 7.579,
+"text": " They called him the Roggenwolf. The rye wolf.",
+"words": [
+{
+"word": " They",
+"start": 4.92,
+"end": 5.03,
+"probability": 1.0
+},
+{
+"word": " called",
+"start": 5.03,
+"end": 5.34,
+"probability": 1.0
+},
+{
+"word": " him",
+"start": 5.34,
+"end": 5.53,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 5.53,
+"end": 5.64,
+"probability": 1.0
+},
+{
+"word": " Roggenwolf.",
+"start": 5.64,
+"end": 6.4,
+"probability": 1.0
+},
+{
+"word": " The",
+"start": 6.63,
+"end": 6.72,
+"probability": 1.0
+},
+{
+"word": " rye",
+"start": 6.72,
+"end": 7.04,
+"probability": 1.0
+},
+{
+"word": " wolf.",
+"start": 7.04,
+"end": 7.51,
+"probability": 1.0
+}
+]
+},
+{
+"start": 8.029,
+"end": 10.98,
+"text": " Children who went in to pick cornflowers were warned.",
+"words": [
+{
+"word": " Children",
+"start": 8.04,
+"end": 8.65,
+"probability": 1.0
+},
+{
+"word": " who",
+"start": 8.65,
+"end": 8.76,
+"probability": 1.0
+},
+{
+"word": " went",
+"start": 8.76,
+"end": 8.96,
+"probability": 1.0
+},
+{
+"word": " in",
+"start": 8.96,
+"end": 9.15,
+"probability": 1.0
+},
+{
+"word": " to",
+"start": 9.15,
+"end": 9.27,
+"probability": 1.0
+},
+{
+"word": " pick",
+"start": 9.27,
+"end": 9.5,
+"probability": 1.0
+},
+{
+"word": " cornflowers",
+"start": 9.5,
+"end": 10.25,
+"probability": 1.0
+},
+{
+"word": " were",
+"start": 10.25,
+"end": 10.38,
+"probability": 1.0
+},
+{
+"word": " warned.",
+"start": 10.38,
+"end": 10.94,
+"probability": 1.0
+}
+]
+},
+{
+"start": 11.13,
+"end": 14.422,
+"text": " \"The wolf sits in the corn, and will tear you in pieces.\"",
+"words": [
+{
+"word": " The",
+"start": 11.13,
+"end": 11.2,
+"probability": 1.0
+},
+{
+"word": " wolf",
+"start": 11.2,
+"end": 11.5,
+"probability": 1.0
+},
+{
+"word": " sits",
+"start": 11.5,
+"end": 11.83,
+"probability": 1.0
+},
+{
+"word": " in",
+"start": 11.83,
+"end": 11.95,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 11.95,
+"end": 12.04,
+"probability": 1.0
+},
+{
+"word": " corn,",
+"start": 12.04,
+"end": 12.56,
+"probability": 1.0
+},
+{
+"word": " and",
+"start": 12.82,
+"end": 12.92,
+"probability": 1.0
+},
+{
+"word": " will",
+"start": 12.92,
+"end": 13.05,
+"probability": 1.0
+},
+{
+"word": " tear",
+"start": 13.05,
+"end": 13.36,
+"probability": 1.0
+},
+{
+"word": " you",
+"start": 13.36,
+"end": 13.6,
+"probability": 1.0
+},
+{
+"word": " in",
+"start": 13.6,
+"end": 13.75,
+"probability": 1.0
+},
+{
+"word": " pieces.",
+"start": 13.75,
+"end": 14.36,
+"probability": 1.0
+}
+]
+},
+{
+"start": 15.022,
+"end": 18.552,
+"text": " At harvest, the reapers cut the field smaller. And smaller.",
+"words": [
+{
+"word": " At",
+"start": 15.03,
+"end": 15.1,
+"probability": 1.0
+},
+{
+"word": " harvest,",
+"start": 15.1,
+"end": 15.77,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 15.77,
+"end": 15.86,
+"probability": 1.0
+},
+{
+"word": " reapers",
+"start": 15.86,
+"end": 16.27,
+"probability": 1.0
+},
+{
+"word": " cut",
+"start": 16.27,
+"end": 16.49,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 16.49,
+"end": 16.59,
+"probability": 1.0
+},
+{
+"word": " field",
+"start": 16.59,
+"end": 16.95,
+"probability": 1.0
+},
+{
+"word": " smaller.",
+"start": 16.95,
+"end": 17.58,
+"probability": 1.0
+},
+{
+"word": " And",
+"start": 17.81,
+"end": 17.93,
+"probability": 1.0
+},
+{
+"word": " smaller.",
+"start": 17.93,
+"end": 18.42,
+"probability": 1.0
+}
+]
+},
+{
+"start": 18.752,
+"end": 22.708,
+"text": " Until the wolf had one place left to hide. The very last sheaf.",
+"words": [
+{
+"word": " Until",
+"start": 18.75,
+"end": 18.98,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 18.98,
+"end": 19.04,
+"probability": 1.0
+},
+{
+"word": " wolf",
+"start": 19.04,
+"end": 19.5,
+"probability": 1.0
+},
+{
+"word": " had",
+"start": 19.5,
+"end": 19.65,
+"probability": 1.0
+},
+{
+"word": " one",
+"start": 19.65,
+"end": 19.94,
+"probability": 1.0
+},
+{
+"word": " place",
+"start": 19.94,
+"end": 20.29,
+"probability": 1.0
+},
+{
+"word": " left",
+"start": 20.29,
+"end": 20.56,
+"probability": 1.0
+},
+{
+"word": " to",
+"start": 20.56,
+"end": 20.67,
+"probability": 1.0
+},
+{
+"word": " hide.",
+"start": 20.67,
+"end": 21.18,
+"probability": 1.0
+},
+{
+"word": " The",
+"start": 21.48,
+"end": 21.55,
+"probability": 1.0
+},
+{
+"word": " very",
+"start": 21.55,
+"end": 21.84,
+"probability": 1.0
+},
+{
+"word": " last",
+"start": 21.84,
+"end": 22.17,
+"probability": 1.0
+},
+{
+"word": " sheaf.",
+"start": 22.17,
+"end": 22.65,
+"probability": 1.0
+}
+]
+},
+{
+"start": 23.108,
+"end": 26.955,
+"text": " In Mecklenburg, women were afraid to tie it up. He was in there.",
+"words": [
+{
+"word": " In",
+"start": 23.11,
+"end": 23.21,
+"probability": 1.0
+},
+{
+"word": " Mecklenburg,",
+"start": 23.21,
+"end": 23.99,
+"probability": 1.0
+},
+{
+"word": " women",
+"start": 24.13,
+"end": 24.39,
+"probability": 1.0
+},
+{
+"word": " were",
+"start": 24.39,
+"end": 24.55,
+"probability": 1.0
+},
+{
+"word": " afraid",
+"start": 24.55,
+"end": 24.91,
+"probability": 1.0
+},
+{
+"word": " to",
+"start": 24.91,
+"end": 25.02,
+"probability": 1.0
+},
+{
+"word": " tie",
+"start": 25.02,
+"end": 25.33,
+"probability": 1.0
+},
+{
+"word": " it",
+"start": 25.33,
+"end": 25.47,
+"probability": 1.0
+},
+{
+"word": " up.",
+"start": 25.47,
+"end": 25.77,
+"probability": 1.0
+},
+{
+"word": " He",
+"start": 26.06,
+"end": 26.15,
+"probability": 1.0
+},
+{
+"word": " was",
+"start": 26.15,
+"end": 26.35,
+"probability": 1.0
+},
+{
+"word": " in",
+"start": 26.35,
+"end": 26.52,
+"probability": 1.0
+},
+{
+"word": " there.",
+"start": 26.52,
+"end": 26.76,
+"probability": 1.0
+}
+]
+},
+{
+"start": 27.305,
+"end": 33.533,
+"text": " On the island of R\u00fcgen, the woman who tied it became the Wolf. She went home and bit the lady of the house.",
+"words": [
+{
+"word": " On",
+"start": 27.29,
+"end": 27.38,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 27.38,
+"end": 27.52,
+"probability": 1.0
+},
+{
+"word": " island",
+"start": 27.52,
+"end": 27.93,
+"probability": 1.0
+},
+{
+"word": " of",
+"start": 27.93,
+"end": 28.11,
+"probability": 1.0
+},
+{
+"word": " R\u00fcgen,",
+"start": 28.11,
+"end": 28.57,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 28.82,
+"end": 28.88,
+"probability": 1.0
+},
+{
+"word": " woman",
+"start": 28.88,
+"end": 29.18,
+"probability": 1.0
+},
+{
+"word": " who",
+"start": 29.18,
+"end": 29.32,
+"probability": 1.0
+},
+{
+"word": " tied",
+"start": 29.32,
+"end": 29.64,
+"probability": 1.0
+},
+{
+"word": " it",
+"start": 29.64,
+"end": 29.79,
+"probability": 1.0
+},
+{
+"word": " became",
+"start": 29.79,
+"end": 30.2,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 30.2,
+"end": 30.27,
+"probability": 1.0
+},
+{
+"word": " Wolf.",
+"start": 30.27,
+"end": 30.73,
+"probability": 1.0
+},
+{
+"word": " She",
+"start": 31.13,
+"end": 31.27,
+"probability": 1.0
+},
+{
+"word": " went",
+"start": 31.27,
+"end": 31.45,
+"probability": 1.0
+},
+{
+"word": " home",
+"start": 31.45,
+"end": 31.89,
+"probability": 1.0
+},
+{
+"word": " and",
+"start": 32.02,
+"end": 32.16,
+"probability": 1.0
+},
+{
+"word": " bit",
+"start": 32.16,
+"end": 32.34,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 32.34,
+"end": 32.45,
+"probability": 1.0
+},
+{
+"word": " lady",
+"start": 32.45,
+"end": 32.8,
+"probability": 1.0
+},
+{
+"word": " of",
+"start": 32.8,
+"end": 32.88,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 32.88,
+"end": 32.98,
+"probability": 1.0
+},
+{
+"word": " house.",
+"start": 32.98,
+"end": 33.48,
+"probability": 1.0
+}
+]
+},
+{
+"start": 33.833,
+"end": 35.494,
+"text": " They paid her in meat.",
+"words": [
+{
+"word": " They",
+"start": 33.84,
+"end": 33.97,
+"probability": 1.0
+},
+{
+"word": " paid",
+"start": 33.97,
+"end": 34.31,
+"probability": 1.0
+},
+{
+"word": " her",
+"start": 34.31,
+"end": 34.62,
+"probability": 1.0
+},
+{
+"word": " in",
+"start": 34.78,
+"end": 34.93,
+"probability": 1.0
+},
+{
+"word": " meat.",
+"start": 34.93,
+"end": 35.44,
+"probability": 1.0
+}
+]
+},
+{
+"start": 36.094,
+"end": 43.782,
+"text": " In 1865, a scholar named Wilhelm Mannhardt sent out 150,000 questionnaires about harvest customs.",
+"words": [
+{
+"word": " In",
+"start": 36.1,
+"end": 36.16,
+"probability": 1.0
+},
+{
+"word": " 1865,",
+"start": 36.16,
+"end": 37.34,
+"probability": 1.0
+},
+{
+"word": " a",
+"start": 37.65,
+"end": 37.69,
+"probability": 1.0
+},
+{
+"word": " scholar",
+"start": 37.69,
+"end": 38.05,
+"probability": 1.0
+},
+{
+"word": " named",
+"start": 38.05,
+"end": 38.36,
+"probability": 1.0
+},
+{
+"word": " Wilhelm",
+"start": 38.36,
+"end": 38.81,
+"probability": 1.0
+},
+{
+"word": " Mannhardt",
+"start": 38.81,
+"end": 39.33,
+"probability": 1.0
+},
+{
+"word": " sent",
+"start": 39.57,
+"end": 39.83,
+"probability": 1.0
+},
+{
+"word": " out",
+"start": 39.83,
+"end": 39.96,
+"probability": 1.0
+},
+{
+"word": " 150,000",
+"start": 39.96,
+"end": 41.44,
+"probability": 1.0
+},
+{
+"word": " questionnaires",
+"start": 41.44,
+"end": 42.2,
+"probability": 1.0
+},
+{
+"word": " about",
+"start": 42.44,
+"end": 42.69,
+"probability": 1.0
+},
+{
+"word": " harvest",
+"start": 42.69,
+"end": 43.14,
+"probability": 1.0
+},
+{
+"word": " customs.",
+"start": 43.14,
+"end": 43.73,
+"probability": 1.0
+}
+]
+},
+{
+"start": 43.982,
+"end": 49.294,
+"text": " Only about 2,500 came back. That same year, he gave the rye wolf its own book.",
+"words": [
+{
+"word": " Only",
+"start": 43.99,
+"end": 44.24,
+"probability": 1.0
+},
+{
+"word": " about",
+"start": 44.24,
+"end": 44.49,
+"probability": 1.0
+},
+{
+"word": " 2,500",
+"start": 44.49,
+"end": 45.39,
+"probability": 1.0
+},
+{
+"word": " came",
+"start": 45.39,
+"end": 45.69,
+"probability": 1.0
+},
+{
+"word": " back.",
+"start": 45.69,
+"end": 46.08,
+"probability": 1.0
+},
+{
+"word": " That",
+"start": 46.38,
+"end": 46.52,
+"probability": 1.0
+},
+{
+"word": " same",
+"start": 46.52,
+"end": 46.88,
+"probability": 1.0
+},
+{
+"word": " year,",
+"start": 46.88,
+"end": 47.23,
+"probability": 1.0
+},
+{
+"word": " he",
+"start": 47.41,
+"end": 47.5,
+"probability": 1.0
+},
+{
+"word": " gave",
+"start": 47.5,
+"end": 47.75,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 47.75,
+"end": 47.83,
+"probability": 1.0
+},
+{
+"word": " rye",
+"start": 47.83,
+"end": 48.09,
+"probability": 1.0
+},
+{
+"word": " wolf",
+"start": 48.09,
+"end": 48.44,
+"probability": 1.0
+},
+{
+"word": " its",
+"start": 48.44,
+"end": 48.68,
+"probability": 1.0
+},
+{
+"word": " own",
+"start": 48.68,
+"end": 48.93,
+"probability": 1.0
+},
+{
+"word": " book.",
+"start": 48.93,
+"end": 49.25,
+"probability": 1.0
+}
+]
+},
+{
+"start": 49.794,
+"end": 55.229,
+"text": " And one piece of the wolf was real. Sometimes a head of rye grew a hard, dark spike.",
+"words": [
+{
+"word": " And",
+"start": 49.79,
+"end": 49.91,
+"probability": 1.0
+},
+{
+"word": " one",
+"start": 49.91,
+"end": 50.09,
+"probability": 1.0
+},
+{
+"word": " piece",
+"start": 50.09,
+"end": 50.39,
+"probability": 1.0
+},
+{
+"word": " of",
+"start": 50.39,
+"end": 50.48,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 50.48,
+"end": 50.56,
+"probability": 1.0
+},
+{
+"word": " wolf",
+"start": 50.56,
+"end": 50.95,
+"probability": 1.0
+},
+{
+"word": " was",
+"start": 50.95,
+"end": 51.17,
+"probability": 1.0
+},
+{
+"word": " real.",
+"start": 51.17,
+"end": 51.58,
+"probability": 1.0
+},
+{
+"word": " Sometimes",
+"start": 51.99,
+"end": 52.66,
+"probability": 1.0
+},
+{
+"word": " a",
+"start": 52.84,
+"end": 52.88,
+"probability": 1.0
+},
+{
+"word": " head",
+"start": 52.88,
+"end": 53.07,
+"probability": 1.0
+},
+{
+"word": " of",
+"start": 53.07,
+"end": 53.2,
+"probability": 1.0
+},
+{
+"word": " rye",
+"start": 53.2,
+"end": 53.5,
+"probability": 1.0
+},
+{
+"word": " grew",
+"start": 53.5,
+"end": 53.76,
+"probability": 1.0
+},
+{
+"word": " a",
+"start": 53.76,
+"end": 53.8,
+"probability": 1.0
+},
+{
+"word": " hard,",
+"start": 53.8,
+"end": 54.37,
+"probability": 1.0
+},
+{
+"word": " dark",
+"start": 54.37,
+"end": 54.67,
+"probability": 1.0
+},
+{
+"word": " spike.",
+"start": 54.67,
+"end": 55.2,
+"probability": 1.0
+}
+]
+},
+{
+"start": 55.479,
+"end": 57.568,
+"text": " People called it the wolf's tooth.",
+"words": [
+{
+"word": " People",
+"start": 55.48,
+"end": 55.8,
+"probability": 1.0
+},
+{
+"word": " called",
+"start": 55.8,
+"end": 56.15,
+"probability": 1.0
+},
+{
+"word": " it",
+"start": 56.15,
+"end": 56.48,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 56.48,
+"end": 56.59,
+"probability": 1.0
+},
+{
+"word": " wolf's",
+"start": 56.59,
+"end": 57.0,
+"probability": 1.0
+},
+{
+"word": " tooth.",
+"start": 57.0,
+"end": 57.49,
+"probability": 1.0
+}
+]
+},
+{
+"start": 58.018,
+"end": 64.999,
+"text": " We call it ergot. It's a poisonous fungus. Enough of it in your bread could give you convulsions, or cost you your toes.",
+"words": [
+{
+"word": " We",
+"start": 58.02,
+"end": 58.09,
+"probability": 1.0
+},
+{
+"word": " call",
+"start": 58.09,
+"end": 58.34,
+"probability": 1.0
+},
+{
+"word": " it",
+"start": 58.34,
+"end": 58.5,
+"probability": 1.0
+},
+{
+"word": " ergot.",
+"start": 58.5,
+"end": 58.81,
+"probability": 1.0
+},
+{
+"word": " It's",
+"start": 59.22,
+"end": 59.36,
+"probability": 1.0
+},
+{
+"word": " a",
+"start": 59.36,
+"end": 59.43,
+"probability": 1.0
+},
+{
+"word": " poisonous",
+"start": 59.43,
+"end": 60.05,
+"probability": 1.0
+},
+{
+"word": " fungus.",
+"start": 60.05,
+"end": 60.67,
+"probability": 1.0
+},
+{
+"word": " Enough",
+"start": 60.97,
+"end": 61.25,
+"probability": 1.0
+},
+{
+"word": " of",
+"start": 61.25,
+"end": 61.37,
+"probability": 1.0
+},
+{
+"word": " it",
+"start": 61.37,
+"end": 61.51,
+"probability": 1.0
+},
+{
+"word": " in",
+"start": 61.51,
+"end": 61.64,
+"probability": 1.0
+},
+{
+"word": " your",
+"start": 61.64,
+"end": 61.81,
+"probability": 1.0
+},
+{
+"word": " bread",
+"start": 61.81,
+"end": 62.17,
+"probability": 1.0
+},
+{
+"word": " could",
+"start": 62.17,
+"end": 62.34,
+"probability": 1.0
+},
+{
+"word": " give",
+"start": 62.34,
+"end": 62.53,
+"probability": 1.0
+},
+{
+"word": " you",
+"start": 62.53,
+"end": 62.66,
+"probability": 1.0
+},
+{
+"word": " convulsions,",
+"start": 62.66,
+"end": 63.44,
+"probability": 1.0
+},
+{
+"word": " or",
+"start": 63.65,
+"end": 63.79,
+"probability": 1.0
+},
+{
+"word": " cost",
+"start": 63.79,
+"end": 64.11,
+"probability": 1.0
+},
+{
+"word": " you",
+"start": 64.11,
+"end": 64.22,
+"probability": 1.0
+},
+{
+"word": " your",
+"start": 64.22,
+"end": 64.41,
+"probability": 1.0
+},
+{
+"word": " toes.",
+"start": 64.41,
+"end": 64.95,
+"probability": 1.0
+}
+]
+},
+{
+"start": 65.499,
+"end": 68.507,
+"text": " We don't know if the fungus inspired the legend.",
+"words": [
+{
+"word": " We",
+"start": 65.5,
+"end": 65.57,
+"probability": 1.0
+},
+{
+"word": " don't",
+"start": 65.57,
+"end": 65.75,
+"probability": 1.0
+},
+{
+"word": " know",
+"start": 65.75,
+"end": 66.17,
+"probability": 1.0
+},
+{
+"word": " if",
+"start": 66.28,
+"end": 66.4,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 66.4,
+"end": 66.51,
+"probability": 1.0
+},
+{
+"word": " fungus",
+"start": 66.51,
+"end": 67.1,
+"probability": 1.0
+},
+{
+"word": " inspired",
+"start": 67.2,
+"end": 67.8,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 67.8,
+"end": 67.88,
+"probability": 1.0
+},
+{
+"word": " legend.",
+"start": 67.88,
+"end": 68.47,
+"probability": 1.0
+}
+]
+},
+{
+"start": 68.907,
+"end": 72.325,
+"text": " But there was never a wolf in the rye. Only his teeth.",
+"words": [
+{
+"word": " But",
+"start": 68.89,
+"end": 68.99,
+"probability": 1.0
+},
+{
+"word": " there",
+"start": 68.99,
+"end": 69.1,
+"probability": 1.0
+},
+{
+"word": " was",
+"start": 69.1,
+"end": 69.27,
+"probability": 1.0
+},
+{
+"word": " never",
+"start": 69.27,
+"end": 69.64,
+"probability": 1.0
+},
+{
+"word": " a",
+"start": 69.64,
+"end": 69.68,
+"probability": 1.0
+},
+{
+"word": " wolf",
+"start": 69.68,
+"end": 70.1,
+"probability": 1.0
+},
+{
+"word": " in",
+"start": 70.1,
+"end": 70.29,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 70.29,
+"end": 70.38,
+"probability": 1.0
+},
+{
+"word": " rye.",
+"start": 70.38,
+"end": 70.89,
+"probability": 1.0
+},
+{
+"word": " Only",
+"start": 71.19,
+"end": 71.51,
+"probability": 1.0
+},
+{
+"word": " his",
+"start": 71.51,
+"end": 71.77,
+"probability": 1.0
+},
+{
+"word": " teeth.",
+"start": 71.77,
+"end": 72.3,
+"probability": 1.0
+}
+]
+}
+],
+"language": "en",
+"aligner": "pocketsphinx"
+}

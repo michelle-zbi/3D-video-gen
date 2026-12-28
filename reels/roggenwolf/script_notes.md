@@ -1,7 +1,7 @@
-# roggenwolf: script notes (draft, 2026-12-28, not yet approved)
+# roggenwolf: script notes (2026-12-28; the owner liked the look, has not commented on the script; rough draft rendered)
 
 audience: general (educational account; no profanity, no catchphrase)
-style: 2D cut-paper silhouette (Scherenschnitt), drawn on a plain canvas; look test in `look.html`
+style: 2D cut-paper silhouette (Scherenschnitt), drawn on a plain canvas; built with `reelkit/papercut`
 
 "Corn" in the quote is the older English word for grain, not maize. Pronounced roughly ROG-en-volf.
 
@@ -9,7 +9,7 @@ style: 2D cut-paper silhouette (Scherenschnitt), drawn on a plain canvas; look t
 |---|---|---|
 | hook, warning | Frazer, The Golden Bough, "The Corn-Spirit as an Animal": https://en.wikisource.org/wiki/The_Golden_Bough/The_Corn-Spirit_as_an_Animal . Contents of Mannhardt's 1865 book agree (sections II, IV): https://diglib.uibk.ac.at/download/pdf/3865633.pdf | good |
 | flowers | German Wikipedia citing Mannhardt pp. 19 f.: https://de.wikipedia.org/wiki/Roggenwolf | second-hand |
-| souls | same page, citing Mannhardt p. 45. Original page not read | second-hand, weakest line |
+| souls (cut from the script 2026-12-28) | same page, citing Mannhardt p. 45. Original page not read | second-hand, weakest line |
 | reapers, corner | Mannhardt contents: the wolf is seized as the last stalks are cut, last sheaf called Roggenwolf (link above) | good; "smaller and smaller" is our staging |
 | afraid, bite, meat | Frazer (Mecklenburg; Rügen, "for which she receives a large piece of meat") | good |
 | letters, replies | 150,000 in 1865: https://en.wikipedia.org/wiki/Wilhelm_Mannhardt ; about 2,500 returned: https://dewiki.de/Lexikon/Wilhelm_Mannhardt ; book dated 1865: Innsbruck scan above | good |

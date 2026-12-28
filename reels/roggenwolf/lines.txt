@@ -1,9 +1,8 @@
-# roggenwolf | DRAFT, not approved | audience: general, educational (clean, no catchphrase) | true 2D cut-paper silhouette, renders in the cloud
+# roggenwolf | audience: general, educational (clean, no catchphrase) | true 2D cut-paper silhouette, renders in the cloud
 hook|When wind moved the rye, German farmers said a wolf was running through it.
 name|They called him the Roggenwolf. The rye wolf.
 flowers|Children who went in to pick cornflowers were warned.
 warning|"The wolf sits in the corn, and will tear you in pieces."
-souls|In one version, the souls of the children he ate flew around the trees until the harvest was in.
 reapers|At harvest, the reapers cut the field smaller. And smaller.
 corner|Until the wolf had one place left to hide. The very last sheaf.
 afraid|In Mecklenburg, women were afraid to tie it up. He was in there.
