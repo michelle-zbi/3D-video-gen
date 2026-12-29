@@ -100,8 +100,8 @@ void main(){
   gl_FragColor = vec4(col, 1.);
 }`;
 
-export async function createStage({look = 'teardown', ss = look === 'ink' ? 1.35 : 1} = {}) {
-  const INK = look === 'ink';
+export async function createStage({look = 'teardown', ss = look === 'ink' ? 1.35 : 1, color = false} = {}) {
+  const INK = look === 'ink', color_ = color; // color: true = the teardown renderer with real colours
   const css = document.createElement('style');
   css.textContent = `
 @font-face{font-family:Slab;src:url(/reelkit/fastlook/fonts/alfa-slab-one-latin-400-normal.woff2)}
@@ -148,8 +148,8 @@ html,body{margin:0;background:#000;overflow:hidden} canvas{position:absolute;lef
     const {id, map = null, rough = 0.5, metal = 0, flat = 0, glow = 0, ...rest} = o;
     if (!INK) {
       const acc = grey === 'accent';
-      const m = new THREE.MeshStandardMaterial({color: acc ? ACCENT : map && !o.tint ? 0xffffff : greyOf(grey), map, roughness: rough, metalness: metal, ...rest});
-      if (glow) (m.emissive.setHex(0xffffff), (m.emissiveIntensity = glow));
+      const m = new THREE.MeshStandardMaterial({color: color_ ? (map && !o.tint ? 0xffffff : color) : acc ? ACCENT : map && !o.tint ? 0xffffff : greyOf(grey), map, roughness: rough, metalness: metal, ...rest});
+      if (glow) (m.emissive.setHex(color_ ? color : 0xffffff), (m.emissiveIntensity = glow));
       m.userData.grey = grey;
       return m;
     }
@@ -270,7 +270,7 @@ html,body{margin:0;background:#000;overflow:hidden} canvas{position:absolute;lef
       g2.lineWidth = 16;
       g2.strokeStyle = 'rgba(14,15,17,.92)';
       g2.strokeText(t, 0, 0);
-      g2.fillStyle = c.hi ? '#ff4636' : '#fff';
+      g2.fillStyle = c.hi ? (color_ ? '#ffcf3a' : '#ff4636') : '#fff';
       g2.fillText(t, 0, 0);
     }
     g2.restore();
@@ -321,5 +321,5 @@ html,body{margin:0;background:#000;overflow:hidden} canvas{position:absolute;lef
     };
     window.ready = true;
   }
-  return {THREE, INK, W, H, scene, camera, renderer, U, g2, key, fill, mat, nextId, mesh, group, sph, cyl, rbox, cap, V, tex, cam, light, proj, clamp, ease, back, lerp, callout, run, greyOf};
+  return {THREE, INK, fillLight: fill, rim, W, H, scene, camera, renderer, U, g2, key, fill, mat, nextId, mesh, group, sph, cyl, rbox, cap, V, tex, cam, light, proj, clamp, ease, back, lerp, callout, run, greyOf};
 }

@@ -20,3 +20,10 @@ Teardown, 94 frames at 24 fps in 33 s, so about 6-7 min for 51 s (estimate). The
 
 Render ink with `--fps 12` (it only draws 12 frames a second), then `ffmpeg -vf fps=24`. Fonts are OFL (`fonts/`).
 Not hooked up to `make_reel2.sh` or `createReel` yet: a full reel needs its sets and cast built with these helpers.
+
+## Style stills, 2026-12-29 (after the owner turned down `ink` and `teardown`)
+
+`reels/look_styles/scene.html?style=poly|ps1|voxel|dollhouse`, built on `createStage({look: 'teardown', color: true})`.
+`poly.js` = faceted people (`K.person`) and props; `retro.js` = `applyPS1` (console cutscene) and `voxelize` (cubes; the
+people don't move yet, only the camera). Estimated from 2 s and 6 s test renders in the cloud, for a 51 s reel:
+ps1 (15 fps) ~2 min, dollhouse and poly (24 fps) ~7 min, voxel (24 fps) ~18 min.
