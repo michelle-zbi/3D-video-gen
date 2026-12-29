@@ -27,3 +27,11 @@ Not hooked up to `make_reel2.sh` or `createReel` yet: a full reel needs its sets
 `poly.js` = faceted people (`K.person`) and props; `retro.js` = `applyPS1` (console cutscene) and `voxelize` (cubes; the
 people don't move yet, only the camera). Estimated from 2 s and 6 s test renders in the cloud, for a 51 s reel:
 ps1 (15 fps) ~2 min, dollhouse and poly (24 fps) ~7 min, voxel (24 fps) ~18 min.
+
+## Animated: low poly + dollhouse, and the PlayStation look (both picked by the owner, 2026-12-29)
+
+`reels/look_lowpoly/scene.html?look=poly|ps1` is the model to copy: 8.4 s, six shots, one set of actions for both looks.
+`sets.js` = the cast, restaurant, sofa, cutaway building, phone and `mood()` lighting. `poly.js` has `mixPose` to blend poses,
+finger curl (`Lc`, `Rc`), a lid per eye, and the mouths smirk, smile, grin, grit, flat, talk, oh.
+`applyPS1(S, {ui})` takes a function that draws the dialogue box and menus at 270x480.
+Measured in the cloud for 8.4 s at 1080p: poly 91 s (30 fps), ps1 19 s (15 fps). A 51 s reel would be about 9 min and 2 min.

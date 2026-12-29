@@ -1,9 +1,9 @@
 // reelkit/fastlook/retro.js: two retro treatments for a fastlook scene.
-//   applyPS1(S, {pose, view, total})   late-90s console cutscene: tiny picture, wobbling vertices, dithered 15-bit colour, dialogue box
+//   applyPS1(S, {pose, view, total, ui})   late-90s console cutscene: tiny picture, wobbling vertices, dithered 15-bit colour, dialogue box
 //   voxelize(S, group, size)           rebuilds a posed group out of small cubes (one instanced mesh)
 import * as THREE from 'three';
 
-export function applyPS1(S, {pose, view, total}) {
+export function applyPS1(S, {pose, view, total, ui: paint}) {
   const {scene, camera, renderer, g2, W, H} = S, lw = 270, lh = 480;
   const done = new Set();
   scene.traverse(o => {
@@ -41,6 +41,13 @@ export function applyPS1(S, {pose, view, total}) {
     pose(T); view(T / total);
     renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(qs, qc);
     u.clearRect(0, 0, lw, lh);
+    if (paint) paint(u, txt, T);
+    else demoUi();
+    crisp();
+    g2.clearRect(0, 0, W, H); g2.imageSmoothingEnabled = false; g2.drawImage(ui, 0, 0, W, H);
+    return true;
+  };
+  function demoUi() {
     const y = 352, h = 88;
     u.fillStyle = '#c9ccdd'; u.fillRect(8, y, lw - 16, h); u.fillStyle = '#4a4e78'; u.fillRect(10, y + 2, lw - 20, h - 4);
     for (let i = 0; i < h - 8; i++) { const k = i / h; u.fillStyle = `rgb(${24 + k * 14},${28 + k * 10},${96 - k * 46})`; u.fillRect(12, y + 4 + i, lw - 24, 1); }
@@ -48,10 +55,7 @@ export function applyPS1(S, {pose, view, total}) {
     txt('▶ Take back lasagna', 26, y + 46, '#ffffff', '700 12px Mono'); txt('  Cry', 26, y + 62, '#8f96c8', '700 12px Mono');
     txt('LASAGNA', 14, 26, '#ffffff'); u.fillStyle = '#0a0818'; u.fillRect(80, 28, 104, 11); u.fillStyle = '#3a1020'; u.fillRect(82, 30, 100, 7); u.fillStyle = '#e8402c'; u.fillRect(82, 30, 38, 7); u.fillStyle = '#ff8a5a'; u.fillRect(82, 30, 38, 2);
     txt('NOT YOURS', 190, 26, '#ff6a50', '700 12px Mono');
-    crisp();
-    g2.clearRect(0, 0, W, H); g2.imageSmoothingEnabled = false; g2.drawImage(ui, 0, 0, W, H);
-    return true;
-  };
+  }
   window.ready = true;
 }
 

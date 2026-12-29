@@ -1,0 +1,214 @@
+<!doctype html>
+<html><head><meta charset="utf-8" /></head><body>
+<script type="importmap">{"imports": {"three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// The Don Angie lines, animated: low-poly close-ups + the cutaway building. ?look=poly (24-30 fps) | ps1 (15 fps, same action as a game)
+import {createStage} from '/reelkit/fastlook/stage.js';
+import {makePoly, mixPose} from '/reelkit/fastlook/poly.js';
+import {makeSets} from '/reelkit/fastlook/sets.js';
+import {applyPS1} from '/reelkit/fastlook/retro.js';
+const PS1 = new URLSearchParams(location.search).get('look') === 'ps1';
+const S = await createStage({look: 'teardown', color: true});
+const {THREE, V, group, cam, lerp, ease, clamp, back} = S, K = makePoly(S), Z = makeSets(S, K);
+const TOTAL = 8.4;
+
+// word starts, read off the finished reel's captions (clip starts 6.583 s into it)
+const WORDS = [['Tuesday', 0], ["he's", 0.25], ['at', 0.5], ['Don', 0.583, 1], ['Angie', 0.75, 1], ['He', 1.208], ['got', 1.29], ['the', 1.417], ['lasagna', 1.54, 1], ['for', 1.83], ['two', 2.0, 1],
+  ['That', 2.417], ['was', 2.5], ['your', 2.583], ['fucking', 2.75, 1], ['lasagna', 2.96, 1], ['He', 3.875], ['ranks', 3.917], ['it', 4.083], ['a', 4.208], ['9.4', 4.29, 1], ['Found', 5.25], ['this', 5.375], ['little', 5.54], ['spot', 5.75],
+  ['You', 6.083, 1], ['found', 6.167], ['that', 6.375], ['spot', 6.54], ['Wait', 7.25], ["He's", 7.5], ['going', 7.625], ['in', 7.833], ['order', 7.96, 1]].map(([w, t, hi]) => ({t, w, hi}));
+const CUT = {table: 1.167, rage: 2.417, rank: 3.83, stomp: 6.083, wait: 7.25};
+
+const r = Z.restaurant(), l = Z.livingRoom(), b = Z.building();
+const {root: R, EX, SHE, pan, glasses} = r, {YOU} = l;
+{ const m = 0xd9dde4, fk = group(SHE.arms.R.h, 0, -0.06, 0.28); fk.rotation.x = -0.25; r.fork = fk; K.box(0.07, 1.0, 0.05, m, fk, 0, 0.3, 0, {rough: 0.25}); K.box(0.3, 0.12, 0.05, m, fk, 0, 0.86, 0, {rough: 0.25}); for (let i = 0; i < 4; i++) K.box(0.04, 0.34, 0.04, m, fk, -0.13 + i * 0.087, 1.08, 0, {rough: 0.25}); }
+const beli = Z.phone(R), D = beli;
+// puffs: steam off the pan, steam out of her ears, dust off the ceiling
+const puffs = (p, n, c, s = 0.2) => Array.from({length: n}, () => K.ico(s, 0, c, p, 0, 0, 0, 1, 1, 1, {rough: 1}));
+const steam = puffs(R, 14, 0xf6efe4, 0.26), ears = puffs(l.root, 14, 0xf4ecf4, 0.3), dust = puffs(b.root, 36, 0xe9dfd0, 0.17);
+
+// ---------- helpers
+const at = (T, t0, d) => clamp((T - t0) / d), E = (T, t0, d) => ease(at(T, t0, d)), Bk = (T, t0, d) => back(at(T, t0, d));
+const keys = (T, ks) => { // [[time, pose, travel seconds]...]: hold, then move into each pose with a little overshoot
+  let p = ks[0][1];
+  for (const [t, q, d = 0.16] of ks.slice(1)) if (T > t) p = mixPose(p, q, Bk(T, t, d));
+  return p;
+};
+const hop = (T, t0, h, d) => { const x = at(T, t0, d); return x > 0 && x < 1 ? h * 4 * x * (1 - x) : 0; };
+const ring = (T, t0, f = 5, k = 6) => (T < t0 ? 0 : Math.sin((T - t0) * f * 6.283) * Math.exp(-(T - t0) * k));
+const shut = (T, ...ts) => ts.some(t => T > t && T < t + 0.11);
+const chat = (T, words, ms = ['talk', 'oh', 'smile']) => { for (let i = 0; i < words.length; i++) { const [a, z] = words[i]; if (T >= a && T < z) return (T - a) / (z - a) < 0.7 ? ms[i % ms.length] : 'flat'; } return null; };
+const w2b = (P, v) => { P.g.updateMatrixWorld(true); return P.body.worldToLocal(v.clone()).toArray(); };
+const hide = a => a.forEach(o => (o.visible = false));
+
+// ---------- the acting
+const EX0 = {lid: 0.45, gaze: [0.7, 0], brow: [0.4, -0.15], mouth: 'smirk', head: [0.02, 0.3, -0.05], L: [-0.85, 0.2, 1.8], R: [0.75, 0.3, 1.8], Lc: 0.25, Rc: 0.25, lean: 0, tilt: 0};
+const SHE0 = {lid: 0.3, gaze: [-0.7, 0], brow: [0.2, 0.05], mouth: 'smile', head: [0, -0.3, 0.06], L: [-0.8, 0.2, 1.8], R: [0.95, 0.7, 1.6], Rr: [-0.3, 0, -0.1], Lc: 0.3, Rc: 0.9, lean: 0, tilt: 0};
+const LAND = 1.55;
+
+function tableShot(T) {
+  Z.mood('table');
+  beli.visible = false;
+  // the pan drops in: thunk on "lasagna"
+  const k = at(T, CUT.table, LAND - CUT.table), y = lerp(6.6, 0, k * k), sq = ring(T, LAND, 4.5, 8), hit = T > LAND;
+  pan.position.y = r.TY + 0.06 + y + (hit ? hop(T, LAND + 0.02, 0.22, 0.2) : 0);
+  pan.scale.set(1.02 * (1 + sq * 0.06), 1.02 * (1 - sq * 0.2), 1.02 * (1 + sq * 0.06));
+  pan.rotation.set(0, lerp(0.7, 0, k) + 0.05 * (T - LAND) * hit, hit ? ring(T, LAND, 6, 9) * 0.05 : 0.08 * (1 - k));
+  glasses.forEach((g, i) => { g.position.y = r.TY + hop(T, LAND + i * 0.02, 0.5, 0.26); g.rotation.z = ring(T, LAND + 0.05, 4, 6) * (i ? 0.25 : -0.25); });
+  r.candle.position.y = r.TY + hop(T, LAND, 0.3, 0.22);
+  steam.forEach((m, i) => { const a = i * 2.4, t = T - LAND - (i % 4) * 0.02; m.visible = t > 0 && t < 0.75; if (!m.visible) return; const q = 1 - Math.pow(1 - t / 0.75, 3); m.position.set(Math.cos(a) * (1.9 + q * 1.7), 0.4 + q * (0.9 + (i % 3) * 0.5), 3.4 + Math.sin(a) * (1.3 + q)); m.scale.setScalar((0.6 + (i % 3) * 0.35) * Math.sin(Math.PI * Math.pow(t / 0.75, 0.6))); m.rotation.set(t * 3 + i, i, 0); });
+  const jolt = hop(T, LAND, 0.32, 0.24);
+  EX.g.position.y = 0.35 + jolt; SHE.g.position.y = 0.2 + hop(T, LAND + 0.03, 0.36, 0.26);
+  const up = {gaze: [0.1, 1], lid: 0, brow: [1.5, -0.1]};
+  EX.pose(keys(T, [[0, {...EX0, ...up, mouth: 'smirk', head: [-0.28, 0.2, 0]}],
+    [LAND - 0.02, {lid: 1.1, head: [0.16, 0.1, 0], mouth: 'talk', L: [-1.5, 1.0, 1.4], R: [1.2, 1.0, 1.4], Lc: 0, Rc: 0}, 0.09],
+    [LAND + 0.17, {...EX0, lid: 0.4, gaze: [0.7, -0.4], mouth: 'smile', head: [0.06, 0.34, -0.1], L: [-1.35, 0.9, 1.55], R: [1.05, 0.62, 1.8], Lr: [0.3, -0.4, 1.0], Rr: [0.3, 0.3, -1.0], Lc: 0.05, Rc: 0.05, lean: 0.05}, 0.2],
+    [2.0, {gaze: [0.85, 0.1], head: [0.02, 0.5, -0.12], mouth: 'smirk', brow: [1.1, -0.1]}, 0.18]]));
+  SHE.pose(keys(T, [[0, {...SHE0, ...up, mouth: 'smile', head: [-0.28, -0.2, 0]}],
+    [LAND, {lid: 1.1, head: [0.14, -0.1, 0], mouth: 'oh', L: [-1.2, 1.5, 1.2], R: [1.2, 1.5, 1.2]}, 0.09],
+    [LAND + 0.2, {...SHE0, lid: 0.0, gaze: [-0.2, -0.8], brow: [1.4, 0], mouth: 'talk', head: [0.12, -0.15, 0.05], L: [-0.55, 1.55, 1.35], R: [1.0, 1.25, 1.5], Lr: [-1.0, 0.3, 0], Lc: 0.3, lean: 0.06}, 0.2],
+    [2.0, {gaze: [-0.85, 0.1], lid: 0.35, head: [0.0, -0.48, 0.12], mouth: 'smile'}, 0.18]]));
+  const e = E(T, LAND + 0.1, 0.9), sh = ring(T, LAND, 9, 9) * 0.13;
+  cam(V(lerp(0.9, 0.35, e), lerp(4.6, 5.3, e) + sh, lerp(17.2, 14.4, e)), V(0, lerp(3.1, 2.65, e) + sh, lerp(0.5, 0.9, e)), 33);
+  S.U.blur.value = 1;
+}
+
+let shown = '';
+function paintBeli(T) {
+  const n = T < 4.02 ? 0 : 9.4 * Math.pow(at(T, 4.02, 0.27), 0.7), quote = T > 5.25, pop = 1 + 0.28 * ring(T, 4.29, 3, 7), key = [n.toFixed(1), quote, pop.toFixed(2), E(T, 5.25, 0.12).toFixed(2)].join();
+  if (key === shown) return; shown = key;
+  beli.paint((c, w, h) => {
+    c.fillStyle = '#fffdf8'; c.fillRect(0, 0, w, h); c.fillStyle = '#17151f'; c.fillRect(190, 26, 180, 44);
+    c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = '#17151f'; c.font = '66px Grot'; c.fillText('Don Angie', 44, 170); c.fillStyle = '#8b8794'; c.font = '700 34px Mono'; c.fillText('Lasagna for two', 46, 236);
+    c.save(); c.translate(w / 2, 520); c.scale(pop, pop); c.fillStyle = '#17a34a'; c.beginPath(); for (let i = 0; i < 10; i++) c.lineTo(Math.cos(i * 0.628) * 205, Math.sin(i * 0.628) * 205); c.fill(); c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = '168px Grot'; c.fillText(n.toFixed(1), 0, 10); c.restore();
+    if (quote) { const k = Bk(T, 5.25, 0.18); c.save(); c.translate(w / 2, 900); c.scale(k, k); c.fillStyle = '#e8e4f2'; c.fillRect(-240, -105, 480, 210); c.fillStyle = '#17151f'; c.textAlign = 'center'; c.font = '54px Grot'; c.fillText('“Found this', 0, -34); c.fillText('little spot.”', 0, 36); c.restore(); }
+  });
+}
+function rankShot(T) {
+  Z.mood('table');
+  hide(steam); beli.visible = true;
+  pan.position.y = r.TY + 0.06; pan.scale.setScalar(1.02); pan.rotation.set(0, 0.1, 0); glasses.forEach(g => ((g.position.y = r.TY), (g.rotation.z = 0))); r.candle.position.y = r.TY;
+  EX.g.position.y = 0.35; SHE.g.position.y = 0.2;
+  // he brings the phone up from under the table and shows it to us
+  const u = Bk(T, 3.86, 0.3), tap = ring(T, 4.29, 4, 8);
+  beli.position.set(lerp(-0.4, 0.3, u), lerp(-0.8, 2.42, u) + tap * 0.08 + Math.sin(T * 3) * 0.02, 1.62); beli.rotation.set(-0.06, lerp(-0.9, -0.1, u), lerp(0.5, -0.07, u) + tap * 0.05);
+  paintBeli(T);
+  const talk = chat(T, [[5.25, 5.37], [5.38, 5.52], [5.54, 5.66], [5.67, 5.74], [5.76, 5.98]], ['talk', 'smile', 'talk', 'smile', 'oh']);
+  beli.updateMatrixWorld(true); const hand = w2b(EX, beli.localToWorld(V(-0.66, -0.62, 0.0)));
+  const p = keys(T, [[0, {...EX0, gaze: [0.6, -0.5], lid: 0.45, head: [0.1, 0.3, 0]}],
+    [4.25, {gaze: [0.1, 0.05], lid: 0.42, brow: [1.2, -0.2], head: [-0.06, 0.08, -0.1], mouth: 'smirk'}, 0.2],
+    [5.2, {gaze: [0.05, 0], lid: 0.3, brow: [0.7, -0.2], head: [0.05, 0.02, 0.09], L: [-1.0, 1.55, 1.5], Lr: [-0.7, 0.4, 0.5], Lc: 0.15}, 0.2],
+    [5.62, {head: [0.0, 0.1, -0.1], L: [-1.35, 1.2, 1.45], Lr: [-0.2, -0.3, 1.0], Lc: 0.05, brow: [1.3, -0.2]}, 0.18],
+    [5.93, {lid: [0.3, 1.1], head: [0.02, 0.06, -0.16], mouth: 'smirk'}, 0.07]]);
+  if (shut(T, 4.75)) p.lid = 1.1;
+  EX.pose({...p, mouth: talk ?? p.mouth, R: hand, Rr: [-0.25, 1.25, 1.45], Rc: 0.62});
+  const chew = T > 4.95 && T < 5.9 ? Math.sin(T * 26) * 0.03 : 0;
+  const q = keys(T, [[0, {...SHE0, gaze: [-0.8, 0]}], [4.33, {gaze: [-0.85, 0.05], brow: [1.2, 0], mouth: 'oh', lid: 0.1, head: [0, -0.42, 0.04]}, 0.16],
+    [4.62, {R: [0.32, 1.95, 1.5], Rr: [-0.1, 0.4, 0.5], mouth: 'talk', gaze: [-0.4, -0.6], head: [0.12, -0.12, -0.06]}, 0.24], [4.95, {R: [0.95, 0.9, 1.6], Rr: [-0.3, 0, -0.1], mouth: 'flat', gaze: [-0.7, 0], lid: 0.55, head: [0, -0.32, 0.1]}, 0.25], [5.75, {mouth: 'smile', lid: 0.3}, 0.1]]);
+  if (shut(T, 5.4)) q.lid = 1.1;
+  q.head = [q.head[0] + chew, q.head[1], q.head[2]];
+  SHE.pose(q);
+  const e = E(T, 4.0, 2.05), z = E(T, 5.18, 0.22);
+  cam(V(lerp(0.2, -0.1, e), 4.0, lerp(14.6, 13.2, e) - z * 1.5), V(lerp(0.0, -0.18, z), 3.2 + z * 0.15, 0.6), 33);
+  S.U.blur.value = 1.1;
+}
+
+const YOU0 = {lid: 0.3, gaze: [0, -0.8], brow: [0, 0.05], mouth: 'flat', head: [0.2, 0, 0], L: [-0.36, 1.15, 1.75], R: [0.4, 1.1, 1.75], Lr: [-1.1, 0.4, 0.2], Rr: [-1.1, -0.4, -0.2], Lc: 0.6, Rc: 0.6, lean: 0, tilt: 0};
+function rageShot(T) {
+  Z.mood('sofa');
+  const heat = E(T, 2.72, 0.3), pk = E(T, 2.94, 0.14), buzz = pk * (1 - 0.55 * at(T, 3.2, 0.6)), j = f => Math.sin(T * f) * buzz;
+  l.rage.intensity = heat * 26; l.glow.intensity = 5 * (1 - heat * 0.6);
+  YOU.g.position.set(j(170) * 0.05, 0.35 + pk * 0.12 + j(130) * 0.03, 0);
+  const p = keys(T, [[0, YOU0], [2.5, {brow: [-0.3, 0.2], lid: 0.2, head: [0.14, -0.12, 0.04]}, 0.14], [2.72, {brow: [-0.8, 0.5], lid: 0.3, mouth: 'grit', gaze: [0, -0.4], head: [0.22, 0.05, -0.04], lean: 0.1}, 0.12],
+    [2.94, {gaze: [0, 0], lid: -0.15, brow: [-0.7, 0.62], head: [-0.02, 0, 0], L: [-0.55, 1.5, 1.55], R: [0.58, 1.46, 1.55], Lc: 0.95, Rc: 0.95, lean: 0.14}, 0.12]]);
+  p.head = [p.head[0] + j(97) * 0.03, p.head[1], p.head[2] + j(151) * 0.045]; for (const h of ['L', 'R']) p[h] = [p[h][0] + j(140) * 0.02, p[h][1] + j(190) * 0.03, p[h][2]];
+  YOU.pose(p);
+  // the phone is in both hands
+  const m = V((p.L[0] + p.R[0]) / 2, (p.L[1] + p.R[1]) / 2 + 0.42, p.L[2] + 0.16); YOU.body.updateMatrixWorld(true); l.phone.position.copy(YOU.body.localToWorld(m)); l.phone.rotation.set(-0.45 + pk * 0.2, 0, j(140) * 0.05); l.phone.scale.setScalar(0.72);
+  l.phone.visible = true; l.glow.position.copy(l.phone.position).add(V(0, 0.2, -0.5));
+  ears.forEach((q, i) => { const s = i % 2 ? 1 : -1, n = i >> 1, c = 0.42, t = T - 3.0 - n * 0.06, a = t < 0 ? -1 : (t % c) / c; q.visible = a >= 0 && T < 3.9; if (!q.visible) return; q.position.set(s * (0.85 + a * 1.7), 4.0 + a * a * 0.9 + (n % 3) * 0.08, 0.05); q.scale.setScalar(0.35 + 1.15 * Math.sin(Math.PI * Math.min(1, a + 0.12))); q.rotation.set(i, T * 5, 0); });
+  const e = E(T, 2.4, 0.5), z = E(T, 2.92, 0.13);
+  cam(V(0.25 - z * 0.25 + j(83) * 0.05, 4.1 - z * 0.2 + j(71) * 0.05, 14.6 - e * 0.8 - z * 3.6 - at(T, 3.05, 0.8) * 0.5), V(0, 4.0 + z * 0.55, 0.3), 33);
+  S.U.blur.value = 1.1;
+}
+function waitShot(T) {
+  Z.mood('sofa'); hide(ears); l.rage.intensity = 0; l.glow.intensity = 3; l.phone.visible = false;
+  YOU.g.position.set(0, 0.35 + hop(T, 7.27, 0.1, 0.15), 0);
+  const g = T > 7.98 ? Math.sin((T - 7.98) * 30) * 0.05 : 0;
+  const p = keys(T, [[0, {...YOU0, lid: 0.35, brow: [-0.6, 0.4], gaze: [0, 0], mouth: 'grit', head: [0.12, 0, 0]}],
+    [7.25, {lid: -0.25, brow: [1.6, -0.05], gaze: [0, 0.1], mouth: 'oh', head: [-0.1, 0, 0], L: [-0.95, 1.35, 1.4], R: [0.95, 1.35, 1.4], Lr: [-1.2, 0, 0.3], Rr: [-1.2, 0, -0.3], Lc: 0.05, Rc: 0.05}, 0.12],
+    [7.6, {gaze: [0.95, 0.35], head: [-0.05, 0.2, 0.05], mouth: 'flat', lid: 0.1, brow: [0.9, 0.1]}, 0.16],
+    [7.92, {gaze: [0.1, 0], lid: 0.42, brow: [-0.1, 0.42], mouth: 'grin', head: [0.16, 0.03, -0.1], L: [-0.24, 1.42, 1.45], R: [0.24, 1.42, 1.45], Lr: [-0.95, 0.5, 0], Rr: [-0.95, -0.5, 0], Lc: 0.18, Rc: 0.18, lean: 0.08}, 0.2]]);
+  p.Lc += g; p.Rc -= g;
+  YOU.pose(p);
+  cam(V(lerp(-0.5, 0, E(T, 7.3, 1.0)), 4.0, lerp(13.0, 9.9, E(T, 7.85, 0.55))), V(0, lerp(4.1, 4.45, E(T, 7.85, 0.55)), 0.3), 33);
+  S.U.blur.value = 1.1;
+}
+
+// ---------- the building
+const JUMPS = [[6.09, 6.2], [6.27, 6.39], [6.46, 6.56], [6.72, 6.84], [6.95, 7.07]], standing = [[-0.1, 0.1], [-1.15, 0.28], [-2.08, 0.05]];
+const bEX = {...EX0, gaze: [0.2, 0], head: [0.02, -0.35, 0], L: [-0.7, 1.0, 1.8], R: [0.7, 1.0, 1.8]}, bSHE = {...SHE0, head: [0, 0.2, 0.08], L: [-0.7, 1.0, 1.8], R: [0.7, 1.5, 1.6]};
+const orbit = (a, d, at_, y) => cam(V(at_.x + Math.sin(a) * d, at_.y + y, at_.z + Math.cos(a) * d), at_, 23.4);
+function arriveShot(T) {
+  Z.mood('building'); hide(dust);
+  b.up.position.y = 8.3; b.lamp.rotation.z = Math.sin(T * 4) * 0.04; b.phone.visible = true;
+  b.YOU.g.position.set(-0.3, 1.5, -1.5); b.YOU.g.rotation.y = 0.25;
+  b.YOU.pose(keys(T, [[0, {lid: 0.3, gaze: [0, -0.8], brow: [0, 0.05], mouth: 'flat', head: [0.28, 0.08, 0], L: [-0.35, 1.5, 1.35], R: [0.4, 1.5, 1.35], Lc: 0.6, Rc: 0.6}], [0.3, {lid: -0.1, brow: [1.4, 0], mouth: 'oh', head: [0.1, 0.08, 0]}, 0.12]]));
+  const g = Math.sin(T * 11);
+  b.EX.pose({...bEX, mouth: T % 0.24 < 0.13 ? 'talk' : 'smile', head: [0.02 + g * 0.04, -0.35, g * 0.05], L: [-0.9, 1.3 + g * 0.25, 1.7], Lc: 0.1, lean: 0.06});
+  b.SHE.pose({...bSHE, mouth: 'talk', lid: 0.8, head: [-0.16 + g * 0.05, 0.2, 0.08], lean: -0.08 + g * 0.03});
+  const k = at(T, 0.28, 0.9), e = k * k * k, at_ = V(lerp(0, 0.9, e), lerp(7.0, 2.9, e), lerp(0, 0.4, e));
+  orbit(lerp(0.62, 0.36, e) - T * 0.05, lerp(55, 19, e), at_, lerp(16, 3.6, e));
+  S.U.blur.value = 4;
+}
+function stompShot(T) {
+  Z.mood('building');
+  let y = 0, shake = 0, n = 0, last = 0;
+  for (const [a, z] of JUMPS) { y += hop(T, a, 1.15, z - a); if (T >= z) (shake += ring(T, z, 11, 13)), n++, (last = z); }
+  b.up.position.y = 8.3 + shake * 0.22; b.phone.visible = false;
+  b.YOU.g.position.set(-0.1, 1.44 + y, 1.3); b.YOU.g.rotation.y = 0.45;
+  const air = clamp(y * 1.5), bend = clamp(shake * 0.5 + 0.1);
+  b.YOU.pose({lid: 0, gaze: [0, -0.9], brow: [-0.7, 0.6], mouth: n % 2 ? 'talk' : 'grit', head: [0.3 - air * 0.3, 0, 0], L: [-1.0 - air * 0.3, 0.5 + air * 1.6, 0.8], R: [1.0 + air * 0.3, 0.5 + air * 1.6, 0.8], Lc: 1, Rc: 1, lean: 0.12, legs: mixPose({q: standing}, {q: [[-0.1, 0.1], [-0.75, 0.95], [-1.55, 0.1]]}, air).q});
+  const hitT = JUMPS[0][1];
+  b.lamp.rotation.z = T > hitT ? Math.sin((T - hitT) * 13) * 0.32 * E(T, hitT, 0.2) : 0; b.lamp.rotation.x = T > hitT ? Math.sin((T - hitT) * 9) * 0.12 : 0;
+  dust.forEach((q, i) => { const z = JUMPS[i % 5][1], t = T - z - (i % 3) * 0.02; q.visible = t > 0; if (!q.visible) return; const yy = 7.75 - 2.0 * t - 13 * t * t, fl = i % 5 < 3 ? 2.0 : 0.15; q.position.set(-1.6 + ((i * 1.93) % 5.2), Math.max(fl, yy), -1.4 + ((i * 1.37) % 3.8)); q.rotation.set(t * 6 + i, i, t * 4); q.scale.setScalar(0.7 + (i % 3) * 0.45); });
+  const up = E(T, hitT + 0.02, 0.14), duck = clamp(shake) * 0.1;
+  b.EX.pose(mixPose(bEX, {lid: -0.1, gaze: [0, 1], brow: [1.6, -0.1], mouth: 'oh', head: [-0.5, -0.2, 0], L: [-0.7, 1.9 , 1.3], R: [0.75, 1.9, 1.3], Lr: [-1.2, 0, 0], Rr: [-1.2, 0, 0], Lc: 0.05, Rc: 0.05, lean: duck}, up));
+  b.SHE.pose(mixPose(bSHE, {lid: -0.1, gaze: [0, 1], brow: [1.6, 0], mouth: 'oh', head: [-0.5, 0.15, 0], lean: duck}, up));
+  orbit(0.5 - (T - 6.083) * 0.05, lerp(47, 43, at(T, 6.083, 1.17)), V(0.1, 7.7 + shake * 0.1, 0), 13.5);
+  S.U.blur.value = 1.5;
+}
+
+function draw(T) {
+  const k = T < CUT.table ? 'building' : T < CUT.rage ? 'table' : T < CUT.rank ? 'sofa' : T < CUT.stomp ? 'table' : T < CUT.wait ? 'building' : 'sofa';
+  R.visible = k === 'table'; l.root.visible = k === 'sofa'; b.root.visible = k === 'building';
+  (T < CUT.table ? arriveShot : T < CUT.rage ? tableShot : T < CUT.rank ? rageShot : T < CUT.stomp ? rankShot : T < CUT.wait ? stompShot : waitShot)(T);
+}
+
+// ---------- the PlayStation version: the narrator's words go in the dialogue box, the jokes go in the menus
+const LINES = [[0, CUT.table, '', "Tuesday, he's at Don Angie."], [CUT.table, CUT.rage, '', 'He got the lasagna for two.'], [CUT.rage, CUT.rank, 'YOU', 'That was your fucking lasagna.'], [CUT.rank, 5.25, '', 'He ranks it a 9.4.'], [5.25, CUT.stomp, 'YOUR EX', '"Found this little spot."'], [CUT.stomp, CUT.wait, 'YOU', 'You found that spot.'], [CUT.wait, 99, 'YOU', "Wait. He's going in order."]];
+function gameUi(u, txt, T) {
+  const F = '700 12px Mono', panel = (x, y, w, h) => { u.fillStyle = '#c9ccdd'; u.fillRect(x, y, w, h); u.fillStyle = '#4a4e78'; u.fillRect(x + 2, y + 2, w - 4, h - 4); for (let i = 0; i < h - 8; i++) { const k = i / h; u.fillStyle = `rgb(${24 + k * 14},${28 + k * 10},${96 - k * 46})`; u.fillRect(x + 4, y + 4 + i, w - 8, 1); } };
+  const mid = (s, y, c, f = F) => { u.font = f; txt(s, Math.round(135 - u.measureText(s).width / 2), y, c, f); };
+  const bar = (x, y, w, k, c) => { u.fillStyle = '#0a0818'; u.fillRect(x - 2, y - 2, w + 4, 11); u.fillStyle = '#3a1020'; u.fillRect(x, y, w, 7); u.fillStyle = c; u.fillRect(x, y, Math.round(w * k), 7); u.fillStyle = 'rgba(255,255,255,.35)'; u.fillRect(x, y, Math.round(w * k), 2); };
+  const strip = () => { u.fillStyle = '#0b0a1c'; u.fillRect(0, 44, 270, 24); u.fillStyle = '#4a4e78'; u.fillRect(0, 44, 270, 1); u.fillRect(0, 67, 270, 1); };
+  const ln = LINES.find(q => T >= q[0] && T < q[1]), [t0, , who, text] = ln, menu = T >= CUT.wait, y = menu ? 326 : 350, h = menu ? 78 : 50;
+  panel(8, y, 254, h);
+  if (who) txt(who, 18, y + 7, '#ffd24a', F);
+  // the box types along with the voice
+  const said = Math.max(1, WORDS.filter(w => w.t >= t0 - 0.01 && w.t <= T).length), full = text.split(' ');
+  txt(full.slice(0, said).join(' '), 18, y + (who ? 23 : 16), '#ffffff', F);
+  if (menu) { const pick = T > 7.96; txt((pick ? '  ' : '▶ ') + 'Let it go', 22, y + 41, pick ? '#8f96c8' : '#ffffff', F); txt((pick ? '▶ ' : '  ') + 'Ruin his life', 22, y + 56, pick ? '#ffffff' : '#8f96c8', F); if (pick && Math.floor(T * 15) % 4 < 2) { u.fillStyle = 'rgba(255,210,74,.28)'; u.fillRect(16, y + 54, 238, 16); } }
+  if (T < CUT.table) { const k = Math.min(1, T / 0.2); u.fillStyle = 'rgba(8,8,24,.99)'; u.fillRect(0, 42, Math.round(270 * k), 38); u.fillStyle = '#ffd24a'; u.fillRect(0, 42, Math.round(270 * k), 2); u.fillRect(0, 78, Math.round(270 * k), 2); if (k === 1) (mid('DON ANGIE', 47, '#ffffff', '700 16px Mono'), mid('Tuesday 8:04 PM', 64, '#9fb0ff')); }
+  else if (T < CUT.rage) { if (T > LAND) { const q = Math.round(6 * (1 - Bk(T, LAND, 0.15))); panel(30, 44 - q, 210, 42); mid('YOUR EX got', 50 - q, '#9fb0ff'); mid('LASAGNA FOR TWO!', 65 - q, '#ffd24a', '700 14px Mono'); } }
+  else if (T < CUT.rank) { const k = lerp(1, 0.04, E(T, 2.94, 0.25)); strip(); txt('YOU', 16, 50, '#ffffff', F); bar(48, 54, 150, k, k > 0.5 ? '#46c46a' : '#e8402c'); txt(String(Math.round(k * 100)).padStart(3) + '%', 206, 50, '#ffffff', F); if (T > 2.94) { const a = T - 2.94; if (a < 0.6) mid('-9999', 92 - Math.round(a * 26), Math.floor(T * 15) % 2 ? '#ff5038' : '#ffffff', '700 28px Mono'); else mid('CRITICAL HIT', 74, '#ffd24a', '700 16px Mono'); } }
+  else if (T < CUT.stomp) { strip(); txt('SMUG', 16, 50, '#ffffff', F); const k = lerp(0.55, 1, E(T, 4.2, 0.3)); bar(54, 54, 144, k, '#ffb52e'); if (k > 0.98 && Math.floor(T * 15) % 6 < 4) txt('MAX', 208, 50, '#ffd24a', F); }
+  else if (T < CUT.wait) { const n = JUMPS.filter(q => T >= q[1]).length; if (n) { const d = T - JUMPS[n - 1][1]; mid(`STOMP x${n}`, 50 - (d < 0.07 ? 4 : 0), '#ffd24a', `700 ${d < 0.07 ? 30 : 24}px Mono`); } }
+  else if (T > 7.96) mid('NEW QUEST', 52, '#7dff9a', '700 22px Mono');
+}
+
+if (PS1) {
+  S.camera.setViewOffset(1080, 1920, 0, 200, 1080, 1920); // lift the picture clear of the dialogue box
+  if (!S.scene.fog) S.scene.fog = new THREE.Fog(0x141030, 15, 24);
+  applyPS1(S, {total: TOTAL, view: () => {}, pose: draw, ui: gameUi});
+} else S.run({total: TOTAL, words: WORDS, capY: () => 330, draw});
+</script></body></html>

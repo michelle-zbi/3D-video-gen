@@ -1,5 +1,8 @@
 // reelkit/fastlook/poly.js: low-poly people and props. Few big flat facets, each a slightly different shade.
 //   const K = makePoly(S);  const p = K.person({...}); p.pose({...})
+// blend two poses; numbers and arrays mix, everything else switches halfway
+export const mixPose = (a, b, k) => { const o = {...a}; for (const q in b) { const x = a[q], y = b[q]; o[q] = x === undefined || typeof y === 'string' ? (k > 0.5 ? y : x ?? y) : Array.isArray(y) ? (Array.isArray(x) ? y.map((v, i) => (Array.isArray(v) ? v.map((w, j) => x[i][j] + (w - x[i][j]) * k) : x[i] + (v - x[i]) * k)) : y) : Array.isArray(x) ? x.map(v => v + (y - v) * k) : x + (y - x) * k; } return o; };
+
 export function makePoly(S, {jitter = 0.07} = {}) {
   const {THREE, group, V, lerp} = S;
   let seed = 5;
@@ -115,6 +118,9 @@ export function makePoly(S, {jitter = 0.07} = {}) {
     { const q = mk('smile'); flat([[-0.24, 0.07], [-0.1, 0.02], [0.1, 0.02], [0.24, 0.07], [0.12, -0.1], [-0.12, -0.1]], lip, q, 0, 0, 0); flat([[-0.19, 0.045], [-0.09, 0.01], [0.09, 0.01], [0.19, 0.045], [0.1, -0.055], [-0.1, -0.055]], 0xfaf6ee, q, 0, 0, 0.01); }
     { const q = mk('grit'); flat([[-0.25, 0.05], [-0.12, 0.1], [0.12, 0.1], [0.25, 0.05], [0.24, -0.09], [0.12, -0.12], [-0.12, -0.12], [-0.24, -0.09]], dk, q, 0, 0, 0); for (let i = 0; i < 5; i++) for (const r of [0, 1]) flat([[-0.036, -0.036], [0.036, -0.036], [0.036, 0.036], [-0.036, 0.036]], 0xfaf6ee, q, -0.164 + i * 0.082, r ? 0.036 : -0.046, 0.012, {j: 0.05}); }
     { const q = mk('flat'); flat([[-0.17, -0.02], [0, 0.0], [0.17, -0.02], [0.05, 0.05], [-0.05, 0.05]], lip, q, 0, 0, 0); flat([[-0.13, -0.02], [0, 0.0], [0.13, -0.02], [0.06, -0.07], [-0.06, -0.07]], sh(lip, 1.12), q, 0, 0, 0.003); }
+    { const q = mk('talk'); flat([[-0.2, 0.07], [-0.08, 0.1], [0.08, 0.1], [0.2, 0.07], [0.13, -0.13], [-0.13, -0.13]], lip, q, 0, 0, 0); flat([[-0.16, 0.055], [-0.07, 0.075], [0.07, 0.075], [0.16, 0.055], [0.1, -0.1], [-0.1, -0.1]], dk, q, 0, 0, 0.008); flat([[-0.14, 0.055], [0.14, 0.055], [0.11, 0.015], [-0.11, 0.015]], 0xfaf6ee, q, 0, 0, 0.014); flat([[-0.07, -0.09], [0.07, -0.09], [0.05, -0.045], [-0.05, -0.045]], 0xc4524c, q, 0, 0, 0.014); }
+    { const q = mk('oh'); const oct = (r, y) => [0, 1, 2, 3, 4, 5, 6, 7].map(i => [Math.cos(i * 0.785 + 0.39) * r, Math.sin(i * 0.785 + 0.39) * r * y]); flat(oct(0.12, 1.15), lip, q, 0, -0.01, 0); flat(oct(0.08, 1.2), dk, q, 0, -0.01, 0.008); }
+    { const q = mk('grin'); flat([[-0.2, -0.02], [0.0, -0.01], [0.17, 0.04], [0.3, 0.16], [0.24, -0.02], [0.08, -0.12], [-0.08, -0.11]], dk, q, 0, 0, 0); flat([[-0.17, -0.025], [0.0, -0.02], [0.16, 0.03], [0.26, 0.11], [0.21, -0.015], [0.07, -0.095], [-0.07, -0.09]], 0xfaf6ee, q, 0, 0, 0.008); for (let i = 0; i < 4; i++) flat([[0, 0], [0.01, 0], [0.01, 0.1], [0, 0.1]], 0xb9a99c, q, -0.08 + i * 0.075, -0.095 + i * 0.016, 0.012); }
     J.mouth = m;
     // hair
     const hp = {rough: 0.55, j: jitter * 1.5};
@@ -142,22 +148,24 @@ export function makePoly(S, {jitter = 0.07} = {}) {
     const slv = o.dress ? skin : top, arms = {};
     for (const [k, s] of [['L', -1], ['R', 1]]) {
       const h = group(body);
-      f(new THREE.BoxGeometry(0.34, 0.2, 0.42, 1, 1, 1), skin, h, 0, 0, 0.1);
-      for (let i = 0; i < 4; i++) { const q = box(0.075, 0.1, 0.26, skin, h, -0.125 + i * 0.083, -0.03, 0.38 - Math.abs(i - 1.4) * 0.03); q.rotation.x = 0.35; }
-      const th = box(0.1, 0.1, 0.28, skin, h, -s * 0.2, 0.04, 0.2); th.rotation.y = -s * 0.6;
-      arms[k] = {s, up: limb(fem ? 0.2 : 0.3, fem ? 0.17 : 0.24, slv), lo: limb(fem ? 0.17 : 0.24, fem ? 0.12 : 0.18, slv), el: ico(fem ? 0.18 : 0.25, 0, slv, body, 0, 0, 0), sh: ico(fem ? 0.27 : 0.4, 0, o.dress ? skin : top, body, s * 1.12 * w, 2.0, -0.04), h};
+      const palm = cyl(0.2, 0.15, 0.4, 7, skin, h, 0, 0, 0.1); palm.rotation.x = Math.PI / 2; palm.scale.set(1, 1, 0.52);
+      if (o.suit) { const c = cyl(0.2, 0.21, 0.13, 7, 0xf4ead8, h, 0, 0, -0.13); c.rotation.x = Math.PI / 2; }
+      const digit = (x, y, z, r, l) => { const a = group(h, x, y, z), m1 = cyl(r * 0.92, r, l, 5, skin, a, 0, 0, l / 2), b = group(a, 0, 0, l * 0.96), m2 = cyl(r * 0.7, r * 0.9, l * 0.85, 5, skin, b, 0, 0, l * 0.42); m1.rotation.x = m2.rotation.x = Math.PI / 2; return [a, b]; };
+      const fing = [0, 1, 2, 3].map(i => digit(-0.138 + i * 0.092, 0, 0.27 - Math.abs(i - 1.5) * 0.035, 0.052, 0.18)), thumb = digit(-s * 0.15, -0.02, 0.06, 0.06, 0.17);
+      arms[k] = {s, up: limb(fem ? 0.2 : 0.3, fem ? 0.17 : 0.24, slv), lo: limb(fem ? 0.17 : 0.24, fem ? 0.12 : 0.18, slv), el: ico(fem ? 0.18 : 0.25, 0, slv, body, 0, 0, 0), sh: ico(fem ? 0.27 : 0.4, 0, o.dress ? skin : top, body, s * 1.12 * w, 2.0, -0.04), h, fing, thumb};
     }
     const legs = o.legs ? [-1, 1].map(s => ({s, a: limb(0.36, 0.28, o.legs, 6), b: limb(0.26, 0.2, o.legs, 6), ft: box(0.34, 0.22, 0.72, o.shoe ?? 0x2a1d1a, body, 0, 0, 0)})) : [];
-    const P = {g, body, head, arms, J, pose({lid = 0.35, gaze = [0, 0], brow = [0, 0], mouth = 'flat', head: hr = [0, 0, 0], L = [-1.1, 0.6, 1.1], R = [1.1, 0.6, 1.1], Lr = [0, 0, 0], Rr = [0, 0, 0], lean = 0} = {}) {
-      head.rotation.set(...hr); body.rotation.x = lean;
-      for (const e of J.eyes) { e.ir.position.x = gaze[0] * 0.075; e.ir.position.y = gaze[1] * 0.03; e.lid.position.y = lerp(0.075, -0.05, lid); e.b.position.y = (o.browY ?? 1.03) + brow[0] * 0.08; e.b.rotation.z = e.s * brow[1]; }
+    const P = {g, body, head, arms, J, pose({lid = 0.35, gaze = [0, 0], brow = [0, 0], mouth = 'flat', head: hr = [0, 0, 0], L = [-1.1, 0.6, 1.1], R = [1.1, 0.6, 1.1], Lr = [0, 0, 0], Rr = [0, 0, 0], Lc = 0.3, Rc = 0.3, lean = 0, tilt = 0, legs: lg = [[-0.1, 0.1], [0.02, 1.65], [-1.75, 1.75]]} = {}) {
+      head.rotation.set(...hr); body.rotation.x = lean; body.rotation.z = tilt;
+      for (const e of J.eyes) { e.ir.position.x = gaze[0] * 0.075; e.ir.position.y = gaze[1] * 0.03; { const l = Array.isArray(lid) ? lid[e.s < 0 ? 0 : 1] : lid; e.lid.position.y = lerp(0.075, -0.05, l); e.lid.scale.y = 1 + Math.max(0, l - 0.6) * 0.9; } e.b.position.y = (o.browY ?? 1.03) + brow[0] * 0.08; e.b.rotation.z = e.s * brow[1]; }
       for (const k in J.mouth) J.mouth[k].visible = k === mouth;
-      for (const [k, to, r] of [['L', L, Lr], ['R', R, Rr]]) {
+      for (const [k, to, r, cu] of [['L', L, Lr, Lc], ['R', R, Rr, Rc]]) {
         const A = arms[k], a = V(A.s * 1.16 * w, 1.98, -0.04), t = V(...to), d = t.clone().sub(a), Ln = 1.12, len = Math.min(d.length(), 2 * Ln - 0.01); t.copy(a).addScaledVector(d.normalize(), len);
         const h = Math.sqrt(Ln * Ln - (len * len) / 4), out = V(A.s * 0.6, -1, -0.35); out.addScaledVector(d, -out.dot(d)).normalize();
         const e = a.clone().add(t).multiplyScalar(0.5).addScaledVector(out, h); A.up(a, e); A.lo(e, t); A.el.position.copy(e); A.h.position.copy(t); A.h.rotation.set(...r);
+        A.fing.forEach(([a, b], i) => { a.rotation.set(cu * 1.45, (i - 1.5) * 0.1 * (1 - cu), 0); b.rotation.x = cu * 1.6; }); A.thumb[0].rotation.set(cu * 0.5, -A.s * lerp(0.85, 0.1, cu), 0); A.thumb[1].rotation.y = A.s * cu * 1.1;
       }
-      for (const l of legs) { const a = V(l.s * 0.42, -0.1, 0.1), k = V(l.s * 0.5, 0.02, 1.65), an = V(l.s * 0.5, -1.75, 1.75); l.a(a, k); l.b(k, an); l.ft.position.set(an.x, -1.85, 1.95); }
+for (const l of legs) { const [h, k_, n] = lg, a = V(l.s * 0.42, ...h), k = V(l.s * 0.5, ...k_), an = V(l.s * 0.5, ...n); l.a(a, k); l.b(k, an); l.ft.position.set(an.x, an.y - 0.1, an.z + 0.2); }
     }};
     P.pose();
     return P;
