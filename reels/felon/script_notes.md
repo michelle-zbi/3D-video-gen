@@ -1,11 +1,9 @@
-# felon: script notes (draft, script not approved)
+# felon: script notes (draft 2, script not approved)
 audience: general (NYC women in their twenties on Hinge)
 format: 2nd-person escalation chain
+style: lowpoly (low poly + dollhouse look)
 ## Where details come from
-- Dating a felon by accident; "PUI": owner, 2026-12-29. Meaning not confirmed.
-- PUI = pedaling under the influence: our guess. Searches found no established use.
-- Citi Bike out over 24 h = $1,200 lost bike fee: https://help.citibikenyc.com/hc/en-us/articles/360032367371-What-if-I-keep-a-bike-out-too-long
-- Over $1,000 is grand larceny 4th degree, class E felony: https://www.nysenate.gov/legislation/laws/PEN/155.30
-- NOT true, comic logic: a late bike is a fee, not automatically a felony charge.
-- Bed frame, hand soap, Twisted Tea, Kevin from Deloitte: model memory, unverified
-- Two thousand docks, six hundred weddings, the iguana: made up
+- Dating a felon by accident; PUI = pedestrian under the influence: owner, 2026-12-29
+- Draft 1 guessed "pedaling" and hung the plot on Citi Bikes; replaced after the owner's correction
+- Last call, the L train serving the East Village, halal carts, Twisted Tea, bed frame, hand soap, Deloitte: model memory, unverified
+- Walking off with the cart and its owner, stealing the L train, six hundred weddings, the iguana: made up

@@ -1,20 +1,22 @@
-# audience: general | group: NYC women in their twenties on Hinge | format: 2nd-person escalation chain | DRAFT 1, not approved
-# from the owner's idea: accidentally dating a felon, but he has a PUI (meaning unconfirmed; "pedaling" is our guess, only shot `pui` and the bike lines depend on it)
+# audience: general | group: NYC women in their twenties on Hinge | format: 2nd-person escalation chain | DRAFT 2, not approved
+# from the owner's idea: accidentally dating a felon, but he has a PUI (owner: pedestrian under the influence)
+# look: low poly + dollhouse
 # runner: the "Garmin" ankle monitor | fake logic: a man with an ankle monitor can't ghost you | ending flips line 1
 hook|You're three months into dating a guy, and his ankle starts beeping at dinner.
 garmin|He told you it was a fucking Garmin.
 nod|He says relax, it's just a PUI. You nod like that's a thing.
 chat|The group chat has theories. Priya says public urination. Jess says possession of an unlicensed iguana.
-pui|It's pedaling under the influence. Nine Twisted Teas, one Citi Bike, the Holland Tunnel.
-dock|And he never docked it. Twelve-hundred-dollar bike. Grand fucking larceny.
+pui|It's pedestrian under the influence. He got arrested for fucking walking.
+cart|Nine Twisted Teas, and he walked home with a halal cart. The guy was still in it.
 felon|So he's a felon. But he's six-one and owns a bed frame. You stay.
 logic|Wait. A man with an ankle monitor can't ghost you.
-solver|Easy fix. You steal every Citi Bike dock in Manhattan.
-night|Nobody can return one. In twenty-four hours, every single man in the East Village is a felon.
+solver|Easy fix. At last call, you steal the L train.
+walk|Now every drunk single man in the East Village has to walk home.
+beep|By sunrise, they've all got a PUI. The whole block is beeping.
 text|They text back in four seconds. They're home by nine. They own hand soap.
 kevin|Hinge adds a felon filter. Kevin from Deloitte says he did time. He did timesheets.
 wedding|By June, there are six hundred weddings. All within fifty feet of a couch.
 off|Then, on a Tuesday, your guy's monitor comes off.
 ghost|By Wednesday, he's fucking ghosted you.
-cops|There's a knock. It's the cops. You have two thousand docks in a studio apartment.
+cops|There's a knock. It's the cops. The L train is in your studio apartment.
 end|New guy. Dinner. Your ankle starts beeping. You tell him it's a fucking Garmin.
