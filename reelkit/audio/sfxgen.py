@@ -306,6 +306,42 @@ def toy_jingle(d=4.0, droop=True):
     return np.tanh(out * 2.2) * .5
 
 
+# ---------------------------------------------------------------- cartoon set
+def record_scratch(d=.42):
+    """Vinyl record scratch: a sawtooth + gritty noise whose playback speed whips forward, back, forward."""
+    t = t_(d); r = np.sin(2 * np.pi * t / d * 1.5) ** 2 * np.sign(np.sin(2 * np.pi * t / d * 1.5 + .3))
+    f = 90 + 1300 * np.abs(r); ph = 2 * np.pi * np.cumsum(f) / SR; saw = 2 * ((ph / (2 * np.pi)) % 1) - 1
+    gr = noise(d); gr = gr - lpf(gr, 900); g = (np.abs(r) ** .5)
+    return (saw * .35 + gr * .5) * g * env(len(t), .004, .06)
+def pigeon_coo(d=1.05):
+    """Cartoon pigeon 'coo-coo-roo': three soft gliding hoots (~300 Hz) with a throaty warble."""
+    parts = []
+    for k, (t0, ln, f0, f1) in enumerate([(0, .26, 300, 360), (.3, .22, 290, 340), (.56, .46, 320, 250)]):
+        t = t_(ln); f = f0 + (f1 - f0) * t / ln + 18 * np.sin(2 * np.pi * 28 * t); ph = 2 * np.pi * np.cumsum(f) / SR
+        x = np.sin(ph) + .35 * np.sin(2 * ph) + .12 * np.sin(3 * ph); x = lpf(x, 1400) * np.sin(np.pi * t / ln) ** 1.5
+        parts.append((t0, x, .5))
+    return seq(parts, d)
+def kungfu_gong(d=2.4, f0=98):
+    """Kung-fu movie gong stab: inharmonic metal partials with a bright strike and a long shimmer."""
+    t = t_(d); x = np.zeros(len(t))
+    for r, a, dec in [(1, 1, 1.1), (1.48, .7, 1.6), (2.09, .55, 2.0), (2.63, .4, 2.6), (3.31, .3, 3.2), (4.2, .2, 4.0)]:
+        x += a * np.sin(2 * np.pi * f0 * r * t * (1 + .004 * np.exp(-t * 3))) * np.exp(-t * dec)
+    return (x * .35 + lpf(noise(d), 4000) * np.exp(-t * 40) * .6) * env(len(t), .002, .3)
+def drum_roll(d=1.3):
+    """Snare roll that speeds up and swells, for the build into a freeze-frame."""
+    parts, tt = [], 0.
+    while tt < d - .05:
+        k = tt / d; hit = noise(.09); hit = (hit - lpf(hit, 1800)) * np.exp(-t_(.09) * 45) + np.sin(2 * np.pi * 190 * t_(.09)) * np.exp(-t_(.09) * 60) * .5
+        parts.append((tt, hit, .25 + .75 * k)); tt += .085 - .045 * k
+    return seq(parts, d)
+def hero_horn(d=1.5):
+    """Heroic brass stab 'da-DAAA' (G4 then a C major chord), bright saws through a closing low-pass."""
+    def brass(fs, ln, cf):
+        t = t_(ln); x = sum(2 * ((f * t * (1 + .002 * np.sin(2 * np.pi * 5.5 * t))) % 1) - 1 for f in fs) / len(fs)
+        return lpf(x, cf) * env(len(t), .03, .25)
+    return seq([(0, brass([392, 196], .22, 2600), .6), (.24, brass([523.3, 659.3, 784, 261.6], d - .26, 3200), .8)], d)
+
+
 # name -> (category, tags, description, fn)
 LIBRARY = {
     # bells
@@ -423,6 +459,15 @@ LIBRARY.update({   # retro / game (pyfxr); several seeds per kind so reels can v
     **{f'retro_explosion_{i + 1:02d}': ('impacts', ['retro', 'game', 'explosion', 'boom'], 'sfxr 8-bit explosion', (lambda s: lambda: retro('explosion', s))(i)) for i in range(2)},
     **{f'retro_hurt_{i + 1:02d}': ('ui_pops', ['retro', 'game', 'hurt', 'hit', 'damage', 'oof'], 'sfxr hurt / hit', (lambda s: lambda: retro('hurt', s))(i)) for i in range(2)},
     **{f'retro_blip_{i + 1:02d}': ('ui_pops', ['retro', 'game', 'blip', 'select', 'menu', 'ui'], 'sfxr menu blip', (lambda s: lambda: retro('select', s))(i)) for i in range(3)},
+})
+
+
+LIBRARY.update({   # cartoon set
+    'record_scratch': ('ui_pops', ['record', 'scratch', 'vinyl', 'stop', 'freeze', 'cartoon'], 'vinyl record scratch (freeze-frame / twist)', record_scratch),
+    'pigeon_coo': ('voices_nonverbal', ['pigeon', 'coo', 'bird', 'cartoon'], 'cartoon pigeon coo-coo-roo', pigeon_coo),
+    'kungfu_gong': ('bells', ['gong', 'kung', 'fu', 'martial', 'stab', 'hit'], 'kung-fu gong stab', kungfu_gong),
+    'drum_roll': ('impacts', ['drum', 'roll', 'snare', 'build', 'suspense'], 'accelerating snare roll', drum_roll),
+    'hero_horn': ('ui_pops', ['horn', 'brass', 'hero', 'fanfare', 'win', 'triumph'], 'heroic brass stab da-DAAA', hero_horn),
 })
 
 
