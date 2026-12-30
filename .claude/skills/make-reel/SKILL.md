@@ -18,7 +18,8 @@ Good reels to copy from: `reels/foodcoma/` (current layout: `voice.py` + `sounds
 
 ### 1. Brief (ask once, then go)
 Premise or topic, audience profile (`docs/AUDIENCES.md`: `kids` or `general`; ask if it wasn't given), format, target length, and any reference video. With a reference URL, download it
-(`reelkit/insights/add_ref.sh <url>`, needs `yt-dlp`), tile frames and transcribe it; match its framing and pace.
+(`reelkit/insights/add_ref.sh <url>`, needs `yt-dlp`), tile frames and transcribe it; match its framing, and its pacing with
+the `study-video` skill (`pacing.py brief`, then `pacing.py check` on the draft).
 
 ### 2. Script
 - `reelkit/new_reel.sh <name> day|night` scaffolds `reels/<name>/`.

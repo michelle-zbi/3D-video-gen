@@ -49,6 +49,10 @@ The procedure from "make the next reel" to a finished `lines.txt` is in [reelkit
    - first word at 0.0 s in all 56
    - hook sentence over at 2.7 s in both groups
 
+   Re-tested 2026-12-30 for *where* things fall (`pacing.py evidence`, 33 vs 23): first turn, pauses, sentence lengths, cuts on a
+   new sentence and the ending show no clear difference. Closest: outliers go a shorter time without a turn (median 32 vs 38 s,
+   d = −0.30, p = 0.06, one of 21 numbers tested, so it may be chance).
+
    So hit the format's numbers (table below) and spend the effort on the idea. Don't expect to get an outlier by cutting faster.
 4. **Pay off with a twist or a callback, never a moral or an ad.**
    - Outliers end on a twist or callback 58% of the time (19/33) vs 35% for controls (p = 0.11, a hint).

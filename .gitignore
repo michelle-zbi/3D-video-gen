@@ -78,3 +78,6 @@ library/resume_stats.md
 
 # Blender as a Python module (reelkit/real/README.md)
 .venv-blender/
+
+# private: accounts watched by reelkit/insights/outliers.py
+library/watch_accounts.txt
