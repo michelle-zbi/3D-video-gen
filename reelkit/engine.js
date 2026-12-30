@@ -179,6 +179,7 @@ export async function createReel(opts = {}) {
   else WORDS = [];
   const wordEl = $('word');
   wordEl.style.cssText = CS.css + (CO.css ? ';' + CO.css : '');
+  const capTop0 = wordEl.style.top;
   const hiCol = CO.color || CS.hi;
   {
     const st = document.createElement('style');
@@ -510,6 +511,8 @@ export async function createReel(opts = {}) {
     const skinM = M(c.skin),
       shirtM = (c.shirtM = M(o.shirt)),
       pantsM = (c.pantsM = M(o.pants));
+    skinM.userData.real = 'toy_skin'; // userData.real is read only by the Blender renderer (reelkit/real/)
+    shirtM.userData.real = pantsM.userData.real = 'fabric';
     c.root = new THREE.Group();
     g.add(c.root);
     c.torso = rbox(2, 2, 1, shirtM, c.root, 0, 3, 0, 0.1);
@@ -517,6 +520,7 @@ export async function createReel(opts = {}) {
     c.headPivot.position.set(0, 4, 0);
     c.root.add(c.headPivot);
     c.faceM = new THREE.MeshStandardMaterial({map: faceTex('smile', hex(c.skin)), roughness: 0.8});
+    c.faceM.userData.real = 'toy_skin';
     c.head = mesh(new RoundedBoxGeometry(1.35, 1.3, 1.3, 4, 0.32), [skinM, skinM, skinM, skinM, c.faceM, skinM], c.headPivot, 0, 0.8, 0);
     c.head.scale.setScalar(1.22);
     c.headGroup = new THREE.Group();
@@ -524,6 +528,7 @@ export async function createReel(opts = {}) {
     c.headGroup.scale.setScalar(1.22);
     c.headPivot.add(c.headGroup);
     const hc = M(o.hairColor ?? 0x2a1a10);
+    hc.userData.real = 'toy_hair';
     if (o.hair === 'messy') {
       rbox(1.5, 0.45, 1.46, hc, c.headGroup, 0, 0.62, -0.02, 0.15);
       for (const [x, z, r] of [
@@ -1343,6 +1348,7 @@ export async function createReel(opts = {}) {
     camLook,
     transient,
     beforeRender,
+    captionTop: px => (S.capTop = px),
     subject: SUBJ.subject,
     outline: SUBJ.outline,
     handmade: HM.handmade,
@@ -1399,6 +1405,7 @@ export async function createReel(opts = {}) {
         S.TT = T;
         SUBJ.frame();
         FX.sub(null);
+        S.capTop = null;
         PHONE.scale.setScalar(1);
         S.shake = 0;
         camera.up.set(0, 1, 0);
@@ -1429,6 +1436,7 @@ export async function createReel(opts = {}) {
         if (after) after(lt, T, ln, idx);
         if (window.__camOverride) window.__camOverride(T); // reelkit/player.html free camera (never set in renders)
         scene.updateMatrixWorld(true);
+        wordEl.style.top = S.capTop == null ? capTop0 : S.capTop + 'px';
         let cw = null;
         for (const w of WORDS) if (T >= w.s - LEAD && T < w.e + TAIL) cw = w;
         if (cw) {

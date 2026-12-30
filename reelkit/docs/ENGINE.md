@@ -62,6 +62,7 @@ Shots with internal sub-cuts call `E.FX.sub(lt - t0)` so the sub-cut also settle
 - Overlay: `OV` (overlay.js: nameTag, statPop, sfxWord, glitch, type, news…), `ox()` (2D ctx), `txt sc panel clockOV stamp stampPass bigCard phoneUI peephole sweat endCard sirenTint notes zzz whiteIn`, `S.PHT/S.AMPM` (phone and clock texts)
 - Timing: `timing, SH[shot], shotAt(T), idxOf(name), WORDS, LEAD`
 - DOM: `title, gl, flashEl, black, wordEl`; `transient(...objs)` (hidden at the start of every frame)
+- Caption height: `captionTop(px)` inside a shot moves the caption for that frame (0 to 1920), when it would cover text or a face.
 - Subject: `subject(obj, 'label', {share, occl, off, contrast, caption})` inside a shot says what the line is about
   (a character, an Object3D or an array); `outline(obj, {px: 5, color: 0x000000})` once at build time puts a toon
   outline on a hero prop or character (not on skinned or instanced meshes). See "Subject check" under Scripts.

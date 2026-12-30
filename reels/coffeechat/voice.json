@@ -1,0 +1,1222 @@
+{
+"text": "You bombed the coffee chat. Then you picked up her latte and drank it. In front of her. It said \"Claire.\" You're not fucking Claire. It was for the AI safety club. She asked how you'd stop a superintelligence. You said, \"Unplug it.\" It's fine. It's a big campus. You'll never see her again. She's your TA. She's in your gym. She's dating your fucking roommate. So you look her up on LinkedIn. Her job is \"fieldbuilding.\" There's no field in any of the photos. Wait. LinkedIn tells her you looked. Eleven times. Easy fix. You drive to the data center and unplug LinkedIn. It goes dark. For the first time in years, nobody on Earth is humbled to announce anything. Wait. Fuck. Something else was on that outlet. A superintelligence. It was four minutes from waking up. You saved the entire human race. By unplugging it. There's a ceremony. Forty thousand people. A guy is selling shirts of the plug. The club president walks out with your medal. It's Claire. \"We went with another candidate.\" Then she picks up your latte and drinks it.",
+"segments": [
+{
+"start": 0.018,
+"end": 2.413,
+"text": " You bombed the coffee chat. Then you picked up her latte and drank it.",
+"words": [
+{
+"word": " You",
+"start": 0.0,
+"end": 0.07,
+"probability": 1.0
+},
+{
+"word": " bombed",
+"start": 0.07,
+"end": 0.35,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 0.35,
+"end": 0.41,
+"probability": 1.0
+},
+{
+"word": " coffee",
+"start": 0.41,
+"end": 0.7,
+"probability": 1.0
+},
+{
+"word": " chat.",
+"start": 0.7,
+"end": 1.17,
+"probability": 1.0
+},
+{
+"word": " Then",
+"start": 1.17,
+"end": 1.29,
+"probability": 1.0
+},
+{
+"word": " you",
+"start": 1.29,
+"end": 1.37,
+"probability": 1.0
+},
+{
+"word": " picked",
+"start": 1.37,
+"end": 1.54,
+"probability": 1.0
+},
+{
+"word": " up",
+"start": 1.54,
+"end": 1.62,
+"probability": 1.0
+},
+{
+"word": " her",
+"start": 1.62,
+"end": 1.68,
+"probability": 1.0
+},
+{
+"word": " latte",
+"start": 1.68,
+"end": 2.0,
+"probability": 1.0
+},
+{
+"word": " and",
+"start": 2.0,
+"end": 2.1,
+"probability": 1.0
+},
+{
+"word": " drank",
+"start": 2.1,
+"end": 2.3,
+"probability": 1.0
+},
+{
+"word": " it.",
+"start": 2.3,
+"end": 2.37,
+"probability": 1.0
+}
+]
+},
+{
+"start": 2.556,
+"end": 4.338,
+"text": " In front of her. It said \"Claire.\" You're not fucking Claire.",
+"words": [
+{
+"word": " In",
+"start": 2.54,
+"end": 2.6,
+"probability": 1.0
+},
+{
+"word": " front",
+"start": 2.6,
+"end": 2.78,
+"probability": 1.0
+},
+{
+"word": " of",
+"start": 2.78,
+"end": 2.84,
+"probability": 1.0
+},
+{
+"word": " her.",
+"start": 2.84,
+"end": 3.02,
+"probability": 1.0
+},
+{
+"word": " It",
+"start": 3.02,
+"end": 3.09,
+"probability": 1.0
+},
+{
+"word": " said",
+"start": 3.09,
+"end": 3.23,
+"probability": 1.0
+},
+{
+"word": " Claire.",
+"start": 3.23,
+"end": 3.52,
+"probability": 1.0
+},
+{
+"word": " You're",
+"start": 3.52,
+"end": 3.64,
+"probability": 1.0
+},
+{
+"word": " not",
+"start": 3.64,
+"end": 3.78,
+"probability": 1.0
+},
+{
+"word": " fucking",
+"start": 3.78,
+"end": 4.02,
+"probability": 1.0
+},
+{
+"word": " Claire.",
+"start": 4.02,
+"end": 4.23,
+"probability": 1.0
+}
+]
+},
+{
+"start": 4.481,
+"end": 8.342,
+"text": " It was for the AI safety club. She asked how you'd stop a superintelligence. You said, \"Unplug it.\"",
+"words": [
+{
+"word": " It",
+"start": 4.44,
+"end": 4.5,
+"probability": 1.0
+},
+{
+"word": " was",
+"start": 4.5,
+"end": 4.59,
+"probability": 1.0
+},
+{
+"word": " for",
+"start": 4.59,
+"end": 4.68,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 4.68,
+"end": 4.8,
+"probability": 1.0
+},
+{
+"word": " AI",
+"start": 4.8,
+"end": 5.27,
+"probability": 1.0
+},
+{
+"word": " safety",
+"start": 5.27,
+"end": 5.56,
+"probability": 1.0
+},
+{
+"word": " club.",
+"start": 5.56,
+"end": 6.01,
+"probability": 1.0
+},
+{
+"word": " She",
+"start": 6.01,
+"end": 6.13,
+"probability": 1.0
+},
+{
+"word": " asked",
+"start": 6.13,
+"end": 6.33,
+"probability": 1.0
+},
+{
+"word": " how",
+"start": 6.33,
+"end": 6.41,
+"probability": 1.0
+},
+{
+"word": " you'd",
+"start": 6.41,
+"end": 6.54,
+"probability": 1.0
+},
+{
+"word": " stop",
+"start": 6.54,
+"end": 6.73,
+"probability": 1.0
+},
+{
+"word": " a",
+"start": 6.73,
+"end": 6.76,
+"probability": 1.0
+},
+{
+"word": " superintelligence.",
+"start": 6.76,
+"end": 7.38,
+"probability": 1.0
+},
+{
+"word": " You",
+"start": 7.55,
+"end": 7.64,
+"probability": 1.0
+},
+{
+"word": " said,",
+"start": 7.64,
+"end": 7.87,
+"probability": 1.0
+},
+{
+"word": " Unplug",
+"start": 7.87,
+"end": 8.26,
+"probability": 1.0
+},
+{
+"word": " it.",
+"start": 8.26,
+"end": 8.32,
+"probability": 1.0
+}
+]
+},
+{
+"start": 8.538,
+"end": 10.562,
+"text": " It's fine. It's a big campus. You'll never see her again.",
+"words": [
+{
+"word": " It's",
+"start": 8.5,
+"end": 8.59,
+"probability": 1.0
+},
+{
+"word": " fine.",
+"start": 8.59,
+"end": 8.92,
+"probability": 1.0
+},
+{
+"word": " It's",
+"start": 8.92,
+"end": 9.03,
+"probability": 1.0
+},
+{
+"word": " a",
+"start": 9.03,
+"end": 9.06,
+"probability": 1.0
+},
+{
+"word": " big",
+"start": 9.06,
+"end": 9.18,
+"probability": 1.0
+},
+{
+"word": " campus.",
+"start": 9.18,
+"end": 9.57,
+"probability": 1.0
+},
+{
+"word": " You'll",
+"start": 9.75,
+"end": 9.86,
+"probability": 1.0
+},
+{
+"word": " never",
+"start": 9.86,
+"end": 10.01,
+"probability": 1.0
+},
+{
+"word": " see",
+"start": 10.01,
+"end": 10.14,
+"probability": 1.0
+},
+{
+"word": " her",
+"start": 10.14,
+"end": 10.26,
+"probability": 1.0
+},
+{
+"word": " again.",
+"start": 10.26,
+"end": 10.52,
+"probability": 1.0
+}
+]
+},
+{
+"start": 10.651,
+"end": 13.045,
+"text": " She's your TA. She's in your gym. She's dating your fucking roommate.",
+"words": [
+{
+"word": " She's",
+"start": 10.64,
+"end": 10.75,
+"probability": 1.0
+},
+{
+"word": " your",
+"start": 10.75,
+"end": 10.84,
+"probability": 1.0
+},
+{
+"word": " TA.",
+"start": 10.84,
+"end": 10.97,
+"probability": 1.0
+},
+{
+"word": " She's",
+"start": 11.4,
+"end": 11.52,
+"probability": 1.0
+},
+{
+"word": " in",
+"start": 11.52,
+"end": 11.58,
+"probability": 1.0
+},
+{
+"word": " your",
+"start": 11.58,
+"end": 11.67,
+"probability": 1.0
+},
+{
+"word": " gym.",
+"start": 11.67,
+"end": 12.06,
+"probability": 1.0
+},
+{
+"word": " She's",
+"start": 12.06,
+"end": 12.2,
+"probability": 1.0
+},
+{
+"word": " dating",
+"start": 12.2,
+"end": 12.38,
+"probability": 1.0
+},
+{
+"word": " your",
+"start": 12.38,
+"end": 12.47,
+"probability": 1.0
+},
+{
+"word": " fucking",
+"start": 12.47,
+"end": 12.75,
+"probability": 1.0
+},
+{
+"word": " roommate.",
+"start": 12.75,
+"end": 12.97,
+"probability": 1.0
+}
+]
+},
+{
+"start": 13.187,
+"end": 17.039,
+"text": " So you look her up on LinkedIn. Her job is \"fieldbuilding.\" There's no field in any of the photos.",
+"words": [
+{
+"word": " So",
+"start": 13.18,
+"end": 13.27,
+"probability": 1.0
+},
+{
+"word": " you",
+"start": 13.27,
+"end": 13.38,
+"probability": 1.0
+},
+{
+"word": " look",
+"start": 13.38,
+"end": 13.51,
+"probability": 1.0
+},
+{
+"word": " her",
+"start": 13.51,
+"end": 13.62,
+"probability": 1.0
+},
+{
+"word": " up",
+"start": 13.62,
+"end": 13.7,
+"probability": 1.0
+},
+{
+"word": " on",
+"start": 13.7,
+"end": 13.79,
+"probability": 1.0
+},
+{
+"word": " LinkedIn.",
+"start": 13.79,
+"end": 14.24,
+"probability": 1.0
+},
+{
+"word": " Her",
+"start": 14.48,
+"end": 14.57,
+"probability": 1.0
+},
+{
+"word": " job",
+"start": 14.57,
+"end": 14.9,
+"probability": 1.0
+},
+{
+"word": " is",
+"start": 14.9,
+"end": 15.03,
+"probability": 1.0
+},
+{
+"word": " fieldbuilding.",
+"start": 15.03,
+"end": 15.54,
+"probability": 1.0
+},
+{
+"word": " There's",
+"start": 15.54,
+"end": 15.86,
+"probability": 1.0
+},
+{
+"word": " no",
+"start": 15.86,
+"end": 15.96,
+"probability": 1.0
+},
+{
+"word": " field",
+"start": 15.96,
+"end": 16.27,
+"probability": 1.0
+},
+{
+"word": " in",
+"start": 16.27,
+"end": 16.35,
+"probability": 1.0
+},
+{
+"word": " any",
+"start": 16.35,
+"end": 16.46,
+"probability": 1.0
+},
+{
+"word": " of",
+"start": 16.46,
+"end": 16.52,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 16.52,
+"end": 16.58,
+"probability": 1.0
+},
+{
+"word": " photos.",
+"start": 16.58,
+"end": 17.01,
+"probability": 1.0
+}
+]
+},
+{
+"start": 17.146,
+"end": 19.371,
+"text": " Wait. LinkedIn tells her you looked. Eleven times.",
+"words": [
+{
+"word": " Wait.",
+"start": 17.14,
+"end": 17.35,
+"probability": 1.0
+},
+{
+"word": " LinkedIn",
+"start": 17.35,
+"end": 17.68,
+"probability": 1.0
+},
+{
+"word": " tells",
+"start": 17.68,
+"end": 17.95,
+"probability": 1.0
+},
+{
+"word": " her",
+"start": 17.95,
+"end": 18.01,
+"probability": 1.0
+},
+{
+"word": " you",
+"start": 18.01,
+"end": 18.13,
+"probability": 1.0
+},
+{
+"word": " looked.",
+"start": 18.13,
+"end": 18.56,
+"probability": 1.0
+},
+{
+"word": " Eleven",
+"start": 18.56,
+"end": 18.91,
+"probability": 1.0
+},
+{
+"word": " times.",
+"start": 18.91,
+"end": 19.34,
+"probability": 1.0
+}
+]
+},
+{
+"start": 19.567,
+"end": 22.797,
+"text": " Easy fix. You drive to the data center and unplug LinkedIn.",
+"words": [
+{
+"word": " Easy",
+"start": 19.57,
+"end": 19.84,
+"probability": 1.0
+},
+{
+"word": " fix.",
+"start": 19.84,
+"end": 20.11,
+"probability": 1.0
+},
+{
+"word": " You",
+"start": 20.11,
+"end": 20.34,
+"probability": 1.0
+},
+{
+"word": " drive",
+"start": 20.34,
+"end": 20.66,
+"probability": 1.0
+},
+{
+"word": " to",
+"start": 20.66,
+"end": 20.84,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 20.84,
+"end": 21.07,
+"probability": 1.0
+},
+{
+"word": " data",
+"start": 21.07,
+"end": 21.34,
+"probability": 1.0
+},
+{
+"word": " center",
+"start": 21.34,
+"end": 21.71,
+"probability": 1.0
+},
+{
+"word": " and",
+"start": 21.71,
+"end": 21.93,
+"probability": 1.0
+},
+{
+"word": " unplug",
+"start": 21.93,
+"end": 22.3,
+"probability": 1.0
+},
+{
+"word": " LinkedIn.",
+"start": 22.3,
+"end": 22.8,
+"probability": 1.0
+}
+]
+},
+{
+"start": 22.94,
+"end": 26.222,
+"text": " It goes dark. For the first time in years, nobody on Earth is humbled to announce anything.",
+"words": [
+{
+"word": " It",
+"start": 22.91,
+"end": 22.97,
+"probability": 1.0
+},
+{
+"word": " goes",
+"start": 22.97,
+"end": 23.15,
+"probability": 1.0
+},
+{
+"word": " dark.",
+"start": 23.15,
+"end": 23.76,
+"probability": 1.0
+},
+{
+"word": " For",
+"start": 23.76,
+"end": 23.84,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 23.84,
+"end": 23.9,
+"probability": 1.0
+},
+{
+"word": " first",
+"start": 23.9,
+"end": 24.07,
+"probability": 1.0
+},
+{
+"word": " time",
+"start": 24.07,
+"end": 24.2,
+"probability": 1.0
+},
+{
+"word": " in",
+"start": 24.2,
+"end": 24.27,
+"probability": 1.0
+},
+{
+"word": " years,",
+"start": 24.27,
+"end": 24.58,
+"probability": 1.0
+},
+{
+"word": " nobody",
+"start": 24.58,
+"end": 24.93,
+"probability": 1.0
+},
+{
+"word": " on",
+"start": 24.93,
+"end": 25.04,
+"probability": 1.0
+},
+{
+"word": " Earth",
+"start": 25.04,
+"end": 25.25,
+"probability": 1.0
+},
+{
+"word": " is",
+"start": 25.25,
+"end": 25.34,
+"probability": 1.0
+},
+{
+"word": " humbled",
+"start": 25.34,
+"end": 25.55,
+"probability": 1.0
+},
+{
+"word": " to",
+"start": 25.55,
+"end": 25.61,
+"probability": 1.0
+},
+{
+"word": " announce",
+"start": 25.61,
+"end": 25.89,
+"probability": 1.0
+},
+{
+"word": " anything.",
+"start": 25.89,
+"end": 26.19,
+"probability": 1.0
+}
+]
+},
+{
+"start": 26.4,
+"end": 28.363,
+"text": " Wait. Fuck. Something else was on that outlet.",
+"words": [
+{
+"word": " Wait.",
+"start": 26.38,
+"end": 26.61,
+"probability": 1.0
+},
+{
+"word": " Fuck.",
+"start": 26.61,
+"end": 27.15,
+"probability": 1.0
+},
+{
+"word": " Something",
+"start": 27.15,
+"end": 27.48,
+"probability": 1.0
+},
+{
+"word": " else",
+"start": 27.48,
+"end": 27.66,
+"probability": 1.0
+},
+{
+"word": " was",
+"start": 27.66,
+"end": 27.78,
+"probability": 1.0
+},
+{
+"word": " on",
+"start": 27.78,
+"end": 27.86,
+"probability": 1.0
+},
+{
+"word": " that",
+"start": 27.86,
+"end": 28.0,
+"probability": 1.0
+},
+{
+"word": " outlet.",
+"start": 28.0,
+"end": 28.33,
+"probability": 1.0
+}
+]
+},
+{
+"start": 28.505,
+"end": 30.87,
+"text": " A superintelligence. It was four minutes from waking up.",
+"words": [
+{
+"word": " A",
+"start": 28.48,
+"end": 28.52,
+"probability": 1.0
+},
+{
+"word": " superintelligence.",
+"start": 28.52,
+"end": 29.42,
+"probability": 1.0
+},
+{
+"word": " It",
+"start": 29.61,
+"end": 29.7,
+"probability": 1.0
+},
+{
+"word": " was",
+"start": 29.7,
+"end": 29.86,
+"probability": 1.0
+},
+{
+"word": " four",
+"start": 29.86,
+"end": 30.04,
+"probability": 1.0
+},
+{
+"word": " minutes",
+"start": 30.04,
+"end": 30.29,
+"probability": 1.0
+},
+{
+"word": " from",
+"start": 30.29,
+"end": 30.45,
+"probability": 1.0
+},
+{
+"word": " waking",
+"start": 30.45,
+"end": 30.71,
+"probability": 1.0
+},
+{
+"word": " up.",
+"start": 30.71,
+"end": 30.86,
+"probability": 1.0
+}
+]
+},
+{
+"start": 31.031,
+"end": 33.477,
+"text": " You saved the entire human race. By unplugging it.",
+"words": [
+{
+"word": " You",
+"start": 31.03,
+"end": 31.23,
+"probability": 1.0
+},
+{
+"word": " saved",
+"start": 31.23,
+"end": 31.52,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 31.52,
+"end": 31.72,
+"probability": 1.0
+},
+{
+"word": " entire",
+"start": 31.72,
+"end": 32.05,
+"probability": 1.0
+},
+{
+"word": " human",
+"start": 32.05,
+"end": 32.34,
+"probability": 1.0
+},
+{
+"word": " race.",
+"start": 32.34,
+"end": 32.62,
+"probability": 1.0
+},
+{
+"word": " By",
+"start": 32.62,
+"end": 32.78,
+"probability": 1.0
+},
+{
+"word": " unplugging",
+"start": 32.78,
+"end": 33.27,
+"probability": 1.0
+},
+{
+"word": " it.",
+"start": 33.27,
+"end": 33.48,
+"probability": 1.0
+}
+]
+},
+{
+"start": 33.656,
+"end": 36.418,
+"text": " There's a ceremony. Forty thousand people. A guy is selling shirts of the plug.",
+"words": [
+{
+"word": " There's",
+"start": 33.64,
+"end": 33.8,
+"probability": 1.0
+},
+{
+"word": " a",
+"start": 33.8,
+"end": 33.83,
+"probability": 1.0
+},
+{
+"word": " ceremony.",
+"start": 33.83,
+"end": 34.31,
+"probability": 1.0
+},
+{
+"word": " Forty",
+"start": 34.31,
+"end": 34.54,
+"probability": 1.0
+},
+{
+"word": " thousand",
+"start": 34.54,
+"end": 34.75,
+"probability": 1.0
+},
+{
+"word": " people.",
+"start": 34.75,
+"end": 35.22,
+"probability": 1.0
+},
+{
+"word": " A",
+"start": 35.22,
+"end": 35.29,
+"probability": 1.0
+},
+{
+"word": " guy",
+"start": 35.29,
+"end": 35.52,
+"probability": 1.0
+},
+{
+"word": " is",
+"start": 35.52,
+"end": 35.6,
+"probability": 1.0
+},
+{
+"word": " selling",
+"start": 35.6,
+"end": 35.79,
+"probability": 1.0
+},
+{
+"word": " shirts",
+"start": 35.79,
+"end": 35.99,
+"probability": 1.0
+},
+{
+"word": " of",
+"start": 35.99,
+"end": 36.05,
+"probability": 1.0
+},
+{
+"word": " the",
+"start": 36.05,
+"end": 36.11,
+"probability": 1.0
+},
+{
+"word": " plug.",
+"start": 36.11,
+"end": 36.4,
+"probability": 1.0
+}
+]
+},
+{
+"start": 36.508,
+"end": 38.853,
+"text": " The club president walks out with your medal. It's Claire.",
+"words": [
+{
+"word": " The",
+"start": 36.48,
+"end": 36.54,
+"probability": 1.0
+},
+{
+"word": " club",
+"start": 36.54,
+"end": 36.8,
+"probability": 1.0
+},
+{
+"word": " president",
+"start": 36.8,
+"end": 37.24,
+"probability": 1.0
+},
+{
+"word": " walks",
+"start": 37.24,
+"end": 37.48,
+"probability": 1.0
+},
+{
+"word": " out",
+"start": 37.48,
+"end": 37.6,
+"probability": 1.0
+},
+{
+"word": " with",
+"start": 37.6,
+"end": 37.7,
+"probability": 1.0
+},
+{
+"word": " your",
+"start": 37.7,
+"end": 37.79,
+"probability": 1.0
+},
+{
+"word": " medal.",
+"start": 37.79,
+"end": 38.09,
+"probability": 1.0
+},
+{
+"word": " It's",
+"start": 38.3,
+"end": 38.43,
+"probability": 1.0
+},
+{
+"word": " Claire.",
+"start": 38.43,
+"end": 38.81,
+"probability": 1.0
+}
+]
+},
+{
+"start": 39.049,
+"end": 42.101,
+"text": " \"We went with another candidate.\" Then she picks up your latte and drinks it.",
+"words": [
+{
+"word": " We",
+"start": 39.03,
+"end": 39.1,
+"probability": 1.0
+},
+{
+"word": " went",
+"start": 39.1,
+"end": 39.32,
+"probability": 1.0
+},
+{
+"word": " with",
+"start": 39.32,
+"end": 39.44,
+"probability": 1.0
+},
+{
+"word": " another",
+"start": 39.44,
+"end": 39.7,
+"probability": 1.0
+},
+{
+"word": " candidate.",
+"start": 39.7,
+"end": 40.29,
+"probability": 1.0
+},
+{
+"word": " Then",
+"start": 40.57,
+"end": 40.66,
+"probability": 1.0
+},
+{
+"word": " she",
+"start": 40.66,
+"end": 40.78,
+"probability": 1.0
+},
+{
+"word": " picks",
+"start": 40.78,
+"end": 40.99,
+"probability": 1.0
+},
+{
+"word": " up",
+"start": 40.99,
+"end": 41.07,
+"probability": 1.0
+},
+{
+"word": " your",
+"start": 41.07,
+"end": 41.16,
+"probability": 1.0
+},
+{
+"word": " latte",
+"start": 41.16,
+"end": 41.6,
+"probability": 1.0
+},
+{
+"word": " and",
+"start": 41.6,
+"end": 41.7,
+"probability": 1.0
+},
+{
+"word": " drinks",
+"start": 41.7,
+"end": 41.99,
+"probability": 1.0
+},
+{
+"word": " it.",
+"start": 41.99,
+"end": 42.07,
+"probability": 1.0
+}
+]
+}
+],
+"language": "en",
+"aligner": "pocketsphinx"
+}

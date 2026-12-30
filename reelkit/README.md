@@ -15,6 +15,7 @@ Everything that makes a reel. Start with `docs/ENGINE.md` (how to build one) and
 | `props/` | prop modules (`misc_props`, `feast_props`, `home_props`, `real_props`, per-story packs; shared `_kit.js`) |
 | `chars/` | faces (`anime_face`, `chad_face`, `chars_face`), hair/outfits (`chars_detail`), `legwear`, `mocap` |
 | `look/` | `camera_moves`, `grade`, `particles`, `daycounter`, `subject` (+ `subject_rules.mjs`), `handmade`; fx/camera/overlay demo pages |
+| `real/` | realistic renderer: the same scene path-traced in Blender (`real.sh`), realistic people |
 | `audio/` | `sfx.py` (library → shared generated cache → ElevenLabs), `sfxgen.py` (procedural + pyfxr), `voicebuild.py` |
 | `tools/` | asset pipeline: `fetch_*` (assets, Polyfork, real props, SFX, splats), Blender cleanup/normalize, catalog, `sfx_build.py`, `sheet.py`, `det_test.mjs` |
 | `insights/` | reference analysis (`add_ref.sh`, `analyze_ref.py`, beat map `pacing.py`, `tweet.py`, TikTok/YouTube hits `outliers.py`), script grading, features/stats, Instagram stats + posting, YouTube Shorts posting (`yt_post.py`, docs/youtube-setup.md) |

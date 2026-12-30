@@ -1,0 +1,18 @@
+# audience: general | group: students and new grads who do coffee chats, AI club people | format: 2nd-person escalation chain
+# from the owner's screenshot (a fumbled coffee chat with an AI safety club president); angle only, wording and events are ours
+# runner: "unplug it" + the latte | fake logic: if she can see you looked, unplug LinkedIn | ending flips line 1 (she takes your latte)
+hook|You bombed the coffee chat. Then you picked up her latte and drank it.
+claire|In front of her. It said "Claire." You're not fucking Claire.
+question|It was for the AI safety club. She asked how you'd stop a superintelligence. You said, "Unplug it."
+fine|It's fine. It's a big campus. You'll never see her again.
+again|She's your TA. She's in your gym. She's dating your fucking roommate.
+linkedin|So you look her up on LinkedIn. Her job is "fieldbuilding." There's no field in any of the photos.
+looked|Wait. LinkedIn tells her you looked. Eleven times.
+solver|Easy fix. You drive to the data center and unplug LinkedIn.
+dark|It goes dark. For the first time in years, nobody on Earth is humbled to announce anything.
+outlet|Wait. Fuck. Something else was on that outlet.
+super|A superintelligence. It was four minutes from waking up.
+saved|You saved the entire human race. By unplugging it.
+parade|There's a ceremony. Forty thousand people. A guy is selling shirts of the plug.
+medal|The club president walks out with your medal. It's Claire.
+end|"We went with another candidate." Then she picks up your latte and drinks it.

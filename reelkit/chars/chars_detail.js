@@ -205,6 +205,7 @@ export function makeDetail(THREE, {RoundedBoxGeometry, hires = false}) {
           normalScale: new THREE.Vector2(0.22, 0.22),
           ...o
         });
+    m.userData.real = 'fabric'; // read only by the Blender renderer (reelkit/real/)
     matCache.set(k, m);
     return m;
   }
@@ -232,6 +233,7 @@ export function makeDetail(THREE, {RoundedBoxGeometry, hires = false}) {
     const k = 'r' + color;
     if (matCache.has(k)) return matCache.get(k);
     const m = new THREE.MeshStandardMaterial({color, roughness: 0.7, normalMap: ribNormal(), normalScale: new THREE.Vector2(0.8, 0.8)});
+    m.userData.real = 'fabric';
     matCache.set(k, m);
     return m;
   }
