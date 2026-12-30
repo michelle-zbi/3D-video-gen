@@ -39,8 +39,10 @@ The tool guesses roles from the first words of a sentence ("wait", "so", "then")
   it does. Fill the slots with a new premise and our own specifics (`find-specifics`), then follow `script_lab.md`.
 - `python3 reelkit/insights/pacing.py check reels/<name>/lines.txt --like library/refs/<name>` lists where the draft's timing differs.
   Fix a difference only if it reads worse aloud. A draft has no pauses yet; run it again once the voice exists.
-- Good timing does not rescue a weak idea: average speed and cut rate do not separate hits from ordinary reels
-  (PLAYBOOK A3). This tool looks at where turns, pauses and short lines fall; `pacing.py evidence` tests whether that
-  does any better on our sample.
+- Good timing does not rescue a weak idea. Neither average speed (PLAYBOOK A3) nor where the turns, pauses and short lines
+  fall clearly separates hits from ordinary reels in our sample (`pacing.py evidence`, 33 vs 23 reels, 2026-12-30). Use a
+  beat map as a shape to write into, never as a reason a reel will do well.
+- Cut counts come out far too low when a video hides its cuts in fast camera moves, and turns that don't open with a turn
+  word are missed. Check both against `sheet.png` and the transcript.
 
 Record the link in `script_notes.md` with what was borrowed ("rhythm and format", never lines).
