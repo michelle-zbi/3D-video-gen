@@ -1,22 +1,21 @@
 # audience: general | group: New Yorkers in their twenties with a group chat | event: New Year's Eve, post Thu Dec 31 | format: 2nd-person escalation chain | DRAFT 1, not approved
 # runner: the half-second story + "literally in bed" | fake logic: nobody rents a heat lamp for bed | ending hands Meg's lie to you
-hook|The group chat agreed. Nobody is doing anything for New Year's.
-bed|It's 9 p.m. You're in bed with a Sweetgreen and a fucking face mask.
-story|Then Meg posts a story. Half a second. It's a rooftop.
-zoom|You screenshot it. You zoom in. There's a heat lamp. There are fucking oysters.
+hook|The group chat agreed that nobody is doing anything for New Year's.
+bed|At 9 p.m., you're in bed with a Sweetgreen and a fucking face mask.
+story|Then Meg posts half a second of a rooftop.
+zoom|You screenshot it and zoom in. There's a heat lamp. There are fucking oysters.
 text|You text her, "wyd." She says, "omg literally in bed."
 logic|Wait. Nobody rents a heat lamp for bed.
 fix|Easy fix. You put a coat over your pajamas and go catch them.
 bike|The Uber to Greenpoint is two hundred and eleven dollars. So you Citi Bike. In the face mask.
-roof|First roof. Wrong party. A guy's proposing. You're in the photo now.
+roof|The first roof is the wrong party. A guy's proposing, and you're in the photo now.
 crash|By eleven, you've crashed nineteen roofs. You're in every group photo in Brooklyn.
-found|Eleven fifty. You find it. The heat lamp. The oysters.
-empty|It's empty.
+found|At eleven fifty, you find the heat lamp and the oysters. And nobody.
 photos|Wait. Fuck. Meg saw the photos.
-meg|She thinks you're at a party without her. She left to go catch you.
-all|So did Jess. So did Dev. So did everyone on this fucking roof.
+meg|She thinks you're at a party without her, so she left to go catch you.
+all|So did Jess, so did Dev, and so did everyone on this fucking roof.
 city|By midnight, eight million people are running around New York, looking for the party they weren't invited to.
 ball|Times Square is empty. The ball drops for one cop.
-oysters|You're alone up there. You eat eleven oysters. You post a story. Half a second.
-wyd|Your phone lights up. It's Meg. "wyd."
+oysters|You eat eleven oysters alone, and you post half a second of the roof.
+wyd|Then Meg texts you. "wyd."
 end|"Omg. Literally in bed."
