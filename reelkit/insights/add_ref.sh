@@ -19,11 +19,11 @@ if [[ "$URL" =~ (x|twitter)\.com/[^/]+/status/ ]]; then
   [ "$rc" -eq 3 ] || exit "$rc"          # 3 = it has a video, carry on and study that too
 fi
 
-# next free number (ref.mp4 counts as 1)
+# next free number: videos on disk, studied folders and entries already written up all count (ref.mp4 counts as 1)
 N=1
-for f in "$ROOT"/ref/ref*.mp4; do
-  b=$(basename "$f" .mp4); n=${b#ref}; [ -z "$n" ] && n=1
-  [[ "$n" =~ ^[0-9]+$ ]] && [ "$n" -ge "$N" ] && N=$((n+1))
+for n in $( { ls "$ROOT/ref" "$ROOT/library/refs" 2>/dev/null; sed -n 's/^## \(ref[0-9]*\).*/\1/p' "$ROOT/library/REFERENCES.md"; } \
+            | sed -n -e 's/^ref\.mp4$/1/p' -e 's/^ref\([0-9][0-9]*\)\(\.mp4\)\{0,1\}$/\1/p'); do
+  [ "$n" -ge "$N" ] && N=$((n+1))
 done
 ID="ref$N"; VID="$ROOT/ref/$ID.mp4"
 [ -e "$VID" ] && { echo "$VID exists, refusing to overwrite" >&2; exit 1; }

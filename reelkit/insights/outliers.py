@@ -14,12 +14,23 @@ import argparse, json, os, statistics, subprocess, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
+def listing(url, n, *extra):
+    r = subprocess.run(['yt-dlp', *extra, '-J', '--no-warnings', '--playlist-end', str(n), url], capture_output=True, text=True)
+    try:
+        es = [e for e in (json.loads(r.stdout) or {}).get('entries') or [] if e]
+    except ValueError:
+        es = []
+    if r.returncode and not es:
+        print(f"  {url}: FAILED, {(r.stderr.strip().splitlines() or ['no message'])[0][:300]}", file=sys.stderr); return None
+    return es
+
+
 def videos(url, n):
-    r = subprocess.run(['yt-dlp', '--flat-playlist', '-J', '--no-warnings', '--playlist-end', str(n), url],
-                       capture_output=True, text=True)
-    if r.returncode:
-        print(f'  {url}: FAILED, {r.stderr.strip()[-200:]}', file=sys.stderr); return None
-    return [e for e in json.loads(r.stdout).get('entries') or [] if e]
+    es = listing(url, n, '--flat-playlist')
+    # the YouTube Shorts tab lists titles only (no views, dates or lengths): read each video's own page, about 1 s each
+    if es and 'youtube.com' in url and not any(e.get('view_count') for e in es):
+        es = listing(url, n, '--skip-download', '--ignore-errors')
+    return es
 
 
 def main():

@@ -96,7 +96,8 @@ def summary(v):
     gaps = [(round(y['s'] - x['e'], 2), round(x['e'], 1)) for x, y in zip(w, w[1:]) if y['s'] - x['e'] >= PAUSE]
     marks = [0.0] + [r['start'] for r in b if r['role'] == 'TURN']
     spacing = [y - x for x, y in zip(marks, marks[1:] + [dur])]
-    hook, last = set(content_words(b[0]['text'])), set(content_words(' '.join(r['text'] for r in b[-2:])))
+    swears = {'fuck', 'fucking', 'shit', 'fucked'}   # said in every other line, so not a callback
+    hook, last = set(content_words(b[0]['text'])) - swears, set(content_words(' '.join(r['text'] for r in b[-2:])))
     on = sum(any(abs(c - r['start']) <= .2 for r in b) for c in v['cuts'])
     return dict(
         name=v['name'], seconds=round(dur, 1), sentences=len(b),
