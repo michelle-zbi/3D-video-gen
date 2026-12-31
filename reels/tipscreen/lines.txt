@@ -1,0 +1,19 @@
+# audience: general | group: New Yorkers who buy coffee | format: 2nd-person escalation chain | any date | DRAFT 1, not approved
+# runner: Juniper and "it's just going to ask you a question" | fake logic: if you never press anything, you're not cheap | ending restarts line 1
+hook|You're buying a seven-dollar drip coffee, and Juniper spins the iPad around. "It's just going to ask you a question."
+tip|It's asking for thirty percent. All she did was turn around.
+line|There are nine people behind you, and every one of them can see the fucking screen.
+logic|Wait. If you never press anything, you're not cheap. You're deciding.
+fix|Easy fix. You just stand there.
+canal|By Tuesday, the line reaches Canal Street, and it has a bouncer.
+brent|A guy named Brent is subletting his spot for thirty-four hundred a month. No pets.
+mail|You get mail at the register. You have a Con Ed bill.
+baby|The couple behind you met in line. Now they have a baby, and the baby needs its own spot.
+times|The Times calls the line "the new West Village."
+sweet|It gets a Sweetgreen. Then it gets a second fucking Sweetgreen.
+priced|Wait. Fuck. Juniper's getting priced out of her own coffee shop.
+guilt|She's crying into the oat milk. And it's your fault.
+press|So you do it. You press thirty percent. Two dollars and ten cents.
+crash|The line moves. Four thousand people lose their homes. Brent is ruined.
+free|You did the right thing. You finally pick up your coffee.
+end|Juniper spins the iPad back around. "It's just going to ask if you want a receipt."
