@@ -1,0 +1,23 @@
+# audience: general | group: San Francisco tech people and everyone stuck living near them | format: 2nd-person escalation chain | any date | DRAFT 1, not approved
+# from the owner's idea: "in this town everyone's creating an eval" | look: low poly + dollhouse
+# runner: mom's one-question eval | fake logic: AI acts nicer when it knows it's being tested, so people will too | cost: the robot is a better kid than you
+hook|In this town, everyone's creating a fucking eval.
+dentist|It's a test for AI. Your dentist has one. He's pitching it with both hands in your mouth.
+barista|Your barista has one. It's four hundred questions about oat milk.
+roommate|Your roommate made DishBench. The robot got a ninety-four. He got a zero.
+date|Your Hinge date brought a rubric. You lost to a fucking Roomba.
+mom|Even your mom has one. It's one question. "Why don't you ever call me?"
+dodge|You tell her you're in a meeting. You're in Dolores Park.
+logic|Wait. AI acts nicer when it knows it's being tested.
+billboard|Easy fix. You buy one billboard on the 101. "THIS IS A TEST."
+nice|By noon, your landlord fixes the heat. A founder asks someone else a question.
+cart|A guy in a Patagonia vest drives back to Trader Joe's to return one cart.
+stop|Wait. Fuck. Now nobody will go first at the four-way stop.
+yougo|"No, you go." "No, you go." It's been nine days.
+firetruck|The fire truck is waving people through. The fire truck is on fire.
+grader|Somebody has to end the test. But nobody knows who's fucking grading.
+robot|Then a robot steps out of a Waymo with a clipboard.
+question|It made an eval too. It's one question. "When did you last call your mom?"
+fail|Eight hundred thousand people look at their shoes.
+call|So you call her. It goes to voicemail.
+end|She's on the other line. The robot calls her every fucking Sunday.
